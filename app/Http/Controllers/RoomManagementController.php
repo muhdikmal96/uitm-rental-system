@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Property;
+use App\Models\PropertyRoom;
+use App\Models\RoomTenant;
+use Illuminate\Http\Request;
+
+class RoomManagementController extends Controller
+{
+    /**
+     * Auto-generate rooms based on property room_count.
+     */
+    public function autoGenerateRooms(Property $property)
+    {
+        if ($property->rooms()->count() === 0) {
+            $count = max(1, (int) $property->room_count);
+            for ($i = 1; $i <= $count; $i++) {
+                $name = ($i === 1) ? 'Master Bedroom' : "Bedroom {$i}";
+                PropertyRoom::create([
+                    'property_id' => $property->id,
+                    'room_name'   => $name,
+                    'capacity'    => 2, // Standard 2 persons per room
+                    'is_private'  => false,
+                ]);
+            }
+        }
+
+        return back()->with('success', 'Rooms generated successfully according to house specs.');
+    }
+
+    /**
+     * Add a custom room manually.
+     */
+    public function storeRoom(Request $request, Property $property)
+    {
+        $validated = $request->validate([
+            'room_name' => 'required|string|max:100',
+            'capacity'  => 'required|integer|min:1|max:6',
+        ]);
+
+        $property->rooms()->create([
+            'room_name'  => $validated['room_name'],
+            'capacity'   => $validated['capacity'],
+            'is_private' => false,
+        ]);
+
+        return back()->with('success', 'New room added successfully.');
+    }
+
+    /**
+     * Assign a registered student into a specific room.
+     */
+    public function assignTenant(Request $request, PropertyRoom $room)
+    {
+        $validated = $request->validate([
+            'user_id'    => 'required|exists:users,id',
+            'is_private' => 'nullable',
+        ]);
+
+        $isPrivate = $request->has('is_private');
+
+        // Check if student already assigned to this house
+        $existing = RoomTenant::where('property_id', $room->property_id)
+            ->where('user_id', $validated['user_id'])
+            ->first();
+
+        if ($existing) {
+            return back()->with('error', 'This student is already assigned to a room in this house.');
+        }
+
+        // Check if room is full
+        if (!$isPrivate && $room->tenants()->count() >= $room->capacity) {
+            return back()->with('error', 'This room has already reached its maximum capacity.');
+        }
+
+        if ($isPrivate && $room->tenants()->count() > 0) {
+            return back()->with('error', 'Cannot set as private room because another student is currently occupying it.');
+        }
+
+        // Private occupant takes full room capacity shares (e.g. 2 shares)
+        $shareCount = $isPrivate ? $room->capacity : 1;
+
+        RoomTenant::create([
+            'property_room_id' => $room->id,
+            'property_id'      => $room->property_id,
+            'user_id'          => $validated['user_id'],
+            'share_count'      => $shareCount,
+        ]);
+
+        if ($isPrivate) {
+            $room->update(['is_private' => true]);
+        }
+
+        return back()->with('success', 'Student successfully assigned to ' . $room->room_name . '.');
+    }
+
+    /**
+     * Remove / Checkout a student from room (e.g. got college offer).
+     */
+    public function removeTenant(RoomTenant $tenant)
+    {
+        $room = $tenant->room;
+        $tenant->delete();
+
+        // If no occupants remain in room, reset private status
+        if ($room && $room->tenants()->count() === 0) {
+            $room->update(['is_private' => false]);
+        }
+
+        return back()->with('success', 'Student removed from tenancy.');
+    }
+}

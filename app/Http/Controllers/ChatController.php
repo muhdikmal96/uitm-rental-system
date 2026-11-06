@@ -6,8 +6,12 @@ use App\Models\Conversation;
 use App\Models\LifestyleProfile;
 use App\Models\Message;
 use App\Models\Property;
+use App\Models\User;
+use App\Notifications\NewMessageReceivedNotification;
+use App\Notifications\HousemateRequestNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
 {
@@ -27,6 +31,7 @@ class ChatController extends Controller
 
         $activeConversation = null;
         $inquiryData = null;
+        $partnerRoomContext = null;
 
         if ($conversationId) {
             $activeConversation = Conversation::with(['messages.user', 'sender', 'receiver'])
@@ -42,6 +47,71 @@ class ChatController extends Controller
                 ->where('is_read', false)
                 ->update(['is_read' => true]);
 
+            $chatPartner = ($activeConversation->sender_id === $userId)
+                ? $activeConversation->receiver
+                : $activeConversation->sender;
+
+            // Resolve partner's active tenancy & lifestyle context for floating room invitation card
+            if ($chatPartner && strtolower($chatPartner->role ?? '') === 'student') {
+                $myProfile = LifestyleProfile::where('user_id', $userId)->first();
+                $partnerProfile = LifestyleProfile::where('user_id', $chatPartner->id)->first();
+                $matchScore = ($myProfile && $partnerProfile) ? $myProfile->calculateMatchWith($partnerProfile) : null;
+
+                $partnerTenancy = $chatPartner->roomTenant?->load(['room.property.landlord', 'room.tenants.student']);
+                $partnerRoom = $partnerTenancy?->room;
+                $vacancies = $partnerRoom ? max(0, $partnerRoom->capacity - $partnerRoom->tenants->count()) : 0;
+
+                if ($partnerRoom && !$partnerRoom->is_private && $vacancies > 0) {
+                    // Chat partner is a host with an active shared room with vacancies
+                    $partnerRoomContext = [
+                        'type' => 'host_room',
+                        'badge' => 'Room Vacancy Available',
+                        'property_title' => $partnerRoom->property->title ?? 'Accommodation',
+                        'room_name' => $partnerRoom->room_name,
+                        'vacancies' => $vacancies,
+                        'capacity' => $partnerRoom->capacity,
+                        'distance' => (string) ($partnerRoom->property->distance_km ?? ''),
+                        'match_score' => $matchScore,
+                        'course_code' => $partnerProfile->course_code ?? '',
+                        'part_number' => $partnerProfile->part_number ?? '',
+                        'target_url' => route('housemates.index', ['highlight' => $chatPartner->id]),
+                        'cta_label' => 'View Housemate & Room',
+                    ];
+                } elseif ($partnerProfile && !$partnerRoom) {
+                    // Chat partner is a searcher looking for shared housing
+                    $partnerRoomContext = [
+                        'type' => 'searcher_profile',
+                        'badge' => 'Housemate Searcher',
+                        'property_title' => 'Seeking Shared Accommodation',
+                        'room_name' => ($partnerProfile->course_code ? $partnerProfile->course_code . ' (Part ' . $partnerProfile->part_number . ')' : 'UiTM Student'),
+                        'vacancies' => null,
+                        'match_score' => $matchScore,
+                        'course_code' => $partnerProfile->course_code ?? '',
+                        'part_number' => $partnerProfile->part_number ?? '',
+                        'target_url' => route('housemates.index', ['highlight' => $chatPartner->id]),
+                        'cta_label' => 'View Searcher Profile',
+                    ];
+                }
+            } elseif ($chatPartner && strtolower($chatPartner->role ?? '') === 'landlord') {
+                $propertyId = $request->query('ref_id');
+                $property = $propertyId ? Property::find($propertyId) : Property::where('user_id', $chatPartner->id)->where('status', 'verified')->latest()->first();
+
+                if ($property) {
+                    $partnerRoomContext = [
+                        'type' => 'landlord_property',
+                        'badge' => 'Verified Property Listing',
+                        'property_title' => $property->title,
+                        'room_name' => 'RM ' . number_format($property->monthly_rent, 0) . '/month • ' . $property->room_count . ' Rooms',
+                        'vacancies' => null,
+                        'match_score' => null,
+                        'course_code' => '',
+                        'part_number' => '',
+                        'target_url' => route('properties.directory', ['search' => $property->title]),
+                        'cta_label' => 'View House in Directory',
+                    ];
+                }
+            }
+
             // Check if there is an uncommitted floating inquiry context from URL query params
             if ($request->filled('inquiry_type') && $request->filled('ref_id')) {
                 if ($request->inquiry_type === 'housemate') {
@@ -51,12 +121,11 @@ class ChatController extends Controller
                             'type' => 'housemate',
                             'badge' => 'Housemate Inquiry',
                             'title' => $profile->user->name,
-                            'subtitle' => "Target: {$profile->target_unit} • Course: {$profile->course_code} (Part {$profile->part_number})",
+                            'subtitle' => "Course: {$profile->course_code} (Part {$profile->part_number}) • Lifestyle Match",
                             'text_payload' => "📌 [Housemate Matching Inquiry]\n"
                                 . "Name: {$profile->user->name}\n"
-                                . "Target Unit: {$profile->target_unit}\n"
                                 . "Course: {$profile->course_code} (Part {$profile->part_number})\n"
-                                . "Looking for: {$profile->roommates_needed} Roommate(s)",
+                                . "Gender: " . ucfirst($profile->gender ?? 'Student'),
                         ];
                     }
                 } elseif ($request->inquiry_type === 'property') {
@@ -80,7 +149,7 @@ class ChatController extends Controller
             return redirect()->route('chat.show', $conversations->first()->id);
         }
 
-        return view('chat.index', compact('conversations', 'activeConversation', 'inquiryData'));
+        return view('chat.index', compact('conversations', 'activeConversation', 'inquiryData', 'partnerRoomContext'));
     }
 
     /**
@@ -143,13 +212,30 @@ class ChatController extends Controller
         }
 
         // 2. Send the actual user message right below it
-        Message::create([
+        $sentMessage = Message::create([
             'conversation_id' => $conversation->id,
             'user_id' => $userId,
             'body' => $request->body,
         ]);
 
         $conversation->touch();
+
+        // 3. Dispatch in-app and email notification to recipient
+        $recipientId = ($conversation->sender_id === $userId) ? $conversation->receiver_id : $conversation->sender_id;
+        $recipient = User::find($recipientId);
+
+        if ($recipient) {
+            try {
+                $isHousemateInquiry = $request->filled('inquiry_context') && str_contains($request->inquiry_context, 'Housemate');
+                if ($isHousemateInquiry) {
+                    $recipient->notify(new HousemateRequestNotification(Auth::user(), $request->inquiry_context, $conversation->id));
+                } else {
+                    $recipient->notify(new NewMessageReceivedNotification(Auth::user(), $sentMessage, $conversation));
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Chat notification dispatch failed (e.g. SMTP/network offline): ' . $e->getMessage());
+            }
+        }
 
         // Redirect back cleanly without floating params
         return redirect()->route('chat.show', $conversation->id);

@@ -2,15 +2,20 @@
     <div x-data="{ detailModal: false, activeHouse: {} }" class="py-8 bg-slate-50 min-h-screen">
         <div class="max-w-[1250px] mx-auto px-4 sm:px-6 space-y-6">
 
-            <!-- Portal Header -->
+            <!-- Standardized Portal Header -->
             <div
-                class="bg-[#1e1b4b] rounded-2xl shadow-lg p-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide">All Accommodation Properties</h1>
-                    <p class="text-indigo-200 text-xs mt-0.5">Comprehensive Property Master Database &bull; UiTM Jasin
-                    </p>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
+                        <span>🏘️</span>
+                        <span class="tracking-wide uppercase">Property Master Database</span>
+                        <span class="text-purple-300 font-normal">&bull; UiTM Jasin</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+                        All Accommodation Properties
+                    </h1>
                 </div>
-                <div class="text-xs bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full font-semibold">
+                <div class="text-xs bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl font-semibold self-start md:self-auto shadow-2xs">
                     Total Listings: {{ $properties->total() }} Units
                 </div>
             </div>

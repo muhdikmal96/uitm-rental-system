@@ -43,6 +43,28 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_user_can_update_phone_number_in_profile(): void
+    {
+        $user = User::factory()->create([
+            'phone_number' => '0123456789',
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone_number' => '+60194374069',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+        $this->assertSame('+60194374069', $user->phone_number);
+    }
+
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();
@@ -95,5 +117,31 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_user_can_upload_and_update_avatar(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $user = User::factory()->create();
+        // 1x1 valid PNG image bytes (does not require GD library)
+        $pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('avatar.png', base64_decode($pngBase64));
+
+        $response = $this
+            ->actingAs($user)
+            ->postJson(route('profile.avatar.update'), [
+                'avatar' => $file,
+            ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => 'Profile picture updated successfully.',
+            ]);
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar);
+        $this->assertStringContainsString('storage/avatars/', $user->avatar);
     }
 }

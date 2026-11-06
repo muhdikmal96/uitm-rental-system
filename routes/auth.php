@@ -12,10 +12,29 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
+    Route::get('auth/google/redirect', [App\Http\Controllers\Auth\GoogleAuthController::class, 'redirect'])
+        ->name('auth.google.redirect');
+    Route::get('auth/google', [App\Http\Controllers\Auth\GoogleAuthController::class, 'redirect'])
+        ->name('auth.google');
+    Route::get('auth/google/callback', [App\Http\Controllers\Auth\GoogleAuthController::class, 'callback'])
+        ->name('auth.google.callback');
+
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store']);
+
+    // 6-Digit Email Verification OTP for Landlords
+    Route::get('verify-otp', [RegisteredUserController::class, 'showOtpForm'])
+        ->name('otp.verify.form');
+    Route::post('verify-otp', [RegisteredUserController::class, 'verifyOtp'])
+        ->name('otp.verify');
+    Route::post('resend-otp', [RegisteredUserController::class, 'resendOtp'])
+        ->name('otp.resend');
+    Route::get('change-verification-email', [RegisteredUserController::class, 'showChangeEmailForm'])
+        ->name('otp.change_email.form');
+    Route::post('change-verification-email', [RegisteredUserController::class, 'updateVerificationEmail'])
+        ->name('otp.change_email.save');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -36,6 +55,18 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Landlord Google OAuth Profile Completion (IC Name & Phone)
+    Route::get('landlord/complete-profile', [App\Http\Controllers\Auth\GoogleAuthController::class, 'showOnboardingForm'])
+        ->name('landlord.onboarding');
+    Route::post('landlord/complete-profile', [App\Http\Controllers\Auth\GoogleAuthController::class, 'saveOnboarding'])
+        ->name('landlord.onboarding.save');
+
+    // Student Gender Selection Onboarding (When Gender Cannot Be Auto-Detected from Name)
+    Route::get('student/gender-selection', [App\Http\Controllers\Auth\StudentOnboardingController::class, 'show'])
+        ->name('student.gender.select');
+    Route::post('student/gender-selection', [App\Http\Controllers\Auth\StudentOnboardingController::class, 'save'])
+        ->name('student.gender.save');
+
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

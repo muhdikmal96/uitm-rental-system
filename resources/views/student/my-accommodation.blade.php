@@ -1,58 +1,204 @@
 <x-app-layout>
-    <div class="py-8 bg-slate-50 min-h-screen">
+    <div x-data class="py-8 bg-slate-50 min-h-screen">
         <div class="max-w-[1250px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Banner Header -->
+            <!-- Standardized Portal Header -->
             <div
-                class="bg-[#1e1b4b] rounded-2xl shadow-sm p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <span
-                        class="text-[10px] font-bold tracking-widest uppercase bg-purple-900/90 text-purple-200 px-2.5 py-0.5 rounded border border-purple-700/50">
-                        Student Tenancy Portal
-                    </span>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-2">
-                        My Accommodation
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
+                        <span>🔑</span>
+                        <span class="tracking-wide uppercase">Student Tenancy Portal</span>
+                        <span class="text-purple-300 font-normal">&bull; Session 2026/2027</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+                        My Accommodation Dashboard
                     </h1>
-                    <p class="text-xs text-indigo-200 mt-1">
-                        View your assigned room, monthly rent calculation breakdown, verified housemates, and landlord
-                        contact details.
-                    </p>
                 </div>
 
                 @if ($property)
                     <div
-                        class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-300 self-start md:self-auto">
+                        class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300 self-start md:self-auto shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Active Resident
+                        <span>Active Resident</span>
                     </div>
                 @endif
             </div>
 
-            @if (!$property)
-                <!-- Empty State: Student Not Yet Assigned to Any House -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-10 sm:p-14 text-center shadow-sm space-y-4">
-                    <div
-                        class="w-16 h-16 rounded-full bg-purple-50 text-[#3b0764] flex items-center justify-center mx-auto">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
+            <!-- Applications & Contracts Section -->
+            @if ($myApplications && $myApplications->isNotEmpty())
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm font-black text-slate-800 uppercase tracking-wide">
+                                My Tenancy Applications & Contracts
+                            </h2>
+                            <span class="bg-purple-100 text-[#3b0764] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-purple-200">
+                                {{ $myApplications->count() }} Application{{ $myApplications->count() > 1 ? 's' : '' }}
+                            </span>
+                        </div>
                     </div>
-                    <div class="max-w-md mx-auto space-y-1">
-                        <h3 class="text-base font-black text-slate-800">No Active Accommodation Record</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">
-                            You are not currently assigned to any rental accommodation. Browse verified listings or
-                            contact your landlord to assign your room.
-                        </p>
-                    </div>
-                    <div class="pt-2">
-                        <a href="{{ route('properties.directory') }}"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow transition">
-                            Explore Verified Directory
-                        </a>
+
+                    <div class="space-y-4">
+                        @foreach ($myApplications as $app)
+                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 hover:border-purple-300 transition">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[10px] font-bold uppercase text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                                                {{ $app->room?->room_name }} ({{ $app->is_private ? 'Private Room' : 'Shared Slot' }})
+                                            </span>
+                                            <h3 class="text-sm font-black text-slate-800">{{ $app->property?->title }}</h3>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $app->property?->address }}</p>
+                                    </div>
+
+                                    <div>
+                                        @if ($app->status === 'pending')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
+                                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                                Application Under Review
+                                            </span>
+                                        @elseif ($app->status === 'contract_offered')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-100 text-[#3b0764] border border-purple-300 text-xs font-black rounded-full animate-pulse">
+                                                Action Required: Sign Contract
+                                            </span>
+                                        @elseif ($app->status === 'awaiting_deposit')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-800 border border-blue-300 text-xs font-bold rounded-full">
+                                                Action Required: Pay Deposit
+                                            </span>
+                                        @elseif ($app->status === 'payment_submitted')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-full">
+                                                Deposit Slip Uploaded • Verifying
+                                            </span>
+                                        @elseif ($app->status === 'approved')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black rounded-full">
+                                                Tenancy Active
+                                            </span>
+                                        @elseif ($app->status === 'rejected')
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold rounded-full">
+                                                Declined
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Progress Stepper -->
+                                <div class="grid grid-cols-4 gap-2 text-center text-[10px] font-bold">
+                                    <div class="p-2 rounded-xl {{ in_array($app->status, ['pending', 'contract_offered', 'awaiting_deposit', 'payment_submitted', 'approved']) ? 'bg-[#3b0764] text-white shadow-xs' : 'bg-slate-100 text-slate-400' }}">
+                                        1. Applied
+                                    </div>
+                                    <div class="p-2 rounded-xl {{ in_array($app->status, ['contract_offered', 'awaiting_deposit', 'payment_submitted', 'approved']) ? 'bg-[#3b0764] text-white shadow-xs' : 'bg-slate-100 text-slate-400' }}">
+                                        2. Contract Offer
+                                    </div>
+                                    <div class="p-2 rounded-xl {{ in_array($app->status, ['awaiting_deposit', 'payment_submitted', 'approved']) ? 'bg-[#3b0764] text-white shadow-xs' : 'bg-slate-100 text-slate-400' }}">
+                                        3. Sign & Deposit
+                                    </div>
+                                    <div class="p-2 rounded-xl {{ $app->status === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-400' }}">
+                                        4. Handover Active
+                                    </div>
+                                </div>
+
+                                <!-- Metadata Details -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-xs">
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Tenancy Dates</span>
+                                        <strong class="text-slate-800 font-bold">{{ $app->check_in_date?->format('d M Y') }} &rarr; {{ $app->check_out_date?->format('d M Y') }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Security Deposit</span>
+                                        <strong class="text-[#3b0764] font-black">RM {{ number_format($app->deposit_amount, 2) }}</strong>
+                                        <span class="text-[10px] text-slate-500 font-semibold">({{ ucfirst($app->deposit_status) }})</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Landlord Contact</span>
+                                        <strong class="text-slate-800">{{ $app->landlord?->name }}</strong>
+                                        <p class="text-[10px] text-slate-500">{{ $app->landlord?->phone_number ?? '-' }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Context Callout for Action Required -->
+                                @if ($app->status === 'contract_offered')
+                                    <div class="p-4 bg-purple-50 border-2 border-purple-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                        <div class="space-y-0.5">
+                                            <h4 class="text-xs font-black text-[#3b0764]">Digital Tenancy Contract Ready to Sign</h4>
+                                            <p class="text-[11px] text-slate-600">The landlord has issued your customized agreement and house rules. Review and electronically sign to secure your room allocation.</p>
+                                        </div>
+                                        <a href="{{ route('rental.applications.contract', $app->id) }}"
+                                            class="px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                            </svg>
+                                            <span>Review & Sign Agreement</span>
+                                        </a>
+                                    </div>
+                                @elseif ($app->status === 'awaiting_deposit')
+                                    <div class="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                        <div class="space-y-0.5">
+                                            <h4 class="text-xs font-black text-blue-900">Agreement Signed! Transfer Security Deposit</h4>
+                                            <p class="text-[11px] text-slate-600">Please transfer RM {{ number_format($app->deposit_amount, 2) }} to the landlord's account and upload your payment receipt slip.</p>
+                                        </div>
+                                        <button type="button"
+                                            onclick="triggerDepositModal('{{ route('rental.applications.submit_deposit', $app->id) }}', '{{ number_format($app->deposit_amount, 2) }}', {{ json_encode($app->property?->bank_name ?? 'Contact Landlord') }}, {{ json_encode($app->property?->bank_account_number ?? '-') }}, {{ json_encode($app->property?->bank_account_holder ?? ($app->landlord?->name ?? '-')) }}, {{ json_encode($app->property?->duitnow_qr ? asset('storage/' . $app->property->duitnow_qr) : '') }})"
+                                            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                            </svg>
+                                            <span>Upload Deposit Receipt</span>
+                                        </button>
+                                    </div>
+                                @elseif ($app->status === 'payment_submitted')
+                                    <div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                                        <div class="flex items-center gap-2">
+                                            <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <div>
+                                                <strong class="text-emerald-900 block">Deposit Receipt Uploaded</strong>
+                                                <span class="text-[11px] text-slate-600">The landlord has been notified to verify your payment slip and officially hand over the room.</span>
+                                            </div>
+                                        </div>
+                                        @if ($app->deposit_receipt)
+                                            <a href="{{ asset('storage/' . $app->deposit_receipt) }}" target="_blank"
+                                                class="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 rounded-lg font-bold text-xs hover:bg-emerald-50 transition whitespace-nowrap self-start sm:self-center">
+                                                View Receipt Slip &nearr;
+                                            </a>
+                                        @endif
+                                    </div>
+                                @elseif ($app->status === 'rejected')
+                                    <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 space-y-1">
+                                        <strong>Application Declined by Landlord</strong>
+                                        <p class="text-[11px] text-rose-700">Reason: {{ $app->landlord_notes ?? 'Room slot is no longer available.' }}</p>
+                                    </div>
+                                @endif
+
+                                <!-- Footer Links -->
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                                    <a href="{{ route('chat.start', ['receiverId' => $app->landlord_id, 'type' => 'property', 'ref_id' => $app->property_id]) }}"
+                                        class="text-[#3b0764] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                        </svg>
+                                        <span>Chat with Landlord</span>
+                                    </a>
+
+                                    @if (!in_array($app->status, ['pending', 'contract_offered']))
+                                        <a href="{{ route('rental.applications.contract', $app->id) }}" target="_blank"
+                                            class="text-slate-600 hover:text-[#3b0764] font-bold inline-flex items-center gap-1 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            <span>View Tenancy Agreement &nearr;</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
-            @else
+            @endif
+
+            @if ($property)
                 <!-- Active Tenancy Layout (Grid: Property & Room Details / Housemates) -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -241,8 +387,49 @@
                     </div>
 
                 </div>
+            @elseif ($myApplications->isEmpty())
+                <!-- Empty State: Student Not Yet Assigned to Any House -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-10 sm:p-14 text-center shadow-sm space-y-4">
+                    <div
+                        class="w-16 h-16 rounded-full bg-purple-50 text-[#3b0764] flex items-center justify-center mx-auto">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <div class="max-w-md mx-auto space-y-1">
+                        <h3 class="text-base font-black text-slate-800">No Active Accommodation Record</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            You are not currently assigned to any rental accommodation. Browse verified listings or
+                            contact your landlord to assign your room.
+                        </p>
+                    </div>
+                    <div class="pt-2">
+                        <a href="{{ route('properties.directory') }}"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow transition">
+                            Explore Verified Directory
+                        </a>
+                    </div>
+                </div>
             @endif
 
         </div>
     </div>
+    @include('student.partials.contract-modals')
+
+    <script>
+        function triggerDepositModal(url, deposit, bankName, bankAccount, bankHolder, duitnowQr) {
+            window.dispatchEvent(new CustomEvent('open-deposit-modal', {
+                detail: {
+                    url: url,
+                    deposit: deposit,
+                    bank_name: bankName,
+                    bank_account: bankAccount,
+                    bank_holder: bankHolder,
+                    duitnow_qr: duitnowQr
+                }
+            }));
+        }
+    </script>
 </x-app-layout>
+

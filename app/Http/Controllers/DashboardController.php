@@ -19,6 +19,9 @@ class DashboardController extends Controller
         if ($user->role === 'landlord') {
             return redirect()->route('landlord.properties');
         } elseif ($user->role === 'student') {
+            if (empty($user->gender)) {
+                return redirect()->route('student.gender.select');
+            }
             return redirect()->route('properties.directory');
         }
 

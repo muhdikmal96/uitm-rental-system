@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RentalApplication;
 use App\Models\RoomTenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,12 @@ class StudentAccommodationController extends Controller
             'room.property.landlord',
             'room.property.rooms.tenants.student'
         ])->where('user_id', $userId)->first();
+
+        // Retrieve student's rental applications (pending, offered, awaiting deposit, verified)
+        $myApplications = RentalApplication::with([
+            'property.landlord',
+            'room'
+        ])->where('student_id', $userId)->latest()->get();
 
         $property = null;
         $myRoom = null;
@@ -58,6 +65,6 @@ class StudentAccommodationController extends Controller
             ];
         }
 
-        return view('student.my-accommodation', compact('myTenancy', 'property', 'myRoom', 'housemates', 'financials'));
+        return view('student.my-accommodation', compact('myTenancy', 'property', 'myRoom', 'housemates', 'financials', 'myApplications'));
     }
 }

@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+        'maps_key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
+
+    'admin_email' => env('ADMIN_EMAIL', 'urhpjasin@gmail.com'),
+
+    'ai' => [
+        'python_binary' => env('PYTHON_BINARY', 'py -3.12'),
+        'verify_script' => base_path('ai_services/verify_face.py'),
+        'models_dir' => storage_path('app/ai_models'),
+    ],
+
 ];

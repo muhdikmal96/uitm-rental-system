@@ -6,14 +6,32 @@ use App\Models\Property;
 use App\Models\PropertyRoom;
 use App\Models\RoomTenant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class RoomManagementController extends Controller
 {
+    /**
+     * Authorize that current user is the property owner or an admin.
+     */
+    private function authorizePropertyAccess(Property $property): void
+    {
+        $user = Auth::user();
+        if (!$user) {
+            abort(401);
+        }
+
+        if (strtolower($user->role ?? '') !== 'admin' && (int) $property->user_id !== (int) $user->id) {
+            abort(403, 'Unauthorized action: You do not have ownership permission for this property.');
+        }
+    }
+
     /**
      * Auto-generate rooms based on property room_count.
      */
     public function autoGenerateRooms(Property $property)
     {
+        $this->authorizePropertyAccess($property);
+
         if ($property->rooms()->count() === 0) {
             $count = max(1, (int) $property->room_count);
             for ($i = 1; $i <= $count; $i++) {
@@ -35,6 +53,8 @@ class RoomManagementController extends Controller
      */
     public function storeRoom(Request $request, Property $property)
     {
+        $this->authorizePropertyAccess($property);
+
         $validated = $request->validate([
             'room_name' => 'required|string|max:100',
             'capacity'  => 'required|integer|min:1|max:6',
@@ -54,6 +74,8 @@ class RoomManagementController extends Controller
      */
     public function assignTenant(Request $request, PropertyRoom $room)
     {
+        $this->authorizePropertyAccess($room->property);
+
         $validated = $request->validate([
             'user_id'    => 'required|exists:users,id',
             'is_private' => 'nullable',
@@ -101,6 +123,8 @@ class RoomManagementController extends Controller
      */
     public function removeTenant(RoomTenant $tenant)
     {
+        $this->authorizePropertyAccess($tenant->property);
+
         $room = $tenant->room;
         $tenant->delete();
 

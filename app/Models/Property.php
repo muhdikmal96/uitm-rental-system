@@ -19,6 +19,7 @@ class Property extends Model
         'latitude',
         'longitude',
         'room_count',
+        'gender_preference',
         'furnishing',
         'amenities',
         'verification_document',
@@ -27,6 +28,12 @@ class Property extends Model
         'property_video',
         'status',
         'rejection_reason',
+        'house_rules',
+        'deposit_amount',
+        'bank_name',
+        'bank_account_number',
+        'bank_account_holder',
+        'duitnow_qr',
     ];
 
     protected $casts = [
@@ -48,5 +55,140 @@ class Property extends Model
     public function allTenants()
     {
         return $this->hasMany(RoomTenant::class);
+    }
+
+    public function rentalApplications()
+    {
+        return $this->hasMany(RentalApplication::class);
+    }
+
+    /**
+     * Scope properties visible to a specific student gender.
+     * Dynamic gender locking for 'Any / Mixed' listings:
+     * - If active female tenant(s) exist -> dynamically treated as 'Female Only' (hidden from male).
+     * - If active male tenant(s) exist -> dynamically treated as 'Male Only' (hidden from female).
+     * - If completely vacant (0 active tenants) -> visible to both genders.
+     */
+    public function scopeForStudentGender($query, ?string $gender)
+    {
+        if (empty($gender)) {
+            return $query;
+        }
+
+        $normalized = strtolower(trim($gender));
+        $isPgsql = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql';
+
+        $femaleNameRegex = $isPgsql
+            ? "u.name ~* '\\y(BINTI|BT|BTE|A/P|D/O)\\y'"
+            : "(u.name LIKE '%BINTI%' OR u.name LIKE '% BT %' OR u.name LIKE '% BTE %' OR u.name LIKE '% A/P %' OR u.name LIKE '% D/O %')";
+
+        $maleNameRegex = $isPgsql
+            ? "u.name ~* '\\y(BIN|B|A/L|S/O)\\y'"
+            : "(u.name LIKE '%BIN %' OR u.name LIKE '% BIN' OR u.name LIKE '% A/L %' OR u.name LIKE '% S/O %')";
+
+        if ($normalized === 'male') {
+            return $query->where(function ($q) use ($femaleNameRegex) {
+                // Explicitly Male Only
+                $q->where('gender_preference', 'Male Only')
+                  // Or Any/Mixed without any active Female occupants
+                  ->orWhere(function ($sub) {
+                      $sub->whereNotIn('gender_preference', ['Female Only', 'Male Only'])
+                          ->orWhereNull('gender_preference');
+                  })->whereRaw("NOT EXISTS (
+                      SELECT 1 FROM room_tenants rt
+                      JOIN users u ON u.id = rt.user_id
+                      LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
+                      WHERE rt.property_id = properties.id
+                      AND (
+                          LOWER(COALESCE(u.gender, '')) = 'female'
+                          OR LOWER(COALESCE(lp.gender, '')) = 'female'
+                          OR {$femaleNameRegex}
+                      )
+                  )");
+            });
+        }
+
+        if ($normalized === 'female') {
+            return $query->where(function ($q) use ($maleNameRegex) {
+                // Explicitly Female Only
+                $q->where('gender_preference', 'Female Only')
+                  // Or Any/Mixed without any active Male occupants
+                  ->orWhere(function ($sub) {
+                      $sub->whereNotIn('gender_preference', ['Female Only', 'Male Only'])
+                          ->orWhereNull('gender_preference');
+                  })->whereRaw("NOT EXISTS (
+                      SELECT 1 FROM room_tenants rt
+                      JOIN users u ON u.id = rt.user_id
+                      LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
+                      WHERE rt.property_id = properties.id
+                      AND (
+                          LOWER(COALESCE(u.gender, '')) = 'male'
+                          OR LOWER(COALESCE(lp.gender, '')) = 'male'
+                          OR {$maleNameRegex}
+                      )
+                  )");
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Compute dynamic effective gender preference taking into account active residents.
+     */
+    public function getEffectiveGenderPreferenceAttribute(): string
+    {
+        $pref = $this->gender_preference ?? 'Any / Mixed';
+        if (in_array($pref, ['Male Only', 'Female Only'])) {
+            return $pref;
+        }
+
+        $tenants = $this->relationLoaded('allTenants')
+            ? $this->allTenants
+            : $this->allTenants()->with(['student'])->get();
+
+        if ($tenants->isEmpty()) {
+            return 'Any / Mixed';
+        }
+
+        $hasFemale = false;
+        $hasMale = false;
+
+        foreach ($tenants as $tenant) {
+            $student = $tenant->student;
+            if ($student) {
+                $g = strtolower($student->gender ?? '');
+                if (empty($g)) {
+                    $g = strtolower(\App\Http\Controllers\Auth\AuthController::detectGenderFromName($student->name) ?? '');
+                }
+                if ($g === 'female') {
+                    $hasFemale = true;
+                } elseif ($g === 'male') {
+                    $hasMale = true;
+                }
+            }
+        }
+
+        if ($hasFemale) {
+            return 'Female Only';
+        }
+
+        if ($hasMale) {
+            return 'Male Only';
+        }
+
+        return 'Any / Mixed';
+    }
+
+    /**
+     * Check if the property's gender preference was dynamically locked by resident tenancy.
+     */
+    public function isLockedByTenants(): bool
+    {
+        $base = $this->gender_preference ?? 'Any / Mixed';
+        if (in_array($base, ['Male Only', 'Female Only'])) {
+            return false;
+        }
+        return $this->effective_gender_preference !== 'Any / Mixed';
     }
 }

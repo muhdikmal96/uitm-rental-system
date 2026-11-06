@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('rental_applications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('property_id')->constrained('properties')->cascadeOnDelete();
-            $table->foreignId('room_id')->constrained('rooms')->cascadeOnDelete();
+            $table->foreignId('room_id')->constrained('property_rooms')->cascadeOnDelete();
             $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('landlord_id')->constrained('users')->cascadeOnDelete();
 

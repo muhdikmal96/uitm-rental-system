@@ -23,14 +23,14 @@ class PropertyRoom extends Model
 
     public function tenants()
     {
-        return $this->hasMany(RoomTenant::class);
+        return $this->hasMany(RoomTenant::class, 'property_room_id');
     }
 
-    // Helper: Cek adakah bilik ini mempunyai kekosongan
+    // Helper: Check whether this room has available vacancies
     public function getVacanciesCountAttribute()
     {
         if ($this->is_private) {
-            return 0; // Kalau bilik private, terus 0 kekosongan
+            return 0; // If private room, 0 vacancies available
         }
         return max(0, $this->capacity - $this->tenants()->count());
     }

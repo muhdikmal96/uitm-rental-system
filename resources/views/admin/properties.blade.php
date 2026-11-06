@@ -2,25 +2,47 @@
     <div x-data="{ rejectModalOpen: false, rejectUrl: '', propertyTitle: '' }" class="py-8 bg-slate-50 min-h-screen">
         <div class="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-6">
 
-            <!-- Admin Header Banner -->
+            <!-- Standardized Portal Header -->
             <div
-                class="bg-[#1e1b4b] rounded-2xl shadow-lg p-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide">UPNR Accommodation Verification Portal</h1>
-                    <p class="text-indigo-200 text-xs mt-0.5">Official Management Pipeline &bull; UiTM Cawangan Melaka
-                        Kampus Jasin</p>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
+                        <span>🛡️</span>
+                        <span class="tracking-wide uppercase">Official Management Pipeline</span>
+                        <span class="text-purple-300 font-normal">&bull; UiTM Cawangan Melaka Kampus Jasin</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+                        UPNR Accommodation Verification Portal
+                    </h1>
                 </div>
                 <div
-                    class="text-xs bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full font-semibold flex items-center gap-2">
+                    class="text-xs bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl font-semibold flex items-center gap-2 self-start md:self-auto shadow-2xs">
                     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Admin: {{ Auth::user()->name }}
+                    <span>Admin: {{ Auth::user()->name }}</span>
                 </div>
             </div>
 
-            <!-- Flash Status Messages -->
+            <!-- Flash Status Messages (Disappears after 3 seconds) -->
             @if (session('success'))
-                <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm">
+                <div x-data="{ show: true }"
+                    x-show="show"
+                    x-transition:leave="transition ease-in duration-300 transform"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                    x-init="setTimeout(() => show = false, 3000)"
+                    class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm">
                     <p class="text-xs font-semibold text-emerald-800">{{ session('success') }}</p>
+                </div>
+            @endif
+            @if (session('error'))
+                <div x-data="{ show: true }"
+                    x-show="show"
+                    x-transition:leave="transition ease-in duration-300 transform"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                    x-init="setTimeout(() => show = false, 3000)"
+                    class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-xl shadow-sm">
+                    <p class="text-xs font-semibold text-rose-800">{{ session('error') }}</p>
                 </div>
             @endif
 

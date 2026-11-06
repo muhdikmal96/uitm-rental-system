@@ -2,28 +2,23 @@
     <div class="py-8 bg-slate-100 min-h-screen">
         <div class="max-w-[1250px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Executive Greeting Banner -->
+            <!-- Standardized Portal Header -->
             <div
-                class="bg-[#1e1b4b] rounded-2xl shadow-sm p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span
-                            class="text-[10px] font-bold tracking-widest uppercase bg-purple-900/90 text-purple-200 px-2.5 py-0.5 rounded border border-purple-700/50">
-                            UPNR Management Portal
-                        </span>
-                        <span class="text-xs text-indigo-300 font-medium">Session 2026/2027</span>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
+                        <span>🛡️</span>
+                        <span class="tracking-wide uppercase">UPNR Management Portal</span>
+                        <span class="text-purple-300 font-normal">&bull; Session 2026/2027</span>
                     </div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-2">
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
                         Welcome back, {{ Auth::user()->name }}
                     </h1>
-                    <p class="text-xs text-indigo-200 mt-1">
-                        UiTM Cawangan Melaka Kampus Jasin Accommodation Verification & Governance Overview.
-                    </p>
                 </div>
 
-                <div>
+                <div class="self-start md:self-auto">
                     <a href="{{ route('admin.properties') }}"
-                        class="px-4 py-2.5 bg-[#6b21a8] hover:bg-[#581c87] text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                        class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-2">
                         <span>Review Pending Queue</span>
                         <span class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
                             {{ $pendingCount }}

@@ -20,10 +20,26 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'email_verified_at',
         'password',
+        'google_id',
+        'avatar',
         'role',
         'phone_number',
         'student_id',
+        'gender',
+        'notification_preferences',
+        'verification_code',
+        'verification_code_expires_at',
+        'is_identity_verified',
+        'identity_verified_at',
+        'identity_score',
+        'mykad_name',
+        'mykad_number',
+        'verification_method',
+        'verification_status',
+        'identity_selfie_path',
+        'identity_mykad_path',
     ];
 
     /**
@@ -46,7 +62,49 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'notification_preferences' => 'array',
+            'verification_code_expires_at' => 'datetime',
+            'is_identity_verified' => 'boolean',
+            'identity_verified_at' => 'datetime',
+            'identity_score' => 'float',
         ];
+    }
+
+    /**
+     * Check if the landlord user is biometrically verified.
+     */
+    public function isIdentityVerified(): bool
+    {
+        return (bool) $this->is_identity_verified;
+    }
+
+    /**
+     * Get student ID, extracting numeric digits from email if student_id is not explicitly stored.
+     */
+    public function getStudentIdAttribute($value): ?string
+    {
+        if (!empty($value)) {
+            return (string) $value;
+        }
+
+        if (!empty($this->email)) {
+            $prefix = strstr($this->email, '@', true) ?: $this->email;
+            preg_match('/\d+/', $prefix, $matches);
+            if (!empty($matches[0])) {
+                return $matches[0];
+            }
+        }
+
+        return $this->role === 'student' ? 'UiTM Student' : null;
+    }
+
+    /**
+     * Determine if the user has opted-in to receive email for a specific notification type.
+     */
+    public function wantsEmailFor(string $key): bool
+    {
+        $prefs = $this->notification_preferences ?? [];
+        return array_key_exists($key, $prefs) ? (bool) $prefs[$key] : true; // Default ON
     }
     /**
      * Get all properties listed by this user (if landlord).
@@ -54,5 +112,13 @@ class User extends Authenticatable
     public function properties(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Property::class, 'user_id');
+    }
+
+    /**
+     * Get the active room tenancy record for this user (if student).
+     */
+    public function roomTenant(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(RoomTenant::class, 'user_id');
     }
 }

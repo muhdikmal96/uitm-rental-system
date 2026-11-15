@@ -993,7 +993,6 @@ Start
     If current user is not the listing owner and not an administrator, deny access and stop  
     Validate updated listing particulars, media file sizes, and bank account fields  
     If a new verification document is uploaded:  
-        Delete existing verification document from storage  
         Store new file (maximum file size 5120 KB)  
         If listing was 'rejected', reset status to 'pending' and clear rejection reason  
     End If  
@@ -1348,12 +1347,12 @@ End
 ### Method Description
 | Method Name | Description |
 | :--- | :--- |
-| `autoGenerateRoomInventory()` | Authorizes owner or admin and generates default room records based on property room count (UC010). |
-| `storeCustomRoom()` | Authorizes owner or admin and adds a custom room with name and capacity (1 to 6) (UC010). |
-| `assignRoomTenant()` | Authorizes owner or admin, validates capacity and single-occupancy locks, and assigns student (UC010). |
-| `removeRoomTenant()` | Authorizes owner or admin, removes student from tenancy, and resets private room flag if empty (UC010). |
+| `autoGenerateRooms()` | Authorizes owner or admin and generates default room records based on property room count (UC010). |
+| `storeRoom()` | Authorizes owner or admin and adds a custom room with name and capacity (1 to 6) (UC010). |
+| `assignTenant()` | Authorizes owner or admin, validates capacity and single-occupancy locks, and assigns student (UC010). |
+| `removeTenant()` | Authorizes owner or admin, removes student from tenancy, and resets private room flag if empty (UC010). |
 
-#### 5.4.2.1 autoGenerateRoomInventory()
+#### 5.4.2.1 autoGenerateRooms()
 **Associated Use Case:** UC010 Manage Room Inventory & Vacancies  
 **Parameter:** `property` (Target Property model instance)  
 
@@ -1369,7 +1368,7 @@ Start
     Display confirmation message "Rooms generated successfully according to house specs."  
 End  
 
-#### 5.4.2.2 storeCustomRoom()
+#### 5.4.2.2 storeRoom()
 **Associated Use Case:** UC010 Manage Room Inventory & Vacancies  
 **Parameter:** `property` (Target Property model instance), `room_name`, `capacity`  
 
@@ -1382,7 +1381,7 @@ Start
     Display confirmation message "New room added successfully."  
 End  
 
-#### 5.4.2.3 assignRoomTenant()
+#### 5.4.2.3 assignTenant()
 **Associated Use Case:** UC010 Manage Room Inventory & Vacancies  
 **Parameter:** `room`, `user_id` (Student ID), `is_private` (Single-occupancy flag)  
 
@@ -1400,7 +1399,7 @@ Start
     Display confirmation message "Student successfully assigned to {room_name}."  
 End  
 
-#### 5.4.2.4 removeRoomTenant()
+#### 5.4.2.4 removeTenant()
 **Associated Use Case:** UC010 Manage Room Inventory & Vacancies  
 **Parameter:** `tenant` (Target RoomTenant model instance)  
 

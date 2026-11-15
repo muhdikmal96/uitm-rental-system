@@ -31,4 +31,14 @@ class RoomTenant extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function rentRecords()
+    {
+        return $this->hasMany(MonthlyRentRecord::class, 'room_tenant_id')->orderBy('billing_month', 'desc');
+    }
+
+    public function rentRecordForMonth(string $month)
+    {
+        return $this->rentRecords()->where('billing_month', $month)->first();
+    }
 }

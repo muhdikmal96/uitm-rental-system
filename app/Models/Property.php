@@ -62,6 +62,11 @@ class Property extends Model
         return $this->hasMany(RentalApplication::class);
     }
 
+    public function monthlyRentRecords()
+    {
+        return $this->hasMany(MonthlyRentRecord::class);
+    }
+
     /**
      * Scope properties visible to a specific student gender.
      * Dynamic gender locking for 'Any / Mixed' listings:

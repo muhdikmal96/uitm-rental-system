@@ -1,0 +1,14 @@
+# Project Coding Standards & Guidelines
+
+## 1. Strictly English-Only in Code, Diagrams, and UI
+- All coding, variable names, functions, comments, documentation, UI texts, labels, placeholder strings, validation messages, error alerts, notification messages, database column names, route names, and Draw.io diagram labels MUST BE IN **ENGLISH ONLY**.
+- Under no circumstances should Malay or Indonesian terms be used anywhere in the codebase.
+
+## 2. Official SRS & SDD Documentation Standards (Strictly Pyxis Reference)
+- All SRS, SDD, use cases, sequence diagrams, and architecture deliverables MUST STRICTLY follow the structure and formats in:
+  - `docs/SRS (PYXIS).pdf`
+  - `docs/SDD (PYXIS).pdf`
+  - `.agents/rules/srs-sdd-standards.md`
+- Do NOT hallucinate custom templates or formats.
+- Use Case identifiers must strictly follow the 3-digit Pyxis format (UC001 through UC024).
+- All Draw.io diagrams must be saved under `docs/diagrams/` as uncompressed XML.

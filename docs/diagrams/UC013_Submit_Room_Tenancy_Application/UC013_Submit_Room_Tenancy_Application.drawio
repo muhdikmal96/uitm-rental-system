@@ -1,0 +1,196 @@
+<mxfile host="65bd71144e">
+    <diagram id="bad-uc13" name="Business Activity Diagram">
+        <mxGraphModel dx="897" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" value="&lt;b&gt;Submit Room Tenancy Application&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="300" x="263" y="30" as="geometry" />
+                </mxCell>
+                <mxCell id="pool" parent="1" style="shape=swimlane;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=1;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+                    <mxGeometry height="480" width="660" x="83" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_act" parent="pool" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" value="&lt;b&gt;Student&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="480" width="330" as="geometry" />
+                </mxCell>
+                <mxCell id="s_node" parent="lane_act" style="ellipse;fillColor=#000000;strokeColor=none;html=1;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="151" y="45" as="geometry" />
+                </mxCell>
+                <mxCell id="act_select" parent="lane_act" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Select Room &amp; Click &quot;Apply for Tenancy&quot;" vertex="1">
+                    <mxGeometry height="38" width="220" x="55" y="105" as="geometry" />
+                </mxCell>
+                <mxCell id="act_fill" parent="lane_act" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Fill Check-In/Check-Out Dates &amp;&#10;Submit Application Form" vertex="1">
+                    <mxGeometry height="42" width="220" x="55" y="180" as="geometry" />
+                </mxCell>
+                <mxCell id="act_view_success" parent="lane_act" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="View Submission Confirmation &amp;&#10;Application Status in Dashboard" vertex="1">
+                    <mxGeometry height="46" width="230" x="50" y="335" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_act" parent="lane_act" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="151" y="415" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_sys" parent="pool" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" value="&lt;b&gt;System&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="480" width="330" x="330" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_disp_form" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Display Tenancy Application Form&#10;&amp; Room Policies" vertex="1">
+                    <mxGeometry height="38" width="230" x="50" y="105" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_validate" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Validate Application Eligibility, Gender Policy,&#10;&amp; Existing Tenancy Restrictions" vertex="1">
+                    <mxGeometry height="42" width="230" x="50" y="180" as="geometry" />
+                </mxCell>
+                <mxCell id="dec_valid" parent="lane_sys" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;align=center;" value="Is Application&#10;Valid?" vertex="1">
+                    <mxGeometry height="46" width="110" x="110" y="250" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_create_app" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Create Room Application Record&#10;&amp; Dispatch Landlord Notification" vertex="1">
+                    <mxGeometry height="46" width="165" x="15" y="335" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_disp_error" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Display Application Conflict&#10;or Validation Error Message" vertex="1">
+                    <mxGeometry height="46" width="135" x="185" y="335" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_sys" parent="lane_sys" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="238" y="415" as="geometry" />
+                </mxCell>
+                <mxCell id="edge3" edge="1" parent="pool" source="sys_disp_form" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="act_fill">
+                    <mxGeometry relative="1" x="0.2371" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="495" y="154" />
+                            <mxPoint x="165" y="154" />
+                        </Array>
+                        <mxPoint x="467" y="164" as="sourcePoint" />
+                        <mxPoint x="167" y="239" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge1" edge="1" parent="1" source="s_node" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="act_select">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge2" edge="1" parent="1" source="act_select" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="sys_disp_form">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge4" edge="1" parent="1" source="act_fill" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="sys_validate">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge5" edge="1" parent="1" source="sys_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="dec_valid">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge6_yes" edge="1" parent="1" source="dec_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="sys_create_app" value="[Yes]">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge6_no" edge="1" parent="1" source="dec_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="sys_disp_error" value="[No]">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge7_error_end" edge="1" parent="1" source="sys_disp_error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="e_node_sys">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge7_app_to_actor" edge="1" parent="1" source="sys_create_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="act_view_success">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge8_actor_end" edge="1" parent="1" source="act_view_success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="e_node_act">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="ssd-uc13" name="System Sequence Diagram">
+        <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title_ssd" value="&lt;b&gt;Submit Room Tenancy Application&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="263" y="30" width="300" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_inst" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="170" y="80" width="40" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_line" value="" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="190" y="520" as="sourcePoint" />
+                        <mxPoint x="190" y="195" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_inst" value=":System" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+                    <mxGeometry x="535" y="100" width="110" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_line" value="" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="590" y="520" as="sourcePoint" />
+                        <mxPoint x="590" y="140" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_bar" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+                    <mxGeometry x="585" y="190" width="10" height="300" as="geometry" />
+                </mxCell>
+                <mxCell id="msg1" value="requestApplicationForm(roomId)" style="endArrow=block;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=1;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="190" y="200" as="sourcePoint" />
+                        <mxPoint x="585" y="200" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg2" value="displayApplicationForm(roomDetails, genderPolicy)" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="585" y="235" as="sourcePoint" />
+                        <mxPoint x="190" y="235" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg3" value="submitApplication(roomId, checkInDate, checkOutDate, isPrivate, message)" style="endArrow=block;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=1;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="190" y="270" as="sourcePoint" />
+                        <mxPoint x="585" y="270" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg4" value="validateApplicationCriteria(activeTenancy, genderPolicy, schedule)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="595" y="285" as="sourcePoint" />
+                        <mxPoint x="595" y="305" as="targetPoint" />
+                        <Array as="points">
+                            <mxPoint x="640" y="285" />
+                            <mxPoint x="640" y="305" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_frame" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=5;" vertex="1" parent="1">
+                    <mxGeometry x="130" y="320" width="700" height="165" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_1" value="[application valid]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" vertex="1" parent="alt_frame">
+                    <mxGeometry x="85" y="5" width="180" height="20" as="geometry" />
+                </mxCell>
+                <mxCell id="msg5" value="createApplicationRecord(status = &quot;pending&quot;)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="595" y="340" as="sourcePoint" />
+                        <mxPoint x="595" y="360" as="targetPoint" />
+                        <Array as="points">
+                            <mxPoint x="640" y="340" />
+                            <mxPoint x="640" y="360" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg6" value="dispatchLandlordNotification(landlordId, applicationId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="595" y="370" as="sourcePoint" />
+                        <mxPoint x="595" y="390" as="targetPoint" />
+                        <Array as="points">
+                            <mxPoint x="640" y="370" />
+                            <mxPoint x="640" y="390" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg7" value="displaySuccessMessage(&quot;Tenancy application submitted successfully&quot;)" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="585" y="405" as="sourcePoint" />
+                        <mxPoint x="190" y="405" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_divider" value="" style="line;strokeWidth=1;dashed=1;labelPosition=top;verticalLabelPosition=bottom;align=left;verticalAlign=top;strokeColor=#000000;html=1;" vertex="1" parent="alt_frame">
+                    <mxGeometry y="95" width="700" height="10" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_2" value="[else / validation fails or restriction conflict]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" vertex="1" parent="alt_frame">
+                    <mxGeometry x="85" y="105" width="250" height="20" as="geometry" />
+                </mxCell>
+                <mxCell id="msg8" value="displayErrorMessage(&quot;Application failed: Restriction or validation error&quot;)" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="585" y="455" as="sourcePoint" />
+                        <mxPoint x="190" y="455" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

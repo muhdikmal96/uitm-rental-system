@@ -22,10 +22,12 @@ class PropertyController extends Controller
     {
         $userId = Auth::id();
 
-        // 1. Fetch properties along with rooms, room tenants, student details, and rental applications
+        // 1. Fetch properties along with rooms, room tenants, student details, rent records, and rental applications
         $properties = Property::with([
             'rooms.tenants.student',
-            'allTenants',
+            'allTenants.student',
+            'allTenants.room',
+            'allTenants.rentRecords',
             'rentalApplications.student',
             'rentalApplications.room'
         ])
@@ -50,8 +52,16 @@ class PropertyController extends Controller
 
         // 3. Fetch registered students list for room assignment dropdown
         $students = User::where('role', 'student')->orderBy('name')->get();
+        $currentMonth = now()->format('Y-m');
 
-        return view('landlord.properties', compact('properties', 'stats', 'students', 'pendingApplications'));
+        // Selectable billing months for the landlord rent checklist (past 5 months + current + next 2 months)
+        $billingMonths = collect();
+        for ($i = -5; $i <= 2; $i++) {
+            $date = now()->addMonths($i);
+            $billingMonths->put($date->format('Y-m'), $date->format('F Y'));
+        }
+
+        return view('landlord.properties', compact('properties', 'stats', 'students', 'pendingApplications', 'currentMonth', 'billingMonths'));
     }
 
     /**

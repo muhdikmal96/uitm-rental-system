@@ -1,0 +1,146 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="65bd71144e">
+    <diagram id="bad-uc02" name="Business Activity Diagram">
+        <mxGraphModel dx="1186" dy="689" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" value="&lt;b&gt;View Profile&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="300" x="263" y="30" as="geometry" />
+                </mxCell>
+                <mxCell id="pool" parent="1" style="shape=swimlane;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=1;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+                    <mxGeometry height="440" width="660" x="83" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_act" parent="pool" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" value="&lt;b&gt;Student / Landlord / Admin&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="440" width="330" as="geometry" />
+                </mxCell>
+                <mxCell id="s_node" parent="lane_act" style="ellipse;fillColor=#000000;strokeColor=none;html=1;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="151" y="50" as="geometry" />
+                </mxCell>
+                <mxCell id="act_nav" parent="lane_act" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Navigate to &quot;View Profile&quot; Page" vertex="1">
+                    <mxGeometry height="40" width="210" x="60" y="110" as="geometry" />
+                </mxCell>
+                <mxCell id="act_view" parent="lane_act" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="View Profile Details" vertex="1">
+                    <mxGeometry height="40" width="210" x="60" y="270" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_act" parent="lane_act" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="151" y="350" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_sys" parent="pool" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" value="&lt;b&gt;System&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="440" width="330" x="330" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_retrieve" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Retrieve User Profile Information" vertex="1">
+                    <mxGeometry height="40" width="210" x="60" y="110" as="geometry" />
+                </mxCell>
+                <mxCell id="dec_found" parent="lane_sys" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;align=center;" value="Is User Record&#10;Found?" vertex="1">
+                    <mxGeometry height="45" width="120" x="105" y="180" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_display" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Display User Profile Details" vertex="1">
+                    <mxGeometry height="40" width="160" x="15" y="270" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_error" parent="lane_sys" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" value="Show Error Message" vertex="1">
+                    <mxGeometry height="40" width="130" x="190" y="270" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_sys" parent="lane_sys" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" value="" vertex="1">
+                    <mxGeometry height="28" width="28" x="241" y="350" as="geometry" />
+                </mxCell>
+                <mxCell id="edge1" edge="1" parent="1" source="s_node" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="act_nav">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge2" edge="1" parent="1" source="act_nav" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="sys_retrieve">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge3" edge="1" parent="1" source="sys_retrieve" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="dec_found">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge4_yes" edge="1" parent="1" source="dec_found" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="sys_display" value="[Yes]">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge4_no" edge="1" parent="1" source="dec_found" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="sys_error" value="[No]">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge5_error" edge="1" parent="1" source="sys_error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="e_node_sys">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge5_display" edge="1" parent="1" source="sys_display" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="act_view">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge6_view" edge="1" parent="1" source="act_view" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" target="e_node_act">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="ssd-uc02" name="System Sequence Diagram">
+        <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title_ssd" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" value="&lt;b&gt;View Profile&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="300" x="263" y="30" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_inst" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" value="Student / Landlord / Admin" vertex="1">
+                    <mxGeometry height="80" width="40" x="170" y="80" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <mxPoint x="190" y="440" as="sourcePoint" />
+                        <mxPoint x="190" y="195" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_inst" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value=":System" vertex="1">
+                    <mxGeometry height="40" width="110" x="535" y="95" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <mxPoint x="590" y="440" as="sourcePoint" />
+                        <mxPoint x="590" y="135" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_bar" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+                    <mxGeometry height="195" width="10" x="585" y="210" as="geometry" />
+                </mxCell>
+                <mxCell id="msg1" edge="1" parent="1" style="endArrow=block;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=1;" value="requestViewProfile()">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <mxPoint x="190" y="210" as="sourcePoint" />
+                        <mxPoint x="585" y="210" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;" value="retrieveUserProfile()">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="635" y="230" />
+                            <mxPoint x="635" y="255" />
+                        </Array>
+                        <mxPoint x="595" y="230" as="sourcePoint" />
+                        <mxPoint x="595" y="255" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_frame" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=5;" value="alt" vertex="1">
+                    <mxGeometry height="145" width="540" x="120" y="275" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_1" parent="alt_frame" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" value="[valid data / record found]" vertex="1">
+                    <mxGeometry height="20" width="180" x="85" y="5" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_divider" parent="alt_frame" style="line;strokeWidth=1;dashed=1;labelPosition=top;verticalLabelPosition=bottom;align=left;verticalAlign=top;strokeColor=#000000;html=1;" value="" vertex="1">
+                    <mxGeometry height="10" width="540" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_2" parent="alt_frame" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" value="[else / session expired / not found]" vertex="1">
+                    <mxGeometry height="20" width="210" x="85" y="75" as="geometry" />
+                </mxCell>
+                <mxCell id="msg3" edge="1" parent="1" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" value="displayProfile(userData)">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <mxPoint x="585" y="315" as="sourcePoint" />
+                        <mxPoint x="190" y="315" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg4" edge="1" parent="1" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" value="displayErrorMessage(&quot;Profile not found&quot;)">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <mxPoint x="585" y="385" as="sourcePoint" />
+                        <mxPoint x="190" y="385" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

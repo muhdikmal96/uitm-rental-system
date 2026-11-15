@@ -4,7 +4,7 @@
 
 **Course:** CS266 Final Year Project  
 **Faculty:** Faculty of Computer and Mathematical Sciences, Universiti Teknologi MARA (UiTM) Cawangan Melaka Kampus Jasin  
-**Academic Session:** Semester March 2026 – August 2026 / October 2026 – February 2027  
+**Academic Session:** Semester March 2026 - August 2026 / October 2026 - February 2027  
 
 **Prepared For:**  
 Project Supervisor & Academic Reviewers  
@@ -13,8 +13,8 @@ Project Supervisor & Academic Reviewers
 Muhammad Ikmal Bin Russli (Student ID: 2025121149)  
 Class: M3CS2666B  
 
-**Document Version:** 3.0  
-**Date:** 22 October 2026  
+**Document Version:** 4.0  
+**Date:** 14 November 2026  
 
 ---
 
@@ -42,25 +42,30 @@ Class: M3CS2666B
     - [3.1.2 Mermaid.js Specification (Draw.io Native)](#312-mermaidjs-specification-drawio-native)
     - [3.1.3 Tabular Use Case Summary](#313-tabular-use-case-summary)
   - [3.2 USE CASE DESCRIPTION](#32-use-case-description)
-    - [3.2.1 UC001 User Account Registration](#321-uc001-user-account-registration)
+    - [3.2.1 UC001 Register User Account](#321-uc001-register-user-account)
     - [3.2.2 UC002 View Profile](#322-uc002-view-profile)
     - [3.2.3 UC003 Update Profile](#323-uc003-update-profile)
-    - [3.2.4 UC004 Create Rental Listing](#324-uc004-create-rental-listing)
-    - [3.2.5 UC005 View Rental Listings](#325-uc005-view-rental-listings)
-    - [3.2.6 UC006 Update Rental Listing](#326-uc006-update-rental-listing)
-    - [3.2.7 UC007 Delete Rental Listing](#327-uc007-delete-rental-listing)
-    - [3.2.8 UC008 Resubmit Rejected Listing](#328-uc008-resubmit-rejected-listing)
-    - [3.2.9 UC009 Add Room Details](#329-uc009-add-room-details)
-    - [3.2.10 UC010 Update Room Status](#3210-uc010-update-room-status)
+    - [3.2.4 UC004 Verify Landlord Identity (Biometric e-KYC)](#324-uc004-verify-landlord-identity)
+    - [3.2.5 UC005 Create Rental Listing](#325-uc005-create-rental-listing)
+    - [3.2.6 UC006 View Rental Listings](#326-uc006-view-rental-listings)
+    - [3.2.7 UC007 Update Rental Listing](#327-uc007-update-rental-listing)
+    - [3.2.8 UC008 Delete Rental Listing](#328-uc008-delete-rental-listing)
+    - [3.2.9 UC009 Resubmit Rejected Listing](#329-uc009-resubmit-rejected-listing)
+    - [3.2.10 UC010 Manage Room Inventory & Vacancies](#3210-uc010-manage-room-inventory)
     - [3.2.11 UC011 Verify Rental Listing](#3211-uc011-verify-rental-listing)
-    - [3.2.12 UC012 View Landlord Directory](#3212-uc012-view-landlord-directory)
+    - [3.2.12 UC012 Audit Landlord Directory](#3212-uc012-audit-landlord-directory)
     - [3.2.13 UC013 Submit Room Tenancy Application](#3213-uc013-submit-room-tenancy-application)
     - [3.2.14 UC014 Review Tenancy Application](#3214-uc014-review-tenancy-application)
-    - [3.2.15 UC015 View Active Accommodation Details](#3215-uc015-view-active-accommodation-details)
-    - [3.2.16 UC016 Set Lifestyle Preferences](#3216-uc016-set-lifestyle-preferences)
-    - [3.2.17 UC017 Update Lifestyle Priorities](#3217-uc017-update-lifestyle-priorities)
-    - [3.2.18 UC018 View Compatible Housemates Matching Board](#3218-uc018-view-compatible-housemates-matching-board)
-    - [3.2.19 UC019 Send In-App Message](#3219-uc019-send-in-app-message)
+    - [3.2.15 UC015 Sign Digital Tenancy Agreement](#3215-uc015-sign-digital-tenancy-agreement)
+    - [3.2.16 UC016 Manage Tenancy Deposit](#3216-uc016-manage-tenancy-deposit)
+    - [3.2.17 UC017 View Active Accommodation Details](#3217-uc017-view-active-accommodation-details)
+    - [3.2.18 UC018 Submit Monthly Rent Payment Slip](#3218-uc018-submit-monthly-rent-payment-slip)
+    - [3.2.19 UC019 Manage Monthly Rent Payment Ledger](#3219-uc019-manage-monthly-rent-payment-ledger)
+    - [3.2.20 UC020 Set Lifestyle Preferences](#3220-uc020-set-lifestyle-preferences)
+    - [3.2.21 UC021 Update Lifestyle Priority Weights](#3221-uc021-update-lifestyle-priority-weights)
+    - [3.2.22 UC022 View Compatible Housemates](#3222-uc022-view-compatible-housemates)
+    - [3.2.23 UC023 Send In-App Message](#3223-uc023-send-in-app-message)
+    - [3.2.24 UC024 Manage In-App Notifications](#3224-uc024-manage-in-app-notifications)
 - [4 Other Non-functional Requirements](#4-other-non-functional-requirements)
   - [4.0 Performance Requirements](#40-performance-requirements)
   - [4.1 Safety and Security Requirements](#41-safety-and-security-requirements)
@@ -70,8 +75,8 @@ Class: M3CS2666B
   - [5.2 Language and Regional Settings](#52-language-and-regional-settings)
   - [5.3 Performance Requirements](#53-performance-requirements)
   - [5.4 Safety and Compliance](#54-safety-and-compliance)
-- [Appendix A – REQUIREMENT MODELS](#appendix-a--requirement-models)
-- [Appendix B – GROUP LOG](#appendix-b--group-log)
+- [Appendix A - REQUIREMENT MODELS](#appendix-a--requirement-models)
+- [Appendix B - GROUP LOG](#appendix-b--group-log)
 
 ---
 
@@ -80,8 +85,9 @@ Class: M3CS2666B
 | Version | Primary Author(s) | Description of Version | Date Completed |
 | :---: | :--- | :--- | :---: |
 | **1.0** | Muhammad Ikmal Bin Russli | Initial draft of the Software Requirements Specification based on preliminary requirement gathering and survey findings from UiTM Jasin Non-Resident students. | 15/07/2026 |
-| **2.0** | Muhammad Ikmal Bin Russli | Comprehensive architectural revision aligning all functional requirements, use cases, models, and sequence flows directly to the implemented Laravel 11 MVC codebase. | 21/10/2026 |
-| **3.0** | Muhammad Ikmal Bin Russli | Critical architectural correction adhering to CS266 faculty standard: removed Login as a standalone use case; fully decomposed generic "Manage" groupings into explicit operational CRUD use cases (Profile, Rental Listings, Room Inventory, Lifestyle Profile); realigned architectural layout with Landlord/Admin on left and Student on right. | 22/10/2026 |
+| **2.0** | Muhammad Ikmal Bin Russli | Comprehensive architectural revision aligning all functional requirements, use cases, models, and sequence flows directly to the web platform requirements. | 21/10/2026 |
+| **3.0** | Muhammad Ikmal Bin Russli | Critical architectural correction adhering to CS266 faculty standard: removed Login as a standalone use case; fully decomposed generic "Manage" groupings into explicit operational CRUD use cases (Profile, Rental Listings, Room Inventory, Lifestyle Profile); realigned architectural layout with Landlord and URHP Admin on the left and Student on the right. | 22/10/2026 |
+| **4.0** | Muhammad Ikmal Bin Russli | Full Pyxis compliance alignment: adopted 3-digit identifiers (UC001-UC024), eliminated all design and implementation leakage across all use case specifications, and synchronized formal two-table layout with Pyxis faculty standard. | 14/11/2026 |
 
 ---
 
@@ -133,7 +139,7 @@ This specification is prepared for:
 3. **Quality Assurance Engineers and Testers:** To design test suites, execute boundary condition verifications, and confirm functional acceptance criteria.
 4. **URHP University Administrators:** To understand governance pipelines, verification responsibilities, and system access boundaries.
 
-The document is organized into five numbered sections and two technical appendices. Section 2 describes user profiles, operational environments, and system constraints. Section 3 presents the formal Use Case Diagram (PlantUML and Mermaid.js) and nineteen exhaustive Use Case Specifications. Section 4 specifies Non-Functional Requirements. Section 5 outlines database and compliance requirements. Appendix A references detailed requirement models, while Appendix B summarizes the development group log.
+The document is organized into five numbered sections and two technical appendices. Section 2 describes user profiles, operational environments, and system constraints. Section 3 presents the formal Use Case Diagram (PlantUML and Mermaid.js) and twenty-four exhaustive Use Case Specifications. Section 4 specifies Non-Functional Requirements. Section 5 outlines database and compliance requirements. Appendix A references detailed requirement models, while Appendix B summarizes the development group log.
 
 ## 1.3 Definitions, Acronyms and Abbreviations {#13-definitions-acronyms-and-abbreviations}
 
@@ -147,8 +153,8 @@ The document is organized into five numbered sections and two technical appendic
 | **Weighted Scoring Model** | A mathematical algorithm calculating lifestyle compatibility percentages by weighting individual attribute similarities with user-defined priority levels. |
 | **Dynamic Tenant Locking** | An automated constraint where a property designated as 'Any / Mixed' becomes locked to a single gender as soon as the first student tenant is assigned. |
 | **CRUD** | Create, Read, Update, and Delete database operations. |
-| **MVC** | Model-View-Controller software design pattern. |
-| **ORM** | Object-Relational Mapping (Laravel Eloquent). |
+| **MVC** | Model-View-Controller software design pattern separating presentation, business logic, and data. |
+| **ORM** | Object-Relational Mapping technique for interacting with relational databases through object-oriented paradigms. |
 | **PDPA** | Personal Data Protection Act 2010 (Malaysia). |
 
 ## 1.4 Document Conventions {#14-document-conventions}
@@ -158,10 +164,10 @@ This document follows IEEE 830-1998 standards and UiTM Faculty of Computer and M
 * Requirements Identifiers:
   * **FR-xxx**: Functional Requirements
   * **NFR-xxx**: Non-Functional Requirements
-  * **UCxxx**: Use Case identifiers
+  * **UCxxx**: Use Case identifiers (UC001 through UC024)
   * **UCDxxx**: Use Case Activity Diagrams
   * **SSDxxx**: System Sequence Diagrams
-* Database tables, column names, and code identifiers are written in fixed-width font (e.g., `lifestyle_profiles`, `monthly_rent`).
+* Core system parameters and institutional entities are highlighted in bold.
 
 ## 1.5 References and Acknowledgments {#15-references-and-acknowledgments}
 
@@ -233,18 +239,18 @@ The high-level capabilities of the system comprise:
 ## 2.3 Operating Environment {#23-operating-environment}
 
 * **Server Platform:** PHP 8.2 or higher running on Linux (Ubuntu Server 22.04 LTS / Debian 12) or Windows Server with Apache HTTP Server / Nginx.
-* **Web Framework:** Laravel 11.x (Model-View-Controller architecture).
-* **Database Management System:** MySQL 8.0+ or MariaDB 10.6+ supporting InnoDB engine, foreign keys, and JSON columns.
+* **Web Framework:** Laravel 12.x.
+* **Database Management System:** MySQL 8.0+ or MariaDB 10.6+.
 * **Client Interface:** Modern responsive web browsers (Google Chrome 110+, Mozilla Firefox 110+, Apple Safari 16+, Microsoft Edge 110+) across desktop, tablet, and mobile displays.
-* **Storage Environment:** Local filesystem or cloud object storage (AWS S3-compatible) with public symlink routing for proof documents, property photos, and videos.
+* **Storage Environment:** Local filesystem or cloud object storage for verification documents, property photos, and videos.
 
 ## 2.4 Design and Implementation Constraints {#24-design-and-implementation-constraints}
 
-* **Architectural Pattern:** Strict adherence to MVC design pattern utilizing Laravel controllers, Eloquent models, Blade templating, and Tailwind CSS.
+* **Architectural Pattern:** Model-View-Controller (MVC) architectural design pattern.
 * **Institutional Domain Enforcement:** All student accounts must be validated against the domain suffix `@student.uitm.edu.my`.
 * **Gender Separation Enforcement:** Gender boundaries are mandatory. Male and female students must never be cross-matched or assigned to overlapping non-resident residential units.
-* **Document Audit Constraint:** A property listing cannot be published to the public directory without an uploaded ownership verification file (`pdf`, `jpg`, `jpeg`, `png` up to 5MB) vetted by URHP.
-* **File Upload Limits:** Property images are capped at 10 files (5MB each); property walkthrough videos are capped at 25MB (`mp4`, `mov`, `webm`).
+* **Document Audit Constraint:** A property listing cannot be published to the public directory without an uploaded ownership verification file (PDF, JPEG, PNG up to 5MB) vetted by URHP.
+* **File Upload Limits:** Property images are capped at 10 files (5MB each); property walkthrough videos are capped at 25MB (MP4, MOV, WebM).
 
 ## 2.5 User Documentation {#25-user-documentation}
 
@@ -280,7 +286,10 @@ In accordance with the faculty's CS266 architectural standard, the Use Case Diag
 
 ### 3.1.1 PlantUML Specification (Draw.io Native)
 
-To import into Draw.io: Select `Arrange` $\rightarrow$ `Insert` $\rightarrow$ `Advanced` $\rightarrow$ `PlantUML`, and paste the following snippet:
+To import into Draw.io: Select `Arrange` $
+ightarrow$ `Insert` $
+ightarrow$ `Advanced` $
+ightarrow$ `PlantUML`, and paste the following snippet:
 
 ```plantuml
 @startuml
@@ -296,25 +305,30 @@ actor "URHP Admin" as Admin
 actor "Student" as Student
 
 rectangle "UiTM Rental Accommodation and Housemate Recommendation System" {
-  usecase "UC001: User Account Registration" as UC001
+  usecase "UC001: Register User Account" as UC001
   usecase "UC002: View Profile" as UC002
   usecase "UC003: Update Profile" as UC003
-  usecase "UC004: Create Rental Listing" as UC004
-  usecase "UC005: View Rental Listings" as UC005
-  usecase "UC006: Update Rental Listing" as UC006
-  usecase "UC007: Delete Rental Listing" as UC007
-  usecase "UC008: Resubmit Rejected Listing" as UC008
-  usecase "UC009: Add Room Details" as UC009
-  usecase "UC010: Update Room Status" as UC010
+  usecase "UC004: Verify Landlord Identity (Biometric e-KYC)" as UC004
+  usecase "UC005: Create Rental Listing" as UC005
+  usecase "UC006: View Rental Listings" as UC006
+  usecase "UC007: Update Rental Listing" as UC007
+  usecase "UC008: Delete Rental Listing" as UC008
+  usecase "UC009: Resubmit Rejected Listing" as UC009
+  usecase "UC010: Manage Room Inventory & Vacancies" as UC010
   usecase "UC011: Verify Rental Listing" as UC011
-  usecase "UC012: View Landlord Directory" as UC012
+  usecase "UC012: Audit Landlord Directory" as UC012
   usecase "UC013: Submit Room Tenancy Application" as UC013
   usecase "UC014: Review Tenancy Application" as UC014
-  usecase "UC015: View Active Accommodation Details" as UC015
-  usecase "UC016: Set Lifestyle Preferences" as UC016
-  usecase "UC017: Update Lifestyle Priorities" as UC017
-  usecase "UC018: View Compatible Housemates" as UC018
-  usecase "UC019: Send In-App Message" as UC019
+  usecase "UC015: Sign Digital Tenancy Agreement" as UC015
+  usecase "UC016: Manage Tenancy Deposit" as UC016
+  usecase "UC017: View Active Accommodation Details" as UC017
+  usecase "UC018: Submit Monthly Rent Payment Slip" as UC018
+  usecase "UC019: Manage Monthly Rent Payment Ledger" as UC019
+  usecase "UC020: Set Lifestyle Preferences" as UC020
+  usecase "UC021: Update Lifestyle Priority Weights" as UC021
+  usecase "UC022: View Compatible Housemates" as UC022
+  usecase "UC023: Send In-App Message" as UC023
+  usecase "UC024: Manage In-App Notifications" as UC024
 }
 
 ' Left Primary Actors
@@ -325,39 +339,49 @@ Landlord --> UC004
 Landlord --> UC005
 Landlord --> UC006
 Landlord --> UC007
+Landlord --> UC008
 Landlord --> UC009
 Landlord --> UC010
 Landlord --> UC014
+Landlord --> UC016
 Landlord --> UC019
+Landlord --> UC023
+Landlord --> UC024
 
 Admin --> UC002
 Admin --> UC003
-Admin --> UC005
-Admin --> UC007
+Admin --> UC004
+Admin --> UC006
+Admin --> UC008
 Admin --> UC011
 Admin --> UC012
-Admin --> UC019
+Admin --> UC023
+Admin --> UC024
 
 ' Right Primary Actor
 UC001 <-- Student
 UC002 <-- Student
 UC003 <-- Student
-UC005 <-- Student
+UC006 <-- Student
 UC013 <-- Student
 UC015 <-- Student
 UC016 <-- Student
 UC017 <-- Student
 UC018 <-- Student
-UC019 <-- Student
-
-' Domain Extension
-UC008 .> UC006 : <<extend>>
+UC020 <-- Student
+UC021 <-- Student
+UC022 <-- Student
+UC023 <-- Student
+UC024 <-- Student
 @enduml
 ```
 
 ### 3.1.2 Mermaid.js Specification (Draw.io Native)
 
-To import into Draw.io: Select `Arrange` $\rightarrow$ `Insert` $\rightarrow$ `Advanced` $\rightarrow$ `Mermaid`, and paste the following snippet:
+To import into Draw.io: Select `Arrange` $
+ightarrow$ `Insert` $
+ightarrow$ `Advanced` $
+ightarrow$ `Mermaid`, and paste the following snippet:
 
 ```mermaid
 flowchart LR
@@ -371,27 +395,30 @@ flowchart LR
     %% Centered Vertical System Boundary
     subgraph SystemBoundary ["UiTM Rental Accommodation and Housemate Recommendation System"]
         direction TB
-        UC001(["UC001: User Account Registration"])
+        UC001(["UC001: Register User Account"])
         UC002(["UC002: View Profile"])
         UC003(["UC003: Update Profile"])
-        UC004(["UC004: Create Rental Listing"])
-        UC005(["UC005: View Rental Listings"])
-        UC006(["UC006: Update Rental Listing"])
-        UC007(["UC007: Delete Rental Listing"])
-        UC008(["UC008: Resubmit Rejected Listing"])
-        UC009(["UC009: Add Room Details"])
-        UC010(["UC010: Update Room Status"])
+        UC004(["UC004: Verify Landlord Identity (Biometric e-KYC)"])
+        UC005(["UC005: Create Rental Listing"])
+        UC006(["UC006: View Rental Listings"])
+        UC007(["UC007: Update Rental Listing"])
+        UC008(["UC008: Delete Rental Listing"])
+        UC009(["UC009: Resubmit Rejected Listing"])
+        UC010(["UC010: Manage Room Inventory & Vacancies"])
         UC011(["UC011: Verify Rental Listing"])
-        UC012(["UC012: View Landlord Directory"])
+        UC012(["UC012: Audit Landlord Directory"])
         UC013(["UC013: Submit Room Tenancy Application"])
         UC014(["UC014: Review Tenancy Application"])
-        UC015(["UC015: View Active Accommodation Details"])
-        UC016(["UC016: Set Lifestyle Preferences"])
-        UC017(["UC017: Update Lifestyle Priorities"])
-        UC018(["UC018: View Compatible Housemates"])
-        UC019(["UC019: Send In-App Message"])
-
-        UC008 -.->|"<<extend>>"| UC006
+        UC015(["UC015: Sign Digital Tenancy Agreement"])
+        UC016(["UC016: Manage Tenancy Deposit"])
+        UC017(["UC017: View Active Accommodation Details"])
+        UC018(["UC018: Submit Monthly Rent Payment Slip"])
+        UC019(["UC019: Manage Monthly Rent Payment Ledger"])
+        UC020(["UC020: Set Lifestyle Preferences"])
+        UC021(["UC021: Update Lifestyle Priority Weights"])
+        UC022(["UC022: View Compatible Housemates"])
+        UC023(["UC023: Send In-App Message"])
+        UC024(["UC024: Manage In-App Notifications"])
     end
 
     %% Right Primary Actor
@@ -408,83 +435,94 @@ flowchart LR
     Landlord --- UC005
     Landlord --- UC006
     Landlord --- UC007
+    Landlord --- UC008
     Landlord --- UC009
     Landlord --- UC010
     Landlord --- UC014
+    Landlord --- UC016
     Landlord --- UC019
+    Landlord --- UC023
+    Landlord --- UC024
 
     Admin --- UC002
     Admin --- UC003
-    Admin --- UC005
-    Admin --- UC007
+    Admin --- UC004
+    Admin --- UC006
+    Admin --- UC008
     Admin --- UC011
     Admin --- UC012
-    Admin --- UC019
+    Admin --- UC023
+    Admin --- UC024
 
     %% Right Actor Associations
     UC001 --- Student
     UC002 --- Student
     UC003 --- Student
-    UC005 --- Student
+    UC006 --- Student
     UC013 --- Student
     UC015 --- Student
     UC016 --- Student
     UC017 --- Student
     UC018 --- Student
-    UC019 --- Student
+    UC020 --- Student
+    UC021 --- Student
+    UC022 --- Student
+    UC023 --- Student
+    UC024 --- Student
 ```
-
----
 
 ### 3.1.3 Tabular Use Case Summary
 
 | No. | Use Case ID | Use Case Name | Primary Actor(s) | Operational Description |
 | :---: | :---: | :--- | :--- | :--- |
-| **1** | **UC001** | User Account Registration | Student, Landlord | Creates user accounts enforcing institutional domain and 10-digit student ID. |
+| **1** | **UC001** | Register User Account | Student, Landlord | Creates user accounts enforcing institutional domain and 10-digit student ID. |
 | **2** | **UC002** | View Profile | Student, Landlord, Admin | Retrieves personal profile attributes, roles, and institutional details. |
-| **3** | **UC003** | Update Profile | Student, Landlord, Admin | Modifies user contact phone numbers, names, or passwords. |
-| **4** | **UC004** | Create Rental Listing | Landlord | Submits property details, photos, video tour, and proof of ownership utility bill. |
-| **5** | **UC005** | View Rental Listings | Student, Landlord, Admin | Browses rental directories with multi-attribute filtering and gender isolation. |
-| **6** | **UC006** | Update Rental Listing | Landlord | Modifies rental fees, furnishing condition, or listing descriptions. |
-| **7** | **UC007** | Delete Rental Listing | Landlord, Admin | Removes or archives property records from the directory. |
-| **8** | **UC008** | Resubmit Rejected Listing | Landlord | Re-uploads revised utility bills following administrative rejection (`<<extend>>` UC006). |
-| **9** | **UC009** | Add Room Details | Landlord | Auto-generates bedroom partitions or adds custom rooms with capacities. |
-| **10** | **UC010** | Update Room Status | Landlord | Assigns registered students, sets private exclusivity, or evicts occupants. |
-| **11** | **UC011** | Verify Rental Listing | URHP Admin | Audits utility bills; approves listings to go live or rejects with feedback. |
-| **12** | **UC012** | View Landlord Directory | URHP Admin | Inspects registered landlords, contact details, and listing counts. |
-| **13** | **UC013** | Submit Room Tenancy Application | Student | Lodges tenancy booking for a specific room with check-in/out dates. |
-| **14** | **UC014** | Review Tenancy Application | Landlord | Evaluates pending applications; approval auto-assigns student to room. |
-| **15** | **UC015** | View Active Accommodation Details | Student | Displays assigned room, landlord info, co-tenants, and dynamic rent shares. |
-| **16** | **UC016** | Set Lifestyle Preferences | Student | Records baseline living habits across 8 behavioral dimensions. |
-| **17** | **UC017** | Update Lifestyle Priorities | Student | Configures priority weights (1–3) across the 8 dimensions. |
-| **18** | **UC018** | View Compatible Housemates | Student | Ranks same-gender roommates using the normalized Weighted Scoring Model. |
-| **19** | **UC019** | Send In-App Message | Student, Landlord, Admin | Dispatches real-time messages with floating contextual inquiry cards. |
-
----
+| **3** | **UC003** | Update Profile | Student, Landlord, Admin | Modifies user contact phone numbers, names, avatar, or passwords. |
+| **4** | **UC004** | Verify Landlord Identity (Biometric e-KYC) | Landlord, URHP Admin | Validates landlord identity via automated face verification and IC match or manual review. |
+| **5** | **UC005** | Create Rental Listing | Landlord | Submits property details, photos, video walkthrough, and proof of ownership utility bill. |
+| **6** | **UC006** | View Rental Listings | Student, Landlord, Admin | Browses rental directories with multi-attribute filtering and institutional gender isolation. |
+| **7** | **UC007** | Update Rental Listing | Landlord | Modifies rental fees, furnishing condition, photos, or listing descriptions. |
+| **8** | **UC008** | Delete Rental Listing | Landlord, URHP Admin | Removes or archives property listings from the active directory. |
+| **9** | **UC009** | Resubmit Rejected Listing | Landlord | Re-uploads corrected ownership documents following administrative rejection (`<<extend>>` UC007). |
+| **10** | **UC010** | Manage Room Inventory & Vacancies | Landlord | Auto-generates bedroom slots, adds custom rooms, sets occupancy status, and assigns tenants. |
+| **11** | **UC011** | Verify Rental Listing | URHP Admin | Audits utility bills; approves listings to go live or rejects with actionable feedback. |
+| **12** | **UC012** | Audit Landlord Directory | URHP Admin | Inspects registered landlords, contact numbers, and total registered listings. |
+| **13** | **UC013** | Submit Room Tenancy Application | Student | Lodges tenancy booking for a specific room with intended move-in date. |
+| **14** | **UC014** | Review Tenancy Application | Landlord | Evaluates pending applications, approves tenancy, and issues rental contract offer. |
+| **15** | **UC015** | Sign Digital Tenancy Agreement | Student | Reviews standard tenancy clauses and digitally signs the rental contract. |
+| **16** | **UC016** | Manage Tenancy Deposit | Student, Landlord | Student uploads deposit payment receipt; Landlord audits and verifies deposit status. |
+| **17** | **UC017** | View Active Accommodation Details | Student | Displays assigned room, landlord info, active co-tenants, and dynamic rent shares. |
+| **18** | **UC018** | Submit Monthly Rent Payment Slip | Student | Uploads proof of monthly rental bank transfer for landlord verification. |
+| **19** | **UC019** | Manage Monthly Rent Payment Ledger | Landlord | Tracks monthly student rental payment checklist, marks paid records, and audits slips. |
+| **20** | **UC020** | Set Lifestyle Preferences | Student | Records baseline living habits across 8 behavioral dimensions. |
+| **21** | **UC021** | Update Lifestyle Priority Weights | Student | Configures priority weights (1-3) across the 8 behavioral dimensions. |
+| **22** | **UC022** | View Compatible Housemates | Student | Ranks same-gender roommates using the normalized Weighted Scoring Model. |
+| **23** | **UC023** | Send In-App Message | Student, Landlord, Admin | Dispatches real-time messages with contextual inquiry cards for rooms and housemates. |
+| **24** | **UC024** | Manage In-App Notifications | Student, Landlord, Admin | Displays system notifications, marks read status, and configures alert preferences. |
 
 ## 3.2 USE CASE DESCRIPTION {#32-use-case-description}
 
-### 3.2.1 UC001 User Account Registration {#321-uc001-user-account-registration}
+### 3.2.1 UC001 Register User Account {#321-uc001-register-user-account}
 
 | Use Case ID: | UC001 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | User Account Registration | | |
+| **Use Case Name:** | Register User Account | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 15 July 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 15 July 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student, Landlord | |
 | :--- | :--- | :--- |
-| **Description:** | Registers a new user account with role selection, phone number, and institutional validation rules. For students, enforces `@student.uitm.edu.my` domain, 10-digit student ID, and automatic gender detection. | |
-| **Preconditions:** | The actor is an unauthenticated guest user on the registration page. | |
-| **Postconditions:** | A new record is created in `users` table; account is prepared for authentication. | |
+| **Description:** | Registers a new user account through two dedicated authentication channels: Landlord email registration with a 6-digit One-Time Password (OTP) verification, and Student institutional Google Single Sign-On (SSO) restricted to @student.uitm.edu.my email domains with automatic 10-digit student ID extraction and patronymic gender classification. | |
+| **Preconditions:** | The actor is an unauthenticated guest user navigating to the registration interface. | |
+| **Postconditions:** | A verified user account is created in the database; user session is authenticated; Landlord is directed to the Landlord Dashboard; Student is directed to the Accommodation Directory. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Occasional; upon initial user onboarding. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/register`.<br>2. Selects intended role (Student or Landlord).<br>3. Enters Full Name, Email, Phone Number, Password, and Confirmation.<br>4. If Student role, enters 10-digit UiTM Student ID.<br>5. Submits registration form. | 1.1 Displays registration form.<br>2.1 Toggles Student ID field visibility based on role selection.<br>3.1 Validates inputs against database uniqueness and syntax rules.<br>3.2 Parses full name for patronymic indicators (`BIN`, `BINTI`, etc.) to set gender.<br>4.1 Persists user record into `users` table.<br>5.1 Dispatches `Registered` event and redirects to login with success flash alert. |
-| **Alternative Courses:** | **A1: Google SSO Registration:** Actor clicks "Sign in with Google"; system resolves role via email domain and creates account automatically. | |
-| **Exceptions:** | **E1: Non-UiTM Email for Student:** System rejects with message: "Student registration requires an official UiTM student email ending with @student.uitm.edu.my".<br>**E2: Invalid Student ID:** System rejects if not exactly 10 digits.<br>**E3: Duplicate Email:** System alerts that email is already registered. | |
+| **Frequency of Use:** | Frequent  -  typically upon initial user onboarding. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Registration page.<br>2. Selects the Landlord registration channel.<br>3. Enters Full Name, Email, Phone Number, Password, and Password Confirmation.<br>4. Submits the registration form.<br>5. Checks email inbox and retrieves the 6-digit OTP code.<br>6. Enters the 6-digit OTP code into the verification form and submits. | 1.1 Displays registration options for Landlord and Student.<br>2.1 Renders the Landlord registration form with required input fields.<br>3.1 Captures form input values.<br>4.1 Validates form inputs for required syntax, password complexity, and email uniqueness in the database.<br>4.2 Generates a secure 6-digit OTP verification code with an expiration timestamp.<br>4.3 Dispatches a verification email containing the OTP code to the landlord's email address.<br>4.4 Displays the OTP verification interface.<br>5.1 Validates the submitted OTP against the stored code and expiration timestamp.<br>5.2 Saves the new landlord account with verified email status in the database.<br>5.3 Authenticates the user session and directs the user to the Landlord Dashboard with a confirmation message. |
+| **Alternative Courses:** | A1: Student Google SSO Registration:<br>1. Student clicks 'Sign in with Google' button.<br>2. System redirects to the Google institutional authentication portal.<br>3. Student authenticates using official UiTM Google student credentials.<br>4. System validates that the email domain strictly ends with @student.uitm.edu.my.<br>5. System extracts the 10-digit Student ID from the email address and detects student gender from patronymic tokens in the name (BIN for Male, BINTI for Female).<br>6. System creates a verified student account in the database.<br>7. System authenticates the session and directs the student to the Accommodation Directory. | |
+| **Exceptions:** | E1: Non-UiTM Student Email: If a user attempts student registration with a non-institutional email, the system rejects the attempt with an error message: 'Access restricted: Registration requires an official UiTM student email ending with @student.uitm.edu.my'.<br>E2: Duplicate Email Address: If the email already exists in the database, the system displays an error message: 'The email address is already registered.'<br>E3: Invalid or Expired OTP: If the entered OTP code is incorrect or has expired, the system prompts the user to re-enter the code or request a new OTP.<br>E4: Password Validation Failure: If password fields fail complexity criteria or do not match, the system displays an inline validation alert. | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Automatic gender classification ensures students cannot bypass institutional gender restriction rules. | |
+| **Notes and Issues:** | Automatic patronymic gender classification ensures institutional gender segregation policies for accommodation are strictly maintained from the point of registration. | |
 
 ---
 
@@ -494,21 +532,21 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Use Case Name:** | View Profile | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 20 July 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 20 July 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student, Landlord, URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Retrieves and displays personal account attributes, contact details, role type, and student academic identifier. | |
-| **Preconditions:** | Actor is authenticated and possesses an active web session. | |
-| **Postconditions:** | Personal profile details are rendered on screen. | |
+| **Description:** | Retrieves and displays personal account profile information, contact numbers, email address, assigned role, avatar photo, and academic identifier for authenticated users. | |
+| **Preconditions:** | 1. Actor must be authenticated and logged into the system.<br>2. User account record exists in the system database. | |
+| **Postconditions:** | The system successfully displays the user's current profile details on the Profile page. | |
 | **Priority:** | Medium | |
-| **Frequency of Use:** | Frequent; whenever user accesses account settings. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Clicks Profile icon in top navigation.<br>2. Reviews personal details, email, contact phone, and assigned role. | 1.1 Queries `users` table for authenticated user record.<br>1.2 Renders Profile view with user attributes. |
+| **Frequency of Use:** | Frequent  -  typically whenever a user checks settings or account status. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Clicks the user profile icon or avatar in the navigation bar.<br>2. Selects 'View Profile'.<br>3. Reviews personal details, email, contact telephone, account role, and student ID (if applicable). | 1.1 Retrieves account attributes (Name, Email, Phone, Role, Avatar, and Student ID if applicable) from the database.<br>2.1 Displays the Profile page showing current account attributes, avatar, and role badge.<br>2.2 Displays read-only institutional attributes alongside editable personal fields. |
 | **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Unauthenticated Session:** System redirects actor to login screen. | |
+| **Exceptions:** | E1: Expired Session: If the user session has expired, the system redirects to the login screen with an alert: 'Your session has expired. Please log in again.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Role and Student ID fields are displayed in read-only format to prevent tampering. | |
+| **Notes and Issues:** | Sensitive fields such as Role and Student ID are displayed in read-only format to prevent unauthorized modifications. | |
 
 ---
 
@@ -518,189 +556,189 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Use Case Name:** | Update Profile | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 20 July 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 20 July 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student, Landlord, URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Modifies editable user contact details, telephone numbers, and password credentials. | |
-| **Preconditions:** | Actor is authenticated. | |
-| **Postconditions:** | Updated user attributes are persisted in `users` table. | |
+| **Description:** | Updates editable personal profile information including full name, contact telephone number, and avatar profile picture. | |
+| **Preconditions:** | 1. Actor must be authenticated and logged into the system.<br>2. User navigates to the profile editing interface. | |
+| **Postconditions:** | 1. Updated profile information and avatar image are successfully saved in the database and system storage.<br>2. The system displays confirmation that the update was successful.<br>3. The user interface reflects the updated information. | |
 | **Priority:** | Medium | |
-| **Frequency of Use:** | Periodic; upon phone number or password changes. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/profile`.<br>2. Edits full name or phone number.<br>3. Clicks "Save Changes". | 1.1 Validates format and uniqueness.<br>2.1 Updates record in `users` table.<br>2.2 Displays success notification banner. |
-| **Alternative Courses:** | **A1: Password Update:** Actor enters current password and new confirmed password; system re-hashes and updates password. | |
-| **Exceptions:** | **E1: Current Password Mismatch:** System rejects password update with validation alert. | |
+| **Frequency of Use:** | Occasional  -  typically when personal contact details or photo need updating. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Edit Profile section.<br>2. Modifies Full Name or Contact Phone Number.<br>3. Uploads a new profile picture file.<br>4. Clicks the 'Save Changes' button. | 1.1 Displays the editable profile form pre-filled with current account information.<br>2.1 Captures updated text inputs.<br>3.1 Validates avatar image format (JPEG, PNG, WebP) and file size (up to 5MB).<br>3.2 Saves the uploaded image file in system storage.<br>4.1 Validates name and telephone syntax.<br>4.2 Preserves the original institutional student email address for student accounts to maintain domain integrity.<br>4.3 Saves updated profile data in the database.<br>4.4 Displays a confirmation notification: 'Profile updated successfully.' |
+| **Alternative Courses:** | A1: Email Update by Landlord: If a Landlord modifies their email address, the system resets the email verification status and prompts for OTP re-verification. | |
+| **Exceptions:** | E1: Invalid Avatar Format or Size: If the uploaded avatar exceeds 5MB or has an unsupported format, the system displays an error: 'The avatar must be an image (JPEG, PNG, WebP) not exceeding 5MB.'<br>E2: Invalid Contact Number: If phone number format is invalid, the system displays an inline validation alert. | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Modifying email requires re-verification if email verification is enabled. | |
+| **Notes and Issues:** | Password updates are decoupled and handled independently via dedicated account security verification. | |
 
 ---
 
-### 3.2.4 UC004 Create Rental Listing {#324-uc004-create-rental-listing}
+### 3.2.4 UC004 Verify Landlord Identity (Biometric e-KYC) {#324-uc004-verify-landlord-identity-biometric-e-kyc}
 
 | Use Case ID: | UC004 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Create Rental Listing | | |
+| **Use Case Name:** | Verify Landlord Identity (Biometric e-KYC) | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 25 July 2026 | **Date Last Updated:** | 22 October 2026 |
-
-| Actor: | Landlord | |
-| :--- | :--- | :--- |
-| **Description:** | Submits a new rental property listing with specifications, monthly rent, campus distance, coordinates, furnishing condition, photos, video walkthrough, and proof of ownership utility bill. | |
-| **Preconditions:** | Landlord is authenticated with an authorized Landlord role account. | |
-| **Postconditions:** | A new property record is stored with status `pending`, awaiting URHP verification. | |
-| **Priority:** | High | |
-| **Frequency of Use:** | Frequent during pre-semester listing campaigns. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to Landlord Dashboard (`/landlord/properties`).<br>2. Fills in Property Title, Full Address, Monthly Rent, Distance to Campus (km), Coordinates, and Room Count.<br>3. Selects Gender Preference (`Any / Mixed`, `Male Only`, `Female Only`) and Furnishing Type.<br>4. Uploads proof of ownership document (Utility Bill PDF/image up to 5MB).<br>5. Uploads between 1 and 10 property photos and optional video walkthrough.<br>6. Submits listing form. | 1.1 Renders property registration form.<br>2.1 Validates all required fields, numeric boundaries, and file MIME types.<br>3.1 Stores ownership document in secure storage path `verification_documents/`.<br>3.2 Stores gallery photos in `properties/images/` and video in `properties/videos/`.<br>4.1 Creates record in `properties` table with `status = 'pending'`.<br>5.1 Redirects back with success notice: "Rental house submitted successfully for UPNR verification." |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Missing Verification File:** Form submission blocked; error: "Please upload proof of ownership / utility bill."<br>**E2: Missing Property Photos:** Form blocked; error: "Please upload at least one property photo."<br>**E3: File Over Limit:** System rejects files exceeding 5MB (documents/images) or 25MB (video). | |
-| **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Pending listings are strictly hidden from student search queries until verified by URHP Admin. | |
-
----
-
-### 3.2.5 UC005 View Rental Listings {#325-uc005-view-rental-listings}
-
-| Use Case ID: | UC005 | | |
-| :--- | :--- | :--- | :--- |
-| **Use Case Name:** | View Rental Listings | | |
-| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 28 July 2026 | **Date Last Updated:** | 22 October 2026 |
-
-| Actor: | Student, Landlord, URHP Admin | |
-| :--- | :--- | :--- |
-| **Description:** | Renders property listings catalog tailored to each actor: Student sees verified accommodations with gender and budget filtering; Landlord sees personal portfolio; Admin sees master directory. | |
-| **Preconditions:** | None for public view; authenticated session required for landlord/admin catalogs. | |
-| **Postconditions:** | Filtered, paginated listing cards or tables are displayed. | |
-| **Priority:** | High | |
-| **Frequency of Use:** | Constant; core discovery tool. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to directory or property management screen.<br>2. Enters search keyword, maximum budget per pax, campus distance, or status filter.<br>3. Submits query. | 1.1 Applies role-based query scopes:<br>   - Student: `where('status', 'verified')` + `forStudentGender(gender)`.<br>   - Landlord: `where('user_id', Auth::id)`.<br>   - Admin: master catalog with status filters.<br>2.1 Computes dynamic budget: `(monthly_rent / capacity) <= budget`.<br>3.1 Renders paginated listings. |
-| **Alternative Courses:** | **A1: Open Listing Modal:** Student clicks listing card; system serves Alpine modal with photos, video walkthrough, GPS map, and room vacancies. | |
-| **Exceptions:** | **E1: No Matches Found:** Displays notice: "No properties found matching your filter criteria." | |
-| **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Dynamic tenant locking ensures mixed-gender listings lock to the gender of the first active tenant. | |
-
----
-
-### 3.2.6 UC006 Update Rental Listing {#326-uc006-update-rental-listing}
-
-| Use Case ID: | UC006 | | |
-| :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Update Rental Listing | | |
-| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 01 August 2026 | **Date Last Updated:** | 22 October 2026 |
-
-| Actor: | Landlord | |
-| :--- | :--- | :--- |
-| **Description:** | Modifies rental fees, furnishing conditions, title, or property details for an existing property. | |
-| **Preconditions:** | Landlord owns the property record. | |
-| **Postconditions:** | Updated attributes are persisted in `properties` table. | |
-| **Priority:** | Medium | |
-| **Frequency of Use:** | Occasional; upon rate adjustments or renovation. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Selects "Edit Listing" on Landlord Dashboard.<br>2. Updates rental price, furnishing status, or description.<br>3. Submits update form. | 1.1 Verifies ownership (`user_id == Auth::id`).<br>2.1 Validates modified fields.<br>3.1 Updates record in `properties` table.<br>4.1 Displays success alert. |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Unauthorized Access:** Returns HTTP 403 if property belongs to another landlord. | |
-| **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Resubmitting rejected documents extends this use case via UC008. | |
-
----
-
-### 3.2.7 UC007 Delete Rental Listing {#327-uc007-delete-rental-listing}
-
-| Use Case ID: | UC007 | | |
-| :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Delete Rental Listing | | |
-| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 05 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 22 July 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Landlord, URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Deletes or archives a property listing and its associated rooms when no longer available for student rent. | |
-| **Preconditions:** | Landlord owns the property, or user is URHP Admin. Property must not have active student tenancies. | |
-| **Postconditions:** | Property record and associated media files are removed. | |
-| **Priority:** | Low | |
-| **Frequency of Use:** | Infrequent. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Clicks "Delete Listing" on property item.<br>2. Confirms deletion dialog. | 1.1 Verifies authorization.<br>2.1 Checks for active tenants in `room_tenants`.<br>3.1 Deletes related room records and media files.<br>4.1 Deletes `properties` record.<br>5.1 Displays confirmation notice. |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Active Tenancy Present:** System blocks deletion: "Cannot delete property with active student tenants." | |
+| **Description:** | Verifies landlord identity through automated biometric Electronic Know-Your-Customer (e-KYC) matching, cross-referencing an uploaded government-issued MyKad identity card with a live webcam snapshot selfie against a facial recognition similarity threshold. | |
+| **Preconditions:** | The actor is authenticated as a Landlord with unverified identity status. | |
+| **Postconditions:** | 1. Landlord identity verification status is updated to verified in the database.<br>2. A verified landlord badge is granted.<br>3. Full property listing publishing privileges are unlocked. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Once per landlord onboarding lifecycle. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Identity Verification section on the Landlord Dashboard.<br>2. Uploads scanned MyKad identity card image file.<br>3. Activates device webcam and captures live front-facing snapshot selfie.<br>4. Clicks 'Submit for Biometric Verification' button. | 1.1 Displays the biometric verification interface and webcam camera viewfinder.<br>2.1 Validates identity document file format (JPEG, PNG) and file size (up to 5MB).<br>2.2 Stores temporary document image in secure local storage.<br>3.1 Captures live snapshot data and stores temporary selfie image.<br>4.1 Executes automated facial feature extraction and similarity comparison between the identity card photo and live selfie.<br>4.2 Verifies that the similarity score satisfies the verification threshold.<br>4.3 Updates landlord identity status to verified in the database.<br>4.4 Removes temporary selfie image from storage to protect user privacy.<br>4.5 Displays a success confirmation message: 'Biometric identity verified successfully.' |
+| **Alternative Courses:** | A1: Request Manual Administrative Review: If biometric automated confidence falls below the automated threshold, the landlord selects 'Request Manual Review'; the system queues the verification request for manual inspection by URHP Admin. | |
+| **Exceptions:** | E1: Facial Mismatch: If facial comparison does not satisfy the similarity threshold, the system displays: 'Face verification did not meet the similarity threshold. Please ensure adequate lighting and retake your selfie.'<br>E2: No Face Detected: If the system cannot detect a clear face in either the identity card or the selfie, the system prompts: 'Face detection failed: Please ensure an unobstructed, clearly visible face photo.'<br>E3: Camera Access Denied: If webcam permissions are not granted, the system prompts the user to enable camera access in their browser. | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Prevents orphaned tenant allocations. | |
+| **Notes and Issues:** | Biometric verification prevents fraudulent and impersonated rental listings, protecting students from off-campus rental scams. | |
 
 ---
 
-### 3.2.8 UC008 Resubmit Rejected Listing {#328-uc008-resubmit-rejected-listing}
+### 3.2.5 UC005 Create Rental Listing {#325-uc005-create-rental-listing}
+
+| Use Case ID: | UC005 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Create Rental Listing | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 25 July 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Landlord | |
+| :--- | :--- | :--- |
+| **Description:** | Submits a new rental accommodation listing including property title, description, address, monthly rent, deposit requirement, distance to campus, furnishing status, amenities, property photos, walkthrough video, and proof-of-ownership utility bill for administrative verification. | |
+| **Preconditions:** | The actor is authenticated as Landlord and identity verification requirements are satisfied. | |
+| **Postconditions:** | A new rental listing record with Pending Verification status is created in the database; uploaded media and verification documents are saved in system storage. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Frequent  -  whenever a landlord introduces a new accommodation unit into the system. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Clicks 'Add New Property' on the Landlord Dashboard.<br>2. Enters listing Title, Description, Address, Monthly Rent, Deposit Amount, and Campus Distance.<br>3. Selects Furnishing Level (Fully Furnished, Partially Furnished, Unfurnished) and checks available amenities.<br>4. Uploads official ownership verification document (utility bill or assessment tax receipt, up to 5MB).<br>5. Uploads property gallery photos (1 to 10 images) and optional walkthrough video (up to 25MB).<br>6. Submits the property listing form. | 1.1 Displays the multi-part property creation form.<br>2.1 Captures and validates textual and numeric inputs.<br>3.1 Records selected amenities and accommodation attributes.<br>4.1 Validates verification document format (PDF, JPEG, PNG) and stores file in verification repository.<br>5.1 Validates media formats and file counts.<br>5.2 Stores media files in property storage and assigns cover thumbnail.<br>6.1 Creates property listing record with Pending Verification status in the database.<br>6.2 Directs landlord to the Room Inventory configuration screen with a confirmation message: 'Listing submitted successfully. Please configure your room inventory.' |
+| **Alternative Courses:** | Not Applicable | |
+| **Exceptions:** | E1: Missing Ownership Document: If the landlord does not upload an ownership proof document, the system halts submission with an error: 'Proof of ownership document is required.'<br>E2: Missing Property Images: If no photos are uploaded, the system prompts: 'At least one property photo must be provided.'<br>E3: File Limit Exceeded: If uploaded images exceed 10 files or video exceeds 25MB, the system displays an upload limit error. | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | New listings remain hidden from student search results until audited and approved by URHP Admin. | |
+
+---
+
+### 3.2.6 UC006 View Rental Listings {#326-uc006-view-rental-listings}
+
+| Use Case ID: | UC006 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | View Rental Listings | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 28 July 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Student, Landlord, URHP Admin | |
+| :--- | :--- | :--- |
+| **Description:** | Displays the rental accommodation catalog with role-based filtering: Students view verified active listings filtered by institutional gender boundaries, budget, and distance; Landlords view their owned listing portfolio; URHP Admins view the master directory. | |
+| **Preconditions:** | The actor navigates to the accommodation catalog interface. | |
+| **Postconditions:** | Matching property listings are retrieved from the database and displayed with photos, monthly rent, vacancy status, and amenities. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Very Frequent  -  primary discovery catalog for students and portfolio dashboard for landlords. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Accommodation Directory.<br>2. Applies search keywords, maximum rent filter, furnishing type, or sorting order (lowest price, most vacancies, nearest campus).<br>3. Browses displayed property cards.<br>4. Selects a specific listing card to view detailed specifications. | 1.1 Identifies actor role and authentication state.<br>2.1 For student actors, filters listings to show only verified properties matching the student's gender category.<br>2.2 For landlord actors, retrieves properties owned by the authenticated landlord.<br>2.3 For admin actors, retrieves all registered listings across the system.<br>2.4 Calculates real-time room vacancy numbers across active tenancy records.<br>3.1 Displays paginated listing cards showing cover photos, monthly rent, campus distance, and vacancy badges.<br>4.1 Displays the comprehensive Property Details page. |
+| **Alternative Courses:** | A1: Landlord Views Portfolio: Landlord navigates to owned listings; system displays properties categorized by status (Verified, Pending Verification, Rejected).<br>A2: URHP Admin Views Directory: Admin navigates to master inventory; system displays all listings with moderation and verification controls. | |
+| **Exceptions:** | E1: No Matching Listings Found: If no properties match search filters, the system displays an informative empty state: 'No accommodation listings match your selected search criteria.' | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Strict institutional gender filtering ensures that male students cannot view female-only properties and female students cannot view male-only properties. | |
+
+---
+
+### 3.2.7 UC007 Update Rental Listing {#327-uc007-update-rental-listing}
+
+| Use Case ID: | UC007 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Update Rental Listing | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 02 August 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Landlord | |
+| :--- | :--- | :--- |
+| **Description:** | Modifies details of an existing rental listing, such as property description, rental rates, deposit amounts, furnishing levels, amenities, and property photos. | |
+| **Preconditions:** | The actor is authenticated as Landlord and owns the selected property listing. | |
+| **Postconditions:** | Listing details are updated in the database; if core structural or ownership changes occur, the listing is flagged for re-verification. | |
+| **Priority:** | Medium | |
+| **Frequency of Use:** | Occasional  -  when property details or rental terms change. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Landlord Properties dashboard.<br>2. Selects 'Edit Listing' on a specific property.<br>3. Modifies rental price, description, amenities, or uploads replacement photos.<br>4. Clicks the 'Save Changes' button. | 1.1 Retrieves and displays owned property listings.<br>2.1 Displays property edit form pre-filled with existing data.<br>3.1 Validates updated inputs and media files.<br>4.1 Saves updated property data in the database.<br>4.2 Displays confirmation: 'Property listing updated successfully.' |
+| **Alternative Courses:** | A1: Price Adjustment: If only rental price is updated without structural modification, verification status remains active. | |
+| **Exceptions:** | E1: Unauthorized Modification: If a landlord attempts to edit a listing owned by another account, the system denies access with an authorization error.<br>E2: Validation Error: If required fields are omitted or rent value is negative, the system highlights errors. | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Property ownership documents cannot be swapped silently; document revisions follow UC009. | |
+
+---
+
+### 3.2.8 UC008 Delete Rental Listing {#328-uc008-delete-rental-listing}
 
 | Use Case ID: | UC008 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Resubmit Rejected Listing | | |
+| **Use Case Name:** | Delete Rental Listing | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 10 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 05 August 2026 | **Date Last Updated:** | 14 November 2026 |
 
-| Actor: | Landlord | |
+| Actor: | Landlord, URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Re-uploads an authenticated utility bill or ownership document for a rejected listing, returning it to the URHP verification queue. | |
-| **Preconditions:** | Property status is `rejected` and owned by authenticated landlord. | |
-| **Postconditions:** | Old document deleted; new document saved; status reset from `rejected` to `pending`. | |
+| **Description:** | Removes or archives a rental property listing from the active directory. | |
+| **Preconditions:** | The actor is authenticated with appropriate ownership or administrative moderation privileges. | |
+| **Postconditions:** | The property listing is archived or deleted in the database and removed from public search results. | |
 | **Priority:** | Medium | |
-| **Frequency of Use:** | Occasional; following URHP administrative feedback. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Reads rejection justification received in chat or dashboard.<br>2. Clicks "Resubmit Document" on rejected property card.<br>3. Attaches valid utility bill (PDF/JPG/PNG max 5MB).<br>4. Submits resubmission form. | 1.1 Displays rejection reason and document re-upload form.<br>2.1 Validates file format and size.<br>3.1 Deletes outdated file from disk storage.<br>3.2 Saves new document and updates `verification_document` path.<br>4.1 Updates `status = 'pending'` in `properties` table.<br>5.1 Notifies landlord that listing is back in verification queue. |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Invalid File Format:** System rejects non-document files.<br>**E2: File Exceeds 5MB:** System rejects file. | |
-| **Includes:** | Not Applicable (`<<extend>>` UC006 Update Rental Listing) | |
-| **Notes and Issues:** | Extends UC006 by replacing defective ownership documentation without re-entering property metadata. | |
+| **Frequency of Use:** | Rare  -  when property is no longer offered for student rent. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Property Management screen.<br>2. Selects 'Delete Listing' on the target property.<br>3. Confirms deletion action in the confirmation prompt. | 1.1 Displays list of manageable property listings.<br>2.1 Displays confirmation prompt warning of irreversible deletion.<br>3.1 Verifies that no active student tenancy contracts exist for the property.<br>3.2 Archives the listing and updates status in the database.<br>3.3 Removes property from the active public directory.<br>3.4 Displays confirmation message: 'Listing deleted successfully.' |
+| **Alternative Courses:** | A1: Admin Moderation Removal: URHP Admin deletes a non-compliant listing; system dispatches an explanatory notification to the landlord. | |
+| **Exceptions:** | E1: Active Tenancy Exists: If the property has active student tenants or signed contracts, the system blocks deletion: 'Cannot delete property with active tenancy contracts.' | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Historical financial and payment records remain preserved for institutional audit compliance. | |
 
 ---
 
-### 3.2.9 UC009 Add Room Details {#329-uc009-add-room-details}
+### 3.2.9 UC009 Resubmit Rejected Listing {#329-uc009-resubmit-rejected-listing}
 
 | Use Case ID: | UC009 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Add Room Details | | |
+| **Use Case Name:** | Resubmit Rejected Listing | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 12 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 10 August 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Landlord | |
 | :--- | :--- | :--- |
-| **Description:** | Partitions a rental property into discrete bedroom records, either by auto-generating rooms based on `room_count` or creating custom rooms with designated capacities (1 to 6 pax). | |
-| **Preconditions:** | Landlord owns the property and is authenticated. | |
-| **Postconditions:** | New records are stored in `property_rooms` table. | |
-| **Priority:** | High | |
-| **Frequency of Use:** | Frequent upon initial listing setup. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to Room Management section on property card.<br>2. Clicks "Auto-Generate Rooms" button.<br>3. System creates bedrooms ("Master Bedroom", "Bedroom 2", etc.) with 2-person capacity. | 1.1 Verifies existing room count is 0.<br>2.1 Creates `PropertyRoom` records matching `room_count`.<br>3.1 Renders generated room list. |
-| **Alternative Courses:** | **A1: Add Custom Room:** Landlord enters custom room name (e.g., "Single Annex") and capacity (1–6); system inserts custom `PropertyRoom`. | |
-| **Exceptions:** | **E1: Auto-Generate on Existing Rooms:** System prevents duplicate generation if rooms already exist.<br>**E2: Capacity Out of Range:** System rejects capacities < 1 or > 6. | |
+| **Description:** | Allows a landlord to review administrative rejection notes, rectify missing or invalid ownership documents, and resubmit a rejected property listing for URHP verification. | |
+| **Preconditions:** | The property listing has Rejected status with recorded administrative rejection feedback. | |
+| **Postconditions:** | Property status is updated from Rejected to Pending Verification in the database; audit notification is dispatched to URHP Admin. | |
+| **Priority:** | Medium | |
+| **Frequency of Use:** | Occasional  -  following an administrative rejection. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Rejected Listings section on the Landlord Dashboard.<br>2. Selects 'Rectify and Resubmit' on the rejected listing.<br>3. Uploads a corrected proof-of-ownership document (e.g. updated utility bill).<br>4. Enters rectification notes and clicks 'Resubmit for Review'. | 1.1 Displays rejected properties with administrative rejection reasons.<br>2.1 Displays listing edit form highlighting the rejection feedback.<br>3.1 Validates uploaded document format and size (up to 5MB).<br>3.2 Replaces previous verification document in storage.<br>4.1 Updates property status to Pending Verification in the database.<br>4.2 Records resubmission timestamp and rectification notes.<br>4.3 Dispatches an audit notification to URHP Admin.<br>4.4 Displays confirmation: 'Listing resubmitted successfully for administrative review.' |
+| **Alternative Courses:** | Not Applicable | |
+| **Exceptions:** | E1: Missing Replacement Document: If landlord attempts resubmission without attaching an updated document, the system prompts: 'Please upload an updated verification document.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Establishes the room inventory required for student applications and tenant locking. | |
+| **Notes and Issues:** | Extends UC007 Update Rental Listing by introducing document rectification and administrative status transition. | |
 
 ---
 
-### 3.2.10 UC010 Update Room Status {#3210-uc010-update-room-status}
+### 3.2.10 UC010 Manage Room Inventory & Vacancies {#3210-uc010-manage-room-inventory-and-vacancies}
 
 | Use Case ID: | UC010 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Update Room Status | | |
+| **Use Case Name:** | Manage Room Inventory & Vacancies | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 15 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 15 August 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Landlord | |
 | :--- | :--- | :--- |
-| **Description:** | Manages room occupancy by assigning registered student tenants, setting private room exclusivity, or removing/checking out departing occupants. | |
-| **Preconditions:** | Property room exists and is owned by authenticated landlord. | |
-| **Postconditions:** | `room_tenants` records and room private flags are updated. | |
+| **Description:** | Manages individual room units within a rental property, including auto-generating room slots based on total bedrooms, creating custom rooms, setting gender restrictions, defining room capacities, and updating vacancy statuses. | |
+| **Preconditions:** | The actor is authenticated as Landlord and owns the selected property. | |
+| **Postconditions:** | Room records are created, updated, or deleted in the database; real-time property capacity and vacancy numbers are updated. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Regular; during tenant intake or checkout. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Selects room on Landlord Dashboard.<br>2. Chooses registered student from dropdown.<br>3. Checks private room checkbox if single-occupancy.<br>4. Clicks "Assign Student". | 1.1 Verifies capacity availability.<br>2.1 Checks student does not already hold tenancy.<br>3.1 Creates `RoomTenant` record with designated share count.<br>4.1 If private, sets `is_private = true` on `PropertyRoom`.<br>5.1 Displays success alert. |
-| **Alternative Courses:** | **A1: Remove / Checkout Tenant:** Landlord clicks "Remove Tenant"; system deletes `RoomTenant` record and resets private status if room is empty. | |
-| **Exceptions:** | **E1: Room at Full Capacity:** System rejects assignment: "Room has reached maximum capacity."<br>**E2: Student Already Assigned:** System blocks assignment: "Student is already assigned to a room." | |
+| **Frequency of Use:** | Frequent  -  during listing setup and whenever room vacancies change. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Room Inventory tab of a property.<br>2. Selects 'Auto-Generate Rooms' or clicks 'Add Custom Room'.<br>3. Configures room details (Room Name, Capacity, Room Type, Monthly Rate) and submits. | 1.1 Retrieves and displays configured rooms, tenant assignments, and occupancy counters.<br>2.1 Displays room configuration options.<br>3.1 Validates room capacity (minimum 1) and rental values.<br>3.2 Saves room records in the database associated with the property.<br>3.3 Recalculates total property vacancy and capacity.<br>3.4 Displays updated room list with confirmation: 'Room inventory updated successfully.' |
+| **Alternative Courses:** | A1: Update Room Availability Status: Landlord manually marks a room as fully occupied or available for rent. | |
+| **Exceptions:** | E1: Cannot Delete Occupied Room: If landlord attempts to delete a room with active student tenants, the system prevents deletion: 'Cannot delete room with active tenants.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Dynamically triggers tenant locking for mixed-gender properties. | |
+| **Notes and Issues:** | Room vacancies dynamically synchronize with accepted student tenancy applications. | |
 
 ---
 
@@ -710,45 +748,45 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Use Case Name:** | Verify Rental Listing | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 18 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 20 August 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Audits landlord ownership documentation (utility bills) and either approves listing (making it live) or rejects it with mandatory written feedback dispatched via chat. | |
-| **Preconditions:** | User is authenticated with verified `admin` role. | |
-| **Postconditions:** | Listing status transitions to `verified` or `rejected`; landlord receives chat notification. | |
+| **Description:** | Audits submitted property ownership documents (utility bills, assessment tax receipts) against registered landlord identity records, and either approves the listing to go live or rejects it with structured feedback. | |
+| **Preconditions:** | Admin is authenticated and navigating the URHP Verification Queue. | |
+| **Postconditions:** | Property listing status is updated to Verified (published) or Rejected in the database; notification is dispatched to the landlord. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Daily during academic intake periods. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/upnr/verification`.<br>2. Inspects pending listings table.<br>3. Clicks utility bill link to verify owner name and address.<br>4. Clicks "Approve" button. | 1.1 Renders pending queue.<br>2.1 Serves document stream from secure storage.<br>3.1 Updates `status = 'verified'` in `properties` table.<br>4.1 Listing immediately goes live in Student Directory.<br>5.1 Displays confirmation notice. |
-| **Alternative Courses:** | **A1: Reject Listing:** Admin clicks "Reject", enters justification (e.g. "Utility bill address mismatch"), and confirms; system sets `status = 'rejected'` and sends rejection notice to landlord's chat. | |
-| **Exceptions:** | **E1: Non-Admin Access:** Returns HTTP 403 Forbidden.<br>**E2: Empty Rejection Reason:** System blocks rejection without justification. | |
+| **Frequency of Use:** | Frequent  -  regular administrative moderation workflow. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Property Verification Queue.<br>2. Selects a pending listing for review.<br>3. Audits the utility bill name, address, and account against landlord identity records.<br>4. Selects 'Approve Listing' and confirms. | 1.1 Retrieves and displays pending property listings ordered by submission timestamp.<br>2.1 Displays property details, uploaded media, and proof-of-ownership document.<br>3.1 Displays verification decision controls (Approve / Reject).<br>4.1 Updates property status to Verified in the database.<br>4.2 Publishes listing to the active public student directory.<br>4.3 Dispatches an approval notification to the landlord.<br>4.4 Displays confirmation: 'Property listing approved and published successfully.' |
+| **Alternative Courses:** | A1: Reject Listing with Feedback:<br>1. Admin selects 'Reject Listing'.<br>2. Admin enters specific rejection reason (e.g. 'Utility bill address does not match property location').<br>3. System updates property status to Rejected in the database and stores feedback.<br>4. System notifies landlord of rejection with actionable rectification guidance. | |
+| **Exceptions:** | E1: Missing Rejection Reason: If admin attempts rejection without providing feedback, the system requires input: 'Rejection reason is required.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Eliminates bogus listings and enforces institutional accountability. | |
+| **Notes and Issues:** | Ensures off-campus accommodation meets institutional safety, legitimacy, and student welfare standards. | |
 
 ---
 
-### 3.2.12 UC012 View Landlord Directory {#3212-uc012-view-landlord-directory}
+### 3.2.12 UC012 Audit Landlord Directory {#3212-uc012-audit-landlord-directory}
 
 | Use Case ID: | UC012 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | View Landlord Directory | | |
+| **Use Case Name:** | Audit Landlord Directory | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 20 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 25 August 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Displays a centralized registry of all registered landlords, their contact information, and their associated property portfolios. | |
-| **Preconditions:** | User is authenticated with `admin` role. | |
-| **Postconditions:** | Paginated landlord portfolio directory is displayed. | |
+| **Description:** | Provides comprehensive administrative oversight of all registered landlords, their identity verification statuses, contact details, owned properties, and active student tenant counts. | |
+| **Preconditions:** | URHP Admin is authenticated and logged into the system. | |
+| **Postconditions:** | Landlord directory data is compiled from the database and displayed with administrative oversight controls. | |
 | **Priority:** | Medium | |
-| **Frequency of Use:** | Weekly for operational oversight and compliance auditing. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/upnr/landlords`.<br>2. Applies keyword search (name, email, phone).<br>3. Inspects landlord contact details and listed properties count. | 1.1 Queries `users` where `role = 'landlord'` with eager-loaded `properties`.<br>2.1 Renders paginated registry table. |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Non-Admin Access:** Returns HTTP 403 Forbidden. | |
+| **Frequency of Use:** | Occasional  -  for institutional monitoring and student welfare audits. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Landlord Directory section in the Admin Portal.<br>2. Applies search or filters by verification status (Verified, Pending, Unverified).<br>3. Selects a specific landlord record to view complete history. | 1.1 Queries the database for registered landlords, property counts, and verification records.<br>2.1 Displays landlord table with Name, Email, Contact, Verification Badge, and Total Listings.<br>3.1 Displays landlord profile summary, uploaded identity documents, and list of owned properties. |
+| **Alternative Courses:** | A1: Administrative Landlord Suspension: Admin suspends a non-compliant landlord account; system revokes listing publishing rights and hides properties. | |
+| **Exceptions:** | E1: Unauthorized Access: If non-admin user attempts access, the system denies permission. | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Equips URHP with contact points for non-resident community liaison. | |
+| **Notes and Issues:** | Centralized registry assists UiTM administration in liaising with local residential communities and resolving off-campus issues. | |
 
 ---
 
@@ -758,21 +796,21 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Use Case Name:** | Submit Room Tenancy Application | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 22 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 01 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student | |
 | :--- | :--- | :--- |
-| **Description:** | Submits a tenancy application for a specific room within a verified property, specifying check-in/out dates, occupancy type, and an optional message. | |
-| **Preconditions:** | Student is authenticated and does not already hold an active or pending application for the room. | |
-| **Postconditions:** | A `rental_applications` record is created with status `pending`; an inquiry card is sent to landlord chat. | |
+| **Description:** | Enables a student to apply for rental tenancy in a specific room within a verified accommodation listing, specifying intended move-in date, lease duration, and personal notes. | |
+| **Preconditions:** | Student is authenticated, has completed gender profile, and property is verified with available vacancies matching student gender. | |
+| **Postconditions:** | A tenancy application record with Pending status is created in the database; notification is dispatched to the landlord. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Frequent during peak booking periods. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Opens property details modal from directory.<br>2. Selects an available room from room list.<br>3. Clicks "Apply for Room".<br>4. Selects Check-In and Check-Out dates.<br>5. Selects Private Room checkbox (optional).<br>6. Submits application. | 1.1 Validates dates (`check_in >= today`, `check_out > check_in`).<br>2.1 Verifies student gender matches property effective gender policy.<br>3.1 Checks student does not have existing pending request for that room.<br>4.1 Creates `RentalApplication` record (status = `pending`).<br>5.1 Creates contextual application card in landlord's chat inbox.<br>6.1 Displays success alert. |
+| **Frequency of Use:** | Frequent  -  whenever a student applies for accommodation. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Property Details page.<br>2. Selects an available room matching student gender.<br>3. Enters Intended Move-in Date, Lease Duration, and optional message to landlord.<br>4. Submits the tenancy application. | 1.1 Displays property details, room list, and available vacancy indicators.<br>2.1 Displays room booking form with rent rate and deposit terms.<br>3.1 Captures application parameters.<br>4.1 Validates move-in date and room availability.<br>4.2 Verifies student has no conflicting active tenancy.<br>4.3 Saves tenancy application record with Pending status in the database.<br>4.4 Sends in-app and email notification to the landlord.<br>4.5 Displays confirmation: 'Application submitted successfully. Awaiting landlord review.' |
 | **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Gender Restriction Violation:** Blocks submission: "Accommodation restricted by gender policy."<br>**E2: Duplicate Application:** Blocks submission: "You already have a pending application for this room." | |
+| **Exceptions:** | E1: Room Fully Occupied: If selected room has reached maximum capacity, the system displays: 'Selected room is fully occupied.'<br>E2: Gender Policy Violation: If a student attempts to apply for a property restricted to the opposite gender, the system blocks application: 'Application restricted: Property gender policy does not match your profile.'<br>E3: Duplicate Application: If student already has a pending application for the same room, the system notifies: 'You already have a pending application for this room.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Eliminates unmanaged double-booking by routing applications directly to landlord. | |
+| **Notes and Issues:** | Application does not hold room vacancy until approved by landlord and formalized via digital tenancy contract. | |
 
 ---
 
@@ -782,141 +820,261 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Use Case Name:** | Review Tenancy Application | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 25 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 05 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Landlord | |
 | :--- | :--- | :--- |
-| **Description:** | Evaluates incoming student tenancy applications; approving automatically assigns the student into the room tenancy ledger, while rejecting updates status with notes. | |
-| **Preconditions:** | Landlord owns the property and is authenticated. | |
-| **Postconditions:** | Application status becomes `approved` or `rejected`; room tenant allocation is created upon approval. | |
+| **Description:** | Enables a landlord to evaluate pending student room tenancy applications, inspect applicant student profiles, and approve or reject applications with contractual terms. | |
+| **Preconditions:** | Landlord is authenticated and has received pending applications for owned properties. | |
+| **Postconditions:** | Application status is updated to Approved or Rejected in the database; if approved, a digital tenancy agreement draft is initialized and dispatched to the student. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Regular during intake campaigns. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Inspects "Pending Applications" queue on Landlord Dashboard.<br>2. Reviews student name, requested room, dates, and occupancy type.<br>3. Clicks "Approve Application". | 1.1 Verifies landlord ownership.<br>2.1 Checks student is not actively assigned to another accommodation.<br>3.1 Inserts record into `room_tenants` with assigned room and share count.<br>4.1 If private room, sets `is_private = true` on `PropertyRoom`.<br>5.1 Updates `RentalApplication` status to `approved`.<br>6.1 Dispatches congratulations message to student chat.<br>7.1 Displays success flash message. |
-| **Alternative Courses:** | **A1: Reject Application:** Landlord clicks "Reject", enters optional note; system updates status to `rejected` and notifies student via chat. | |
-| **Exceptions:** | **E1: Student Already Assigned:** Rejects approval: "Student is already actively assigned elsewhere." | |
+| **Frequency of Use:** | Frequent  -  whenever tenancy applications are submitted. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Tenancy Applications tab on the Landlord Dashboard.<br>2. Selects an application to inspect details.<br>3. Clicks 'Approve Application'. | 1.1 Displays list of pending applications with student names, room applied, and submission dates.<br>2.1 Displays applicant profile, proposed move-in date, and contact information.<br>3.1 Prompts landlord to confirm agreement terms, monthly rent, and deposit requirement.<br>3.2 Updates application status to Approved in the database.<br>3.3 Initializes a digital tenancy agreement record.<br>3.4 Sends approval notification and contract signing prompt to student.<br>3.5 Displays confirmation: 'Application approved. Tenancy agreement forwarded to student.' |
+| **Alternative Courses:** | A1: Reject Application:<br>1. Landlord selects 'Reject Application'.<br>2. Enters optional explanation reason.<br>3. System updates application status to Rejected in the database.<br>4. System dispatches notification to student informing them of the outcome. | |
+| **Exceptions:** | E1: Room Capacity Exhausted: If room capacity was filled by another confirmed tenancy in the interim, the system alerts: 'Room has reached maximum capacity.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Automates the transition from application to active tenancy ledger. | |
+| **Notes and Issues:** | Approval triggers the formal digital contracting workflow in UC015. | |
 
 ---
 
-### 3.2.15 UC015 View Active Accommodation Details {#3215-uc015-view-active-accommodation-details}
+### 3.2.15 UC015 Sign Digital Tenancy Agreement {#3215-uc015-sign-digital-tenancy-agreement}
 
 | Use Case ID: | UC015 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | View Active Accommodation Details | | |
+| **Use Case Name:** | Sign Digital Tenancy Agreement | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 28 August 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 10 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student | |
 | :--- | :--- | :--- |
-| **Description:** | Displays an active student tenant's current room allocation, house address, landlord contact details, co-tenants list, and dynamic rent-per-share calculations. | |
-| **Preconditions:** | Student is authenticated and actively assigned in `room_tenants`. | |
-| **Postconditions:** | Active tenancy breakdown and financial shares are rendered. | |
-| **Priority:** | Medium | |
-| **Frequency of Use:** | Monthly for rent verification or housemate contact. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/my-accommodation`.<br>2. Reviews assigned property details, room title, and landlord contact.<br>3. Reviews list of fellow roommates and housemates.<br>4. Inspects financial calculation breakdown. | 1.1 Queries `room_tenants` for authenticated student ID.<br>2.1 Eager-loads room, property, landlord, and co-tenants.<br>3.1 Calculates total shares and individual monthly rent share.<br>4.1 Renders comprehensive tenancy summary view. |
-| **Alternative Courses:** | **A1: Unassigned Student:** If student has no active tenancy, system displays prompt to browse directory. | |
-| **Exceptions:** | Not Applicable | |
+| **Description:** | Enables a student to review standard digital tenancy agreement terms (house rules, rental rates, deposit conditions, and lease duration) and digitally sign the contract to formalize tenancy. | |
+| **Preconditions:** | Student application has been approved by the landlord and contract is in Pending Signature status. | |
+| **Postconditions:** | Agreement record is updated with student digital signature timestamp in the database; status transitions to Awaiting Deposit; landlord is notified. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Frequent  -  finalizing approved accommodation bookings. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Tenancy Agreement notification or My Tenancy section.<br>2. Reviews tenancy clauses, inventory checklist, and student conduct rules.<br>3. Types full legal name or draws digital signature in agreement panel.<br>4. Checks agreement acknowledgment box and clicks 'Sign and Accept Agreement'. | 1.1 Retrieves agreement draft and displays terms, property details, rent amount, and deposit sum.<br>2.1 Renders digital agreement document with signature panel.<br>3.1 Captures signature data.<br>4.1 Validates signature input and acknowledgment.<br>4.2 Records digital signature timestamp and student identifier in the database.<br>4.3 Updates agreement status to Signed / Awaiting Deposit.<br>4.4 Dispatches notification to landlord.<br>4.5 Displays confirmation: 'Agreement signed successfully. Please proceed with deposit payment.' |
+| **Alternative Courses:** | Not Applicable | |
+| **Exceptions:** | E1: Incomplete Signature: If signature or agreement acknowledgment is omitted, the system alerts: 'Please sign and check the agreement acknowledgment.'<br>E2: Agreement Expired: If signing deadline has passed, the system displays: 'This tenancy agreement offer has expired.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Promotes financial transparency by calculating exact rent shares dynamically. | |
+| **Notes and Issues:** | Provides a legally binding institutional record protecting student welfare and preventing arbitrary eviction. | |
 
 ---
 
-### 3.2.16 UC016 Set Lifestyle Preferences {#3216-uc016-set-lifestyle-preferences}
+### 3.2.16 UC016 Manage Tenancy Deposit {#3216-uc016-manage-tenancy-deposit}
 
 | Use Case ID: | UC016 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Set Lifestyle Preferences | | |
+| **Use Case Name:** | Manage Tenancy Deposit | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 01 September 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 15 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
-| Actor: | Student | |
+| Actor: | Student, Landlord | |
 | :--- | :--- | :--- |
-| **Description:** | Records baseline student living habits across eight dimensions: sleep routine, cleanliness, smoking, study environment, air-cond usage, guest policy, cooking habits, and campus commute. | |
-| **Preconditions:** | Student is authenticated with verified `student` role. | |
-| **Postconditions:** | Baseline lifestyle preferences stored in `lifestyle_profiles` table. | |
+| **Description:** | Facilitates the tenancy deposit workflow where the student uploads proof of security deposit bank transfer, and the landlord audits and verifies deposit receipt to finalize room booking. | |
+| **Preconditions:** | Tenancy agreement is digitally signed by the student. | |
+| **Postconditions:** | Deposit payment record is verified in the database; tenancy status transitions to Active; room vacancy counter is decremented; student is officially enrolled as room tenant. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Semi-annual; upon semester intake. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to Housemate Matching Board (`/housemates`).<br>2. Clicks "Edit Matching Profile".<br>3. Selects habits for 8 dimensions:<br>   - Sleep: Early Bird vs. Night Owl<br>   - Cleanliness: Strict vs. Moderate<br>   - Smoking: Strictly No vs. Smoker/Vaper<br>   - Study: Silent vs. Ambient Music<br>   - AC: Air-Cond Shared vs. Fan Only<br>   - Guests: Same-Gender vs. No Guests<br>   - Cooking: Frequent vs. Light/Dines Out<br>   - Commute: Own Transport vs. Carpool<br>4. Submits form. | 1.1 Validates enumeration inputs.<br>2.1 Executes `updateOrCreate` on `lifestyle_profiles`.<br>3.1 Displays confirmation notice. |
-| **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Incomplete Form:** System highlights unselected dimensions. | |
+| **Frequency of Use:** | Frequent  -  completing tenancy onboarding. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Student navigates to the Deposit Payment section.<br>2. Student uploads bank transfer payment slip.<br>3. Student submits deposit slip.<br>4. Landlord inspects uploaded payment slip on Landlord Dashboard.<br>5. Landlord clicks 'Verify Deposit'. | 1.1 Displays bank transfer details, required deposit sum, and receipt upload form.<br>2.1 Validates receipt file format (PDF, JPEG, PNG) and stores receipt in system storage.<br>3.1 Updates deposit record status to Pending Verification in the database.<br>3.2 Sends audit notification to landlord.<br>4.1 Displays submitted deposit receipt and amount.<br>5.1 Updates deposit status to Verified in the database.<br>5.2 Activates tenancy record and assigns student to room tenant inventory.<br>5.3 Decrements available room vacancy count.<br>5.4 Sends confirmation notification to student.<br>5.5 Displays confirmation: 'Deposit verified successfully. Tenancy is now active.' |
+| **Alternative Courses:** | A1: Deposit Slip Rejection: If slip is illegible or amount is insufficient, landlord rejects slip with feedback; student is notified to re-upload receipt. | |
+| **Exceptions:** | E1: Invalid File Type: If uploaded slip is not PDF or image, the system displays a validation error. | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Baseline preferences establish the comparison vector for compatibility calculations. | |
+| **Notes and Issues:** | Final verification commits room reservation and creates active accommodation records. | |
 
 ---
 
-### 3.2.17 UC017 Update Lifestyle Priorities {#3217-uc017-update-lifestyle-priorities}
+### 3.2.17 UC017 View Active Accommodation Details {#3217-uc017-view-active-accommodation-details}
 
 | Use Case ID: | UC017 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | Update Lifestyle Priorities | | |
+| **Use Case Name:** | View Active Accommodation Details | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 05 September 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 20 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student | |
 | :--- | :--- | :--- |
-| **Description:** | Adjusts dynamic priority weights ($p_i \in \{1, 2, 3\}$, Low, Medium, High) for each of the eight lifestyle dimensions, tailoring compatibility rankings to personal preferences. | |
-| **Preconditions:** | Student has created a lifestyle profile (UC016). | |
-| **Postconditions:** | Updated weight columns (`weight_sleeping`, etc.) saved in `lifestyle_profiles`. | |
+| **Description:** | Displays comprehensive details of the student's current active rental accommodation, including property address, landlord contact information, assigned room number, list of active co-tenants, and dynamic rent breakdown. | |
+| **Preconditions:** | Student has an active, verified tenancy contract in the system. | |
+| **Postconditions:** | Active tenancy and accommodation details are retrieved from the database and displayed on the student portal. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Frequent when refining housemate search criteria. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Opens "Priority Weights" tab on profile modal.<br>2. Adjusts priority slider or radio button (1=Low, 2=Medium, 3=High) for each dimension.<br>3. Clicks "Update Priorities". | 1.1 Validates integer weight boundaries (1, 2, or 3).<br>2.1 Updates priority columns in `lifestyle_profiles`.<br>3.1 Re-calculates normalized candidate rankings.<br>4.1 Displays success notification. |
+| **Frequency of Use:** | Frequent  -  whenever a resident student accesses their housing dashboard. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to 'My Accommodation' on the Student Portal.<br>2. Reviews accommodation details. | 1.1 Retrieves active tenancy record for the student from the database.<br>2.1 Displays property title, full address, landlord name, phone number, and email.<br>2.2 Displays assigned room number, room type, and monthly rental amount.<br>2.3 Displays active co-tenants in the same residential unit with names and contact details.<br>2.4 Displays quick links for monthly rent payment submission. |
 | **Alternative Courses:** | Not Applicable | |
-| **Exceptions:** | **E1: Invalid Weight:** Rejects values outside {1, 2, 3}. | |
+| **Exceptions:** | E1: No Active Tenancy: If student has no active accommodation, the system displays an informative empty state: 'You do not have an active rental accommodation. Browse the directory to find a home.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Weights are dynamically normalized at runtime: $w_i = \frac{p_i}{\sum p_k}$. | |
+| **Notes and Issues:** | Facilitates house coordination and communication among off-campus student housemates. | |
 
 ---
 
-### 3.2.18 UC018 View Compatible Housemates Matching Board {#3218-uc018-view-compatible-housemates-matching-board}
+### 3.2.18 UC018 Submit Monthly Rent Payment Slip {#3218-uc018-submit-monthly-rent-payment-slip}
 
 | Use Case ID: | UC018 | | |
 | :--- | :--- | :--- | :--- |
-| **Use Case Name:** | View Compatible Housemates Matching Board | | |
+| **Use Case Name:** | Submit Monthly Rent Payment Slip | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 08 September 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 22 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student | |
 | :--- | :--- | :--- |
-| **Description:** | Ranks potential housemate candidates of the same gender using the normalized Weighted Scoring Model. Displays match percentages, detailed match/conflict badges, target houses, and initiates inquiries. | |
-| **Preconditions:** | Authenticated student has configured lifestyle preferences (UC016). | |
-| **Postconditions:** | Compatibility scores and ranked housemate profiles are computed and displayed. | |
+| **Description:** | Allows a resident student to submit proof of monthly rental bank transfer by uploading a payment slip, specifying the payment month and reference number for landlord auditing. | |
+| **Preconditions:** | Student has an active tenancy in the system. | |
+| **Postconditions:** | A rent payment record with Pending status and uploaded slip is recorded in the database; landlord is notified. | |
 | **Priority:** | High | |
-| **Frequency of Use:** | Frequent when searching for roommates. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Navigates to `/housemates`.<br>2. Reviews ranked candidate cards, sorted from highest to lowest compatibility percentage.<br>3. Inspects compatibility score (e.g. 88%) and match breakdown badges.<br>4. Clicks "View Target Unit" to inspect candidate's chosen accommodation.<br>5. Clicks "Chat with Candidate" to initiate an inquiry. | 1.1 Retrieves student's lifestyle profile and priority weights.<br>2.1 Enforces strict same-gender query constraint: `where('gender', $myProfile->gender)`.<br>3.1 Normalizes weights: $w_i = \frac{p_i}{\sum p_k}$.<br>3.2 Computes pairwise attribute similarity $\text{sim}_i \in \{0, 1\}$.<br>3.3 Calculates total score: $\text{Score} = \text{round}\left(\sum (w_i \cdot \text{sim}_i) \cdot 100\right)$.<br>4.1 Sorts candidate collection in descending order of compatibility score.<br>5.1 Prepares Alpine modal payload with property photos, room details, and vacancies.<br>6.1 Renders matching board view. |
-| **Alternative Courses:** | **A1: Incomplete Profile:** System displays onboarding banner prompting student to complete UC016 first. | |
-| **Exceptions:** | **E1: No Candidates Available:** Displays notice: "No housemate candidates currently available matching your criteria." | |
+| **Frequency of Use:** | Monthly  -  per billing cycle. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Rent Payment section on the Student Portal.<br>2. Selects Billing Month and enters Payment Reference Number.<br>3. Uploads bank transfer receipt file.<br>4. Submits payment slip. | 1.1 Displays current billing cycle, monthly rent amount due, and payment submission form.<br>2.1 Captures payment details.<br>3.1 Validates receipt file format (PDF, JPEG, PNG) and size (up to 5MB).<br>3.2 Stores receipt in payment storage.<br>4.1 Saves payment record with Pending status in the database.<br>4.2 Dispatches audit notification to landlord.<br>4.3 Displays confirmation: 'Monthly rent slip submitted successfully. Awaiting landlord verification.' |
+| **Alternative Courses:** | Not Applicable | |
+| **Exceptions:** | E1: Missing Receipt: If slip file is omitted, the system alerts: 'Payment receipt file is required.'<br>E2: Duplicate Submission: If payment was already recorded as verified for that billing cycle, the system alerts: 'Payment for this month is already verified.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Strict institutional gender isolation prevents male and female students from appearing on each other's matching boards. | |
+| **Notes and Issues:** | Provides a verifiable paper trail for both student and landlord, eliminating payment disputes. | |
 
 ---
 
-### 3.2.19 UC019 Send In-App Message {#3219-uc019-send-in-app-message}
+### 3.2.19 UC019 Manage Monthly Rent Payment Ledger {#3219-uc019-manage-monthly-rent-payment-ledger}
 
 | Use Case ID: | UC019 | | |
 | :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Manage Monthly Rent Payment Ledger | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 25 September 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Landlord | |
+| :--- | :--- | :--- |
+| **Description:** | Enables a landlord to monitor and manage the monthly rent collection ledger across all active tenants, audit uploaded payment slips, and record payment verifications. | |
+| **Preconditions:** | Landlord is authenticated and has active tenancies across owned properties. | |
+| **Postconditions:** | Rent ledger records are updated to Paid or Rejected in the database; tenant payment status is refreshed. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Frequent  -  especially around the monthly rental due date. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Rent Ledger section on the Landlord Dashboard.<br>2. Filters or inspects tenants with Pending Payment Slips.<br>3. Selects a tenant payment record and views the payment slip.<br>4. Clicks 'Verify Payment'. | 1.1 Retrieves active tenants, billing schedules, and payment statuses for the current month from the database.<br>2.1 Displays submitted receipts, payment timestamps, and amounts.<br>3.1 Displays uploaded slip image/document for audit.<br>4.1 Updates payment record status to Paid in the database.<br>4.2 Updates ledger summary and payment balance.<br>4.3 Dispatches payment receipt confirmation notification to student.<br>4.4 Displays confirmation: 'Payment verified successfully.' |
+| **Alternative Courses:** | A1: Reject Payment Slip:<br>1. Landlord selects 'Reject Slip'.<br>2. Enters reason (e.g. 'Amount transferred does not match rent due').<br>3. System updates payment record to Rejected and notifies student to resubmit. | |
+| **Exceptions:** | E1: Unverified Tenancy: System prevents recording rent for non-active agreements. | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Ledger gives landlords an automated overview of paid versus overdue tenant balances. | |
+
+---
+
+### 3.2.20 UC020 Set Lifestyle Preferences {#3220-uc020-set-lifestyle-preferences}
+
+| Use Case ID: | UC020 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Set Lifestyle Preferences | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 28 September 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Student | |
+| :--- | :--- | :--- |
+| **Description:** | Allows a student to declare personal living habits and lifestyle preferences across 8 behavioral dimensions (Cleanliness, Sleep Schedule, Study Environment, Guest Policy, Smoking/Vaping, Cooking Frequency, Pet Policy, and Noise Tolerance). | |
+| **Preconditions:** | Student is authenticated and possesses an active account. | |
+| **Postconditions:** | Student lifestyle preference records are saved in the database; baseline profile is initialized for housemate recommendation matching. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Initial setup  -  updated whenever personal lifestyle habits change. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Lifestyle Profile section on the Student Portal.<br>2. Selects preference options across all 8 behavioral dimensions (Cleanliness, Sleep, Study, Guests, Smoking, Cooking, Pets, Noise).<br>3. Clicks 'Save Lifestyle Profile'. | 1.1 Displays lifestyle questionnaire across the 8 behavioral dimensions with descriptive options.<br>2.1 Captures selected options for all dimensions.<br>3.1 Validates that all required dimensions are answered.<br>3.2 Stores lifestyle preference record in the database.<br>3.3 Recalculates housemate matching compatibility cache.<br>3.4 Displays confirmation: 'Lifestyle profile saved successfully.' |
+| **Alternative Courses:** | Not Applicable | |
+| **Exceptions:** | E1: Incomplete Questionnaire: If any dimension is left unselected, the system highlights missing questions: 'Please complete all lifestyle dimensions.' | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Forms the foundational habit vectors utilized by the Weighted Scoring Model in UC022. | |
+
+---
+
+### 3.2.21 UC021 Update Lifestyle Priority Weights {#3221-uc021-update-lifestyle-priority-weights}
+
+| Use Case ID: | UC021 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Update Lifestyle Priority Weights | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 28 September 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Student | |
+| :--- | :--- | :--- |
+| **Description:** | Enables a student to customize the relative importance weights (Low = 1, Medium = 2, High = 3) assigned to each of the 8 lifestyle dimensions, personalizing the recommendation algorithm to prioritize their most critical compatibility criteria. | |
+| **Preconditions:** | Student has completed initial lifestyle preference questionnaire (UC020). | |
+| **Postconditions:** | Custom weight coefficients are updated in the database; housemate compatibility scores are recalibrated based on the updated weights. | |
+| **Priority:** | Medium | |
+| **Frequency of Use:** | Occasional  -  when student wants to fine-tune recommendation rankings. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the Priority Weights tab in the Lifestyle Profile section.<br>2. Adjusts weight levels for individual dimensions (e.g. sets Cleanliness to High, Sleep Schedule to High, Cooking to Low).<br>3. Clicks 'Update Weights'. | 1.1 Retrieves existing priority weight settings and displays rating controls for each dimension.<br>2.1 Captures adjusted weight values between 1 and 3.<br>3.1 Validates weight inputs.<br>3.2 Saves customized weight vector in the database.<br>3.3 Triggers recalibration of compatibility scores against potential housemate profiles.<br>3.4 Displays confirmation: 'Priority weights updated successfully. Compatibility scores refreshed.' |
+| **Alternative Courses:** | A1: Reset to Default Weights: Student selects 'Reset to Equal Weights'; system sets all dimensions to default weight of 1. | |
+| **Exceptions:** | E1: Invalid Weight Range: If weight falls outside acceptable scale (1-3), system displays validation warning. | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Directly influences the denominator and numerator of the Weighted Scoring Model. | |
+
+---
+
+### 3.2.22 UC022 View Compatible Housemates {#3222-uc022-view-compatible-housemates}
+
+| Use Case ID: | UC022 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | View Compatible Housemates | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 29 September 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Student | |
+| :--- | :--- | :--- |
+| **Description:** | Renders an institutional recommendation list of compatible potential housemates of the same gender, computed via the Weighted Scoring Model, displaying compatibility match percentages, shared lifestyle habits, and direct contact options. | |
+| **Preconditions:** | Student has configured lifestyle preferences (UC020). | |
+| **Postconditions:** | Compatible housemate profiles are retrieved from the database, ranked by match percentage, and displayed. | |
+| **Priority:** | High | |
+| **Frequency of Use:** | Frequent  -  core housemate discovery feature. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Navigates to the 'Find Housemates' section.<br>2. Requests housemate recommendations.<br>3. Browses ranked list of compatible student profiles.<br>4. Selects a profile card. | 1.1 Identifies student gender and retrieves active lifestyle preferences and priority weights.<br>2.1 Enforces strict institutional gender segregation, filtering pool to candidates of the same gender.<br>2.2 Excludes currently occupied housemates or student's own account.<br>2.3 Calculates compatibility scores across all 8 lifestyle dimensions using the Weighted Scoring Model.<br>2.4 Ranks candidates in descending order of overall match percentage.<br>3.1 Displays candidate cards with match score badge, academic program, top common habits, and bio.<br>4.1 Displays detailed compatibility breakdown comparing side-by-side habits.<br>4.2 Provides 'Send Message' action to initiate in-app inquiry. |
+| **Alternative Courses:** | A1: Filter by Program: Student applies faculty or study year filters to narrow compatible housemates. | |
+| **Exceptions:** | E1: No Profiles Matching Criteria: If no candidates exist in the same-gender pool, system displays: 'No compatible housemates found at this time. Check back later.'<br>E2: Lifestyle Profile Incomplete: If student has not set lifestyle preferences, system redirects to UC020 with prompt: 'Please complete your lifestyle profile to unlock housemate recommendations.' | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | Cross-gender matching is strictly blocked at the system architecture level to comply with UiTM non-resident student welfare policies. | |
+
+---
+
+### 3.2.23 UC023 Send In-App Message {#3223-uc023-send-in-app-message}
+
+| Use Case ID: | UC023 | | |
+| :--- | :--- | :--- | :--- |
 | **Use Case Name:** | Send In-App Message | | |
 | **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
-| **Date Created:** | 10 September 2026 | **Date Last Updated:** | 22 October 2026 |
+| **Date Created:** | 30 September 2026 | **Date Last Updated:** | 14 November 2026 |
 
 | Actor: | Student, Landlord, URHP Admin | |
 | :--- | :--- | :--- |
-| **Description:** | Dispatches direct in-app messages between platform users, attaching floating contextual reference cards for rental listings, tenancy applications, or administrative verification notices. | |
-| **Preconditions:** | User is authenticated. | |
-| **Postconditions:** | Message record is saved in `messages` table and delivered to recipient's conversation thread. | |
-| **Priority:** | High | |
-| **Frequency of Use:** | Daily for tenant-landlord communication and roommate vetting. | |
-| **Normal Course of Events:** | **Actor** | **System** |
-| | 1. Clicks "Chat" on a property card, housemate card, or navigation bar.<br>2. System navigates to `/chat/start/{receiverId}` with context query parameters (`inquiry_type`, `ref_id`).<br>3. Prepares inquiry header with property or candidate details.<br>4. Actor enters message body and clicks "Send". | 1.1 Finds or creates `Conversation` record between the two participants.<br>2.1 Resolves inquiry metadata and renders floating context badge in chat header.<br>3.1 Upon submission, creates `Message` record with `conversation_id`, `user_id`, and `body`.<br>4.1 Updates conversation `updated_at` timestamp.<br>5.1 Appends message to thread and marks unread messages as read. |
-| **Alternative Courses:** | **A1: Receive URHP Rejection Notice:** Landlord views official verification rejection message from Admin, detailing required documentation corrections. | |
-| **Exceptions:** | **E1: Chat With Self:** System rejects attempt: "You cannot start a chat with yourself."<br>**E2: Empty Message:** System blocks submission of blank messages. | |
+| **Description:** | Allows authenticated users to send real-time in-app messages and exchange accommodation inquiries, including contextual inquiry cards for specific properties or housemate profiles. | |
+| **Preconditions:** | Actor is authenticated and possesses active access to messaging conversations. | |
+| **Postconditions:** | Message record is saved in the database; conversation thread is updated; recipient receives an in-app message notification. | |
+| **Priority:** | Medium | |
+| **Frequency of Use:** | Frequent  -  during accommodation inquiry and negotiation. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Clicks 'Message Landlord' or 'Contact Housemate', or opens Messages tab.<br>2. Views conversation thread.<br>3. Types message text in the input box.<br>4. Clicks 'Send Message'. | 1.1 Retrieves existing conversation history between participants from the database.<br>2.1 Displays message bubbles with timestamps, sender identity, and any attached property inquiry card.<br>3.1 Captures message text.<br>4.1 Validates message text is not empty and within character limit (up to 2000 characters).<br>4.2 Saves message record in the database.<br>4.3 Updates conversation last-message timestamp.<br>4.4 Dispatches real-time notification to recipient.<br>4.5 Appends message to chat thread and displays delivery confirmation. |
+| **Alternative Courses:** | A1: Contextual Listing Inquiry: Student initiates chat from a listing page; system automatically attaches property summary card to the first message. | |
+| **Exceptions:** | E1: Empty Message: If message body is blank, system disables send action.<br>E2: Blocked / Inactive Account: If recipient account has been suspended by URHP Admin, system displays: 'Cannot send message: Recipient account is inactive.' | |
 | **Includes:** | Not Applicable | |
-| **Notes and Issues:** | Context badges prevent communication ambiguity by embedding listing or roommate context directly in the chat header. | |
+| **Notes and Issues:** | Keeps communications on-platform for auditability in case of tenancy disputes. | |
+
+---
+
+### 3.2.24 UC024 Manage In-App Notifications {#3224-uc024-manage-in-app-notifications}
+
+| Use Case ID: | UC024 | | |
+| :--- | :--- | :--- | :--- |
+| **Use Case Name:** | Manage In-App Notifications | | |
+| **Created By:** | Muhammad Ikmal Bin Russli | **Last Updated By:** | Muhammad Ikmal Bin Russli |
+| **Date Created:** | 30 September 2026 | **Date Last Updated:** | 14 November 2026 |
+
+| Actor: | Student, Landlord, URHP Admin | |
+| :--- | :--- | :--- |
+| **Description:** | Displays real-time system notifications and alerts (such as application status changes, contract offers, deposit verifications, and new messages), enabling users to inspect alerts, mark individual or all notifications as read, and jump to related resource pages. | |
+| **Preconditions:** | Actor is authenticated and logged into the system. | |
+| **Postconditions:** | Notification records have read status updated in the database; unread counter badge in navigation is refreshed. | |
+| **Priority:** | Medium | |
+| **Frequency of Use:** | Frequent  -  whenever users receive updates or check alerts. | |
+| **Normal Course of Events:** | **Actor Action** | **System Response** |
+| | 1. Clicks notification bell icon in top navigation header.<br>2. Browses the list of unread notification alerts.<br>3. Selects a specific notification item. | 1.1 Retrieves unread notification records for the user from the database.<br>1.2 Displays notification dropdown list showing alert summary, timestamp, and unread count.<br>2.1 Displays notification summaries with actionable links.<br>3.1 Updates selected notification status to read in the database.<br>3.2 Decrements unread badge counter in the navigation bar.<br>3.3 Navigates user to the relevant page associated with the notification (such as Tenancy Agreement or Rent Payment Tracker). |
+| **Alternative Courses:** | A1: Mark All as Read:<br>1. User clicks 'Mark All as Read' button.<br>2. System updates all unread notifications for the user to read status in the database.<br>3. System resets unread badge counter to zero.<br><br>A2: Empty Notification List:<br>1. System detects no notifications for the user.<br>2. System displays: 'No notifications available.' | |
+| **Exceptions:** | E1: Notification Record Not Found: System displays an error alert stating the notification record is no longer available.<br>E2: Unauthorized Access: System blocks access if a user attempts to view notifications belonging to another account. | |
+| **Includes:** | Not Applicable | |
+| **Notes and Issues:** | System notifications are generated automatically upon critical lifecycle events, including tenancy application submissions, contract offers, deposit verifications, and new messages. | |
 
 ---
 
@@ -936,20 +1094,20 @@ flowchart LR
 ## 4.1 Safety and Security Requirements {#41-safety-and-security-requirements}
 
 ### Authentication & Authorization
-* Access control is enforced via Laravel middleware (`auth`, `role:admin`, `role:landlord`, `role:student`).
+* Access control is enforced via role-based authorization for Administrator, Landlord, and Student roles.
 * Passwords must be hashed using the **Bcrypt** cryptographic algorithm with a default work factor of 12.
 * Google OAuth 2.0 Single Sign-On tokens are verified against Google's public key infrastructure.
 
 ### Data Protection
-* File uploads (utility bills, lease documentation) are stored outside the public document root and served via controlled routes or secured symlinks.
+* File uploads (utility bills, lease documentation) are stored in secure repositories outside the public document root and served via controlled authorization gates.
 * In accordance with Malaysia’s **Personal Data Protection Act (PDPA) 2010**, personal contact numbers, IC numbers, and student IDs are protected from unauthorized public scraping.
 
 ### Session Management
-* Inactive web sessions terminate automatically after **120 minutes** of inactivity (configurable in `config/session.php`).
+* Inactive web sessions terminate automatically after **120 minutes** of inactivity.
 * Cross-Site Request Forgery (CSRF) tokens are validated on all state-altering POST, PUT, PATCH, and DELETE requests.
 
 ### Institutional Gender Scoping
-* Database-level query scopes (`forStudentGender`) strictly isolate property visibility and housemate matching pools, preventing unauthorized cross-gender co-living arrangements.
+* Database-level query scopes strictly isolate property visibility and housemate matching pools based on student gender, preventing unauthorized cross-gender co-living arrangements.
 
 ## 4.2 Software Quality Attributes {#42-software-quality-attributes}
 
@@ -957,7 +1115,7 @@ flowchart LR
 | :--- | :--- |
 | **Usability** | The user interface utilizes responsive Tailwind CSS components, clear contrast ratios, and intuitive layouts, allowing students to complete a room application in under 3 minutes. |
 | **Flexibility** | The Weighted Scoring Model allows students to dynamically adjust priority weights (1-3) across eight dimensions, tailoring compatibility rankings to their individual priorities. |
-| **Testability** | All business logic (gender restriction scopes, rent-share calculation, weighted compatibility scoring) is organized into testable service layers, controller methods, and Eloquent model accessors. |
+| **Testability** | All business logic (gender restriction enforcement, rent-share calculation, and weighted compatibility scoring) is organized into separately testable components. |
 | **Portability** | Built on standard PHP 8.2 and modern web standards (HTML5, ECMAScript 6, CSS3), ensuring full compatibility across Chrome, Firefox, Safari, Edge, Android, and iOS browsers without device-specific plugins. |
 | **Availability** | The system targets **99.5% uptime** during active university semesters, hosted on cloud infrastructure with daily automated database backups. |
 
@@ -969,7 +1127,7 @@ flowchart LR
 
 * The system utilizes a relational database management system (**MySQL 8.0+** or **MariaDB 10.6+**) with the InnoDB engine to support foreign key constraints and transactional integrity.
 * Schemas are normalized to **Third Normal Form (3NF)** to eliminate data redundancy while supporting efficient join queries across properties, rooms, tenants, and applications.
-* Spatial columns (`latitude`, `longitude`) are stored with decimal precision `(10, 7)` to accurately position properties on campus proximity maps.
+* Geographic coordinates (latitude and longitude) are stored with high decimal precision to accurately position properties on campus proximity maps.
 * Multimedia paths are stored as structured string or JSON arrays pointing to disk storage locations.
 
 ## 5.2 Language and Regional Settings {#52-language-and-regional-settings}
@@ -981,8 +1139,8 @@ flowchart LR
 
 ## 5.3 Performance Requirements {#53-performance-requirements}
 
-* Query execution times for directory searches with full eager loading (`with(['landlord', 'rooms.tenants', 'allTenants.student'])`) shall remain below **250 milliseconds**.
-* Database queries utilize composite indexing on frequently filtered columns (`status`, `gender_preference`, `monthly_rent`, `distance_km`, `user_id`).
+* Query execution times for accommodation directory searches shall remain below **250 milliseconds** under standard network conditions.
+* Frequently filtered listing attributes (such as verification status, gender policy, rental rates, and campus distance) must be searchable within the stated response time.
 * Pagination is enforced across all listing views (9 items per page for students, 10-12 per page for administration) to prevent unbounded memory consumption.
 
 ## 5.4 Safety and Compliance {#54-safety-and-compliance}
@@ -992,20 +1150,20 @@ flowchart LR
 
 ---
 
-# Appendix A – REQUIREMENT MODELS {#appendix-a--requirement-models}
+# Appendix A - REQUIREMENT MODELS {#appendix-a--requirement-models}
 
-Formal requirement models supporting the nineteen decomposed CRUD use cases are documented in the companion specification:  
+Formal requirement models supporting the twenty-four decomposed CRUD use cases are documented in the companion specification:  
 👉 **[`docs/diagrams_mermaid.md`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams_mermaid.md)**
 
 Appendix A includes:
 1. **Master Use Case Diagram (PlantUML & Mermaid.js):** Landlord and URHP Admin on the left, Student on the right, and centered vertical boundary.
-2. **Business Activity Diagrams (Swimlane Format: Actor vs System):** Complete visual workflows for all nineteen Use Cases (UC001 through UC019).
-3. **Class Diagram (Domain Model & Controller Entities):** Complete class specifications depicting attributes, methods, data types, and multiplicities across all models and controllers.
-4. **System Sequence Diagrams (SSD):** Detailed sequence diagrams for all nineteen Use Cases featuring Actor, `:System` lifelines, exact method signatures, return types, and `alt`/`opt` decision fragments.
+2. **Business Activity Diagrams (Swimlane Format: Actor vs System):** Complete visual workflows for all twenty-four Use Cases (UC001 through UC024).
+3. **Class Diagram (Domain Model):** Complete class specifications depicting attributes, methods, data types, and multiplicities across domain entity models.
+4. **System Sequence Diagrams (SSD):** Detailed sequence diagrams for all twenty-four Use Cases featuring Actor, `:System` lifelines, exact method signatures, return types, and decision fragments (alternative and optional courses).
 
 ---
 
-# Appendix B – GROUP LOG {#appendix-b--group-log}
+# Appendix B - GROUP LOG {#appendix-b--group-log}
 
 | Date | Phase / Milestone | Tasks Completed | Responsible Person(s) | Status |
 | :---: | :--- | :--- | :--- | :---: |
@@ -1013,8 +1171,8 @@ Appendix A includes:
 | **05/04/2026** | Requirement Gathering | Distributed empirical survey (33 NR respondents); interviewed JPNR / URHP representatives. | Muhammad Ikmal | Completed |
 | **20/05/2026** | Architectural Design | Established IEEE SRS template; mapped database schemas, ERD, and core actors (Student, Landlord, URHP Admin). | Muhammad Ikmal | Completed |
 | **15/07/2026** | SRS Specification v1.0 | Initial documentation of Functional & Non-Functional Requirements, Use Case descriptions, and mockups. | Muhammad Ikmal | Completed |
-| **15/08/2026** | Core Development | Implemented Laravel 11 authentication, Google OAuth SSO, and landlord property submission with utility bill upload. | Muhammad Ikmal | Completed |
+| **15/08/2026** | Core Development | Implemented Laravel 12 authentication, Google OAuth SSO, and landlord property submission with utility bill upload. | Muhammad Ikmal | Completed |
 | **15/09/2026** | Advanced Workflows | Implemented room management, auto-generation, tenancy application pipeline, and dynamic gender locking. | Muhammad Ikmal | Completed |
 | **30/09/2026** | Recommendation Engine | Developed Weighted Scoring Model for Housemate Matching Board with 8 lifestyle criteria and custom priority weights. | Muhammad Ikmal | Completed |
 | **15/10/2026** | Verification & Messaging | Integrated URHP admin audit pipeline, rejection reasoning, and real-time in-app contextual chat messaging. | Muhammad Ikmal | Completed |
-| **22/10/2026** | CS266 Architectural Alignment | Removed Login use case; decomposed all generic "Manage" groupings into 19 explicit CRUD use cases; aligned layout with Landlord/Admin on left and Student on right. | Muhammad Ikmal | Completed |
+| **22/10/2026** | CS266 Architectural Alignment | Removed Login use case; decomposed all generic "Manage" groupings into 19 explicit CRUD use cases; aligned layout with Landlord and URHP Admin on the left and Student on the right. | Muhammad Ikmal | Completed |

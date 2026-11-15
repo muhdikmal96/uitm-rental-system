@@ -260,6 +260,31 @@
                                         </p>
                                     </div>
                                 </div>
+
+                                <!-- Read-Only Rent Status for Current Month -->
+                                <div class="mt-3 pt-3 border-t border-purple-100/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-slate-500 font-medium">{{ now()->format('F Y') }} Rent:</span>
+                                        @if ($currentRentRecord && $currentRentRecord->isPaid())
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                Paid &bull; Confirmed by Landlord
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                                Unpaid &bull; Pay landlord directly
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($property->bank_account_number)
+                                        <div class="text-[11px] text-slate-500 flex items-center gap-1">
+                                            <span>Landlord Account:</span>
+                                            <strong class="font-mono text-slate-700">{{ $property->bank_name ?? 'Bank' }} {{ $property->bank_account_number }}</strong>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
 
                             <!-- Assigned Room Specifics -->

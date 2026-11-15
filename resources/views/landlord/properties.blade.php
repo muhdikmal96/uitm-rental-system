@@ -455,7 +455,7 @@
 
                                 <!-- Manage Rooms & Tenants Button -->
                                 <button type="button"
-                                    @click="$dispatch('open-manage-modal', { id: {{ $property->id }} })"
+                                    @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'rooms' })"
                                     class="px-3.5 py-2 rounded-xl text-xs font-bold {{ $property->allTenants->count() > 0 ? 'bg-purple-900 hover:bg-purple-950 text-white ring-2 ring-purple-600/30' : 'bg-slate-900 hover:bg-purple-950 text-white' }} shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
                                     <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -463,6 +463,17 @@
                                     </svg>
                                     <span>Rooms & Tenants ({{ $property->allTenants->count() }})</span>
                                 </button>
+
+                                @if ($property->allTenants->count() > 0)
+                                    <button type="button"
+                                        @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'ledger' })"
+                                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                                        <svg class="w-3.5 h-3.5 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                        </svg>
+                                        <span>Rent Tracker</span>
+                                    </button>
+                                @endif
 
                                 @php
                                     $propPendingCount = $property->rentalApplications->where('status', 'pending')->count();
@@ -675,8 +686,8 @@
         </div>
 
         <!-- Manage Rooms & Tenants Modal (Self-Contained & Protected) -->
-        <div x-data="{ open: false, activePropertyId: null }" x-show="open" x-cloak
-            @open-manage-modal.window="open = true; activePropertyId = $event.detail.id"
+        <div x-data="{ open: false, activePropertyId: null, modalTab: 'rooms', selectedMonth: '{{ $currentMonth }}' }" x-show="open" x-cloak
+            @open-manage-modal.window="open = true; activePropertyId = $event.detail.id; modalTab = $event.detail.tab || 'rooms'"
             @keydown.escape.window="open = false" style="display: none;"
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
 
@@ -698,6 +709,25 @@
                             <button type="button" @click="open = false"
                                 class="text-slate-400 hover:text-slate-600 text-2xl font-bold p-1 leading-none cursor-pointer">&times;</button>
                         </div>
+
+                        <!-- Modal Sub-Tabs (Rooms vs Rent Tracker) -->
+                        <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+                            <button type="button" @click="modalTab = 'rooms'"
+                                :class="modalTab === 'rooms' ? 'bg-[#3b0764] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                                class="px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                                Rooms & Tenants ({{ $property->allTenants->count() }})
+                            </button>
+                            <button type="button" @click="modalTab = 'ledger'"
+                                :class="modalTab === 'ledger' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+                                class="px-4 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                </svg>
+                                <span>Rent Checklist</span>
+                            </button>
+                        </div>
+
+                        <div x-show="modalTab === 'rooms'" class="space-y-5">
 
                         <!-- Dynamic Rent Split Ledger Notice -->
                         @php
@@ -919,6 +949,111 @@
                                 </div>
                             </div>
                         @endif
+
+                        </div><!-- End modalTab === 'rooms' -->
+
+                        <!-- Monthly Rent Checklist Tab (Landlord Internal Reference) -->
+                        <div x-show="modalTab === 'ledger'" class="space-y-4">
+                            <!-- Top Bar with Month Selector Dropdown -->
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h4 class="text-xs font-bold uppercase text-slate-800 tracking-wider">
+                                    Rent Checklist
+                                </h4>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Billing Month:</label>
+                                    <select x-model="selectedMonth" class="text-xs font-semibold rounded-lg border-slate-300 bg-white py-1.5 px-3 focus:ring-purple-600 focus:border-purple-600 shadow-2xs">
+                                        @foreach ($billingMonths as $mKey => $mLabel)
+                                            <option value="{{ $mKey }}" {{ $mKey === $currentMonth ? 'selected' : '' }}>
+                                                {{ $mLabel }} {{ $mKey === $currentMonth ? '(Current)' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            @if ($property->allTenants->isEmpty())
+                                <div class="text-center py-8 bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-1">
+                                    <p class="text-xs font-bold text-slate-600">No active tenants assigned to this property yet.</p>
+                                    <p class="text-[11px] text-slate-400">Tenant records will appear here automatically when students move in.</p>
+                                </div>
+                            @else
+                                <!-- Dynamic month-by-month reactive panels -->
+                                @foreach ($billingMonths as $mKey => $mLabel)
+                                    <div x-show="selectedMonth === '{{ $mKey }}'" class="space-y-2.5">
+                                        @foreach ($property->allTenants as $tenant)
+                                            @php
+                                                $tenantShareCost = $tenant->share_count * $rentPerShare;
+                                                $rec = $tenant->rentRecordForMonth($mKey);
+                                                $isPaid = $rec && $rec->isPaid();
+                                            @endphp
+                                            <div class="p-3 bg-white border border-slate-200/90 rounded-xl flex items-center justify-between gap-3 text-xs hover:border-slate-300 transition shadow-2xs">
+                                                <div class="flex items-center gap-3 min-w-0">
+                                                    <div class="w-8 h-8 rounded-full bg-[#3b0764] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                                                        {{ strtoupper(substr($tenant->student->name ?? 'S', 0, 2)) }}
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="flex items-center gap-2 flex-wrap">
+                                                            <strong class="text-slate-800 font-bold text-sm truncate">{{ $tenant->student->name ?? 'Student' }}</strong>
+                                                            <span class="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md">
+                                                                {{ $tenant->room?->room_name ?? 'Room' }}
+                                                            </span>
+                                                        </div>
+                                                        <p class="text-[11px] text-slate-500 mt-0.5">
+                                                            Share: <strong class="text-slate-700">RM {{ number_format($tenantShareCost, 2) }}</strong>
+                                                            @if ($isPaid)
+                                                                <span class="text-slate-400">&bull;</span>
+                                                                <span class="text-slate-500">Paid on {{ $rec->verified_at?->format('d M Y') ?? 'Recently' }}</span>
+                                                            @endif
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex items-center gap-2 flex-shrink-0">
+                                                    @if ($isPaid)
+                                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg">
+                                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                            </svg>
+                                                            <span>Paid</span>
+                                                        </span>
+
+                                                        <form action="{{ route('rent.ledger.revert', $rec->id) }}" method="POST" class="inline">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                title="Mark as Unpaid"
+                                                                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition active:scale-95 cursor-pointer">
+                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                                                </svg>
+                                                                <span>Mark Unpaid</span>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="inline-flex items-center px-2.5 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-lg">
+                                                            Unpaid
+                                                        </span>
+
+                                                        <form action="{{ route('rent.ledger.manual_paid') }}" method="POST" class="inline">
+                                                            @csrf
+                                                            <input type="hidden" name="room_tenant_id" value="{{ $tenant->id }}">
+                                                            <input type="hidden" name="billing_month" value="{{ $mKey }}">
+                                                            <input type="hidden" name="amount" value="{{ $tenantShareCost }}">
+                                                            <button type="submit"
+                                                                class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer">
+                                                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                                </svg>
+                                                                <span>Mark as Paid</span>
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            @endif
+                        </div><!-- End modalTab === 'ledger' -->
 
                         <div class="pt-3 border-t border-slate-100 flex justify-end">
                             <button type="button" @click="open = false"

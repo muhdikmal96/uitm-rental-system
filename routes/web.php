@@ -59,6 +59,9 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
     Route::post('/rental-applications', [RentalApplicationController::class, 'store'])->name('rental.applications.store');
     Route::post('/rental-applications/{id}/sign-agreement', [RentalApplicationController::class, 'signAgreement'])->name('rental.applications.sign');
     Route::post('/rental-applications/{id}/submit-deposit', [RentalApplicationController::class, 'submitDeposit'])->name('rental.applications.submit_deposit');
+
+    // Monthly Rent Ledger Slip Submission (Option B)
+    Route::post('/rent-ledger/submit-slip', [\App\Http\Controllers\RentLedgerController::class, 'submitSlip'])->name('rent.ledger.submit_slip');
 });
 
 // 4. Landlord Management Routes (Landlord & Admin)
@@ -94,6 +97,12 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::post('/rental-applications/{id}/reject-deposit', [RentalApplicationController::class, 'rejectDeposit'])->name('rental.applications.reject_deposit');
     Route::post('/rental-applications/{id}/approve', [RentalApplicationController::class, 'approve'])->name('rental.applications.approve');
     Route::post('/rental-applications/{id}/reject', [RentalApplicationController::class, 'reject'])->name('rental.applications.reject');
+
+    // Monthly Rent Payment Tracker (Internal Reference Ledger)
+    Route::post('/rent-ledger/{id}/verify', [\App\Http\Controllers\RentLedgerController::class, 'markAsPaid'])->name('rent.ledger.verify');
+    Route::post('/rent-ledger/manual-paid', [\App\Http\Controllers\RentLedgerController::class, 'manualMarkAsPaid'])->name('rent.ledger.manual_paid');
+    Route::post('/rent-ledger/{id}/revert', [\App\Http\Controllers\RentLedgerController::class, 'markAsUnpaid'])->name('rent.ledger.revert');
+    Route::post('/rent-ledger/{id}/reject', [\App\Http\Controllers\RentLedgerController::class, 'rejectSlip'])->name('rent.ledger.reject');
 });
 
 // Shared Authenticated Routes

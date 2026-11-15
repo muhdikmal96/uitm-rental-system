@@ -65,6 +65,20 @@ class StudentAccommodationController extends Controller
             ];
         }
 
-        return view('student.my-accommodation', compact('myTenancy', 'property', 'myRoom', 'housemates', 'financials', 'myApplications'));
+        $currentMonth = now()->format('Y-m');
+        $currentRentRecord = $myTenancy ? $myTenancy->rentRecords()->where('billing_month', $currentMonth)->first() : null;
+        $rentHistory = $myTenancy ? $myTenancy->rentRecords()->latest('billing_month')->get() : collect();
+
+        return view('student.my-accommodation', compact(
+            'myTenancy',
+            'property',
+            'myRoom',
+            'housemates',
+            'financials',
+            'myApplications',
+            'currentMonth',
+            'currentRentRecord',
+            'rentHistory'
+        ));
     }
 }

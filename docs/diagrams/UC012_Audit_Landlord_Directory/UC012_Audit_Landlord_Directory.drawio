@@ -1,0 +1,155 @@
+<mxfile host="65bd71144e">
+    <diagram id="bad-uc12" name="Business Activity Diagram">
+        <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title" value="&lt;b&gt;Audit Landlord Directory&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="263" y="30" width="300" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="pool" value="" style="shape=swimlane;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=1;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+                    <mxGeometry x="83" y="70" width="660" height="420" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_act" value="&lt;b&gt;URHP Admin&lt;/b&gt;" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" vertex="1" parent="pool">
+                    <mxGeometry width="330" height="420" as="geometry" />
+                </mxCell>
+                <mxCell id="s_node" value="" style="ellipse;fillColor=#000000;strokeColor=none;html=1;" vertex="1" parent="lane_act">
+                    <mxGeometry x="151" y="45" width="28" height="28" as="geometry" />
+                </mxCell>
+                <mxCell id="act_nav" value="Navigate to Landlord Directory Audit Page" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" vertex="1" parent="lane_act">
+                    <mxGeometry x="55" y="105" width="220" height="38" as="geometry" />
+                </mxCell>
+                <mxCell id="act_review" value="Review Landlord Compliance &amp;&#10;Verification Badges" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" vertex="1" parent="lane_act">
+                    <mxGeometry x="60" y="260" width="210" height="42" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_act" value="" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="lane_act">
+                    <mxGeometry x="151" y="340" width="28" height="28" as="geometry" />
+                </mxCell>
+                <mxCell id="lane_sys" value="&lt;b&gt;System&lt;/b&gt;" style="shape=swimlane;startSize=30;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=12;fontColor=#000000;align=center;" vertex="1" parent="pool">
+                    <mxGeometry x="330" width="330" height="420" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_retrieve" value="Retrieve Registered Landlords, e-KYC Status,&#10;&amp; Listed Properties" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" vertex="1" parent="lane_sys">
+                    <mxGeometry x="50" y="105" width="230" height="38" as="geometry" />
+                </mxCell>
+                <mxCell id="dec_found" value="Are Records&#10;Found?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;align=center;" vertex="1" parent="lane_sys">
+                    <mxGeometry x="110" y="180" width="110" height="46" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_display_table" value="Display Landlord Audit Directory&#10;with Search &amp; Filtering" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" vertex="1" parent="lane_sys">
+                    <mxGeometry x="10" y="260" width="175" height="42" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_empty" value="Display &quot;No Landlords Found&quot;&#10;Empty State Message" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;align=center;" vertex="1" parent="lane_sys">
+                    <mxGeometry x="195" y="260" width="130" height="42" as="geometry" />
+                </mxCell>
+                <mxCell id="e_node_sys" value="" style="shape=sumEllipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="lane_sys">
+                    <mxGeometry x="246" y="340" width="28" height="28" as="geometry" />
+                </mxCell>
+                <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s_node" target="act_nav">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act_nav" target="sys_retrieve">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="sys_retrieve" target="dec_found">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge4_yes" value="[Yes]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dec_found" target="sys_display_table">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge4_no" value="[No]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=9;fontColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dec_found" target="sys_empty">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge5_empty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="sys_empty" target="e_node_sys">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge5_display_to_actor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="sys_display_table" target="act_review">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="edge6_actor_end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act_review" target="e_node_act">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="ssd-uc12" name="System Sequence Diagram">
+        <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title_ssd" value="&lt;b&gt;Audit Landlord Directory&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="263" y="30" width="300" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_inst" value="URHP Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="170" y="80" width="40" height="80" as="geometry" />
+                </mxCell>
+                <mxCell id="actor_line" value="" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="190" y="470" as="sourcePoint" />
+                        <mxPoint x="190" y="195" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_inst" value=":System" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+                    <mxGeometry x="535" y="100" width="110" height="40" as="geometry" />
+                </mxCell>
+                <mxCell id="sys_line" value="" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="590" y="470" as="sourcePoint" />
+                        <mxPoint x="590" y="140" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sys_bar" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+                    <mxGeometry x="585" y="190" width="10" height="240" as="geometry" />
+                </mxCell>
+                <mxCell id="msg1" value="requestLandlordDirectory(searchQuery)" style="endArrow=block;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=1;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="190" y="200" as="sourcePoint" />
+                        <mxPoint x="585" y="200" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg2" value="verifyAdminPrivileges()" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="595" y="215" as="sourcePoint" />
+                        <mxPoint x="595" y="235" as="targetPoint" />
+                        <Array as="points">
+                            <mxPoint x="640" y="215" />
+                            <mxPoint x="640" y="235" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="msg3" value="retrieveLandlordRecords(filterCriteria)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="595" y="245" as="sourcePoint" />
+                        <mxPoint x="595" y="265" as="targetPoint" />
+                        <Array as="points">
+                            <mxPoint x="640" y="245" />
+                            <mxPoint x="640" y="265" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_frame" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=5;" vertex="1" parent="1">
+                    <mxGeometry x="130" y="280" width="540" height="165" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_1" value="[records found]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" vertex="1" parent="alt_frame">
+                    <mxGeometry x="85" y="5" width="180" height="20" as="geometry" />
+                </mxCell>
+                <mxCell id="msg4" value="displayLandlordDirectory(landlordList, ekycBadges)" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="585" y="325" as="sourcePoint" />
+                        <mxPoint x="190" y="325" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_divider" value="" style="line;strokeWidth=1;dashed=1;labelPosition=top;verticalLabelPosition=bottom;align=left;verticalAlign=top;strokeColor=#000000;html=1;" vertex="1" parent="alt_frame">
+                    <mxGeometry y="75" width="540" height="10" as="geometry" />
+                </mxCell>
+                <mxCell id="alt_cond_2" value="[else / no matching records]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=2;" vertex="1" parent="alt_frame">
+                    <mxGeometry x="85" y="85" width="210" height="20" as="geometry" />
+                </mxCell>
+                <mxCell id="msg5" value="displayEmptyStateMessage(&quot;No matching landlord records found&quot;)" style="endArrow=open;dashed=1;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;verticalAlign=bottom;endFill=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="585" y="395" as="sourcePoint" />
+                        <mxPoint x="190" y="395" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

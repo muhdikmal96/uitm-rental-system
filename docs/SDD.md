@@ -1503,7 +1503,7 @@ Start
 End  
 
 #### 5.6.2.2 confirmPaymentVerification()
-**Associated Use Case:** UC019 Verify Monthly Rent Payment  
+**Associated Use Case:** UC019 Manage Monthly Rent Payment Ledger  
 **Parameter:** `id` (Target monthly rent record ID), `landlord_notes`  
 
 **Pseudocode:**  
@@ -1517,7 +1517,7 @@ Start
 End  
 
 #### 5.6.2.3 manualMarkPaymentAsPaid()
-**Associated Use Case:** UC019 Verify Monthly Rent Payment  
+**Associated Use Case:** UC019 Manage Monthly Rent Payment Ledger  
 **Parameter:** `room_tenant_id`, `billing_month`, `amount`, `landlord_notes`  
 
 **Pseudocode:**  
@@ -1532,7 +1532,7 @@ Start
 End  
 
 #### 5.6.2.4 revertPaymentToUnpaid()
-**Associated Use Case:** UC019 Verify Monthly Rent Payment  
+**Associated Use Case:** UC019 Manage Monthly Rent Payment Ledger  
 **Parameter:** `id` (Target monthly rent record ID)  
 
 **Pseudocode:**  
@@ -1545,7 +1545,7 @@ Start
 End  
 
 #### 5.6.2.5 rejectRentPaymentSlip()
-**Associated Use Case:** UC019 Verify Monthly Rent Payment  
+**Associated Use Case:** UC019 Manage Monthly Rent Payment Ledger  
 **Parameter:** `id` (Target monthly rent record ID), `rejection_reason`  
 
 **Pseudocode:**  
@@ -1597,12 +1597,12 @@ End
 ### Method Description
 | Method Name | Description |
 | :--- | :--- |
-| `viewMatchBoard()` | Renders compatibility match board in Host or Searcher mode with strict same-gender isolation (UC020). |
-| `updateLifestyleProfile()` | Validates and saves student lifestyle habits, academic particulars, and 8 priority weights (UC021). |
+| `viewMatchBoard()` | Renders compatibility match board in Host or Searcher mode with strict same-gender isolation (UC022). |
+| `updateLifestyleProfile()` | Validates and saves student lifestyle habits, academic particulars, and 8 priority weights (UC020, UC021). |
 | `calculateCompatibilityScores()` | Computes dynamic weighted compatibility percentage score across 8 habit dimensions (UC022). |
 
 #### 5.7.2.1 viewMatchBoard()
-**Associated Use Case:** UC020 Manage Lifestyle Compatibility Profile  
+**Associated Use Case:** UC022 View Compatible Housemates  
 **Parameter:** Authenticated student session  
 
 **Pseudocode:**  
@@ -1627,7 +1627,7 @@ Start
 End  
 
 #### 5.7.2.2 updateLifestyleProfile()
-**Associated Use Case:** UC021 Adjust Compatibility Criteria & Weights  
+**Associated Use Case:** UC020 Set Lifestyle Preferences, UC021 Update Lifestyle Priority Weights  
 **Parameter:** `course_code`, `part_number`, `roommates_needed`, `target_unit`, 8 habit fields, 8 weight fields  
 
 **Pseudocode:**  
@@ -1643,8 +1643,10 @@ Start
     Redirect to housemate matching board with message "Your lifestyle profile and matching criteria have been successfully updated."  
 End  
 
+> Note: UC020 and UC021 share one controller entry point. Route housemates.store maps to LifestyleProfileController::storeOrUpdate(), which calls store(). One submission saves profile habits and gender enforcement (UC020) and the 8 priority weights (UC021, in:1,2,3, default 2), and returns the same success message.  
+
 #### 5.7.2.3 calculateCompatibilityScores()
-**Associated Use Case:** UC022 Match Potential Housemates  
+**Associated Use Case:** UC022 View Compatible Housemates  
 **Parameter:** Candidate profile collection, authenticated student profile  
 
 **Pseudocode:**  
@@ -1697,7 +1699,7 @@ End
 | `sendMessage()` | Validates text payload (max 1000), stores inquiry reference card, creates message, and dispatches notification (UC023). |
 
 #### 5.8.2.1 viewChatInbox()
-**Associated Use Case:** UC023 In-App Messaging & Inquiries  
+**Associated Use Case:** UC023 Send In-App Message  
 **Parameter:** `conversationId` (Optional target conversation ID), inquiry parameters  
 
 **Pseudocode:**  
@@ -1719,7 +1721,7 @@ Start
 End  
 
 #### 5.8.2.2 startOrOpenConversation()
-**Associated Use Case:** UC023 In-App Messaging & Inquiries  
+**Associated Use Case:** UC023 Send In-App Message  
 **Parameter:** `receiverId` (Target recipient user ID), optional inquiry query parameters  
 
 **Pseudocode:**  
@@ -1733,7 +1735,7 @@ Start
 End  
 
 #### 5.8.2.3 sendMessage()
-**Associated Use Case:** UC023 In-App Messaging & Inquiries  
+**Associated Use Case:** UC023 Send In-App Message  
 **Parameter:** `conversationId`, `body`, `inquiry_context`  
 
 **Pseudocode:**  
@@ -1785,7 +1787,7 @@ End
 | `updateNotificationPreferences()` | Validates and updates user channel notification preference flags in database (UC024). |
 
 #### 5.9.2.1 markNotificationAsRead()
-**Associated Use Case:** UC024 Manage In-App & Email Notifications  
+**Associated Use Case:** UC024 Manage In-App Notifications  
 **Parameter:** `id` (Target notification UUID)  
 
 **Pseudocode:**  
@@ -1799,7 +1801,7 @@ Start
 End  
 
 #### 5.9.2.2 markAllNotificationsAsRead()
-**Associated Use Case:** UC024 Manage In-App & Email Notifications  
+**Associated Use Case:** UC024 Manage In-App Notifications  
 **Parameter:** Authenticated user session  
 
 **Pseudocode:**  
@@ -1811,7 +1813,7 @@ Start
 End  
 
 #### 5.9.2.3 viewNotificationPreferences()
-**Associated Use Case:** UC024 Manage In-App & Email Notifications  
+**Associated Use Case:** UC024 Manage In-App Notifications  
 **Parameter:** Authenticated user session  
 
 **Pseudocode:**  
@@ -1822,7 +1824,7 @@ Start
 End  
 
 #### 5.9.2.4 updateNotificationPreferences()
-**Associated Use Case:** UC024 Manage In-App & Email Notifications  
+**Associated Use Case:** UC024 Manage In-App Notifications  
 **Parameter:** `preferences` (Array of preference toggles)  
 
 **Pseudocode:**  

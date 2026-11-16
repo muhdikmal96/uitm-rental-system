@@ -1,0 +1,410 @@
+<mxfile host="Electron" modified="2026-11-16T12:00:00.000Z" agent="Antigravity Agent" version="21.6.8" type="device">
+  <diagram id="tab1_class_23" name="8.23.1 Detail Class Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.23.1 Detail Class Diagram - Send In-App Message" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="v_chat23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;ChatRoomView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="20" y="80" width="245" height="319" as="geometry" />
+    </mxCell>
+<mxCell id="v_chat23_attrs" parent="v_chat23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- conversationList: List&lt;br&gt;- messageStream: Container&lt;br&gt;- messageInput: TextArea&lt;br&gt;- sendButton: Button&lt;br&gt;- floatingInquiryCard: Card" vertex="1">
+      <mxGeometry y="42" width="245" height="104" as="geometry" />
+    </mxCell>
+<mxCell id="v_chat23_sep" parent="v_chat23" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="146" width="245" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="v_chat23_meths" parent="v_chat23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ renderChat(activeConv: Conversation, messages: Collection): void&lt;br&gt;+ submitMessage(body: string, inquiryContext: string = null): void&lt;br&gt;+ displayNewMessage(message: Message): void" vertex="1">
+      <mxGeometry y="154" width="245" height="128" as="geometry" />
+    </mxCell>
+<mxCell id="c_chat23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;ChatController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="385" y="80" width="255" height="241" as="geometry" />
+    </mxCell>
+<mxCell id="c_chat23_meths" parent="c_chat23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ index(request: Request, conversationId: bigint = null): View&lt;br&gt;+ startOrOpen(request: Request, receiverId: bigint): RedirectResponse&lt;br&gt;+ sendMessage(request: Request, conversationId: bigint): RedirectResponse" vertex="1">
+      <mxGeometry y="42" width="255" height="164" as="geometry" />
+    </mxCell>
+<mxCell id="m_conv23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;Conversation&lt;/b&gt;" vertex="1">
+      <mxGeometry x="760" y="80" width="250" height="323" as="geometry" />
+    </mxCell>
+<mxCell id="m_conv23_attrs" parent="m_conv23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- sender_id: bigint {fk}&lt;br&gt;- receiver_id: bigint {fk}&lt;br&gt;- created_at: timestamp&lt;br&gt;- updated_at: timestamp" vertex="1">
+      <mxGeometry y="28" width="250" height="104" as="geometry" />
+    </mxCell>
+<mxCell id="m_conv23_sep" parent="m_conv23" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="132" width="250" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_conv23_meths" parent="m_conv23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ where(clause: Closure): Builder&lt;br&gt;+ create(attributes: array): Conversation&lt;br&gt;+ touch(): boolean&lt;br&gt;+ messages(): HasMany&lt;br&gt;+ sender(): BelongsTo&lt;br&gt;+ receiver(): BelongsTo" vertex="1">
+      <mxGeometry y="140" width="250" height="146" as="geometry" />
+    </mxCell>
+<mxCell id="m_msg23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;Message&lt;/b&gt;" vertex="1">
+      <mxGeometry x="1120" y="80" width="240" height="287" as="geometry" />
+    </mxCell>
+<mxCell id="m_msg23_attrs" parent="m_msg23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- conversation_id: bigint {fk}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- body: text&lt;br&gt;- is_read: boolean&lt;br&gt;- created_at: timestamp" vertex="1">
+      <mxGeometry y="28" width="240" height="122" as="geometry" />
+    </mxCell>
+<mxCell id="m_msg23_sep" parent="m_msg23" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="150" width="240" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_msg23_meths" parent="m_msg23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ create(attributes: array): Message&lt;br&gt;+ conversation(): BelongsTo&lt;br&gt;+ user(): BelongsTo" vertex="1">
+      <mxGeometry y="158" width="240" height="92" as="geometry" />
+    </mxCell>
+<mxCell id="n_notif23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;NewMessageReceivedNotification&lt;/b&gt;" vertex="1">
+      <mxGeometry x="385" y="380" width="255" height="155" as="geometry" />
+    </mxCell>
+<mxCell id="n_notif23_meths" parent="n_notif23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ __construct(sender: User, message: Message, conversation: Conversation)&lt;br&gt;+ via(notifiable: object): array" vertex="1">
+      <mxGeometry y="28" width="255" height="92" as="geometry" />
+    </mxCell>
+<mxCell id="n_house23" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;HousemateRequestNotification&lt;/b&gt;" vertex="1">
+      <mxGeometry x="760" y="465" width="250" height="155" as="geometry" />
+    </mxCell>
+<mxCell id="n_house23_meths" parent="n_house23" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ __construct(requester: User, inquiryContext: string = null, conversationId: int = null)&lt;br&gt;+ via(notifiable: object): array" vertex="1">
+      <mxGeometry y="28" width="250" height="92" as="geometry" />
+    </mxCell>
+<mxCell id="assoc_1" edge="1" parent="1" source="v_chat23" target="c_chat23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.1724;exitDx=0;exitDy=0;entryX=0;entryY=0.2282;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="submits messages">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_2" edge="1" parent="1" source="c_chat23" target="m_conv23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.2282;exitDx=0;exitDy=0;entryX=0;entryY=0.1703;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="finds or creates&lt;br&gt;conversation">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_3" edge="1" parent="1" source="m_conv23" target="m_msg23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.1703;exitDx=0;exitDy=0;entryX=0;entryY=0.1916;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="has messages">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_4" edge="1" parent="1" source="c_chat23" target="n_notif23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="instantiates">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_5" edge="1" parent="1" source="c_chat23" target="n_house23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="instantiates inquiry">
+      <mxGeometry relative="1" as="geometry"><Array as="points">
+<mxPoint x="700" y="285" />
+<mxPoint x="700" y="511" />
+</Array></mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="tab2_seq_23" name="8.23.2 Multilayer Sequence Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1455" pageHeight="1968" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.23.2 Multilayer Sequence Diagram - Send In-App Message" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" value="Student / Landlord / URHP Admin" vertex="1">
+      <mxGeometry x="65" y="75" width="30" height="55" as="geometry" />
+    </mxCell>
+<mxCell id="act_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="80" y="158" as="sourcePoint" />
+        <mxPoint x="80" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="vw" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;ChatRoomView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="225" y="78" width="190" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="vw_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="320" y="126" as="sourcePoint" />
+        <mxPoint x="320" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="ctrl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;ChatController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="465" y="78" width="190" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="ctrl_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="560" y="126" as="sourcePoint" />
+        <mxPoint x="560" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="conv" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;c:Conversation&lt;/b&gt;" vertex="1">
+      <mxGeometry x="705" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="conv_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="800" y="116" as="sourcePoint" />
+        <mxPoint x="800" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;m:Message&lt;/b&gt;" vertex="1">
+      <mxGeometry x="945" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="msg_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1040" y="116" as="sourcePoint" />
+        <mxPoint x="1040" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;u:User&lt;/b&gt;" vertex="1">
+      <mxGeometry x="1185" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="user_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1280" y="116" as="sourcePoint" />
+        <mxPoint x="1280" y="1908" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="act_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="314" y="185" width="12" height="615" as="geometry" />
+    </mxCell>
+<mxCell id="act_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="314" y="872" width="12" height="953" as="geometry" />
+    </mxCell>
+<mxCell id="act_3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="554" y="223" width="12" height="1640" as="geometry" />
+    </mxCell>
+<mxCell id="act_4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="794" y="511" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="794" y="652" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="794" y="992" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="794" y="1319" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1034" y="1133" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1034" y="1243" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1274" y="1395" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1274" y="1536" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1274" y="1677" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="alt_box_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="55" y="587" width="1355" height="153" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_1_c1" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt !conversation exists]" vertex="1">
+  <mxGeometry x="50" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="45" y="305" width="1365" height="545" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c1" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt userId == receiverId]" vertex="1">
+  <mxGeometry x="60" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_div_1" parent="alt_box_2" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="151" width="1365" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c_2" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else valid chat partner]" vertex="1">
+  <mxGeometry x="60" y="176" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="45" y="1068" width="1365" height="153" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3_c1" parent="alt_box_3" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt request.filled(&quot;inquiry_context&quot;)]" vertex="1">
+  <mxGeometry x="60" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="45" y="1471" width="1365" height="294" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4_c1" parent="alt_box_4" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt inquiry_context contains &quot;Housemate&quot;]" vertex="1">
+  <mxGeometry x="60" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4_div_1" parent="alt_box_4" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="151" width="1365" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4_c_2" parent="alt_box_4" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else standard message]" vertex="1">
+  <mxGeometry x="60" y="176" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="startChat(receiverId, inquiryType, refId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="80" y="185" as="sourcePoint" />
+        <mxPoint x="314" y="185" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="startOrOpen(request, receiverId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="326" y="223" as="sourcePoint" />
+        <mxPoint x="554" y="223" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="checkSelfChat(userId == receiverId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="261" as="sourcePoint" />
+        <mxPoint x="566" y="283" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="261" />
+          <mxPoint x="592" y="283" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithError(&quot;You cannot start a chat with yourself.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="554" y="370" as="sourcePoint" />
+        <mxPoint x="326" y="370" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displaySelfChatError()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="314" y="408" as="sourcePoint" />
+        <mxPoint x="80" y="408" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="where(sender_id, receiver_id).orWhere(...).first()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="511" as="sourcePoint" />
+        <mxPoint x="794" y="511" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="conversationInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="794" y="549" as="sourcePoint" />
+        <mxPoint x="566" y="549" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="create([&quot;sender_id&quot; =&gt; userId, &quot;receiver_id&quot; =&gt; receiverId])">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="652" as="sourcePoint" />
+        <mxPoint x="794" y="652" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="newConversationInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="794" y="690" as="sourcePoint" />
+        <mxPoint x="566" y="690" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectRoute(&quot;chat.show&quot;, {conversationId, inquiry_type, ref_id})">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="554" y="762" as="sourcePoint" />
+        <mxPoint x="326" y="762" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="renderActiveConversation()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="314" y="800" as="sourcePoint" />
+        <mxPoint x="80" y="800" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="sendMessage(body, inquiry_context)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="80" y="872" as="sourcePoint" />
+        <mxPoint x="314" y="872" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="sendMessage(request, conversationId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="326" y="910" as="sourcePoint" />
+        <mxPoint x="554" y="910" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="validate(body: [&quot;required&quot;, &quot;string&quot;, &quot;max:1000&quot;], inquiry_context: [&quot;nullable&quot;, &quot;string&quot;])">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="948" as="sourcePoint" />
+        <mxPoint x="566" y="970" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="948" />
+          <mxPoint x="592" y="970" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="where(&quot;id&quot;, conversationId).where(...).firstOrFail()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="992" as="sourcePoint" />
+        <mxPoint x="794" y="992" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="conversationInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="794" y="1030" as="sourcePoint" />
+        <mxPoint x="566" y="1030" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="create([&quot;conversation_id&quot; =&gt; conv.id, &quot;user_id&quot; =&gt; userId, &quot;body&quot; =&gt; inquiry_context])">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1133" as="sourcePoint" />
+        <mxPoint x="1034" y="1133" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="inquiryMsgInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1034" y="1171" as="sourcePoint" />
+        <mxPoint x="566" y="1171" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_19" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="create([&quot;conversation_id&quot; =&gt; conv.id, &quot;user_id&quot; =&gt; userId, &quot;body&quot; =&gt; request.body])">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1243" as="sourcePoint" />
+        <mxPoint x="1034" y="1243" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_20" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="sentMessageInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1034" y="1281" as="sourcePoint" />
+        <mxPoint x="566" y="1281" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_21" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="touch()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1319" as="sourcePoint" />
+        <mxPoint x="794" y="1319" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_22" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="794" y="1357" as="sourcePoint" />
+        <mxPoint x="566" y="1357" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_23" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="find(recipientId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1395" as="sourcePoint" />
+        <mxPoint x="1274" y="1395" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_24" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="recipientInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1274" y="1433" as="sourcePoint" />
+        <mxPoint x="566" y="1433" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_25" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="notify(new HousemateRequestNotification(Auth::user(), inquiry_context, conv.id))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1536" as="sourcePoint" />
+        <mxPoint x="1274" y="1536" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_26" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="notificationDispatched">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1274" y="1574" as="sourcePoint" />
+        <mxPoint x="566" y="1574" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_27" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="notify(new NewMessageReceivedNotification(Auth::user(), sentMessage, conv))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="1677" as="sourcePoint" />
+        <mxPoint x="1274" y="1677" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_28" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="notificationDispatched">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1274" y="1715" as="sourcePoint" />
+        <mxPoint x="566" y="1715" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_29" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectRoute(&quot;chat.show&quot;, conv.id)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="554" y="1787" as="sourcePoint" />
+        <mxPoint x="326" y="1787" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_30" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="renderSentMessage()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="314" y="1825" as="sourcePoint" />
+        <mxPoint x="80" y="1825" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

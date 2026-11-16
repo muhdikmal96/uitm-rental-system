@@ -1,0 +1,266 @@
+<mxfile host="Electron" modified="2026-11-16T12:00:00.000Z" agent="Antigravity Agent" version="21.6.8" type="device">
+  <diagram id="tab1_class_20" name="8.20.1 Detail Class Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.20.1 Detail Class Diagram - Set Lifestyle Preferences" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="v_pref20" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;SetLifestylePreferencesView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="40" y="80" width="255" height="337" as="geometry" />
+    </mxCell>
+<mxCell id="v_pref20_attrs" parent="v_pref20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- courseCodeInput: Input&lt;br&gt;- partNumberInput: Input&lt;br&gt;- habitsRadioGroup: RadioGroup&lt;br&gt;- saveProfileButton: Button" vertex="1">
+      <mxGeometry y="42" width="255" height="86" as="geometry" />
+    </mxCell>
+<mxCell id="v_pref20_sep" parent="v_pref20" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="128" width="255" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="v_pref20_meths" parent="v_pref20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ renderForm(profile: LifestyleProfile): void&lt;br&gt;+ submitProfile(formData: array): void&lt;br&gt;+ displayProfileSuccess(message: string): void&lt;br&gt;+ displayValidationErrors(errors: array): void" vertex="1">
+      <mxGeometry y="136" width="255" height="164" as="geometry" />
+    </mxCell>
+<mxCell id="c_pref20" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;LifestyleProfileController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="410" y="80" width="260" height="169" as="geometry" />
+    </mxCell>
+<mxCell id="c_pref20_meths" parent="c_pref20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ storeOrUpdate(request: Request): RedirectResponse&lt;br&gt;+ store(request: Request): RedirectResponse" vertex="1">
+      <mxGeometry y="42" width="260" height="92" as="geometry" />
+    </mxCell>
+<mxCell id="m_prof20" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;LifestyleProfile&lt;/b&gt;" vertex="1">
+      <mxGeometry x="820" y="80" width="275" height="521" as="geometry" />
+    </mxCell>
+<mxCell id="m_prof20_attrs" parent="m_prof20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- property_id: bigint {fk, nullable}&lt;br&gt;- property_room_id: bigint {fk, nullable}&lt;br&gt;- gender: string&lt;br&gt;- course_code: string&lt;br&gt;- part_number: integer&lt;br&gt;- roommates_needed: integer&lt;br&gt;- sleeping_routine: string&lt;br&gt;- cleanliness_level: string&lt;br&gt;- smoking_vaping: string&lt;br&gt;- guest_policy: string&lt;br&gt;- study_environment: string&lt;br&gt;- transport_mode: string&lt;br&gt;- cooking_habit: string&lt;br&gt;- ac_usage: string" vertex="1">
+      <mxGeometry y="28" width="275" height="338" as="geometry" />
+    </mxCell>
+<mxCell id="m_prof20_sep" parent="m_prof20" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="366" width="275" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_prof20_meths" parent="m_prof20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ updateOrCreate(attributes: array, values: array): LifestyleProfile&lt;br&gt;+ user(): BelongsTo&lt;br&gt;+ room(): BelongsTo&lt;br&gt;+ property(): BelongsTo" vertex="1">
+      <mxGeometry y="374" width="275" height="110" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant20" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;RoomTenant&lt;/b&gt;" vertex="1">
+      <mxGeometry x="410" y="340" width="260" height="215" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant20_attrs" parent="m_tenant20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- property_id: bigint {fk}&lt;br&gt;- property_room_id: bigint {fk}" vertex="1">
+      <mxGeometry y="28" width="260" height="86" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant20_sep" parent="m_tenant20" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="114" width="260" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant20_meths" parent="m_tenant20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ property(): BelongsTo&lt;br&gt;+ room(): BelongsTo" vertex="1">
+      <mxGeometry y="122" width="260" height="56" as="geometry" />
+    </mxCell>
+<mxCell id="assoc_1" edge="1" parent="1" source="v_pref20" target="c_pref20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.1632;exitDx=0;exitDy=0;entryX=0;entryY=0.3254;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="submits habits">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_2" edge="1" parent="1" source="c_pref20" target="m_prof20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.3254;exitDx=0;exitDy=0;entryX=0;entryY=0.1056;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="updates or creates profile">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_3" edge="1" parent="1" source="c_pref20" target="m_tenant20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="resolves room tenancy">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="tab2_seq_20" name="8.20.2 Multilayer Sequence Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1215" pageHeight="1218" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.20.2 Multilayer Sequence Diagram - Set Lifestyle Preferences" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" value="Student" vertex="1">
+      <mxGeometry x="65" y="75" width="30" height="55" as="geometry" />
+    </mxCell>
+<mxCell id="act_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="80" y="158" as="sourcePoint" />
+        <mxPoint x="80" y="1158" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="vw" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;SetLifestylePreferencesView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="225" y="78" width="190" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="vw_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="320" y="126" as="sourcePoint" />
+        <mxPoint x="320" y="1158" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="ctrl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;LifestyleProfileController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="465" y="78" width="190" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="ctrl_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="560" y="126" as="sourcePoint" />
+        <mxPoint x="560" y="1158" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="tenant" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;t:RoomTenant&lt;/b&gt;" vertex="1">
+      <mxGeometry x="705" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="tenant_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="800" y="116" as="sourcePoint" />
+        <mxPoint x="800" y="1158" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="prof" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;p:LifestyleProfile&lt;/b&gt;" vertex="1">
+      <mxGeometry x="945" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="prof_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1040" y="116" as="sourcePoint" />
+        <mxPoint x="1040" y="1158" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="act_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="314" y="185" width="12" height="267" as="geometry" />
+    </mxCell>
+<mxCell id="act_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="554" y="223" width="12" height="890" as="geometry" />
+    </mxCell>
+<mxCell id="act_3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="794" y="599" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1034" y="927" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="alt_box_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="55" y="675" width="1115" height="230" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_1_c1" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt occupies active room tenancy]" vertex="1">
+  <mxGeometry x="50" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_1_div_1" parent="alt_box_1" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="119" width="1115" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_1_c_2" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else no active tenancy]" vertex="1">
+  <mxGeometry x="50" y="144" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="45" y="349" width="1125" height="742" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c1" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt validation fails]" vertex="1">
+  <mxGeometry x="60" y="25" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_div_1" parent="alt_box_2" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="151" width="1125" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c_2" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else valid habit input]" vertex="1">
+  <mxGeometry x="60" y="176" width="200" height="36" as="geometry" />
+</mxCell>
+<mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="submitLifestyleForm(course_code, part, habits)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="80" y="185" as="sourcePoint" />
+        <mxPoint x="314" y="185" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="storeOrUpdate(request)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="326" y="223" as="sourcePoint" />
+        <mxPoint x="554" y="223" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="store(request)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="261" as="sourcePoint" />
+        <mxPoint x="566" y="283" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="261" />
+          <mxPoint x="592" y="283" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="validate(course_code, part_number, habits...)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="305" as="sourcePoint" />
+        <mxPoint x="566" y="327" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="305" />
+          <mxPoint x="592" y="327" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithErrors(validator)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="554" y="414" as="sourcePoint" />
+        <mxPoint x="326" y="414" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayValidationErrors()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="314" y="452" as="sourcePoint" />
+        <mxPoint x="80" y="452" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="enforceGender(ucfirst(strtolower(Auth::user()-&gt;gender ?: request.input(&quot;gender&quot;, &quot;male&quot;))))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="555" as="sourcePoint" />
+        <mxPoint x="566" y="577" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="555" />
+          <mxPoint x="592" y="577" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="Auth::user()-&gt;roomTenant">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="599" as="sourcePoint" />
+        <mxPoint x="794" y="599" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="roomTenantInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="794" y="637" as="sourcePoint" />
+        <mxPoint x="566" y="637" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="linkTenancy(property_id = tenant.property_id, property_room_id = tenant.property_room_id)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="740" as="sourcePoint" />
+        <mxPoint x="566" y="762" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="740" />
+          <mxPoint x="592" y="762" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="clearTenancy(property_id = null, property_room_id = null)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="849" as="sourcePoint" />
+        <mxPoint x="566" y="871" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="592" y="849" />
+          <mxPoint x="592" y="871" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="updateOrCreate([&quot;user_id&quot; =&gt; Auth::id()], validated)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="566" y="927" as="sourcePoint" />
+        <mxPoint x="1034" y="927" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="profileInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1034" y="965" as="sourcePoint" />
+        <mxPoint x="566" y="965" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectRoute(&quot;housemates.index&quot;, &quot;Your lifestyle profile and matching criteria have been successfully updated.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="554" y="1003" as="sourcePoint" />
+        <mxPoint x="326" y="1003" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displaySuccessAlert()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="314" y="1041" as="sourcePoint" />
+        <mxPoint x="80" y="1041" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

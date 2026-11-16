@@ -44,13 +44,13 @@
       <mxGeometry y="42" width="265" height="92" as="geometry" />
     </mxCell>
 <mxCell id="assoc_1" edge="1" parent="1" source="v_resub" target="c_prop9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="posts to">
-      <mxGeometry relative="1" as="geometry" />
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
     </mxCell>
 <mxCell id="assoc_2" edge="1" parent="1" source="c_prop9" target="m_prop9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="resubmits">
-      <mxGeometry relative="1" as="geometry" />
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
     </mxCell>
 <mxCell id="assoc_3" edge="1" parent="1" source="m_prop9" target="infra_str" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="persists file via">
-      <mxGeometry relative="1" as="geometry" />
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
     </mxCell>
       </root>
     </mxGraphModel>
@@ -130,33 +130,33 @@
       <mxGeometry x="1004" y="613" width="12" height="38" as="geometry" />
     </mxCell>
 <mxCell id="alt_box_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
-  <mxGeometry x="60" y="381" width="1040" height="210" as="geometry" />
+  <mxGeometry x="45" y="381" width="1080" height="210" as="geometry" />
 </mxCell>
-<mxCell id="alt_box_1_c1" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;" value="[opt if existing verification_document exists in storage]" vertex="1">
-  <mxGeometry x="188" y="4" width="320" height="20" as="geometry" />
+<mxCell id="alt_box_1_c1" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt if existing verification_document exists in storage]" vertex="1">
+  <mxGeometry x="203" y="4" width="550" height="20" as="geometry" />
 </mxCell>
 <mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="uploadNewOwnershipProof(docFile)">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="110" y="185" as="sourcePoint" />
-        <mxPoint x="340" y="185" as="targetPoint" />
+        <mxPoint x="334" y="185" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="resubmit(request, propertyId)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="340" y="223" as="sourcePoint" />
-        <mxPoint x="570" y="223" as="targetPoint" />
+        <mxPoint x="346" y="223" as="sourcePoint" />
+        <mxPoint x="564" y="223" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="findLandlordProperty(propertyId, Auth::id())">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="261" as="sourcePoint" />
-        <mxPoint x="800" y="261" as="targetPoint" />
+        <mxPoint x="576" y="261" as="sourcePoint" />
+        <mxPoint x="794" y="261" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="propertyInstance">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="800" y="299" as="sourcePoint" />
-        <mxPoint x="570" y="299" as="targetPoint" />
+        <mxPoint x="794" y="299" as="sourcePoint" />
+        <mxPoint x="576" y="299" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="validate(verification_document: file|mimes:pdf,jpg,jpeg,png|max:5120)">
@@ -171,61 +171,61 @@
     </mxCell>
 <mxCell id="msg_6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="exists(property.verification_document)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="427" as="sourcePoint" />
-        <mxPoint x="1010" y="427" as="targetPoint" />
+        <mxPoint x="576" y="427" as="sourcePoint" />
+        <mxPoint x="1004" y="427" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="1010" y="465" as="sourcePoint" />
-        <mxPoint x="570" y="465" as="targetPoint" />
+        <mxPoint x="1004" y="465" as="sourcePoint" />
+        <mxPoint x="576" y="465" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="delete(property.verification_document)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="503" as="sourcePoint" />
-        <mxPoint x="1010" y="503" as="targetPoint" />
+        <mxPoint x="576" y="503" as="sourcePoint" />
+        <mxPoint x="1004" y="503" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="deleted">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="1010" y="541" as="sourcePoint" />
-        <mxPoint x="570" y="541" as="targetPoint" />
+        <mxPoint x="1004" y="541" as="sourcePoint" />
+        <mxPoint x="576" y="541" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="store(&quot;verification_documents&quot;, &quot;public&quot;)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="613" as="sourcePoint" />
-        <mxPoint x="1010" y="613" as="targetPoint" />
+        <mxPoint x="576" y="613" as="sourcePoint" />
+        <mxPoint x="1004" y="613" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="docPath">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="1010" y="651" as="sourcePoint" />
-        <mxPoint x="570" y="651" as="targetPoint" />
+        <mxPoint x="1004" y="651" as="sourcePoint" />
+        <mxPoint x="576" y="651" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="update(verification_document=docPath, status=&quot;pending&quot;)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="689" as="sourcePoint" />
-        <mxPoint x="800" y="689" as="targetPoint" />
+        <mxPoint x="576" y="689" as="sourcePoint" />
+        <mxPoint x="794" y="689" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="800" y="727" as="sourcePoint" />
-        <mxPoint x="570" y="727" as="targetPoint" />
+        <mxPoint x="794" y="727" as="sourcePoint" />
+        <mxPoint x="576" y="727" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectBackWithSuccess(&quot;Listing &apos;{title}&apos; has been re-submitted with new proof of ownership and is now back in the UPNR verification queue.&quot;)">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="570" y="765" as="sourcePoint" />
-        <mxPoint x="340" y="765" as="targetPoint" />
+        <mxPoint x="564" y="765" as="sourcePoint" />
+        <mxPoint x="346" y="765" as="targetPoint" />
       </mxGeometry>
     </mxCell>
 <mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayResubmissionSuccess()">
       <mxGeometry relative="1" as="geometry">
-        <mxPoint x="340" y="803" as="sourcePoint" />
+        <mxPoint x="334" y="803" as="sourcePoint" />
         <mxPoint x="110" y="803" as="targetPoint" />
       </mxGeometry>
     </mxCell>

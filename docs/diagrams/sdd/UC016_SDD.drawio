@@ -1,0 +1,666 @@
+<mxfile host="Electron" modified="2026-11-16T00:25:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+  <diagram id="sdd-uc016-class" name="8.16.1 Detail Class Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.16.1 Detail Class Diagram - Manage Tenancy Deposit" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="v_dep16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;TenancyDepositManagementView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="20" y="80" width="255" height="337" as="geometry" />
+    </mxCell>
+<mxCell id="v_dep16_attrs" parent="v_dep16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- depositReceiptInput: FileInput&lt;br&gt;- uploadReceiptButton: Button&lt;br&gt;- verifyDepositButton: Button&lt;br&gt;- rejectDepositModal: Modal" vertex="1">
+      <mxGeometry y="42" width="255" height="86" as="geometry" />
+    </mxCell>
+<mxCell id="v_dep16_sep" parent="v_dep16" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="128" width="255" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="v_dep16_meths" parent="v_dep16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ submitDepositReceipt(file: UploadedFile): void&lt;br&gt;+ clickVerifyDeposit(appId: bigint): void&lt;br&gt;+ submitRejectDeposit(appId: bigint, reason: string): void&lt;br&gt;+ displayDepositSuccess(message: string): void" vertex="1">
+      <mxGeometry y="136" width="255" height="164" as="geometry" />
+    </mxCell>
+<mxCell id="c_dep16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;RentalApplicationController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="350" y="80" width="240" height="205" as="geometry" />
+    </mxCell>
+<mxCell id="c_dep16_meths" parent="c_dep16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ submitDeposit(request: Request, id: bigint): RedirectResponse&lt;br&gt;+ verifyDeposit(request: Request, id: bigint): RedirectResponse&lt;br&gt;+ rejectDeposit(request: Request, id: bigint): RedirectResponse" vertex="1">
+      <mxGeometry y="42" width="240" height="128" as="geometry" />
+    </mxCell>
+<mxCell id="infra_str16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;infrastructure&amp;raquo;&lt;br&gt;&lt;b&gt;StorageDA&lt;/b&gt;" vertex="1">
+      <mxGeometry x="350" y="345" width="240" height="133" as="geometry" />
+    </mxCell>
+<mxCell id="infra_str16_meths" parent="infra_str16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ store(file: UploadedFile, path: string): string" vertex="1">
+      <mxGeometry y="42" width="240" height="56" as="geometry" />
+    </mxCell>
+<mxCell id="n_notif16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;RoomApplicationNotification&lt;/b&gt;" vertex="1">
+      <mxGeometry x="350" y="545" width="250" height="137" as="geometry" />
+    </mxCell>
+<mxCell id="n_notif16_meths" parent="n_notif16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ __construct(application: RentalApplication, type: string = &quot;new_application&quot;, notes: string = null)" vertex="1">
+      <mxGeometry y="28" width="250" height="74" as="geometry" />
+    </mxCell>
+<mxCell id="m_app16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;RentalApplication&lt;/b&gt;" vertex="1">
+      <mxGeometry x="665" y="80" width="245" height="431" as="geometry" />
+    </mxCell>
+<mxCell id="m_app16_attrs" parent="m_app16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- room_id: bigint {fk}&lt;br&gt;- property_id: bigint {fk}&lt;br&gt;- student_id: bigint {fk}&lt;br&gt;- landlord_id: bigint {fk}&lt;br&gt;- deposit_receipt: string&lt;br&gt;- deposit_status: string&lt;br&gt;- deposit_paid_at: timestamp&lt;br&gt;- deposit_verified_at: timestamp&lt;br&gt;- status: string&lt;br&gt;- is_private: boolean&lt;br&gt;- landlord_notes: text" vertex="1">
+      <mxGeometry y="28" width="245" height="230" as="geometry" />
+    </mxCell>
+<mxCell id="m_app16_sep" parent="m_app16" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="258" width="245" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_app16_meths" parent="m_app16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ findOrFail(id: bigint): RentalApplication&lt;br&gt;+ update(attributes: array): boolean&lt;br&gt;+ where(column: string, value: mixed): Builder" vertex="1">
+      <mxGeometry y="266" width="245" height="128" as="geometry" />
+    </mxCell>
+<mxCell id="m_room16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;Room&lt;/b&gt;" vertex="1">
+      <mxGeometry x="665" y="685" width="245" height="215" as="geometry" />
+    </mxCell>
+<mxCell id="m_room16_attrs" parent="m_room16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- capacity: integer&lt;br&gt;- is_private: boolean" vertex="1">
+      <mxGeometry y="28" width="245" height="68" as="geometry" />
+    </mxCell>
+<mxCell id="m_room16_sep" parent="m_room16" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="96" width="245" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_room16_meths" parent="m_room16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ tenants(): HasMany&lt;br&gt;+ update(attributes: array): boolean" vertex="1">
+      <mxGeometry y="104" width="245" height="74" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;RoomTenant&lt;/b&gt;" vertex="1">
+      <mxGeometry x="985" y="80" width="240" height="287" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant16_attrs" parent="m_tenant16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- property_id: bigint {fk}&lt;br&gt;- property_room_id: bigint {fk}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- share_count: integer" vertex="1">
+      <mxGeometry y="28" width="240" height="104" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant16_sep" parent="m_tenant16" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="132" width="240" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_tenant16_meths" parent="m_tenant16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ where(column: string, value: mixed): Builder&lt;br&gt;+ exists(): boolean&lt;br&gt;+ create(attributes: array): RoomTenant" vertex="1">
+      <mxGeometry y="140" width="240" height="110" as="geometry" />
+    </mxCell>
+<mxCell id="m_lp16" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;LifestyleProfile&lt;/b&gt;" vertex="1">
+      <mxGeometry x="985" y="475" width="240" height="233" as="geometry" />
+    </mxCell>
+<mxCell id="m_lp16_attrs" parent="m_lp16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- user_id: bigint {key}&lt;br&gt;- property_id: bigint {fk}&lt;br&gt;- property_room_id: bigint {fk}" vertex="1">
+      <mxGeometry y="28" width="240" height="68" as="geometry" />
+    </mxCell>
+<mxCell id="m_lp16_sep" parent="m_lp16" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
+      <mxGeometry y="96" width="240" height="8" as="geometry" />
+    </mxCell>
+<mxCell id="m_lp16_meths" parent="m_lp16" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ where(column: string, value: mixed): Builder&lt;br&gt;+ update(attributes: array): boolean" vertex="1">
+      <mxGeometry y="104" width="240" height="92" as="geometry" />
+    </mxCell>
+<mxCell id="assoc_1" edge="1" parent="1" source="v_dep16" target="c_dep16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.163;exitDx=0;exitDy=0;entryX=0;entryY=0.268;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="submits">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_2" edge="1" parent="1" source="c_dep16" target="infra_str16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="stores slip">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_3" edge="1" parent="1" source="infra_str16" target="n_notif16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="dispatches">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_4" edge="1" parent="1" source="c_dep16" target="m_app16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.268;exitDx=0;exitDy=0;entryX=0;entryY=0.128;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="updates">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_5" edge="1" parent="1" source="m_app16" target="m_tenant16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.128;exitDx=0;exitDy=0;entryX=0;entryY=0.192;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="activates">
+      <mxGeometry relative="1" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_6" edge="1" parent="1" source="m_tenant16" target="m_lp16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="syncs profile">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+<mxCell id="assoc_7" edge="1" parent="1" source="m_app16" target="m_room16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="locks room">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="sdd-uc016-seq" name="8.16.2 Multilayer Sequence Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1645" pageHeight="3232" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.16.2 Multilayer Sequence Diagram - Manage Tenancy Deposit" vertex="1">
+      <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
+    </mxCell>
+<mxCell id="act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" value="Student / Landlord" vertex="1">
+      <mxGeometry x="55" y="75" width="30" height="55" as="geometry" />
+    </mxCell>
+<mxCell id="act_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="70" y="158" as="sourcePoint" />
+        <mxPoint x="70" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="vw" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;TenancyDepositManagementView&lt;/b&gt;" vertex="1">
+      <mxGeometry x="140" y="78" width="230" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="vw_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="255" y="126" as="sourcePoint" />
+        <mxPoint x="255" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="ctrl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;RentalApplicationController&lt;/b&gt;" vertex="1">
+      <mxGeometry x="415" y="78" width="160" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="ctrl_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="495" y="126" as="sourcePoint" />
+        <mxPoint x="495" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="app" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;a:RentalApplication&lt;/b&gt;" vertex="1">
+      <mxGeometry x="620" y="78" width="120" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="app_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="680" y="116" as="sourcePoint" />
+        <mxPoint x="680" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="str" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&amp;laquo;infrastructure&amp;raquo;&lt;br&gt;&lt;b&gt;StorageDA&lt;/b&gt;" vertex="1">
+      <mxGeometry x="785" y="78" width="100" height="48" as="geometry" />
+    </mxCell>
+<mxCell id="str_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="835" y="126" as="sourcePoint" />
+        <mxPoint x="835" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="tenant" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;t:RoomTenant&lt;/b&gt;" vertex="1">
+      <mxGeometry x="930" y="78" width="100" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="tenant_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="980" y="116" as="sourcePoint" />
+        <mxPoint x="980" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="room" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;r:Room&lt;/b&gt;" vertex="1">
+      <mxGeometry x="1075" y="78" width="100" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="room_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1125" y="116" as="sourcePoint" />
+        <mxPoint x="1125" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="lp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;lp:LifestyleProfile&lt;/b&gt;" vertex="1">
+      <mxGeometry x="1220" y="78" width="110" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="lp_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1275" y="116" as="sourcePoint" />
+        <mxPoint x="1275" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="notif" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=11;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;align=center;" value="&lt;b&gt;n:RoomApplicationNotification&lt;/b&gt;" vertex="1">
+      <mxGeometry x="1375" y="78" width="190" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="notif_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#000000;" value="">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1470" y="116" as="sourcePoint" />
+        <mxPoint x="1470" y="3172" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="act_1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="249" y="185" width="12" height="962" as="geometry" />
+    </mxCell>
+<mxCell id="act_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="249" y="1253" width="12" height="1768" as="geometry" />
+    </mxCell>
+<mxCell id="act_3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="489" y="223" width="12" height="2904" as="geometry" />
+    </mxCell>
+<mxCell id="act_4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="261" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="877" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="1329" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="2211" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="2321" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="674" y="2751" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="829" y="801" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="974" y="1617" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="974" y="1861" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1119" y="2013" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1119" y="2135" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1269" y="1937" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1464" y="999" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1464" y="2443" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="act_18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1;" value="" vertex="1">
+      <mxGeometry x="1464" y="2873" width="12" height="38" as="geometry" />
+    </mxCell>
+<mxCell id="alt_box_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="65" y="953" width="1535" height="134" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_1_c1" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt if landlord exists: failure is logged, flow continues]" vertex="1">
+  <mxGeometry x="183" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="55" y="549" width="1545" height="648" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c1" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt status not in (&quot;awaiting_deposit&quot;, &quot;contract_offered&quot;)]" vertex="1">
+  <mxGeometry x="193" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_div_1" parent="alt_box_2" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="130" width="1545" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_2_c_2" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else valid deposit status]" vertex="1">
+  <mxGeometry x="193" y="134" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="45" y="381" width="1555" height="850" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3_c1" parent="alt_box_3" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt not applicant student]" vertex="1">
+  <mxGeometry x="203" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3_div_1" parent="alt_box_3" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="130" width="1555" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_3_c_2" parent="alt_box_3" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else applicant student]" vertex="1">
+  <mxGeometry x="203" y="134" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="65" y="2089" width="1535" height="210" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_4_c1" parent="alt_box_4" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt app.is_private || isFull]" vertex="1">
+  <mxGeometry x="183" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_5" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="65" y="2397" width="1535" height="134" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_5_c1" parent="alt_box_5" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt if student exists: failure is logged, flow continues]" vertex="1">
+  <mxGeometry x="183" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_6" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="opt" vertex="1">
+  <mxGeometry x="65" y="2827" width="1535" height="134" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_6_c1" parent="alt_box_6" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[opt if student exists: failure is logged, flow continues]" vertex="1">
+  <mxGeometry x="183" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="55" y="1693" width="1545" height="1378" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7_c1" parent="alt_box_7" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt hasExistingTenancy]" vertex="1">
+  <mxGeometry x="193" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7_div_1" parent="alt_box_7" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="130" width="1545" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7_c_2" parent="alt_box_7" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else no active tenancy]" vertex="1">
+  <mxGeometry x="193" y="134" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7_div_2" parent="alt_box_7" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="944" width="1545" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_7_c_3" parent="alt_box_7" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else reject deposit action]" vertex="1">
+  <mxGeometry x="193" y="948" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_8" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
+  <mxGeometry x="45" y="1449" width="1555" height="1656" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_8_c1" parent="alt_box_8" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[alt not authorized]" vertex="1">
+  <mxGeometry x="203" y="4" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_8_div_1" parent="alt_box_8" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
+  <mxGeometry y="130" width="1555" height="8" as="geometry" />
+</mxCell>
+<mxCell id="alt_box_8_c_2" parent="alt_box_8" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else authorized]" vertex="1">
+  <mxGeometry x="203" y="134" width="550" height="20" as="geometry" />
+</mxCell>
+<mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="uploadDepositReceipt(appId, file)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="70" y="185" as="sourcePoint" />
+        <mxPoint x="249" y="185" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="submitDeposit(request, appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="261" y="223" as="sourcePoint" />
+        <mxPoint x="489" y="223" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="with([&quot;room.property&quot;, &quot;landlord&quot;]).findOrFail(appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="261" as="sourcePoint" />
+        <mxPoint x="674" y="261" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="applicationInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="299" as="sourcePoint" />
+        <mxPoint x="501" y="299" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="checkOwnership(app.student_id == Auth::id())">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="337" as="sourcePoint" />
+        <mxPoint x="501" y="359" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="527" y="337" />
+          <mxPoint x="527" y="359" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_6" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="abort(403, &quot;Unauthorized action.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="427" as="sourcePoint" />
+        <mxPoint x="261" y="427" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayUnauthorizedError()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="465" as="sourcePoint" />
+        <mxPoint x="70" y="465" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_8" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithError(&quot;Deposit payment cannot be submitted for this application at this time.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="595" as="sourcePoint" />
+        <mxPoint x="261" y="595" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_9" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayStageError()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="633" as="sourcePoint" />
+        <mxPoint x="70" y="633" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_10" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="validate(deposit_receipt: [&lt;br&gt;&quot;Please upload your official bank transfer receipt slip.&quot;,&lt;br&gt;&quot;The transfer receipt must be a PDF, JPG, or PNG document.&quot;,&lt;br&gt;&quot;The receipt file size must not exceed 5MB.&quot;])">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="757" as="sourcePoint" />
+        <mxPoint x="501" y="779" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="527" y="757" />
+          <mxPoint x="527" y="779" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_11" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="store(&quot;deposits/receipts&quot;, &quot;public&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="801" as="sourcePoint" />
+        <mxPoint x="829" y="801" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_12" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="receiptPath">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="829" y="839" as="sourcePoint" />
+        <mxPoint x="501" y="839" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="update(deposit_receipt=receiptPath, deposit_paid_at=now(), deposit_status=&quot;submitted&quot;, status=&quot;payment_submitted&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="877" as="sourcePoint" />
+        <mxPoint x="674" y="877" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="915" as="sourcePoint" />
+        <mxPoint x="501" y="915" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="landlord.notify(new RoomApplicationNotification(app, &quot;deposit_submitted&quot;))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="999" as="sourcePoint" />
+        <mxPoint x="1464" y="999" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="notificationDispatched">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1464" y="1037" as="sourcePoint" />
+        <mxPoint x="501" y="1037" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectWithSuccess(&quot;student.accommodation&quot;, &quot;Deposit payment proof submitted!&lt;br&gt;The landlord will verify and activate your room tenancy.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="1109" as="sourcePoint" />
+        <mxPoint x="261" y="1109" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayDepositSubmissionSuccess()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="1147" as="sourcePoint" />
+        <mxPoint x="70" y="1147" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_19" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="clickVerifyDeposit(appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="70" y="1253" as="sourcePoint" />
+        <mxPoint x="249" y="1253" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_20" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="verifyDeposit(request, appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="261" y="1291" as="sourcePoint" />
+        <mxPoint x="489" y="1291" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_21" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="with([&quot;room.property&quot;, &quot;student&quot;]).findOrFail(appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="1329" as="sourcePoint" />
+        <mxPoint x="674" y="1329" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_22" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="applicationInstance">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="1367" as="sourcePoint" />
+        <mxPoint x="501" y="1367" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_23" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="checkAuthorization(app.landlord_id == Auth::id() || role == &quot;admin&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="1405" as="sourcePoint" />
+        <mxPoint x="501" y="1427" as="targetPoint" />
+        <Array as="points">
+          <mxPoint x="527" y="1405" />
+          <mxPoint x="527" y="1427" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_24" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="abort(403, &quot;Unauthorized action.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="1495" as="sourcePoint" />
+        <mxPoint x="261" y="1495" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_25" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayUnauthorizedError()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="1533" as="sourcePoint" />
+        <mxPoint x="70" y="1533" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_26" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="where(&quot;user_id&quot;, app.student_id).exists()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="1617" as="sourcePoint" />
+        <mxPoint x="974" y="1617" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_27" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="hasExistingTenancy">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="974" y="1655" as="sourcePoint" />
+        <mxPoint x="501" y="1655" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_28" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithError(&quot;Student already has an active tenancy.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="1739" as="sourcePoint" />
+        <mxPoint x="261" y="1739" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_29" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayActiveTenancyError()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="1777" as="sourcePoint" />
+        <mxPoint x="70" y="1777" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_30" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="create(property_id, property_room_id, user_id, share_count=1)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="1861" as="sourcePoint" />
+        <mxPoint x="974" y="1861" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_31" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="newTenant">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="974" y="1899" as="sourcePoint" />
+        <mxPoint x="501" y="1899" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_32" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="where(&quot;user_id&quot;, app.student_id).update(property_id, property_room_id)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="1937" as="sourcePoint" />
+        <mxPoint x="1269" y="1937" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_33" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="profileSynced">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1269" y="1975" as="sourcePoint" />
+        <mxPoint x="501" y="1975" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_34" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="tenants().count() &gt;= room.capacity">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2013" as="sourcePoint" />
+        <mxPoint x="1119" y="2013" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_35" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="isFull">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1119" y="2051" as="sourcePoint" />
+        <mxPoint x="501" y="2051" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_36" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="update(is_private=true)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2135" as="sourcePoint" />
+        <mxPoint x="1119" y="2135" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_37" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1119" y="2173" as="sourcePoint" />
+        <mxPoint x="501" y="2173" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_38" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="where(&quot;room_id&quot;, room.id).where(&quot;status&quot;, &quot;pending&quot;).update(status=&quot;cancelled&quot;, notes=&quot;Room filled&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2211" as="sourcePoint" />
+        <mxPoint x="674" y="2211" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_39" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="otherAppsCancelled">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="2249" as="sourcePoint" />
+        <mxPoint x="501" y="2249" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_40" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="update(deposit_status=&quot;verified&quot;, deposit_verified_at=now(), status=&quot;completed&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2321" as="sourcePoint" />
+        <mxPoint x="674" y="2321" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_41" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="2359" as="sourcePoint" />
+        <mxPoint x="501" y="2359" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_42" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="student.notify(new RoomApplicationNotification(app, &quot;deposit_verified&quot;))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2443" as="sourcePoint" />
+        <mxPoint x="1464" y="2443" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_43" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="notificationDispatched">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1464" y="2481" as="sourcePoint" />
+        <mxPoint x="501" y="2481" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_44" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithSuccess(&quot;Deposit payment verified! Tenancy is now officially active.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="2553" as="sourcePoint" />
+        <mxPoint x="261" y="2553" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_45" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayVerificationSuccess()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="2591" as="sourcePoint" />
+        <mxPoint x="70" y="2591" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_46" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="submitRejectDeposit(appId, rejection_notes)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="70" y="2675" as="sourcePoint" />
+        <mxPoint x="249" y="2675" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_47" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="rejectDeposit(request, appId)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="261" y="2713" as="sourcePoint" />
+        <mxPoint x="489" y="2713" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_48" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="update(deposit_status=&quot;rejected&quot;, status=&quot;awaiting_deposit&quot;, landlord_notes=rejection_notes)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2751" as="sourcePoint" />
+        <mxPoint x="674" y="2751" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_49" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="true">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="674" y="2789" as="sourcePoint" />
+        <mxPoint x="501" y="2789" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_50" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="student.notify(new RoomApplicationNotification(app, &quot;deposit_rejected&quot;, rejection_notes))">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="501" y="2873" as="sourcePoint" />
+        <mxPoint x="1464" y="2873" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_51" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="notificationDispatched">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1464" y="2911" as="sourcePoint" />
+        <mxPoint x="501" y="2911" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_52" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="backWithSuccess(&quot;Deposit payment rejected. The student has been notified to re-upload receipt.&quot;)">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="489" y="2983" as="sourcePoint" />
+        <mxPoint x="261" y="2983" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+<mxCell id="msg_53" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayRejectionSuccess()">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="249" y="3021" as="sourcePoint" />
+        <mxPoint x="70" y="3021" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

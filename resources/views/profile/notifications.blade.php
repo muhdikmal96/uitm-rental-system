@@ -44,10 +44,10 @@
             @endif
 
             <!-- Role Badge Alert Banner -->
-            <div class="bg-gradient-to-r from-[#1e1b4b] to-[#3b0764] rounded-2xl p-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+            <div class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl p-6 text-white shadow-md">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-white/20 text-purple-100">
+                        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-purple-950 shadow-xs">
                             {{ ucfirst($user->role) }} Mode
                         </span>
                         <span class="text-xs text-purple-200 font-medium">Recipient: {{ $user->email }}</span>
@@ -55,16 +55,9 @@
                     <h3 class="text-sm font-bold text-white">
                         Delivery routing tailored for UiTM {{ ucfirst($user->role) }}s
                     </h3>
-                    <p class="text-[11px] text-purple-200 max-w-xl">
+                    <p class="text-[11px] text-purple-200 max-w-2xl leading-relaxed">
                         In-app bell notifications are always kept active. Use these toggles to control whether a copy is forwarded directly to your registered email address.
                     </p>
-                </div>
-
-                <div class="flex-shrink-0 self-start sm:self-auto">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-bold border border-emerald-400/30">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Routing Active</span>
-                    </span>
                 </div>
             </div>
 
@@ -300,44 +293,7 @@
                     </div>
                 @endif
 
-                <!-- Section 4: Institutional & Security Announcements (All Users) -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                    <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-[#3b0764] flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-extrabold text-slate-900">Official Institutional Announcements</h3>
-                                <p class="text-[11px] text-slate-500">Important notices from UiTM Cawangan Melaka Kampus Jasin UPNR.</p>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="p-6">
-                        <div class="flex items-center justify-between gap-4">
-                            <div class="pr-4">
-                                <label for="email_urhp_announcement" class="text-xs font-bold text-slate-800 cursor-pointer">
-                                    Official URHP & Safety Announcements
-                                </label>
-                                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Campus residential advisory, semester check-in deadlines, rental welfare advisories, and administrative security notices.
-                                </p>
-                            </div>
-                            <div class="flex-shrink-0">
-                                <input type="hidden" name="pref_keys[email_urhp_announcement]" value="1">
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" id="email_urhp_announcement" name="preferences[email_urhp_announcement]" value="1"
-                                        class="sr-only peer" {{ $user->wantsEmailFor('email_urhp_announcement') ? 'checked' : '' }}>
-                                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#3b0764]"></div>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
                 <!-- Sticky Action Bar -->
                 <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">

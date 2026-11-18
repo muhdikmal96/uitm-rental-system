@@ -8,4 +8,19 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    server: {
+        watch: {
+            // Ignore non-frontend folders and Windows/Office temp lock files (mso*.tmp, ~$*) to prevent EBUSY crashes
+            ignored: [
+                /[\\/]docs[\\/]/,
+                /[\\/]storage[\\/]/,
+                /[\\/]scratch[\\/]/,
+                /[\\/]\.agents[\\/]/,
+                /[\\/]ai_services[\\/]/,
+                /\.tmp$/i,
+                /desktop\.ini$/i,
+                /[\\/]~\$/,
+            ],
+        },
+    },
 });

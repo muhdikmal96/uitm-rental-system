@@ -825,18 +825,13 @@
                             Your Academic Profile
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                            <!-- Locked Institutional Gender Field -->
+                            <!-- Institutional Gender Field -->
                             <div>
-                                <label class="block font-bold text-slate-700 uppercase mb-1 flex items-center justify-between">
-                                    <span>Gender *</span>
-                                    <span class="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200/80 px-1.5 py-0.5 rounded">
-                                        Locked
-                                    </span>
-                                </label>
+                                <label class="block font-bold text-slate-700 uppercase mb-1">Gender *</label>
                                 <input type="text"
                                     value="{{ ucfirst(Auth::user()->gender ?? $myProfile?->gender ?? 'Male') }}"
-                                    disabled
-                                    class="w-full text-xs rounded-xl border-slate-200 bg-slate-100 text-slate-600 font-bold cursor-not-allowed py-2.5 px-3 shadow-2xs">
+                                    readonly
+                                    class="w-full text-xs rounded-xl border-slate-300 bg-slate-50 text-slate-700 font-medium cursor-not-allowed py-2.5 px-3">
                                 <input type="hidden" name="gender"
                                     value="{{ strtolower(Auth::user()->gender ?? $myProfile?->gender ?? 'male') }}">
                             </div>

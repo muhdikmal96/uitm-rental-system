@@ -121,4 +121,28 @@ class User extends Authenticatable
     {
         return $this->hasOne(RoomTenant::class, 'user_id');
     }
+
+    /**
+     * Get all room tenancy records for this user (schema allows multiple assignments).
+     */
+    public function roomTenants(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RoomTenant::class, 'user_id');
+    }
+
+    /**
+     * Get the lifestyle profile for this user (if student).
+     */
+    public function lifestyleProfile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LifestyleProfile::class, 'user_id');
+    }
+
+    /**
+     * Get all lifestyle profiles associated with this user.
+     */
+    public function lifestyleProfiles(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(LifestyleProfile::class, 'user_id');
+    }
 }

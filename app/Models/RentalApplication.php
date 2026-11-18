@@ -10,10 +10,8 @@ class RentalApplication extends Model
     use HasFactory;
 
     protected $fillable = [
-        'property_id',
         'room_id',
         'student_id',
-        'landlord_id',
         'check_in_date',
         'check_out_date',
         'is_private',
@@ -77,26 +75,27 @@ class RentalApplication extends Model
      */
     public function generateDefaultContract(): string
     {
-        $landlordName = $this->landlord?->name ?? 'Landlord';
+        $property = $this->room?->property;
+        $landlordName = $property?->landlord?->name ?? 'Landlord';
         $studentName = $this->student?->name ?? 'Tenant';
         $studentId = $this->student?->student_id ?? 'UiTM Student';
-        $propertyTitle = $this->property?->title ?? 'Off-Campus Accommodation';
-        $propertyAddress = $this->property?->address ?? '-';
+        $propertyTitle = $property?->title ?? 'Off-Campus Accommodation';
+        $propertyAddress = $property?->address ?? '-';
         $roomName = $this->room?->room_name ?? 'Designated Room';
         $checkIn = $this->check_in_date ? $this->check_in_date->format('d F Y') : '-';
         $checkOut = $this->check_out_date ? $this->check_out_date->format('d F Y') : '-';
         
-        $capacitySum = $this->property?->rooms?->sum('capacity') ?? 0;
+        $capacitySum = $property?->rooms?->sum('capacity') ?? 0;
         $roomSharePrice = $capacitySum > 0 
-            ? round($this->property->monthly_rent / $capacitySum) 
-            : round($this->property->monthly_rent / max(1, $this->property->room_count * 2));
+            ? round(($property->monthly_rent ?? 0) / $capacitySum)
+            : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2));
             
         $monthlyRentNum = $this->is_private ? ($roomSharePrice * ($this->room?->capacity ?? 2)) : $roomSharePrice;
         $rent = number_format($monthlyRentNum, 2);
         $depositNum = $this->deposit_amount > 0 ? $this->deposit_amount : $monthlyRentNum;
         $deposit = number_format($depositNum, 2);
 
-        $rules = $this->house_rules ?: ($this->property?->house_rules ?: "- Quiet hours strictly observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking, vaping, or illicit substances inside the house.\n- Visitors of the opposite gender are strictly prohibited inside bedrooms at all times.\n- Tenants are collectively responsible for maintaining kitchen, bathroom, and common area cleanliness.\n- Main gate, security grills, and windows must be locked when leaving the premises.\n- Electricity and water bills exceeding normal usage limits shall be shared equally among tenants.");
+        $rules = $this->house_rules ?: ($property?->house_rules ?: "- Quiet hours strictly observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking, vaping, or illicit substances inside the house.\n- Visitors of the opposite gender are strictly prohibited inside bedrooms at all times.\n- Tenants are collectively responsible for maintaining kitchen, bathroom, and common area cleanliness.\n- Main gate, security grills, and windows must be locked when leaving the premises.\n- Electricity and water bills exceeding normal usage limits shall be shared equally among tenants.");
 
         return "DIGITAL RESIDENTIAL ROOM TENANCY AGREEMENT\n\n"
             . "1. THE PARTIES\n"
@@ -120,11 +119,6 @@ class RentalApplication extends Model
             . "Both parties agree that electronic acceptance via the UiTM Accommodation Portal constitutes a valid, legally binding agreement under the Malaysian Electronic Commerce Act 2006 and Digital Signature Act 1997.";
     }
 
-    public function property()
-    {
-        return $this->belongsTo(Property::class);
-    }
-
     public function room()
     {
         return $this->belongsTo(Room::class);
@@ -133,10 +127,5 @@ class RentalApplication extends Model
     public function student()
     {
         return $this->belongsTo(User::class, 'student_id');
-    }
-
-    public function landlord()
-    {
-        return $this->belongsTo(User::class, 'landlord_id');
     }
 }

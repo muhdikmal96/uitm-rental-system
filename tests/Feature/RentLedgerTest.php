@@ -66,7 +66,6 @@ class RentLedgerTest extends TestCase
 
         $this->tenant = RoomTenant::create([
             'property_room_id' => $this->room->id,
-            'property_id' => $this->property->id,
             'user_id' => $this->student->id,
             'share_count' => 1,
         ]);
@@ -102,8 +101,6 @@ class RentLedgerTest extends TestCase
     {
         $record = MonthlyRentRecord::create([
             'room_tenant_id' => $this->tenant->id,
-            'property_id' => $this->property->id,
-            'user_id' => $this->student->id,
             'billing_month' => '2026-11',
             'amount' => 300.00,
             'status' => 'pending',
@@ -150,8 +147,6 @@ class RentLedgerTest extends TestCase
     {
         $record = MonthlyRentRecord::create([
             'room_tenant_id' => $this->tenant->id,
-            'property_id' => $this->property->id,
-            'user_id' => $this->student->id,
             'billing_month' => '2026-11',
             'amount' => 300.00,
             'status' => 'paid',
@@ -171,8 +166,6 @@ class RentLedgerTest extends TestCase
     {
         $record = MonthlyRentRecord::create([
             'room_tenant_id' => $this->tenant->id,
-            'property_id' => $this->property->id,
-            'user_id' => $this->student->id,
             'billing_month' => '2026-11',
             'amount' => 300.00,
             'status' => 'pending',
@@ -199,8 +192,6 @@ class RentLedgerTest extends TestCase
 
         $record = MonthlyRentRecord::create([
             'room_tenant_id' => $this->tenant->id,
-            'property_id' => $this->property->id,
-            'user_id' => $this->student->id,
             'billing_month' => '2026-11',
             'amount' => 300.00,
             'status' => 'pending',

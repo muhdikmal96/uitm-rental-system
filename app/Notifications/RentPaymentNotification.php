@@ -35,8 +35,8 @@ class RentPaymentNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $tenantName = $this->record->student->name ?? 'Student';
-        $propertyTitle = $this->record->property->title ?? 'Accommodation';
+        $tenantName = $this->record->student?->name ?? 'Student';
+        $propertyTitle = $this->record->roomTenant?->room?->property?->title ?? 'Accommodation';
         $month = $this->record->formatted_month;
         $amount = number_format($this->record->amount, 2);
 
@@ -72,8 +72,8 @@ class RentPaymentNotification extends Notification
 
     public function toArray(object $notifiable): array
     {
-        $tenantName = $this->record->student->name ?? 'Student';
-        $propertyTitle = $this->record->property->title ?? 'Accommodation';
+        $tenantName = $this->record->student?->name ?? 'Student';
+        $propertyTitle = $this->record->roomTenant?->room?->property?->title ?? 'Accommodation';
         $month = $this->record->formatted_month;
         $amount = number_format($this->record->amount, 2);
 

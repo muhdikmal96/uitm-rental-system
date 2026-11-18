@@ -3,7 +3,7 @@
 ## Rental Accommodation and Housemate Recommendation System for Non-Resident Students UiTM Jasin (`uitm-rental-system`)
 
 **Course:** CS266 Final Year Project  
-**Faculty:** Faculty of Computer and Mathematical Sciences, Universiti Teknologi MARA (UiTM) Cawangan Melaka Kampus Jasin  
+**Faculty:** College of Computing, Informatics and Mathematics, Universiti Teknologi MARA (UiTM) Cawangan Melaka Kampus Jasin  
 **Academic Session:** Semester March 2026 - August 2026 / October 2026 - February 2027  
 
 **Prepared For:**  
@@ -137,12 +137,16 @@ The system adopts an enterprise multi-tier Model-View-Controller (MVC) layered s
 ## 2.3 Domain Class Diagram
 The Domain Class Diagram depicts the core domain entities, their verified attributes (matching PostgreSQL schema and Eloquent models), operations, and relationships within the `uitm-rental-system`:
 
+👉 **Draw.io File:** [`docs/diagrams/domain_class_diagram.drawio`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams/domain_class_diagram.drawio)  
+👉 **Rendered Graphic:** [`docs/diagrams/domain_class_diagram.png`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams/domain_class_diagram.png)
+
 ```mermaid
 classDiagram
     class User {
         +bigint id
         +string name
         +string email
+        +timestamp email_verified_at
         +string password
         +string role
         +string student_id
@@ -150,17 +154,18 @@ classDiagram
         +string gender
         +string google_id
         +string avatar
+        +json notification_preferences
         +boolean is_identity_verified
-        +string verification_status
-        +string verification_method
+        +timestamp identity_verified_at
+        +decimal identity_score
         +string mykad_name
         +string mykad_number
-        +decimal identity_score
-        +timestamp identity_verified_at
-        +isStudent() bool
-        +isLandlord() bool
-        +isAdmin() bool
-        +isVerifiedLandlord() bool
+        +string verification_method
+        +string verification_status
+        +string identity_selfie_path
+        +string identity_mykad_path
+        +isIdentityVerified() bool
+        +wantsEmailFor(key: string) bool
     }
 
     class Property {
@@ -171,16 +176,25 @@ classDiagram
         +text address
         +int room_count
         +decimal distance_km
+        +decimal latitude
+        +decimal longitude
         +string furnishing
         +json amenities
+        +string verification_document
+        +string property_image
+        +json property_images
+        +string property_video
         +string status
+        +text rejection_reason
         +string gender_preference
         +decimal deposit_amount
         +string bank_name
         +string bank_account_number
-        +isVerified() bool
-        +availableRooms() int
-        +totalVacancies() int
+        +string bank_account_holder
+        +string duitnow_qr
+        +text house_rules
+        +scopeForStudentGender(query, gender: string) Builder
+        +isLockedByTenants() bool
     }
 
     class PropertyRoom {
@@ -188,57 +202,70 @@ classDiagram
         +bigint property_id
         +string room_name
         +int capacity
-        +boolean is_private
-        +currentOccupancy() int
-        +isFull() bool
+        +is_private: boolean
+        +getVacanciesCountAttribute() int
     }
 
     class RoomTenant {
         +bigint id
         +bigint property_room_id
-        +bigint property_id
         +bigint user_id
         +int share_count
         +timestamp joined_at
-        +isActive() bool
+        +rentRecordForMonth(month: string) MonthlyRentRecord
     }
 
     class RentalApplication {
         +bigint id
-        +bigint property_id
         +bigint room_id
         +bigint student_id
-        +bigint landlord_id
         +date check_in_date
         +date check_out_date
-        +boolean is_private
+        +is_private: boolean
+        +text message
         +decimal deposit_amount
+        +string deposit_receipt
         +string deposit_status
+        +timestamp deposit_paid_at
+        +timestamp deposit_verified_at
         +string status
         +text contract_terms
+        +house_rules: text
         +timestamp student_agreed_at
-        +isApproved() bool
+        +string student_agreed_ip
+        +string student_signature_name
+        +text landlord_notes
         +isPending() bool
+        +isContractOffered() bool
+        +isAwaitingDeposit() bool
+        +isPaymentSubmitted() bool
+        +isApproved() bool
+        +isRejected() bool
+        +generateDefaultContract() string
     }
 
     class MonthlyRentRecord {
         +bigint id
         +bigint room_tenant_id
-        +bigint property_id
-        +bigint user_id
         +string billing_month
         +decimal amount
         +string status
         +string payment_method
         +string receipt_slip
+        +text student_notes
+        +text landlord_notes
         +timestamp submitted_at
         +timestamp verified_at
         +isPaid() bool
+        +isPending() bool
+        +isUnpaid() bool
     }
 
     class LifestyleProfile {
         +bigint id
         +bigint user_id
+        +bigint property_id
+        +bigint property_room_id
         +string gender
         +string course_code
         +int part_number
@@ -254,6 +281,13 @@ classDiagram
         +string ac_usage
         +int weight_sleeping
         +int weight_cleanliness
+        +int weight_smoking
+        +int weight_guest
+        +int weight_study
+        +int weight_transport
+        +int weight_cooking
+        +int weight_ac
+        +calculateMatchWith(other: LifestyleProfile) int
     }
 
     class Conversation {
@@ -261,7 +295,7 @@ classDiagram
         +bigint sender_id
         +bigint receiver_id
         +timestamp created_at
-        +otherUser(int currentUserId) User
+        +timestamp updated_at
     }
 
     class Message {
@@ -270,19 +304,39 @@ classDiagram
         +bigint user_id
         +text body
         +boolean is_read
-        +markAsRead() void
+        +timestamp created_at
+        +timestamp updated_at
     }
 
-    User "1" --> "*" Property : owns
-    User "1" --> "1" LifestyleProfile : defines
-    User "1" --> "*" RentalApplication : submits
-    Property "1" --> "*" PropertyRoom : contains
-    PropertyRoom "1" --> "*" RoomTenant : houses
-    PropertyRoom "1" --> "*" RentalApplication : targets
-    RoomTenant "1" --> "*" MonthlyRentRecord : pays
-    User "1" --> "*" Conversation : participates
-    Conversation "1" --> "*" Message : contains
+    class Notification {
+        +uuid id
+        +string type
+        +string notifiable_type
+        +bigint notifiable_id
+        +text data
+        +timestamp read_at
+        +timestamp created_at
+        +timestamp updated_at
+    }
+
+    User "1" --> "0..*" Property : owns (user_id)
+    User "1" --> "0..*" LifestyleProfile : defines (user_id)
+    User "1" --> "0..*" RentalApplication : submits as student (student_id)
+    User "1" --> "0..*" RoomTenant : occupies (user_id)
+    User "1" --> "0..*" Conversation : starts (sender_id)
+    User "1" --> "0..*" Conversation : receives (receiver_id)
+    User "1" --> "0..*" Message : sends (user_id)
+    User "1" --> "0..*" Notification : receives (notifiable_id)
+    Property "1" *-- "0..*" PropertyRoom : contains (property_id)
+    Property "0..1" <-- "0..*" LifestyleProfile : targeted by (property_id)
+    PropertyRoom "1" --> "0..*" RoomTenant : houses (property_room_id)
+    PropertyRoom "1" --> "0..*" RentalApplication : targets (room_id)
+    PropertyRoom "0..1" <-- "0..*" LifestyleProfile : targeted by (property_room_id)
+    RoomTenant "1" --> "0..*" MonthlyRentRecord : billed by (room_tenant_id)
+    Conversation "1" *-- "0..*" Message : contains (conversation_id)
 ```
+
+> Note: `Room` (`app/Models/Room.php`) is an alias subclass of `PropertyRoom` mapped to the same `property_rooms` table and is not a separate domain entity.
 
 ## 2.4 Design Class Diagram
 The Design Class Diagram illustrates the architectural relationship between View templates, Domain Controllers, Domain Models, and Data Access components:
@@ -331,11 +385,29 @@ classDiagram
 ```
 
 ## 2.5 Database Description
-The `uitm-rental-system` data persistence layer utilizes the PostgreSQL 16 Object-Relational Database Management System (RDBMS). Key characteristics of the database architecture include:
-- **Schema Isolation & Normalization:** The schema conforms to Third Normal Form (3NF), eliminating transitive dependencies and redundant attribute persistence.
-- **Referential Integrity:** Enforced via foreign key constraints with strict ON DELETE CASCADE behaviors for dependent child tables (e.g. deleting a property cascades to rooms, tenants, applications, and rental records).
-- **Composite Unique Constraints:** Enforced to guarantee business invariants, such as ensuring only one monthly rent record exists per room tenant per billing month (`unique(['room_tenant_id', 'billing_month'])`).
-- **Spatial Indexing:** Geographic coordinates (`latitude`, `longitude`) are stored as high-precision decimals (`DECIMAL(10, 7)`) enabling fast Haversine distance computations from UiTM Kampus Jasin.
+The `uitm-rental-system` data persistence layer utilizes the PostgreSQL 16 Object-Relational Database Management System (RDBMS). Key architectural and relational characteristics include:
+- **3NF Transactional Models & Canonical Navigation:** Five transitive foreign key columns have been removed across the transactional entities, establishing Third Normal Form (3NF) for room tenancies, rent records, and applications:
+  - `room_tenants.property_id` has been removed because it is transitively determined by `property_room_id -> property_rooms.property_id`. Property association is navigated natively via Eloquent `hasOneThrough(Property::class, PropertyRoom::class, 'id', 'id', 'property_room_id', 'property_id')`.
+  - `monthly_rent_records.property_id` and `user_id` have been removed because they are functionally dependent on `room_tenant_id` (`room_tenant_id -> room_tenants.property_room_id -> property_rooms.property_id` and `room_tenants.user_id`). Tenant student and property associations are accessed via `hasOneThrough(User::class, RoomTenant::class)` and `$record->roomTenant->room->property`.
+  - `rental_applications.landlord_id` and `property_id` have both been removed. The application's location and ownership dependencies are strictly transitive: `application.id -> application.room_id -> property_rooms.property_id -> properties.user_id`. Property association is navigated canonically via `$application->room->property` and landlord access via `$application->room->property->landlord`. The parent property queries related applications via `hasManyThrough(RentalApplication::class, PropertyRoom::class, 'property_id', 'room_id')`.
+  - In `lifestyle_profiles`, `property_id` and `property_room_id` are both present: `LifestyleProfileController::store()` sets both upon resident assignment and clears both for unassigned searchers. This co-dependency is recognized as an unnormalized design boundary in the profile domain, while transactional tenancy models (`room_tenants`, `monthly_rent_records`, `rental_applications`) achieve strict 3NF.
+  - Across the 10 core domain tables, there are exactly 14 physical foreign key constraints (down from 19 originally), while `notifications.notifiable_id` operates as an unconstrained polymorphic association.
+- **Referential Integrity & Cascading:** Foreign keys enforce database-level relational integrity with strict `ON DELETE CASCADE` actions for hierarchical composition child entities (`properties` -> `property_rooms` -> `room_tenants` -> `monthly_rent_records`, and `property_rooms` -> `rental_applications`).
+- **Composite Unique Constraints & Concurrency Serialization:**
+  - `room_tenants` enforces `unique(['property_room_id', 'user_id'])` to prevent duplicate tenancy assignments to the same room.
+  - To prevent duplicate assignments within the same property, both assignment controllers (`RentalApplicationController::verifyDeposit` and `RoomManagementController::assignTenant`) execute within a database transaction and acquire a pessimistic lock on the parent property (`Property::lockForUpdate()`). Specifically, `RentalApplicationController::verifyDeposit` performs a sequential global tenancy check (`RoomTenant::where('user_id', $studentId)->exists()`), whereas manual landlord assignment in `RoomManagementController::assignTenant` checks only tenancy non-existence within the current target property (`RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $room->property_id))->where('user_id', $studentId)`). Note: pessimistic row locking is strictly scoped to the target property; sequential application-level cross-property exclusivity is enforced only in `verifyDeposit`, while manual landlord assignment in `assignTenant` does not prevent a student from concurrently holding a room in a different property.
+  - `monthly_rent_records` enforces `unique(['room_tenant_id', 'billing_month'])` ensuring exactly one monthly rent billing record per tenant per month.
+- **Application Cardinality & Concurrency Limitations:**
+  - The schema permits multiple `room_tenants` and `lifestyle_profiles` records per user. `User::roomTenants()` and `User::lifestyleProfiles()` expose collections; these methods alone do not implement complete multi-tenancy or multi-profile application support.
+  - `User::roomTenant()` and `User::lifestyleProfile()` remain unconstrained `hasOne` readers. `LifestyleProfileController::index()` reads the first matching profile; `store()` uses the singular `roomTenant` reader and `updateOrCreate` keyed by `user_id`.
+  - `RentalApplicationController::verifyDeposit` performs a sequential global tenancy-existence check. `RoomManagementController::assignTenant` checks only the target property. Therefore cross-property exclusivity is not uniformly enforced by all assignment paths, and cross-property concurrent PostgreSQL behavior is not certified.
+  - Tenancy history is not implemented; removal deletes the tenancy record.
+- **Coordinate Storage & Distance Computation (R5):** Geographic coordinates (`latitude`, `longitude`) are stored as `DECIMAL(10, 7)`. Distance from UiTM Kampus Jasin (reference coordinates: 2.2227° N, 102.4514° E) is computed client-side in JavaScript using the spherical Haversine formula (create view line 644; directory view line 911), and the validated result (`distance_km`) is submitted and persisted by `PropertyController` (lines 152 and 228). Distance is NOT dynamically calculated via SQL spatial queries at request time, and no spatial indexes (e.g. PostGIS) are used.
+- **Status Lifecycle Constraints (R6):**
+  - `properties.status` is enforced at the database level via a CHECK constraint (`pending`, `verified`, `rejected`).
+  - `rental_applications.status` and `deposit_status` are stored as `VARCHAR(50)` to support the full digital tenancy agreement lifecycle without enum constraint locking:
+    - Application `status` progression: `pending` -> `contract_offered` -> `awaiting_deposit` -> `payment_submitted` -> `approved` (or `rejected` at review checkpoints). Note that `active` is recognized by `RentalApplication::isApproved()`.
+    - `deposit_status` progression: `pending` -> `submitted` -> `verified` (or `rejected` by landlord with re-upload requested).
 
 ---
 
@@ -425,14 +497,13 @@ The `uitm-rental-system` data persistence layer utilizes the PostgreSQL 16 Objec
 *Legend: M = Mandatory? (Y = Yes, N = No); U = Unique? (Y = Yes, N = No)*
 
 ### Table: `room_tenants`
-**Description:** Tracks active and historical student room leases and occupancy assignments.
+**Description:** Tracks current student room leases and occupancy assignments in bounded 3NF (transitive `property_id` removed; note that `lifestyle_profiles` retains an unnormalized dependency boundary). Historical-tenancy retention and active/historical selection are not implemented; removal deletes the tenancy record.
 
 | Attribute Name | Description | Type | Additional Type Information | Default Value | M | U |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
 | `id` | Unique room tenancy assignment identifier | BIGINT | PRIMARY KEY | Auto Increment | Y | Y |
-| `property_room_id` | Foreign key referencing leased bedroom | BIGINT | FK to property_rooms.id |  | Y | N |
-| `property_id` | Foreign key referencing parent property | BIGINT | FK to properties.id; UNIQUE |  | Y | Y |
-| `user_id` | Foreign key referencing resident student | BIGINT | FK to users.id; UNIQUE |  | Y | Y |
+| `property_room_id` | Foreign key referencing leased bedroom | BIGINT | FK to property_rooms.id; COMPOSITE UNIQUE with user_id |  | Y | N |
+| `user_id` | Foreign key referencing resident student | BIGINT | FK to users.id; COMPOSITE UNIQUE with property_room_id |  | Y | N |
 | `share_count` | Tenant room occupancy share count factor | INTEGER |  | 1 | Y | N |
 | `joined_at` | Official tenancy inception timestamp | TIMESTAMP |  | CURRENT_TIMESTAMP | Y | N |
 | `created_at` | Record creation timestamp | TIMESTAMP | NULLABLE | NULL | N | N |
@@ -441,22 +512,20 @@ The `uitm-rental-system` data persistence layer utilizes the PostgreSQL 16 Objec
 *Legend: M = Mandatory? (Y = Yes, N = No); U = Unique? (Y = Yes, N = No)*
 
 ### Table: `rental_applications`
-**Description:** Manages end-to-end tenancy booking workflows, digital contract signing audit trails, and security deposits.
+**Description:** Manages end-to-end tenancy booking workflows, digital contract signing audit trails, and security deposits in strict 3NF (transitive `landlord_id` and `property_id` removed).
 
 | Attribute Name | Description | Type | Additional Type Information | Default Value | M | U |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
 | `id` | Unique rental booking application identifier | BIGINT | PRIMARY KEY | Auto Increment | Y | Y |
-| `property_id` | Foreign key referencing target property | BIGINT | FK to properties.id |  | Y | N |
 | `room_id` | Foreign key referencing target property room | BIGINT | FK to property_rooms.id |  | Y | N |
 | `student_id` | Foreign key referencing applicant student user | BIGINT | FK to users.id |  | Y | N |
-| `landlord_id` | Foreign key referencing property owner user | BIGINT | FK to users.id |  | Y | N |
 | `check_in_date` | Proposed student check-in tenancy commencement date | DATE |  |  | Y | N |
 | `check_out_date` | Proposed tenancy expiration date | DATE |  |  | Y | N |
 | `is_private` | Flag indicating booking request for private whole-room option | BOOLEAN |  | false | Y | N |
 | `message` | Introductory message and inquiry submitted by applicant | TEXT | NULLABLE | NULL | N | N |
 | `deposit_amount` | Booking security deposit amount required (RM) | DECIMAL(10,2) |  | '0' | Y | N |
-| `deposit_status` | Deposit payment progression status (pending, submitted, verified) | VARCHAR(50) |  | 'pending' | Y | N |
-| `status` | Application lifecycle status (pending, contract_offered, approved, rejected) | VARCHAR(50) |  | 'pending' | Y | N |
+| `deposit_status` | Deposit payment progression status (pending, submitted, verified, rejected) | VARCHAR(50) |  | 'pending' | Y | N |
+| `status` | Application lifecycle status (pending, contract_offered, awaiting_deposit, payment_submitted, approved, rejected) | VARCHAR(50) |  | 'pending' | Y | N |
 | `landlord_notes` | Landlord feedback or rejection reason notes | TEXT | NULLABLE | NULL | N | N |
 | `created_at` | Record creation timestamp | TIMESTAMP | NULLABLE | NULL | N | N |
 | `updated_at` | Record last update timestamp | TIMESTAMP | NULLABLE | NULL | N | N |
@@ -472,17 +541,15 @@ The `uitm-rental-system` data persistence layer utilizes the PostgreSQL 16 Objec
 *Legend: M = Mandatory? (Y = Yes, N = No); U = Unique? (Y = Yes, N = No)*
 
 ### Table: `monthly_rent_records`
-**Description:** Maintains the monthly rental ledger, payment slips, verification audits, and reconciliation statuses.
+**Description:** Maintains the monthly rental ledger, payment slips, verification audits, and reconciliation statuses in strict 3NF (transitive `property_id` and `user_id` removed).
 
 | Attribute Name | Description | Type | Additional Type Information | Default Value | M | U |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
 | `id` | Unique monthly rent ledger record identifier | BIGINT | PRIMARY KEY | Auto Increment | Y | Y |
-| `room_tenant_id` | Foreign key referencing active room lease | BIGINT | FK to room_tenants.id; UNIQUE |  | Y | Y |
-| `property_id` | Foreign key referencing parent property | BIGINT | FK to properties.id |  | Y | N |
-| `user_id` | Foreign key referencing resident student tenant | BIGINT | FK to users.id |  | Y | N |
-| `billing_month` | Rental billing cycle month (format: YYYY-MM) | VARCHAR(7) | UNIQUE |  | Y | Y |
+| `room_tenant_id` | Foreign key referencing active room lease | BIGINT | FK to room_tenants.id; COMPOSITE UNIQUE with billing_month |  | Y | N |
+| `billing_month` | Rental billing cycle month (format: YYYY-MM) | VARCHAR(7) | COMPOSITE UNIQUE with room_tenant_id |  | Y | N |
 | `amount` | Rental amount assessed for the billing month (RM) | DECIMAL(10,2) |  |  | Y | N |
-| `status` | Payment reconciliation status (unpaid, submitted, paid, rejected) | VARCHAR(255) |  | 'unpaid' | Y | N |
+| `status` | Payment reconciliation status (unpaid, pending, paid) | VARCHAR(255) |  | 'unpaid' | Y | N |
 | `payment_method` | Payment channel utilized (e.g. online_banking, duitnow_qr) | VARCHAR(255) | NULLABLE | NULL | N | N |
 | `receipt_slip` | Storage path to banking transfer receipt image or PDF | VARCHAR(255) | NULLABLE | NULL | N | N |
 | `student_notes` | Optional payment description or remarks submitted by student | TEXT | NULLABLE | NULL | N | N |
@@ -1114,17 +1181,15 @@ End
 | Attribute Name | Attribute Type | Description |
 | :--- | :--- | :--- |
 | `id` | BIGINT | Unique rental application identifier |
-| `property_id` | BIGINT | Foreign key referencing accommodation property |
 | `room_id` | BIGINT | Foreign key referencing specific accommodation room |
 | `student_id` | BIGINT | Foreign key referencing applicant user (student) |
-| `landlord_id` | BIGINT | Foreign key referencing accommodation owner (landlord) |
 | `check_in_date` | DATE | Requested tenancy lease commencement date |
 | `check_out_date` | DATE | Requested tenancy lease expiry / checkout date |
 | `is_private` | BOOLEAN | Private single-occupancy room reservation flag (default: false) |
 | `message` | TEXT | Optional student introduction or inquiry message to landlord |
 | `deposit_amount` | DECIMAL(10,2) | Prescribed security deposit amount in Ringgit Malaysia (default: 0.00) |
-| `deposit_status` | VARCHAR(255) | Deposit settlement status (pending, submitted, verified, rejected) |
-| `status` | VARCHAR(255) | Application lifecycle state (pending, contract_offered, awaiting_deposit, payment_submitted, approved, rejected) |
+| `deposit_status` | VARCHAR(50) | Deposit settlement status (pending, submitted, verified, rejected) |
+| `status` | VARCHAR(50) | Application lifecycle state (pending, contract_offered, awaiting_deposit, payment_submitted, approved, rejected) |
 | `landlord_notes` | TEXT | Landlord feedback notes, contract remarks, or rejection explanation |
 | `created_at` | TIMESTAMP | Application submission timestamp |
 | `updated_at` | TIMESTAMP | Record last update timestamp |
@@ -1190,8 +1255,8 @@ End
 **Pseudocode:**  
 Landlord  
 Start  
-    Retrieve tenancy application; if not found, stop  
-    If user is not the listing landlord and not an administrator, deny access and stop  
+    Retrieve tenancy application with room and property; if not found, stop  
+    If user is not the listing landlord (derived via application -> room -> property -> landlord) and not an administrator, deny access and stop  
     Validate contract terms:  
         deposit_amount: required numeric (minimum 0)  
         house_rules: optional text (maximum length 3000 characters)  
@@ -1222,8 +1287,8 @@ End
 **Pseudocode:**  
 Landlord  
 Start  
-    Retrieve tenancy application; if not found, stop  
-    If user is not the listing landlord, deny access and stop  
+    Retrieve tenancy application with room and property; if not found, stop  
+    If user is not the listing landlord (derived via application -> room -> property -> landlord) and not an administrator, deny access and stop  
     Resolve rejection reason from notes (default: "Room slot is no longer available.")  
     Save application with status 'rejected' and record landlord_notes  
     Notify student that application was rejected; if notification fails, record error and continue  
@@ -1237,8 +1302,8 @@ End
 **Pseudocode:**  
 Student / Landlord / UPNR Admin  
 Start  
-    Retrieve tenancy application; if not found, stop  
-    If user is not the applicant student, listing landlord, or administrator, deny access and stop  
+    Retrieve tenancy application with room, property, and landlord; if not found, stop  
+    If user is not the applicant student, listing landlord (derived via application -> room -> property -> landlord), or administrator, deny access and stop  
     Retrieve contract terms or generate standard agreement template  
     Display Tenancy Contract view with terms, rent particulars, deposit schedule, and signatory section  
 End  
@@ -1285,19 +1350,23 @@ End
 **Pseudocode:**  
 Landlord  
 Start  
-    Retrieve tenancy application; if not found, stop  
-    If user is not the listing landlord and not an administrator, deny access and stop  
-    If student is already actively assigned to an accommodation, display "This student is already actively assigned to an accommodation." and stop  
-    Verify room availability and occupancy:  
-        If application is for a private room and the room already has occupants, display "Cannot assign as private room: this room already has active occupants." and stop  
-        If application is for a shared room and room has reached full capacity, display "Cannot assign: this room has reached full capacity." and stop  
-    Set share_count: full room capacity for private room, or 1 for shared bed  
-    Assign student as active resident in room with determined share_count  
-    Update student lifestyle profile with assigned property and room  
-    If room is reserved as private, mark room as private  
-    Save application with deposit_status 'verified', verification timestamp, and status 'approved'  
-    If room is now at full capacity or private, automatically reject other pending applications for this room with note "Room has reached maximum capacity."  
-    Notify student of approved tenancy; if notification fails, record error and continue  
+    Retrieve tenancy application with room and property; if not found, stop  
+    If user is not the listing landlord (derived via application -> room -> property -> landlord) and not an administrator, deny access and stop  
+    Within database transaction:  
+        Acquire pessimistic lock on parent property (derived via application -> room -> property_id)  
+        If student is already actively assigned to an accommodation, display "This student is already actively assigned to an accommodation." and stop  
+        If student is already assigned to another room in this property, display error and stop  
+        Lock target room and verify room availability and occupancy:  
+            If application is for a private room and the room already has occupants, display "Cannot assign as private room: this room already has active occupants." and stop  
+            If application is for a shared room and room has reached full capacity, display "Cannot assign: this room has reached full capacity." and stop  
+        Set share_count: full room capacity for private room, or 1 for shared bed  
+        Assign student as active resident in room with determined share_count  
+        Update student lifestyle profile with assigned property and room  
+        If room is reserved as private, mark room as private  
+        Save application with deposit_status 'verified', verification timestamp, and status 'approved'  
+        If room is now at full capacity or private, automatically reject other pending applications for this room with note "Room has reached maximum capacity."  
+        Notify student of approved tenancy; if notification fails, record error and continue  
+    End Transaction  
     Display confirmation message "Deposit verified successfully! Student is now actively assigned to the room."  
 End  
 
@@ -1308,8 +1377,8 @@ End
 **Pseudocode:**  
 Landlord  
 Start  
-    Retrieve tenancy application; if not found, stop  
-    If user is not the listing landlord, deny access and stop  
+    Retrieve tenancy application with room and property; if not found, stop  
+    If user is not the listing landlord (derived via application -> room -> property -> landlord) and not an administrator, deny access and stop  
     Resolve rejection notes (default: "The uploaded receipt was unreadable or funds were not received.")  
     Save application with deposit_status 'rejected', status 'awaiting_deposit', and record notes  
     Notify student that deposit was rejected with stated reason; if notification fails, record error and continue  
@@ -1337,7 +1406,6 @@ End
 | :--- | :--- | :--- |
 | `id` | BIGINT | Unique tenancy assignment record identifier |
 | `property_room_id` | BIGINT | Foreign key referencing assigned accommodation room |
-| `property_id` | BIGINT | Foreign key referencing accommodation property |
 | `user_id` | BIGINT | Foreign key referencing residing student user |
 | `share_count` | INTEGER | Room share weight units occupied by tenant (1 for shared, capacity for private) |
 | `joined_at` | TIMESTAMP | Official room tenancy commencement timestamp (default: CURRENT_TIMESTAMP) |
@@ -1463,9 +1531,7 @@ End
 | :--- | :--- | :--- |
 | `id` | BIGINT | Unique primary key identifying the monthly rent record |
 | `room_tenant_id` | BIGINT | Foreign key referencing the active tenancy lease assignment |
-| `property_id` | BIGINT | Foreign key referencing the accommodation property |
-| `user_id` | BIGINT | Foreign key referencing the student resident |
-| `billing_month` | VARCHAR(255) | Billing cycle month formatted as YYYY-MM (e.g., 2026-11) |
+| `billing_month` | VARCHAR(7) | Billing cycle month formatted as YYYY-MM (e.g., 2026-11) |
 | `amount` | DECIMAL(10,2) | Rental charge amount due for the specified billing cycle |
 | `status` | VARCHAR(255) | Payment settlement status (`pending`, `paid`, `unpaid`) |
 | `payment_method` | VARCHAR(255) | Mode of payment settlement (e.g., Online Transfer, Cash) |

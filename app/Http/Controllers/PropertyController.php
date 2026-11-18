@@ -44,8 +44,8 @@ class PropertyController extends Controller
         ];
 
         // 2. Fetch active room tenancy applications for this landlord (pending, contract offered, awaiting deposit, deposit submitted)
-        $pendingApplications = RentalApplication::with(['student', 'room', 'property'])
-            ->where('landlord_id', $userId)
+        $pendingApplications = RentalApplication::with(['student', 'room.property'])
+            ->whereHas('room.property', fn($q) => $q->where('user_id', $userId))
             ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit', 'payment_submitted'])
             ->latest()
             ->get();
@@ -173,7 +173,7 @@ class PropertyController extends Controller
     }
 
     /**
-     * Show the form for editing an existing property listing (UC006).
+     * Show the form for editing an existing property listing (UC007).
      */
     public function edit($id)
     {
@@ -187,7 +187,7 @@ class PropertyController extends Controller
     }
 
     /**
-     * Update an existing property listing (UC006).
+     * Update an existing property listing (UC007).
      */
     public function update(Request $request, $id)
     {
@@ -276,7 +276,7 @@ class PropertyController extends Controller
     }
 
     /**
-     * Delete an existing property listing (UC007).
+     * Delete an existing property listing (UC008).
      */
     public function destroy($id)
     {
@@ -292,8 +292,8 @@ class PropertyController extends Controller
         }
 
         // Remove related rooms and applications
+        RentalApplication::whereHas('room', fn($q) => $q->where('property_id', $property->id))->delete();
         $property->rooms()->delete();
-        $property->rentalApplications()->delete();
         $property->delete();
 
         return redirect()->route('landlord.properties')->with('success', 'Property listing deleted successfully.');

@@ -54,17 +54,12 @@ class Property extends Model
 
     public function allTenants()
     {
-        return $this->hasMany(RoomTenant::class);
+        return $this->hasManyThrough(RoomTenant::class, PropertyRoom::class, 'property_id', 'property_room_id');
     }
 
     public function rentalApplications()
     {
-        return $this->hasMany(RentalApplication::class);
-    }
-
-    public function monthlyRentRecords()
-    {
-        return $this->hasMany(MonthlyRentRecord::class);
+        return $this->hasManyThrough(RentalApplication::class, PropertyRoom::class, 'property_id', 'room_id');
     }
 
     /**
@@ -101,9 +96,10 @@ class Property extends Model
                           ->orWhereNull('gender_preference');
                   })->whereRaw("NOT EXISTS (
                       SELECT 1 FROM room_tenants rt
+                      JOIN property_rooms pr ON pr.id = rt.property_room_id
                       JOIN users u ON u.id = rt.user_id
                       LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
-                      WHERE rt.property_id = properties.id
+                      WHERE pr.property_id = properties.id
                       AND (
                           LOWER(COALESCE(u.gender, '')) = 'female'
                           OR LOWER(COALESCE(lp.gender, '')) = 'female'
@@ -123,9 +119,10 @@ class Property extends Model
                           ->orWhereNull('gender_preference');
                   })->whereRaw("NOT EXISTS (
                       SELECT 1 FROM room_tenants rt
+                      JOIN property_rooms pr ON pr.id = rt.property_room_id
                       JOIN users u ON u.id = rt.user_id
                       LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
-                      WHERE rt.property_id = properties.id
+                      WHERE pr.property_id = properties.id
                       AND (
                           LOWER(COALESCE(u.gender, '')) = 'male'
                           OR LOWER(COALESCE(lp.gender, '')) = 'male'

@@ -80,8 +80,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200/80 text-xs">
                     <div>
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Landlord (Lessor)</span>
-                        <strong class="text-slate-900 text-sm block mt-0.5">{{ $application->landlord?->name ?? 'Verified Landlord' }}</strong>
-                        <p class="text-slate-500 mt-0.5">{{ $application->landlord?->email }} &bull; {{ $application->landlord?->phone_number ?? '-' }}</p>
+                        <strong class="text-slate-900 text-sm block mt-0.5">{{ $application->room?->property?->landlord?->name ?? 'Verified Landlord' }}</strong>
+                        <p class="text-slate-500 mt-0.5">{{ $application->room?->property?->landlord?->email }} &bull; {{ $application->room?->property?->landlord?->phone_number ?? '-' }}</p>
                     </div>
 
                     <div>
@@ -93,7 +93,7 @@
                     <div class="pt-2 border-t border-slate-200">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Demised Property & Room</span>
                         <p class="font-extrabold text-slate-800 mt-0.5">{{ $application->room?->room_name }} ({{ $application->is_private ? 'Private Room' : 'Shared Slot' }})</p>
-                        <p class="text-slate-500 mt-0.5">{{ $application->property?->title }} — {{ $application->property?->address }}</p>
+                        <p class="text-slate-500 mt-0.5">{{ $application->room?->property?->title }} — {{ $application->room?->property?->address }}</p>
                     </div>
 
                     <div class="pt-2 border-t border-slate-200">
@@ -127,7 +127,7 @@
                                 <div class="flex items-center gap-2">
                                     <div class="w-6 h-6 rounded-full bg-[#3b0764] text-white flex items-center justify-center font-black text-xs">✓</div>
                                     <div>
-                                        <strong class="text-xs text-slate-900 block">{{ $application->landlord?->name }}</strong>
+                                        <strong class="text-xs text-slate-900 block">{{ $application->room?->property?->landlord?->name }}</strong>
                                         <span class="text-[10px] text-slate-500">Authorized Housing Provider</span>
                                     </div>
                                 </div>

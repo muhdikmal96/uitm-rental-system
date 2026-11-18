@@ -72,10 +72,10 @@ class SecurityAuthorizationTest extends TestCase
         ]);
         $responseRoom->assertStatus(403);
 
-        // Landlord A attempts to edit Property B (UC006)
+        // Landlord A attempts to edit Property B (UC007)
         $this->actingAs($landlordA)->get(route('landlord.properties.edit', $propertyB->id))->assertStatus(403);
 
-        // Landlord A attempts to delete Property B (UC007)
+        // Landlord A attempts to delete Property B (UC008)
         $this->actingAs($landlordA)->delete(route('landlord.properties.destroy', $propertyB->id))->assertStatus(403);
     }
 }

@@ -9,7 +9,7 @@
                         &larr; Back to Listings
                     </a>
                     <h1 class="text-2xl font-black text-slate-900 mt-2">
-                        Edit Rental Listing (UC006)
+                        Edit Rental Listing (UC007)
                     </h1>
                     <p class="text-xs text-slate-500 mt-0.5">
                         Update property specifications, rental price, furnishing status, and amenities for <span class="font-bold text-purple-950">{{ $property->title }}</span>.
@@ -248,11 +248,11 @@
 
                     <!-- Form Action Buttons -->
                     <div class="pt-4 flex items-center justify-between border-t border-slate-200">
-                        <!-- Delete Listing Button (UC007) -->
+                        <!-- Delete Listing Button (UC008) -->
                         <button type="button"
                             onclick="if(confirm('Are you sure you want to delete this listing? Active tenants must be removed first.')) { document.getElementById('delete-property-form').submit(); }"
                             class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition">
-                            🗑️ Delete Listing (UC007)
+                            🗑️ Delete Listing (UC008)
                         </button>
 
                         <div class="flex items-center gap-2">
@@ -262,13 +262,13 @@
                             </a>
                             <button type="submit"
                                 class="px-6 py-2.5 bg-[#6b21a8] hover:bg-[#581c87] text-white font-bold text-xs rounded-xl shadow-md transition">
-                                💾 Save Changes (UC006)
+                                💾 Save Changes (UC007)
                             </button>
                         </div>
                     </div>
                 </form>
 
-                <!-- Hidden Delete Form for UC007 -->
+                <!-- Hidden Delete Form for UC008 -->
                 <form id="delete-property-form" action="{{ route('landlord.properties.destroy', $property->id) }}" method="POST" class="hidden">
                     @csrf
                     @method('DELETE')

@@ -25,14 +25,13 @@ return new class extends Migration
         Schema::create('room_tenants', function (Blueprint $table) {
             $table->id();
             $table->foreignId('property_room_id')->constrained('property_rooms')->cascadeOnDelete();
-            $table->foreignId('property_id')->constrained('properties')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->integer('share_count')->default(1); // 1 share normally, 2 shares if conquered private
             $table->timestamp('joined_at')->useCurrent();
             $table->timestamps();
 
-            // Prevent duplicate active tenancy for the same student in the same house
-            $table->unique(['property_id', 'user_id']);
+            // Prevent duplicate assignment for the same student in the same room
+            $table->unique(['property_room_id', 'user_id']);
         });
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
+use App\Models\Property;
 use App\Models\RentalApplication;
 use App\Models\Room;
 use App\Models\RoomTenant;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Notifications\RoomApplicationNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -83,10 +85,8 @@ class RentalApplicationController extends Controller
         }
 
         $application = RentalApplication::create([
-            'property_id' => $room->property_id,
             'room_id' => $room->id,
             'student_id' => $studentId,
-            'landlord_id' => $landlordId,
             'check_in_date' => $request->check_in_date,
             'check_out_date' => $request->check_out_date,
             'is_private' => $request->boolean('is_private'),
@@ -115,7 +115,7 @@ class RentalApplicationController extends Controller
     {
         $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
 
-        if ($application->landlord_id !== Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 
@@ -130,7 +130,7 @@ class RentalApplicationController extends Controller
         ]);
 
         // Save landlord bank details to property if provided
-        $property = $application->property;
+        $property = $application->room?->property;
         if ($property) {
             $propUpdates = [];
             if ($request->filled('bank_name')) $propUpdates['bank_name'] = $request->bank_name;
@@ -181,7 +181,7 @@ class RentalApplicationController extends Controller
      */
     public function signAgreement(Request $request, $id)
     {
-        $application = RentalApplication::with(['room.property', 'landlord'])->findOrFail($id);
+        $application = RentalApplication::with(['room.property.landlord', 'student'])->findOrFail($id);
 
         if ($application->student_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
@@ -211,9 +211,10 @@ class RentalApplicationController extends Controller
         ]);
 
         // Dispatch in-app & email notification to landlord
-        if ($application->landlord) {
+        $landlord = $application->room?->property?->landlord;
+        if ($landlord) {
             try {
-                $application->landlord->notify(new RoomApplicationNotification($application, 'agreement_signed'));
+                $landlord->notify(new RoomApplicationNotification($application, 'agreement_signed'));
             } catch (\Throwable $e) {
                 Log::warning('Rental application agreement_signed notify error: ' . $e->getMessage());
             }
@@ -227,7 +228,7 @@ class RentalApplicationController extends Controller
      */
     public function submitDeposit(Request $request, $id)
     {
-        $application = RentalApplication::with(['room.property', 'landlord'])->findOrFail($id);
+        $application = RentalApplication::with(['room.property.landlord', 'student'])->findOrFail($id);
 
         if ($application->student_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
@@ -255,9 +256,10 @@ class RentalApplicationController extends Controller
         ]);
 
         // Dispatch in-app & email notification to landlord
-        if ($application->landlord) {
+        $landlord = $application->room?->property?->landlord;
+        if ($landlord) {
             try {
-                $application->landlord->notify(new RoomApplicationNotification($application, 'deposit_submitted'));
+                $landlord->notify(new RoomApplicationNotification($application, 'deposit_submitted'));
             } catch (\Throwable $e) {
                 Log::warning('Rental application deposit_submitted notify error: ' . $e->getMessage());
             }
@@ -273,69 +275,85 @@ class RentalApplicationController extends Controller
     {
         $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
 
-        if ($application->landlord_id !== Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 
-        // Check if student already has active tenancy
-        $alreadyAssigned = RoomTenant::where('user_id', $application->student_id)->exists();
-        if ($alreadyAssigned) {
-            return back()->with('error', 'This student is already actively assigned to an accommodation.');
-        }
-
-        $room = $application->room;
-        if ($room) {
-            $currentTenantsCount = $room->tenants()->count();
-            if ($application->is_private && $currentTenantsCount > 0) {
-                return back()->with('error', 'Cannot assign as private room: this room already has active occupants.');
+        return DB::transaction(function () use ($application) {
+            // Pessimistic lock on parent property to serialize room assignments
+            $propertyId = $application->room?->property_id;
+            $property = $propertyId ? Property::lockForUpdate()->find($propertyId) : null;
+            if (!$property) {
+                return back()->with('error', 'Associated property not found.');
             }
-            if (!$application->is_private && $currentTenantsCount >= $room->capacity) {
-                return back()->with('error', 'Cannot assign: this room has reached full capacity.');
+
+            // Check if student already has active tenancy anywhere
+            $alreadyAssigned = RoomTenant::where('user_id', $application->student_id)->exists();
+            if ($alreadyAssigned) {
+                return back()->with('error', 'This student is already actively assigned to an accommodation.');
             }
-        }
 
-        // Assign student to room_tenants
-        RoomTenant::create([
-            'property_room_id' => $application->room_id,
-            'property_id' => $application->property_id,
-            'user_id' => $application->student_id,
-            'share_count' => $application->is_private ? ($room?->capacity ?? 2) : 1,
-        ]);
-
-        // Synchronize active tenancy onto student's lifestyle profile if present
-        \App\Models\LifestyleProfile::where('user_id', $application->student_id)->update([
-            'property_id' => $application->property_id,
-            'property_room_id' => $application->room_id,
-        ]);
-
-        if ($application->is_private && $room) {
-            $room->update(['is_private' => true]);
-        }
-
-        $application->update([
-            'deposit_status' => 'verified',
-            'deposit_verified_at' => now(),
-            'status' => 'approved',
-        ]);
-
-        // Auto-reject conflicting pending applications
-        if ($room && ($application->is_private || $room->fresh()->tenants()->count() >= $room->capacity)) {
-            RentalApplication::where('room_id', $room->id)
-                ->where('id', '!=', $application->id)
-                ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])
-                ->update(['status' => 'rejected', 'landlord_notes' => 'Room has reached maximum capacity.']);
-        }
-
-        // Notify student
-        if ($application->student) {
-            try {
-                $application->student->notify(new RoomApplicationNotification($application, 'approved'));
-            } catch (\Throwable $e) {
-                Log::warning('Rental application approved notify error: ' . $e->getMessage());
+            // Invariant check: student cannot be assigned to another room in the same property
+            $alreadyInProperty = RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $property->id))
+                ->where('user_id', $application->student_id)
+                ->exists();
+            if ($alreadyInProperty) {
+                return back()->with('error', 'This student is already assigned to a room in this property.');
             }
-        }
 
-        return back()->with('success', 'Deposit verified successfully! Student is now actively assigned to the room.');
+            $room = Room::lockForUpdate()->find($application->room_id);
+            if ($room) {
+                $currentTenantsCount = $room->tenants()->count();
+                if ($application->is_private && $currentTenantsCount > 0) {
+                    return back()->with('error', 'Cannot assign as private room: this room already has active occupants.');
+                }
+                if (!$application->is_private && $currentTenantsCount >= $room->capacity) {
+                    return back()->with('error', 'Cannot assign: this room has reached full capacity.');
+                }
+            }
+
+            // Assign student to room_tenants (Strict 3NF: property_room_id and user_id only)
+            RoomTenant::create([
+                'property_room_id' => $application->room_id,
+                'user_id' => $application->student_id,
+                'share_count' => $application->is_private ? ($room?->capacity ?? 2) : 1,
+            ]);
+
+            // Synchronize active tenancy onto student's lifestyle profile if present (derived from locked property)
+            \App\Models\LifestyleProfile::where('user_id', $application->student_id)->update([
+                'property_id' => $property->id,
+                'property_room_id' => $application->room_id,
+            ]);
+
+            if ($application->is_private && $room) {
+                $room->update(['is_private' => true]);
+            }
+
+            $application->update([
+                'deposit_status' => 'verified',
+                'deposit_verified_at' => now(),
+                'status' => 'approved',
+            ]);
+
+            // Auto-reject conflicting pending applications
+            if ($room && ($application->is_private || $room->fresh()->tenants()->count() >= $room->capacity)) {
+                RentalApplication::where('room_id', $room->id)
+                    ->where('id', '!=', $application->id)
+                    ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])
+                    ->update(['status' => 'rejected', 'landlord_notes' => 'Room has reached maximum capacity.']);
+            }
+
+            // Notify student
+            if ($application->student) {
+                try {
+                    $application->student->notify(new RoomApplicationNotification($application, 'approved'));
+                } catch (\Throwable $e) {
+                    Log::warning('Rental application approved notify error: ' . $e->getMessage());
+                }
+            }
+
+            return back()->with('success', 'Deposit verified successfully! Student is now actively assigned to the room.');
+        });
     }
 
     /**
@@ -345,7 +363,7 @@ class RentalApplicationController extends Controller
     {
         $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
 
-        if ($application->landlord_id !== Auth::id()) {
+        if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 
@@ -373,10 +391,11 @@ class RentalApplicationController extends Controller
      */
     public function viewContract($id)
     {
-        $application = RentalApplication::with(['property.landlord', 'room', 'student'])->findOrFail($id);
+        $application = RentalApplication::with(['room.property.landlord', 'student'])->findOrFail($id);
         $user = Auth::user();
 
-        if ($application->student_id !== $user->id && $application->landlord_id !== $user->id && strtolower($user->role ?? '') !== 'admin') {
+        $landlordUserId = (int)($application->room?->property?->user_id ?? 0);
+        if ($application->student_id !== $user->id && $landlordUserId !== (int)$user->id && strtolower($user->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized access to tenancy agreement.');
         }
 
@@ -400,7 +419,7 @@ class RentalApplicationController extends Controller
     {
         $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
 
-        if ($application->landlord_id !== Auth::id()) {
+        if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 

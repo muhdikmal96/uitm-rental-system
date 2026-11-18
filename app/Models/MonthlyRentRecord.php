@@ -12,8 +12,6 @@ class MonthlyRentRecord extends Model
 
     protected $fillable = [
         'room_tenant_id',
-        'property_id',
-        'user_id',
         'billing_month',
         'amount',
         'status',
@@ -36,14 +34,9 @@ class MonthlyRentRecord extends Model
         return $this->belongsTo(RoomTenant::class, 'room_tenant_id');
     }
 
-    public function property(): BelongsTo
+    public function student(): \Illuminate\Database\Eloquent\Relations\HasOneThrough
     {
-        return $this->belongsTo(Property::class, 'property_id');
-    }
-
-    public function student(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->hasOneThrough(User::class, RoomTenant::class, 'id', 'id', 'room_tenant_id', 'user_id');
     }
 
     public function isPaid(): bool

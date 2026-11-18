@@ -23,9 +23,9 @@ class DevelopmentDataSeeder extends Seeder
         $kamaruddin = User::where('email', 'landlord@gmail.com')->first();
         if ($kamaruddin) {
             $kamaruddinProperties = Property::where('user_id', $kamaruddin->id)->pluck('id');
+            RoomTenant::whereHas('room', fn($q) => $q->whereIn('property_id', $kamaruddinProperties))->delete();
             PropertyRoom::whereIn('property_id', $kamaruddinProperties)->delete();
-            RoomTenant::whereIn('property_id', $kamaruddinProperties)->delete();
-            RentalApplication::whereIn('property_id', $kamaruddinProperties)->delete();
+            RentalApplication::whereHas('room', fn($q) => $q->whereIn('property_id', $kamaruddinProperties))->delete();
             Property::where('user_id', $kamaruddin->id)->delete();
             $kamaruddin->delete();
         }
@@ -55,12 +55,31 @@ class DevelopmentDataSeeder extends Seeder
             ->delete();
 
         // Ensure Muhammad Ikmal student account has known credentials
-        User::where('email', '2025121149@student.uitm.edu.my')->update([
-            'password' => Hash::make('Password123!'),
-            'email_verified_at' => now(),
-            'role' => 'student',
-            'gender' => 'Male',
-        ]);
+        User::updateOrCreate(
+            ['email' => '2025121149@student.uitm.edu.my'],
+            [
+                'name' => 'Muhammad Ikmal',
+                'password' => Hash::make('Password123!'),
+                'email_verified_at' => now(),
+                'role' => 'student',
+                'gender' => 'Male',
+                'student_id' => '2025121149',
+                'phone_number' => '+601110203040',
+            ]
+        );
+
+        // Ensure Administrator account
+        User::updateOrCreate(
+            ['email' => 'urhpjasin@gmail.com'],
+            [
+                'name' => 'Admin URHP Jasin',
+                'password' => Hash::make('Password123!'),
+                'email_verified_at' => now(),
+                'role' => 'admin',
+                'gender' => 'Male',
+                'phone_number' => '+60199999999',
+            ]
+        );
 
         // 5. Setup and verify Landlord 1: muhdikmal0425@gmail.com
         $landlord1 = User::where('email', 'muhdikmal0425@gmail.com')->first();

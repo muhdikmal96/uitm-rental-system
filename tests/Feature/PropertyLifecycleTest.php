@@ -18,7 +18,7 @@ class PropertyLifecycleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_landlord_can_update_property_specifications_uc006(): void
+    public function test_landlord_can_update_property_specifications_uc007(): void
     {
         Storage::fake('public');
 
@@ -119,12 +119,12 @@ class PropertyLifecycleTest extends TestCase
         $this->assertEquals('approved', $application->status);
 
         // Verify RoomTenant was automatically created
-        $tenant = RoomTenant::where('user_id', $student->id)->where('property_id', $property->id)->first();
+        $tenant = RoomTenant::where('user_id', $student->id)->whereHas('room', fn($q) => $q->where('property_id', $property->id))->first();
         $this->assertNotNull($tenant);
         $this->assertEquals($room->id, $tenant->property_room_id);
     }
 
-    public function test_landlord_cannot_delete_property_with_active_tenants_uc007(): void
+    public function test_landlord_cannot_delete_property_with_active_tenants_uc008(): void
     {
         $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
         $student = User::factory()->create(['role' => 'student', 'email' => 'student@student.uitm.edu.my']);
@@ -151,7 +151,6 @@ class PropertyLifecycleTest extends TestCase
 
         RoomTenant::create([
             'property_room_id' => $room->id,
-            'property_id' => $property->id,
             'user_id' => $student->id,
             'share_count' => 1,
         ]);
@@ -162,7 +161,7 @@ class PropertyLifecycleTest extends TestCase
         $this->assertDatabaseHas('properties', ['id' => $property->id]);
 
         // Remove tenant first
-        RoomTenant::where('property_id', $property->id)->delete();
+        RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $property->id))->delete();
 
         // Attempt deletion again -> should succeed
         $responseSuccess = $this->actingAs($landlord)->delete(route('landlord.properties.destroy', $property->id));

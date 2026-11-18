@@ -319,7 +319,7 @@ class LifestyleProfileController extends Controller
         // Auto-link active room tenancy if the student already occupies an assigned room
         $roomTenant = Auth::user()->roomTenant;
         if ($roomTenant) {
-            $validated['property_id'] = $roomTenant->property_id;
+            $validated['property_id'] = $roomTenant->room?->property_id;
             $validated['property_room_id'] = $roomTenant->property_room_id;
         } else {
             $validated['property_id'] = null;

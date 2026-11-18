@@ -94,7 +94,6 @@ class GenderLockingTest extends TestCase
 
         RoomTenant::create([
             'property_room_id' => $room->id,
-            'property_id' => $mixedHouse->id,
             'user_id' => $femaleOccupant->id,
             'share_count' => 1,
         ]);

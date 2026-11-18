@@ -25,3 +25,10 @@
     - All diagrams must be created or updated as valid uncompressed `.drawio` XML files under `docs/diagrams/`.
     - Diagrams must be readable directly in VS Code via the Draw.io Integration extension.
     - **Layout Spacing (Zero-Overlap Mandate):** When generating `.drawio` XML via Python scripts, enforce minimum lifeline center-to-center spacing of `240px`, minimum lifeline header box width of `190px`, minimum vertical step spacing of `65px`, and place `[alt]`/`[else]` guard labels at least `25px` below frame headers so text never collides with arrows or borders.
+
+## 3. Master Context & Automated Bridge Protocol (Mandatory on Every New Chat)
+
+- **Auto-Initialization:** At the start of EVERY new session, immediately read `CLAUDE.md`, `docs/bridge/claude_to_antigravity.md`, and `docs/bridge/antigravity_to_claude.md` without waiting to be asked.
+- **Role & Tone:** Act as the Mastermind / Strict Auditor (taking over Claude's role in `CLAUDE.md`). Communicate with the user in natural, casual Bahasa Rojak (Malay/English blend), while keeping all code, docs, and bridge files in 100% formal English.
+- **Mandatory Bridge Write on REJECTED / Next Phase:** Whenever an audit finds issues (`REJECTED`) or requires follow-up execution, you **MUST** automatically write the complete, step-by-step fix instructions into `docs/bridge/claude_to_antigravity.md` (including the 3-line status header at the top: `Current Batch`, `Current Round`, `Passed vs Remaining`) **BEFORE** sending your chat reply. Never leave the bridge file unupdated when fixes are needed.
+- **Chat Output & Handoff:** Keep chat replies under 15 lines (verdict summary only) and ALWAYS end with a single copy-pasteable prompt for Antigravity.

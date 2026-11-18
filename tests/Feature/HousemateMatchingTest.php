@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\LifestyleProfile;
+use App\Models\Property;
+use App\Models\PropertyRoom;
+use App\Models\RoomTenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -82,6 +85,51 @@ class HousemateMatchingTest extends TestCase
             'ac_usage' => 'fan_minimal',
         ]);
 
+        $landlord = User::factory()->create(['role' => 'landlord']);
+        $propMale = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Male Unit',
+            'address' => 'Jasin',
+            'monthly_rent' => 500,
+            'distance_km' => 1.0,
+            'room_count' => 1,
+            'gender_preference' => 'Male Only',
+            'status' => 'verified',
+        ]);
+        $roomMale = PropertyRoom::create([
+            'property_id' => $propMale->id,
+            'room_name' => 'Room 1',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+        RoomTenant::create([
+            'property_room_id' => $roomMale->id,
+            'user_id' => $otherMale->id,
+            'share_count' => 1,
+        ]);
+
+        $propFemale = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Female Unit',
+            'address' => 'Jasin',
+            'monthly_rent' => 500,
+            'distance_km' => 1.0,
+            'room_count' => 1,
+            'gender_preference' => 'Female Only',
+            'status' => 'verified',
+        ]);
+        $roomFemale = PropertyRoom::create([
+            'property_id' => $propFemale->id,
+            'room_name' => 'Room 1',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+        RoomTenant::create([
+            'property_room_id' => $roomFemale->id,
+            'user_id' => $femaleStudent->id,
+            'share_count' => 1,
+        ]);
+
         // When male student views matching board
         $response = $this->actingAs($maleStudent)->get(route('housemates.index'));
         $response->assertStatus(200);
@@ -125,6 +173,29 @@ class HousemateMatchingTest extends TestCase
 
         LifestyleProfile::create(array_merge($attributes, ['user_id' => $studentA->id]));
         LifestyleProfile::create(array_merge($attributes, ['user_id' => $studentB->id]));
+
+        $landlord = User::factory()->create(['role' => 'landlord']);
+        $prop = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Test Unit',
+            'address' => 'Jasin',
+            'monthly_rent' => 500,
+            'distance_km' => 1.0,
+            'room_count' => 1,
+            'gender_preference' => 'Male Only',
+            'status' => 'verified',
+        ]);
+        $room = PropertyRoom::create([
+            'property_id' => $prop->id,
+            'room_name' => 'Room 1',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+        RoomTenant::create([
+            'property_room_id' => $room->id,
+            'user_id' => $studentB->id,
+            'share_count' => 1,
+        ]);
 
         $response = $this->actingAs($studentA)->get(route('housemates.index'));
         $response->assertStatus(200);

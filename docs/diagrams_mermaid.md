@@ -11,28 +11,33 @@ This document contains the complete collection of UML and behavioral models requ
    - [1.1 PlantUML Specification (Native Draw.io Format)](#11-plantuml-specification-native-drawio-format)
    - [1.2 Mermaid.js Specification (Native Draw.io Format)](#12-mermaidjs-specification-native-drawio-format)
 2. [Section 1: Business Activity Diagrams (Swimlane Format: Actor vs System)](#section-1-business-activity-diagrams-swimlane-format)
-   - [UCD001: User Account Registration](#ucd001-user-account-registration)
+   - [UCD001: Register User Account](#ucd001-register-user-account)
    - [UCD002: View Profile](#ucd002-view-profile)
    - [UCD003: Update Profile](#ucd003-update-profile)
-   - [UCD004: Create Rental Listing](#ucd004-create-rental-listing)
-   - [UCD005: View Rental Listings](#ucd005-view-rental-listings)
-   - [UCD006: Update Rental Listing](#ucd006-update-rental-listing)
-   - [UCD007: Delete Rental Listing](#ucd007-delete-rental-listing)
-   - [UCD008: Resubmit Rejected Listing](#ucd008-resubmit-rejected-listing)
-   - [UCD009: Add Room Details](#ucd009-add-room-details)
-   - [UCD010: Update Room Status](#ucd010-update-room-status)
+   - [UCD004: Verify Landlord Identity (Biometric e-KYC)](#ucd004-verify-landlord-identity-biometric-e-kyc)
+   - [UCD005: Create Rental Listing](#ucd005-create-rental-listing)
+   - [UCD006: View Rental Listings](#ucd006-view-rental-listings)
+   - [UCD007: Update Rental Listing](#ucd007-update-rental-listing)
+   - [UCD008: Delete Rental Listing](#ucd008-delete-rental-listing)
+   - [UCD009: Resubmit Rejected Listing](#ucd009-resubmit-rejected-listing)
+   - [UCD010: Manage Room Inventory & Vacancies](#ucd010-manage-room-inventory--vacancies)
    - [UCD011: Verify Rental Listing](#ucd011-verify-rental-listing)
-   - [UCD012: View Landlord Directory](#ucd012-view-landlord-directory)
+   - [UCD012: Audit Landlord Directory](#ucd012-audit-landlord-directory)
    - [UCD013: Submit Room Tenancy Application](#ucd013-submit-room-tenancy-application)
    - [UCD014: Review Tenancy Application](#ucd014-review-tenancy-application)
-   - [UCD015: View Active Accommodation Details](#ucd015-view-active-accommodation-details)
-   - [UCD016: Set Lifestyle Preferences](#ucd016-set-lifestyle-preferences)
-   - [UCD017: Update Lifestyle Priorities](#ucd017-update-lifestyle-priorities)
-   - [UCD018: View Compatible Housemates Matching Board](#ucd018-view-compatible-housemates-matching-board)
-   - [UCD019: Send In-App Message](#ucd019-send-in-app-message)
+   - [UCD015: Sign Digital Tenancy Agreement](#ucd015-sign-digital-tenancy-agreement)
+   - [UCD016: Manage Tenancy Deposit](#ucd016-manage-tenancy-deposit)
+   - [UCD017: View Active Accommodation Details](#ucd017-view-active-accommodation-details)
+   - [UCD018: Submit Monthly Rent Payment Slip](#ucd018-submit-monthly-rent-payment-slip)
+   - [UCD019: Manage Monthly Rent Payment Ledger](#ucd019-manage-monthly-rent-payment-ledger)
+   - [UCD020: Set Lifestyle Preferences](#ucd020-set-lifestyle-preferences)
+   - [UCD021: Update Lifestyle Priority Weights](#ucd021-update-lifestyle-priority-weights)
+   - [UCD022: View Compatible Housemates](#ucd022-view-compatible-housemates)
+   - [UCD023: Send In-App Message](#ucd023-send-in-app-message)
+   - [UCD024: Manage In-App Notifications](#ucd024-manage-in-app-notifications)
 3. [Section 2: Class Diagram (Domain Model & Controllers)](#section-2-class-diagram-domain-model--controllers)
 4. [Section 3: System Sequence Diagrams (SSD)](#section-3-system-sequence-diagrams-ssd)
-   - [SSD001 through SSD019](#ssd001-user-account-registration)
+   - [SSD001 through SSD024](#ssd001-register-user-account)
 
 ---
 
@@ -46,7 +51,6 @@ To render in Draw.io:
 
 ```plantuml
 @startuml
-left to right direction
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam defaultFontName Arial
@@ -58,25 +62,30 @@ actor "URHP Admin" as Admin
 actor "Student" as Student
 
 rectangle "UiTM Rental Accommodation and Housemate Recommendation System" {
-  usecase "UC001: User Account Registration" as UC001
+  usecase "UC001: Register User Account" as UC001
   usecase "UC002: View Profile" as UC002
   usecase "UC003: Update Profile" as UC003
-  usecase "UC004: Create Rental Listing" as UC004
-  usecase "UC005: View Rental Listings" as UC005
-  usecase "UC006: Update Rental Listing" as UC006
-  usecase "UC007: Delete Rental Listing" as UC007
-  usecase "UC008: Resubmit Rejected Listing" as UC008
-  usecase "UC009: Add Room Details" as UC009
-  usecase "UC010: Update Room Status" as UC010
+  usecase "UC004: Verify Landlord Identity (Biometric e-KYC)" as UC004
+  usecase "UC005: Create Rental Listing" as UC005
+  usecase "UC006: View Rental Listings" as UC006
+  usecase "UC007: Update Rental Listing" as UC007
+  usecase "UC008: Delete Rental Listing" as UC008
+  usecase "UC009: Resubmit Rejected Listing" as UC009
+  usecase "UC010: Manage Room Inventory & Vacancies" as UC010
   usecase "UC011: Verify Rental Listing" as UC011
-  usecase "UC012: View Landlord Directory" as UC012
+  usecase "UC012: Audit Landlord Directory" as UC012
   usecase "UC013: Submit Room Tenancy Application" as UC013
   usecase "UC014: Review Tenancy Application" as UC014
-  usecase "UC015: View Active Accommodation Details" as UC015
-  usecase "UC016: Set Lifestyle Preferences" as UC016
-  usecase "UC017: Update Lifestyle Priorities" as UC017
-  usecase "UC018: View Compatible Housemates" as UC018
-  usecase "UC019: Send In-App Message" as UC019
+  usecase "UC015: Sign Digital Tenancy Agreement" as UC015
+  usecase "UC016: Manage Tenancy Deposit" as UC016
+  usecase "UC017: View Active Accommodation Details" as UC017
+  usecase "UC018: Submit Monthly Rent Payment Slip" as UC018
+  usecase "UC019: Manage Monthly Rent Payment Ledger" as UC019
+  usecase "UC020: Set Lifestyle Preferences" as UC020
+  usecase "UC021: Update Lifestyle Priority Weights" as UC021
+  usecase "UC022: View Compatible Housemates" as UC022
+  usecase "UC023: Send In-App Message" as UC023
+  usecase "UC024: Manage In-App Notifications" as UC024
 }
 
 ' Left Primary Actors
@@ -87,33 +96,40 @@ Landlord --> UC004
 Landlord --> UC005
 Landlord --> UC006
 Landlord --> UC007
+Landlord --> UC008
 Landlord --> UC009
 Landlord --> UC010
 Landlord --> UC014
+Landlord --> UC016
 Landlord --> UC019
+Landlord --> UC023
+Landlord --> UC024
 
 Admin --> UC002
 Admin --> UC003
-Admin --> UC005
-Admin --> UC007
+Admin --> UC004
+Admin --> UC006
+Admin --> UC008
 Admin --> UC011
 Admin --> UC012
-Admin --> UC019
+Admin --> UC023
+Admin --> UC024
 
 ' Right Primary Actor
 UC001 <-- Student
 UC002 <-- Student
 UC003 <-- Student
-UC005 <-- Student
+UC006 <-- Student
 UC013 <-- Student
 UC015 <-- Student
 UC016 <-- Student
 UC017 <-- Student
 UC018 <-- Student
-UC019 <-- Student
-
-' Domain Extension
-UC008 .> UC006 : <<extend>>
+UC020 <-- Student
+UC021 <-- Student
+UC022 <-- Student
+UC023 <-- Student
+UC024 <-- Student
 @enduml
 ```
 
@@ -137,27 +153,30 @@ flowchart LR
     %% Centered Vertical System Boundary
     subgraph SystemBoundary ["UiTM Rental Accommodation and Housemate Recommendation System"]
         direction TB
-        UC001(["UC001: User Account Registration"])
+        UC001(["UC001: Register User Account"])
         UC002(["UC002: View Profile"])
         UC003(["UC003: Update Profile"])
-        UC004(["UC004: Create Rental Listing"])
-        UC005(["UC005: View Rental Listings"])
-        UC006(["UC006: Update Rental Listing"])
-        UC007(["UC007: Delete Rental Listing"])
-        UC008(["UC008: Resubmit Rejected Listing"])
-        UC009(["UC009: Add Room Details"])
-        UC010(["UC010: Update Room Status"])
+        UC004(["UC004: Verify Landlord Identity (Biometric e-KYC)"])
+        UC005(["UC005: Create Rental Listing"])
+        UC006(["UC006: View Rental Listings"])
+        UC007(["UC007: Update Rental Listing"])
+        UC008(["UC008: Delete Rental Listing"])
+        UC009(["UC009: Resubmit Rejected Listing"])
+        UC010(["UC010: Manage Room Inventory & Vacancies"])
         UC011(["UC011: Verify Rental Listing"])
-        UC012(["UC012: View Landlord Directory"])
+        UC012(["UC012: Audit Landlord Directory"])
         UC013(["UC013: Submit Room Tenancy Application"])
         UC014(["UC014: Review Tenancy Application"])
-        UC015(["UC015: View Active Accommodation Details"])
-        UC016(["UC016: Set Lifestyle Preferences"])
-        UC017(["UC017: Update Lifestyle Priorities"])
-        UC018(["UC018: View Compatible Housemates"])
-        UC019(["UC019: Send In-App Message"])
-
-        UC008 -.->|"<<extend>>"| UC006
+        UC015(["UC015: Sign Digital Tenancy Agreement"])
+        UC016(["UC016: Manage Tenancy Deposit"])
+        UC017(["UC017: View Active Accommodation Details"])
+        UC018(["UC018: Submit Monthly Rent Payment Slip"])
+        UC019(["UC019: Manage Monthly Rent Payment Ledger"])
+        UC020(["UC020: Set Lifestyle Preferences"])
+        UC021(["UC021: Update Lifestyle Priority Weights"])
+        UC022(["UC022: View Compatible Housemates"])
+        UC023(["UC023: Send In-App Message"])
+        UC024(["UC024: Manage In-App Notifications"])
     end
 
     %% Right Primary Actor
@@ -174,70 +193,126 @@ flowchart LR
     Landlord --- UC005
     Landlord --- UC006
     Landlord --- UC007
+    Landlord --- UC008
     Landlord --- UC009
     Landlord --- UC010
     Landlord --- UC014
+    Landlord --- UC016
     Landlord --- UC019
+    Landlord --- UC023
+    Landlord --- UC024
 
     Admin --- UC002
     Admin --- UC003
-    Admin --- UC005
-    Admin --- UC007
+    Admin --- UC004
+    Admin --- UC006
+    Admin --- UC008
     Admin --- UC011
     Admin --- UC012
-    Admin --- UC019
+    Admin --- UC023
+    Admin --- UC024
 
     %% Right Actor Associations
     UC001 --- Student
     UC002 --- Student
     UC003 --- Student
-    UC005 --- Student
+    UC006 --- Student
     UC013 --- Student
     UC015 --- Student
     UC016 --- Student
     UC017 --- Student
     UC018 --- Student
-    UC019 --- Student
+    UC020 --- Student
+    UC021 --- Student
+    UC022 --- Student
+    UC023 --- Student
+    UC024 --- Student
 ```
 
 ---
 
 # Section 1: Business Activity Diagrams (Swimlane Format)
 
-### UCD001: User Account Registration
+### UCD001: Register User Account
+
+> **Specification vs Implementation Conformance Note (UC001):**
+> 1. **Intended SRS Requirement (docs/SRS.md:521-523):** Student registration is strictly restricted to `@student.uitm.edu.my` domains (rejecting non-institutional Google accounts per Exception E1), and extracts a strictly validated 10-digit Student ID.
+> 2. **Current Implemented Behavior (GoogleAuthController.php:44-108):** The shared Google OAuth callback (`routes/auth.php:15-20`) does not reject personal Google accounts; it assigns `@student.uitm.edu.my` to role `student` and other Google domains to role `landlord` (redirecting to `/landlord/complete-profile`). Student ID extraction uses `preg_match('/\d+/', ...)` (first digit sequence without 10-digit length enforcement). When patronymic gender classification yields no gender, the student is redirected to `/student/gender-selection` (`student.gender.select`) before proceeding to the directory.
+> 3. **Status:** This architectural conformance gap remains OPEN pending a future product decision on whether to implement a dedicated student SSO callback / domain rejection check or adjust the SRS requirement.
 
 ```mermaid
 flowchart TD
     subgraph ActorSwimlane ["Actor: Student / Landlord"]
-        A_Start([Start]) --> A_OpenReg["Open Registration Form (/register)"]
-        A_OpenReg --> A_SelectRole["Select Role (Student / Landlord)"]
-        A_SelectRole --> A_FillForm["Enter Name, Email, Phone, Password"]
-        A_FillForm --> A_CheckRole{"Role == Student?"}
-        A_CheckRole -->|Yes| A_EnterID["Enter 10-Digit UiTM Student ID"]
-        A_CheckRole -->|No| A_Submit["Submit Form"]
-        A_EnterID --> A_Submit
+        A_Start([Start]) --> A_OpenReg["Open Registration Page (/register)"]
+        A_OpenReg --> A_SelectChannel{"Select Channel"}
+        A_SelectChannel -->|Landlord Form| A_FillLandlord["Enter Name, Email, Phone, Password"]
+        A_FillLandlord --> A_SubmitLandlord["Submit Landlord Registration Form"]
+        A_SelectChannel -->|Student SSO| A_ClickGoogle["Click 'Sign in with Google'"]
+        A_EnterOtp["Enter 6-Digit OTP from Email"] --> A_SubmitOtp["Submit OTP Code"]
+        A_ResendOtp["Click 'Resend Code'"]
+        A_SelectGender["Select Gender (Male / Female)"]
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_Render["Render Registration View"]
-        S_Validate["Validate Syntax, Domain & Student ID Regex"]
-        S_CheckDomain{"@student.uitm.edu.my?"}
-        S_DetectGender["Parse Patronymics (BIN/BINTI) for Gender"]
-        S_CreateUser["Insert Record into users Table"]
-        S_Redirect["Redirect to Login with Success Banner"]
-        S_Error["Display Validation Error"]
+        S_Render["Render Registration Options"]
+        S_Validate["Validate Syntax, Complexity & Check Email Uniqueness"]
+        S_ValPass{"Valid Inputs?"}
+        S_ValError["Display Validation / Duplicate Error"]
+        S_GenOtp["Generate 6-Digit OTP & Store in Session (Expires in 15m; No DB Insert)"]
+        S_SendEmail["Dispatch Verification Email with OTP"]
+        S_PromptOtp["Render OTP Verification Form"]
+        S_VerifyOtp{"OTP Evaluation"}
+        S_OtpInvalid["Display 'Invalid verification code' Alert"]
+        S_OtpExpired["Display 'Code expired' with Resend Option"]
+        S_CreateLandlord["Insert Landlord into users Table (email_verified_at=now)"]
+        S_RedirectLandlord["Authenticate Session & Redirect to /landlord/dashboard"]
+        S_AuthGoogle["Authenticate Google OAuth Token"]
+        S_RoleCheck{"Email Domain?"}
+        S_ExtractStudent["Extract Digits as Student ID & Detect Gender (BIN/BINTI)"]
+        S_CreateStudent["Insert/Update Verified Student in users Table"]
+        S_GenderCheck{"Gender Detected?"}
+        S_PromptGender["Redirect to /student/gender-selection"]
+        S_SaveGender["Save Selected Gender to User Record"]
+        S_RedirectStudent["Authenticate Session & Redirect to /student/directory"]
+        S_LandlordFallback["Assign Role 'landlord' & Redirect to /landlord/complete-profile (Shared Callback Gap)"]
     end
 
     A_OpenReg --> S_Render
-    A_Submit --> S_Validate
-    S_Validate -->|Valid| S_CheckDomain
-    S_Validate -->|Invalid| S_Error
-    S_CheckDomain -->|Pass| S_DetectGender
-    S_CheckDomain -->|Fail| S_Error
-    S_Error --> A_FillForm
-    S_DetectGender --> S_CreateUser
-    S_CreateUser --> S_Redirect
-    S_Redirect --> EndNode([Registration Complete])
+    S_Render --> A_SelectChannel
+
+    A_SubmitLandlord --> S_Validate
+    S_Validate --> S_ValPass
+    S_ValPass -->|Invalid| S_ValError
+    S_ValError --> A_FillLandlord
+    S_ValPass -->|Valid| S_GenOtp
+    S_GenOtp --> S_SendEmail
+    S_SendEmail --> S_PromptOtp
+    S_PromptOtp --> A_EnterOtp
+
+    A_SubmitOtp --> S_VerifyOtp
+    S_VerifyOtp -->|Invalid Code| S_OtpInvalid
+    S_OtpInvalid --> A_EnterOtp
+    S_VerifyOtp -->|Expired Code| S_OtpExpired
+    S_OtpExpired --> A_ResendOtp
+    A_ResendOtp --> S_GenOtp
+    S_VerifyOtp -->|Valid & Active| S_CreateLandlord
+    S_CreateLandlord --> S_RedirectLandlord
+    S_RedirectLandlord --> EndNodeLandlord([Landlord Onboarded])
+
+    A_ClickGoogle --> S_AuthGoogle
+    S_AuthGoogle --> S_RoleCheck
+    S_RoleCheck -->|@student.uitm.edu.my| S_ExtractStudent
+    S_ExtractStudent --> S_CreateStudent
+    S_CreateStudent --> S_GenderCheck
+    S_GenderCheck -->|Yes| S_RedirectStudent
+    S_GenderCheck -->|No| S_PromptGender
+    S_PromptGender --> A_SelectGender
+    A_SelectGender --> S_SaveGender
+    S_SaveGender --> S_RedirectStudent
+    S_RedirectStudent --> EndNodeStudent([Student Onboarded])
+
+    S_RoleCheck -->|Personal Google Domain| S_LandlordFallback
+    S_LandlordFallback --> EndNodeLandlordOnboarding([Landlord Onboarding Flow])
 ```
 
 ---
@@ -270,12 +345,12 @@ flowchart TD
 flowchart TD
     subgraph ActorSwimlane ["Actor: Student / Landlord / URHP Admin"]
         A_Start([Start]) --> A_OpenEdit["Navigate to Edit Profile Screen"]
-        A_OpenEdit --> A_ModifyFields["Modify Name, Phone Number, or Password"]
+        A_OpenEdit --> A_ModifyFields["Modify Name, Phone Number, Avatar, or Password"]
         A_ModifyFields --> A_Save["Click 'Save Changes'"]
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_Validate["Validate Contact Format & Password Hash"]
+        S_Validate["Validate Contact Format and File Constraints"]
         S_Update["Update User Attributes in users Table"]
         S_Flash["Display Success Flash Alert"]
         S_Error["Display Validation Error"]
@@ -291,7 +366,44 @@ flowchart TD
 
 ---
 
-### UCD004: Create Rental Listing
+### UCD004: Verify Landlord Identity (Biometric e-KYC)
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Landlord"]
+        A_Start([Start]) --> A_OpenEKyc["Navigate to Identity Verification (/landlord/verification)"]
+        A_OpenEKyc --> A_UploadDoc["Upload Government-Issued MyKad Image"]
+        A_UploadDoc --> A_CaptureSelfie["Capture Live Webcam Selfie Snapshot"]
+        A_CaptureSelfie --> A_Submit["Submit for Biometric Verification"]
+        A_Submit --> A_CheckOutcome{"Verification Passed?"}
+        A_CheckOutcome -->|No| A_Manual["Request Manual Review by URHP Admin"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_Validate["Validate Image Formats and File Sizes (max 5MB)"]
+        S_Compare["Execute Automated Facial Feature Comparison"]
+        S_ScorePass{"Similarity Score >= 80% Threshold?"}
+        S_Verified["Update is_identity_verified=true, method='biometric'"]
+        S_ManualQueue["Set verification_status='pending_manual_review' for Admin Audit"]
+        S_Success["Grant Verified Landlord Badge and Listing Privileges"]
+        S_Error["Display Face Mismatch Alert"]
+    end
+
+    A_Submit --> S_Validate
+    S_Validate --> S_Compare
+    S_Compare --> S_ScorePass
+    S_ScorePass -->|Yes| S_Verified
+    S_Verified --> S_Success
+    S_ScorePass -->|No| S_Error
+    S_Error --> A_CheckOutcome
+    A_Manual --> S_ManualQueue
+    S_ManualQueue --> EndNodeManual([Queued for Manual Admin Review])
+    S_Success --> EndNode([Identity Verified])
+```
+
+---
+
+### UCD005: Create Rental Listing
 
 ```mermaid
 flowchart TD
@@ -304,7 +416,7 @@ flowchart TD
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_Validate["Validate Inputs & File Constraints (max 5MB doc/img, 25MB video)"]
+        S_Validate["Validate Inputs and File Constraints (max 5MB doc/img, 25MB video)"]
         S_SaveFiles["Store Files: verification_documents/, properties/images/"]
         S_InsertProp["Insert Property Record (status = 'pending')"]
         S_Notify["Display Alert: Listing Queued for URHP Review"]
@@ -322,7 +434,7 @@ flowchart TD
 
 ---
 
-### UCD005: View Rental Listings
+### UCD006: View Rental Listings
 
 ```mermaid
 flowchart TD
@@ -334,10 +446,10 @@ flowchart TD
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_ResolveRole["Determine User Role & Gender"]
-        S_ApplyGenderScope["Apply forStudentGender: Filter Out Opposite-Gender & Locked Units"]
-        S_ApplyFilters["Calculate (monthly_rent / capacity) <= budget & distance"]
-        S_Paginate["Sort Results & Paginate (9 or 12 per page)"]
+        S_ResolveRole["Determine User Role and Gender"]
+        S_ApplyGenderScope["Apply forStudentGender: Filter Out Opposite-Gender and Locked Units"]
+        S_ApplyFilters["Calculate (monthly_rent / capacity) <= budget and distance"]
+        S_Paginate["Sort Results and Paginate (9 or 12 per page)"]
     end
 
     A_OpenDir --> S_ResolveRole
@@ -350,18 +462,18 @@ flowchart TD
 
 ---
 
-### UCD006: Update Rental Listing
+### UCD007: Update Rental Listing
 
 ```mermaid
 flowchart TD
     subgraph ActorSwimlane ["Actor: Landlord"]
         A_Start([Start]) --> A_OpenEdit["Select 'Edit Listing' from Dashboard"]
-        A_OpenEdit --> A_Modify["Update Monthly Rent, Furnishing, or Details"]
+        A_OpenEdit --> A_Modify["Update Monthly Rent, Furnishing, Photos, or House Rules"]
         A_Modify --> A_Save["Save Updates"]
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_CheckOwner["Verify Property user_id == Auth::id"]
+        S_CheckOwner["Verify Property user_id == Auth::id or Admin Role"]
         S_Validate["Validate Modified Attributes"]
         S_Update["Update Record in properties Table"]
         S_Success["Flash Success Notification"]
@@ -376,7 +488,7 @@ flowchart TD
 
 ---
 
-### UCD007: Delete Rental Listing
+### UCD008: Delete Rental Listing
 
 ```mermaid
 flowchart TD
@@ -390,7 +502,7 @@ flowchart TD
         S_CheckOccupants{"Are Active Tenants Present in room_tenants?"}
         S_Block["Alert: Cannot delete property with active student tenants"]
         S_DeleteFiles["Delete Associated Media Files from Disk"]
-        S_DeleteRecords["Delete Property & Cascaded Room Records"]
+        S_DeleteRecords["Delete Property and Cascaded Room Records"]
         S_Flash["Display Confirmation Banner"]
     end
 
@@ -406,14 +518,14 @@ flowchart TD
 
 ---
 
-### UCD008: Resubmit Rejected Listing
+### UCD009: Resubmit Rejected Listing
 
 ```mermaid
 flowchart TD
     subgraph ActorSwimlane ["Actor: Landlord"]
         A_Start([Start]) --> A_ReadFeedback["Inspect Rejection Feedback in Chat / Dashboard"]
         A_ReadFeedback --> A_OpenModal["Open 'Resubmit Document' Modal"]
-        A_OpenModal --> A_AttachNew["Attach Validated Utility Bill"]
+        A_OpenModal --> A_AttachNew["Attach Validated Proof-of-Ownership Document"]
         A_AttachNew --> A_Submit["Submit Resubmission"]
     end
 
@@ -421,7 +533,7 @@ flowchart TD
         S_CheckStatus{"Is Property Status == 'rejected'?"}
         S_DeleteOld["Delete Defective Document from Storage"]
         S_SaveNew["Save New Utility Bill to verification_documents/"]
-        S_ResetStatus["Update Property status = 'pending'"]
+        S_ResetStatus["Update Property status = 'pending', clear rejection_reason"]
         S_Flash["Display Alert: Returned to URHP Verification Queue"]
     end
 
@@ -435,63 +547,45 @@ flowchart TD
 
 ---
 
-### UCD009: Add Room Details
+### UCD010: Manage Room Inventory & Vacancies
 
 ```mermaid
 flowchart TD
     subgraph ActorSwimlane ["Actor: Landlord"]
         A_Start([Start]) --> A_OpenRoomMgr["Navigate to Room Management Section"]
-        A_OpenRoomMgr --> A_ChooseAction{"Select Addition Method"}
-        A_ChooseAction -->|Auto-Generate| A_ClickAuto["Click 'Auto-Generate Rooms'"]
-        A_ChooseAction -->|Custom Room| A_EnterCustom["Enter Room Title & Capacity (1–6)"]
+        A_OpenRoomMgr --> A_ChooseOp{"Select Action"}
+        A_ChooseOp -->|Auto-Generate| A_ClickAuto["Click 'Auto-Generate Rooms'"]
+        A_ChooseOp -->|Custom Room| A_EnterCustom["Enter Room Title & Capacity (1–6)"]
         A_EnterCustom --> A_SaveCustom["Save Custom Room"]
-    end
-
-    subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_AutoCreate["Create Master Bedroom & Bedroom N (Capacity = 2)"]
-        S_InsertCustom["Insert Custom PropertyRoom Record"]
-        S_RenderRooms["Render Updated Room Structure"]
-    end
-
-    A_ClickAuto --> S_AutoCreate
-    A_SaveCustom --> S_InsertCustom
-    S_AutoCreate --> S_RenderRooms
-    S_InsertCustom --> S_RenderRooms
-    S_RenderRooms --> EndNode([Rooms Configured])
-```
-
----
-
-### UCD010: Update Room Status
-
-```mermaid
-flowchart TD
-    subgraph ActorSwimlane ["Actor: Landlord"]
-        A_Start([Start]) --> A_SelectRoom["Select Room on Dashboard"]
-        A_SelectRoom --> A_ChooseOp{"Select Action"}
-        A_ChooseOp -->|Assign Student| A_PickStudent["Choose Student, Toggle Private Flag & Submit"]
+        A_ChooseOp -->|Assign Tenant| A_PickStudent["Choose Student, Toggle Private Flag & Submit"]
         A_ChooseOp -->|Checkout Tenant| A_ClickRemove["Click 'Remove Tenant'"]
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
-        S_CheckCap{"Capacity Available & Not Conflicted?"}
+        S_AutoCreate["Create Bedrooms Based on Property room_count (Capacity=2)"]
+        S_InsertCustom["Insert Custom PropertyRoom Record"]
+        S_CheckCap{"Capacity Available in Target Property?"}
         S_AssignTenant["Insert Record into room_tenants"]
-        S_UpdatePrivate["If Private, Update PropertyRoom is_private = true"]
+        S_UpdatePrivate["If Private, Update PropertyRoom is_private=true"]
         S_DeleteTenant["Delete room_tenants Record"]
-        S_ResetPrivate["If Room Empty, Reset is_private = false"]
-        S_Error["Display Capacity Conflict Alert"]
+        S_ResetPrivate["If Room Empty, Reset is_private=false"]
+        S_Error["Display Capacity or Property Conflict Alert"]
         S_Flash["Flash Confirmation Notice"]
     end
 
+    A_ClickAuto --> S_AutoCreate
+    A_SaveCustom --> S_InsertCustom
+    S_AutoCreate --> S_Flash
+    S_InsertCustom --> S_Flash
     A_PickStudent --> S_CheckCap
-    S_CheckCap -->|Yes| S_AssignTenant
-    S_CheckCap -->|No| S_Error
+    S_CheckCap -->|Pass| S_AssignTenant
+    S_CheckCap -->|Conflict| S_Error
     S_AssignTenant --> S_UpdatePrivate
     S_UpdatePrivate --> S_Flash
     A_ClickRemove --> S_DeleteTenant
     S_DeleteTenant --> S_ResetPrivate
     S_ResetPrivate --> S_Flash
-    S_Flash --> EndNode([Room Status Updated])
+    S_Flash --> EndNode([Room Inventory Updated])
     S_Error --> EndNode
 ```
 
@@ -528,7 +622,7 @@ flowchart TD
 
 ---
 
-### UCD012: View Landlord Directory
+### UCD012: Audit Landlord Directory
 
 ```mermaid
 flowchart TD
@@ -596,29 +690,25 @@ flowchart TD
         A_Start([Start]) --> A_OpenQueue["Inspect Pending Tenancy Applications Queue"]
         A_OpenQueue --> A_ReviewApplicant["Inspect Student Details, Room, Dates, and Type"]
         A_ReviewApplicant --> A_Decision{"Landlord Decision"}
-        A_Decision -->|Approve| A_ApproveApp["Click 'Approve Application'"]
+        A_Decision -->|Offer Contract| A_ApproveApp["Click 'Offer Contract'"]
         A_Decision -->|Reject| A_RejectApp["Click 'Reject Application' with Optional Notes"]
     end
 
     subgraph SystemSwimlane [":System (uitm-rental-system)"]
         S_CheckAssigned{"Is Student Already Assigned Elsewhere?"}
-        S_CreateTenant["Insert Record into room_tenants Table"]
-        S_LockRoom["If Private, Update PropertyRoom is_private = true"]
-        S_UpdateAppStatus["Update RentalApplication status = 'approved'"]
+        S_OfferContract["Update RentalApplication status = 'contract_offered'"]
         S_RejectAppStatus["Update RentalApplication status = 'rejected'"]
-        S_NotifyStudent["Dispatch Acceptance / Rejection Notice via Chat"]
+        S_NotifyStudent["Dispatch Contract Offer Notice via Chat & Notification"]
         S_Flash["Display Operation Confirmation Banner"]
         S_Error["Alert: Student is already assigned to an accommodation"]
     end
 
     A_ApproveApp --> S_CheckAssigned
     A_RejectApp --> S_RejectAppStatus
-    S_CheckAssigned -->|No| S_CreateTenant
+    S_CheckAssigned -->|No| S_OfferContract
     S_CheckAssigned -->|Yes| S_Error
     S_Error --> A_OpenQueue
-    S_CreateTenant --> S_LockRoom
-    S_LockRoom --> S_UpdateAppStatus
-    S_UpdateAppStatus --> S_NotifyStudent
+    S_OfferContract --> S_NotifyStudent
     S_RejectAppStatus --> S_NotifyStudent
     S_NotifyStudent --> S_Flash
     S_Flash --> EndNode([Application Processed])
@@ -626,7 +716,83 @@ flowchart TD
 
 ---
 
-### UCD015: View Active Accommodation Details
+### UCD015: Sign Digital Tenancy Agreement
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Student"]
+        A_Start([Start]) --> A_OpenContract["Open Contract Offer View (/rental-applications/{id}/contract)"]
+        A_OpenContract --> A_ReviewTerms["Review Clauses, House Rules & Deposit Requirements"]
+        A_ReviewTerms --> A_Sign["Type Legal Signature Name & Check Acknowledgment"]
+        A_Sign --> A_Submit["Click 'Sign and Accept Agreement'"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_LoadApp["Retrieve Application with Room & Property Details"]
+        S_ValidateSig{"Signature Name & Checkbox Provided?"}
+        S_RecordSig["Record student_signature_name, agreed_at Timestamp & Client IP"]
+        S_UpdateStatus["Update application status = 'awaiting_deposit'"]
+        S_Notify["Dispatch Notification to Landlord"]
+        S_Redirect["Redirect to Deposit Payment Section"]
+        S_Error["Display Incomplete Signature Alert"]
+    end
+
+    A_OpenContract --> S_LoadApp
+    S_LoadApp --> A_ReviewTerms
+    A_Submit --> S_ValidateSig
+    S_ValidateSig -->|Valid| S_RecordSig
+    S_ValidateSig -->|Missing| S_Error
+    S_RecordSig --> S_UpdateStatus
+    S_UpdateStatus --> S_Notify
+    S_Notify --> S_Redirect
+    S_Error --> A_Sign
+    S_Redirect --> EndNode([Agreement Signed])
+```
+
+---
+
+### UCD016: Manage Tenancy Deposit
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Student / Landlord"]
+        A_Start([Start]) --> A_Branch{"Actor Role?"}
+        A_Branch -->|Student| A_UploadReceipt["Upload Deposit Transfer Receipt (/pay-deposit)"]
+        A_UploadReceipt --> A_SubmitReceipt["Submit Deposit Slip"]
+        A_Branch -->|Landlord| A_AuditReceipt["Inspect Deposit Slip on Dashboard"]
+        A_AuditReceipt --> A_AuditChoice{"Decision"}
+        A_AuditChoice -->|Verify| A_ClickVerify["Click 'Verify Deposit'"]
+        A_AuditChoice -->|Reject| A_ClickReject["Click 'Reject Deposit' with Reason"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_SaveReceipt["Store Receipt & Update deposit_status='submitted'"]
+        S_LockProp["Acquire Pessimistic Lock on Parent Property"]
+        S_CheckAssigned{"Student Already Residing Elsewhere?"}
+        S_EnrollTenant["Create room_tenants Record & Update LifestyleProfile Location"]
+        S_ApproveApp["Update application status='approved', deposit_status='verified'"]
+        S_RejectApp["Update deposit_status='rejected', Record Notes & Notify Student"]
+        S_Error["Display Tenancy Conflict Alert"]
+        S_NotifyStudent["Dispatch Tenancy Activation Notice to Student"]
+    end
+
+    A_SubmitReceipt --> S_SaveReceipt
+    S_SaveReceipt --> EndReceipt([Deposit Submitted])
+    A_ClickVerify --> S_LockProp
+    S_LockProp --> S_CheckAssigned
+    S_CheckAssigned -->|No| S_EnrollTenant
+    S_CheckAssigned -->|Yes| S_Error
+    S_EnrollTenant --> S_ApproveApp
+    S_ApproveApp --> S_NotifyStudent
+    S_NotifyStudent --> EndActive([Tenancy Activated])
+    A_ClickReject --> S_RejectApp
+    S_RejectApp --> EndReject([Deposit Rejected & Re-upload Requested])
+    S_Error --> EndReject
+```
+
+---
+
+### UCD017: View Active Accommodation Details
 
 ```mermaid
 flowchart TD
@@ -656,7 +822,77 @@ flowchart TD
 
 ---
 
-### UCD016: Set Lifestyle Preferences
+### UCD018: Submit Monthly Rent Payment Slip
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Student"]
+        A_Start([Start]) --> A_OpenRent["Open Rent Ledger Portal (/student/my-accommodation)"]
+        A_OpenRent --> A_SelectMonth["Select Billing Month (YYYY-MM) & Amount"]
+        A_SelectMonth --> A_UploadSlip["Upload Bank Transfer Payment Receipt Slip"]
+        A_UploadSlip --> A_SubmitSlip["Submit Monthly Rent Slip"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_ValidateSlip["Validate Slip File (PDF, JPEG, PNG max 5MB)"]
+        S_CheckPaid{"Month Already Paid?"}
+        S_SaveRecord["Upsert monthly_rent_records (status='pending', payment_slip)"]
+        S_NotifyLandlord["Dispatch In-App Notification to Landlord"]
+        S_SuccessNotice["Display Success: Rent Slip Submitted"]
+        S_DuplicateAlert["Display Error: Payment for Month Already Verified"]
+    end
+
+    A_SubmitSlip --> S_ValidateSlip
+    S_ValidateSlip --> S_CheckPaid
+    S_CheckPaid -->|No| S_SaveRecord
+    S_CheckPaid -->|Yes| S_DuplicateAlert
+    S_SaveRecord --> S_NotifyLandlord
+    S_NotifyLandlord --> S_SuccessNotice
+    S_SuccessNotice --> EndNode([Rent Slip Submitted])
+    S_DuplicateAlert --> EndNode
+```
+
+---
+
+### UCD019: Manage Monthly Rent Payment Ledger
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Landlord"]
+        A_Start([Start]) --> A_OpenLedger["Open Rent Ledger (/landlord/properties/{id}/rent-ledger)"]
+        A_OpenLedger --> A_FilterMonth["Filter by Billing Month & Tenant"]
+        A_FilterMonth --> A_InspectRecord["Inspect Tenant Payment Slip"]
+        A_InspectRecord --> A_Decision{"Action"}
+        A_Decision -->|Verify| A_ClickVerify["Click 'Verify Payment'"]
+        A_Decision -->|Manual Paid| A_ManualPaid["Mark Paid Directly (Cash/Offline)"]
+        A_Decision -->|Reject| A_ClickReject["Reject Slip with Reason Note"]
+        A_Decision -->|Revert| A_Revert["Revert Status to Unpaid"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_RetrieveRecords["Query monthly_rent_records for Property Tenants"]
+        S_UpdatePaid["Update status='paid', paid_at=now()"]
+        S_UpdateReject["Update status='unpaid', rejection_notes"]
+        S_RevertUnpaid["Update status='unpaid', paid_at=null"]
+        S_NotifyTenant["Dispatch Notification to Respective Tenant"]
+        S_FlashMsg["Flash Ledger Updated Notice"]
+    end
+
+    A_OpenLedger --> S_RetrieveRecords
+    A_ClickVerify --> S_UpdatePaid
+    A_ManualPaid --> S_UpdatePaid
+    A_ClickReject --> S_UpdateReject
+    A_Revert --> S_RevertUnpaid
+    S_UpdatePaid --> S_NotifyTenant
+    S_UpdateReject --> S_NotifyTenant
+    S_RevertUnpaid --> S_FlashMsg
+    S_NotifyTenant --> S_FlashMsg
+    S_FlashMsg --> EndNode([Rent Ledger Updated])
+```
+
+---
+
+### UCD020: Set Lifestyle Preferences
 
 ```mermaid
 flowchart TD
@@ -681,7 +917,7 @@ flowchart TD
 
 ---
 
-### UCD017: Update Lifestyle Priorities
+### UCD021: Update Lifestyle Priority Weights
 
 ```mermaid
 flowchart TD
@@ -707,7 +943,7 @@ flowchart TD
 
 ---
 
-### UCD018: View Compatible Housemates Matching Board
+### UCD022: View Compatible Housemates
 
 ```mermaid
 flowchart TD
@@ -740,7 +976,7 @@ flowchart TD
 
 ---
 
-### UCD019: Send In-App Message
+### UCD023: Send In-App Message
 
 ```mermaid
 flowchart TD
@@ -766,6 +1002,42 @@ flowchart TD
     S_SaveMessage --> S_TouchConv
     S_TouchConv --> S_AppendThread
     S_AppendThread --> EndNode([Message Delivered])
+```
+
+---
+
+### UCD024: Manage In-App Notifications
+
+```mermaid
+flowchart TD
+    subgraph ActorSwimlane ["Actor: Student / Landlord / URHP Admin"]
+        A_Start([Start]) --> A_ClickBell["Click Notification Bell in Header"]
+        A_ClickBell --> A_ViewList["Browse Unread Alerts Dropdown"]
+        A_ViewList --> A_Choice{"Action"}
+        A_Choice -->|Select Alert| A_ClickAlert["Click Specific Notification"]
+        A_Choice -->|Mark All| A_MarkAll["Click 'Mark All as Read'"]
+    end
+
+    subgraph SystemSwimlane [":System (uitm-rental-system)"]
+        S_FetchAlerts["Query Database notifications for User (read_at IS NULL)"]
+        S_RenderDropdown["Render Alert Summaries & Counter Badge"]
+        S_MarkOne["Update Selected Notification read_at = now()"]
+        S_MarkAllRecs["Update All Unread notifications read_at = now()"]
+        S_DecrementBadge["Decrement Unread Badge Counter"]
+        S_ResetBadge["Reset Badge Counter to Zero"]
+        S_Navigate["Navigate to Related Entity (Contract, Deposit, Message)"]
+    end
+
+    A_ClickBell --> S_FetchAlerts
+    S_FetchAlerts --> S_RenderDropdown
+    S_RenderDropdown --> A_ViewList
+    A_ClickAlert --> S_MarkOne
+    S_MarkOne --> S_DecrementBadge
+    S_DecrementBadge --> S_Navigate
+    A_MarkAll --> S_MarkAllRecs
+    S_MarkAllRecs --> S_ResetBadge
+    S_Navigate --> EndNode([Notification Handled])
+    S_ResetBadge --> EndNode
 ```
 
 ---
@@ -925,10 +1197,10 @@ classDiagram
     }
 
     %% Associations
-    User "1" --> "*" Property : owns
-    User "1" --> "0..1" RoomTenant : occupies
-    User "1" --> "0..1" LifestyleProfile : creates
-    User "1" --> "*" RentalApplication : submits
+    User "1" --> "0..*" Property : owns
+    User "1" --> "0..*" RoomTenant : occupies
+    User "1" --> "0..*" LifestyleProfile : creates
+    User "1" --> "0..*" RentalApplication : submits
     Property "1" *-- "*" PropertyRoom : contains
     Property "1" --> "*" RoomTenant : houses
     Property "1" --> "*" RentalApplication : receives
@@ -948,7 +1220,12 @@ classDiagram
 
 # Section 3: System Sequence Diagrams (SSD)
 
-### SSD001: User Account Registration
+### SSD001: Register User Account
+
+> **Specification vs Implementation Conformance Note (UC001):**
+> 1. **Intended SRS Requirement (docs/SRS.md:521-523):** Student registration is strictly restricted to `@student.uitm.edu.my` domains (rejecting non-institutional Google accounts per Exception E1), and extracts a strictly validated 10-digit Student ID.
+> 2. **Current Implemented Behavior (GoogleAuthController.php:44-108):** The shared Google OAuth callback (`routes/auth.php:15-20`) does not reject personal Google accounts; it assigns `@student.uitm.edu.my` to role `student` and other Google domains to role `landlord` (redirecting to `/landlord/complete-profile`). Student ID extraction uses `preg_match('/\d+/', ...)` (first digit sequence without 10-digit length enforcement). When patronymic gender classification yields no gender, the student is redirected to `/student/gender-selection` (`student.gender.select`) before proceeding to the directory.
+> 3. **Status:** This architectural conformance gap remains OPEN pending a future product decision on whether to implement a dedicated student SSO callback / domain rejection check or adjust the SRS requirement.
 
 ```mermaid
 sequenceDiagram
@@ -956,17 +1233,56 @@ sequenceDiagram
     actor Guest as Student / Landlord
     participant System as :System
 
-    Guest->>System: submitRegistration(name, email, role, phone, student_id, password)
-    alt Student with Non-UiTM Email Domain
-        System-->>Guest: displayError("Requires official @student.uitm.edu.my email")
-    else Invalid Student ID (not 10 digits)
-        System-->>Guest: displayError("UiTM Student ID must consist of 10 digits")
-    else Duplicate Email Detected
-        System-->>Guest: displayError("Email is already registered")
-    else Valid Registration
-        System->>System: detectGenderFromName(name)
-        System->>System: insertUserRecord(hashedPassword, detectedGender)
-        System-->>Guest: redirectWithSuccess("Registration successful. Please login.")
+    Guest->>System: openRegistrationPage()
+    System-->>Guest: displayRegistrationOptions()
+
+    alt Landlord Registration (Email & OTP Flow)
+        Guest->>System: submitLandlordDetails(name, email, phone, password)
+        alt Syntax or Duplicate Email Error
+            System-->>Guest: displayError("Email already registered or invalid input format")
+        else Valid Registration Details
+            System->>System: generateOtpAndStoreInSession(otpCode, expires_in=15m)
+            System->>System: dispatchVerificationEmail(email, otpCode)
+            System-->>Guest: renderOtpVerificationScreen()
+            loop OTP Verification & Resend Handling
+                alt Enter Invalid OTP Code
+                    Guest->>System: submitOtpCode(invalidCode)
+                    System-->>Guest: displayError("Invalid verification code. Please check email or click resend.")
+                else OTP Code Expired
+                    Guest->>System: requestOtpResend()
+                    System->>System: generateNewOtpAndStoreInSession(expires_in=15m)
+                    System->>System: dispatchVerificationEmail(email, newOtpCode)
+                    System-->>Guest: renderOtpVerificationScreen(notice="New code dispatched")
+                else Enter Valid OTP Code
+                    Guest->>System: submitOtpCode(validCode)
+                    System->>System: insertUserRecord(role="landlord", email_verified_at=now())
+                    System->>System: authenticateSession()
+                    System-->>Guest: redirectWithSuccess("/landlord/dashboard")
+                end
+            end
+        end
+    else Student Registration (Google SSO Flow)
+        Guest->>System: signInWithGoogle(oauthToken)
+        System->>System: authenticateOAuthToken()
+        alt Non-Institutional Email (Current Implementation Gap)
+            Note over System,Guest: SRS UC001 (E1) requires rejecting non-@student.uitm.edu.my domains.<br/>Current GoogleAuthController assigns non-student domains to Landlord.
+            System->>System: assignRole("landlord")
+            System-->>Guest: redirectWithNotice("/landlord/complete-profile")
+        else Institutional Student Email (@student.uitm.edu.my)
+            Note over System: Student ID: SRS specifies 10-digit ID; controller extracts /\d+/ without length check.
+            System->>System: extractDigitsAsStudentId()
+            System->>System: detectGenderFromName(BIN / BINTI)
+            System->>System: createOrUpdateStudent(role="student", email_verified_at=now())
+            System->>System: authenticateSession()
+            alt Gender Detected from Patronymic
+                System-->>Guest: redirectWithSuccess("/student/directory")
+            else Gender Undetected (Missing Patronymic)
+                System-->>Guest: redirectWithNotice("/student/gender-selection")
+                Guest->>System: selectGender(gender="male" | "female")
+                System->>System: updateStudentGender(gender)
+                System-->>Guest: redirectWithSuccess("/student/directory")
+            end
+        end
     end
 ```
 
@@ -995,18 +1311,44 @@ sequenceDiagram
     actor User as Authenticated User
     participant System as :System
 
-    User->>System: updateProfile(name, phone_number, newPassword)
+    User->>System: updateProfile(name, phone_number, avatar, newPassword)
     alt Valid Inputs & Unique Contact
         System->>System: updateUserRecord()
         System-->>User: displaySuccessAlert("Profile updated successfully")
     else Validation Error
-        System-->>User: displayError("Invalid phone number or mismatch password")
+        System-->>User: displayError("Invalid phone number or unsupported avatar file")
     end
 ```
 
 ---
 
-### SSD004: Create Rental Listing
+### SSD004: Verify Landlord Identity (Biometric e-KYC)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Landlord as Landlord
+    participant System as :System
+
+    Landlord->>System: submitBiometricVerification(mykad_image, selfie_snapshot)
+    System->>System: validateImageFiles(maxSize=5MB)
+    System->>System: calculateFacialSimilarity(mykad_image, selfie_snapshot)
+    alt Similarity Score >= 80% (Pass)
+        System->>System: updateIdentityStatus(verified=true, method="biometric")
+        System-->>Landlord: renderSuccess("Biometric identity verified successfully. Verified badge granted.")
+    else Similarity Score < 80% (Fail)
+        System-->>Landlord: displayError("Facial similarity did not meet threshold. Retake selfie or request manual review.")
+        opt Landlord Requests Manual Review
+            Landlord->>System: requestManualReview()
+            System->>System: queueForAdminReview(status="pending_manual_review")
+            System-->>Landlord: displayNotice("Verification queued for URHP Admin review.")
+        end
+    end
+```
+
+---
+
+### SSD005: Create Rental Listing
 
 ```mermaid
 sequenceDiagram
@@ -1029,7 +1371,7 @@ sequenceDiagram
 
 ---
 
-### SSD005: View Rental Listings
+### SSD006: View Rental Listings
 
 ```mermaid
 sequenceDiagram
@@ -1046,7 +1388,7 @@ sequenceDiagram
 
 ---
 
-### SSD006: Update Rental Listing
+### SSD007: Update Rental Listing
 
 ```mermaid
 sequenceDiagram
@@ -1054,8 +1396,8 @@ sequenceDiagram
     actor Landlord as Landlord
     participant System as :System
 
-    Landlord->>System: updateListing(property_id, newRent, newFurnishing)
-    alt Landlord != Property Owner
+    Landlord->>System: updateListing(property_id, newRent, newFurnishing, photos, rules)
+    alt Landlord != Property Owner and Not Admin
         System-->>Landlord: abortUnauthorized(403)
     else Update Valid
         System->>System: updatePropertyRecord()
@@ -1065,7 +1407,7 @@ sequenceDiagram
 
 ---
 
-### SSD007: Delete Rental Listing
+### SSD008: Delete Rental Listing
 
 ```mermaid
 sequenceDiagram
@@ -1085,7 +1427,7 @@ sequenceDiagram
 
 ---
 
-### SSD008: Resubmit Rejected Listing
+### SSD009: Resubmit Rejected Listing
 
 ```mermaid
 sequenceDiagram
@@ -1101,14 +1443,14 @@ sequenceDiagram
     else Valid Resubmission
         System->>System: deleteOldFileFromDisk()
         System->>System: storeNewFile()
-        System->>System: updatePropertyStatus(status='pending')
+        System->>System: updatePropertyStatus(status='pending', rejection_reason=null)
         System-->>Landlord: flashSuccess("Listing re-submitted to URHP queue")
     end
 ```
 
 ---
 
-### SSD009: Add Room Details
+### SSD010: Manage Room Inventory & Vacancies
 
 ```mermaid
 sequenceDiagram
@@ -1124,25 +1466,12 @@ sequenceDiagram
         Landlord->>System: addCustomRoom(property_id, room_name, capacity)
         System->>System: insertPropertyRoomRecord()
         System-->>Landlord: flashSuccess("Custom room added successfully")
-    end
-```
-
----
-
-### SSD010: Update Room Status
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Landlord as Landlord
-    participant System as :System
-
-    alt Assign Student Tenant
+    else Assign Student Tenant
         Landlord->>System: assignTenant(room_id, student_id, is_private)
         alt Room Reached Max Capacity
             System-->>Landlord: displayError("Room has reached maximum capacity")
-        else Student Already Assigned Elsewhere
-            System-->>Landlord: displayError("Student already assigned to an accommodation")
+        else Student Already Assigned in Same Property
+            System-->>Landlord: displayError("Student already assigned to room in this property")
         else Valid Assignment
             System->>System: insertRoomTenant(share_count)
             opt is_private == true
@@ -1187,7 +1516,7 @@ sequenceDiagram
 
 ---
 
-### SSD012: View Landlord Directory
+### SSD012: Audit Landlord Directory
 
 ```mermaid
 sequenceDiagram
@@ -1237,18 +1566,14 @@ sequenceDiagram
     Landlord->>System: inspectPendingApplications()
     System-->>Landlord: renderPendingApplications(applications)
 
-    alt Approve Tenancy Application
-        Landlord->>System: approveApplication(application_id)
+    alt Offer Contract
+        Landlord->>System: offerContract(application_id)
         alt Student Already Assigned Elsewhere
             System-->>Landlord: displayError("Student already assigned to an accommodation")
-        else Approval Valid
-            System->>System: insertRoomTenant(student_id, room_id, share_count)
-            opt is_private == true
-                System->>System: updatePropertyRoom(is_private=true)
-            end
-            System->>System: updateRentalApplication(status='approved')
-            System->>System: sendChatNotificationToStudent("Congratulations! Application approved.")
-            System-->>Landlord: flashSuccess("Application approved and student allocated")
+        else Offer Valid
+            System->>System: updateRentalApplication(status='contract_offered')
+            System->>System: sendChatNotificationToStudent("Tenancy contract offered. Please review and sign.")
+            System-->>Landlord: flashSuccess("Contract offered to student")
         end
     else Reject Tenancy Application
         Landlord->>System: rejectApplication(application_id, landlord_notes)
@@ -1260,7 +1585,68 @@ sequenceDiagram
 
 ---
 
-### SSD015: View Active Accommodation Details
+### SSD015: Sign Digital Tenancy Agreement
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Student as Student
+    participant System as :System
+
+    Student->>System: requestContractView(application_id)
+    System->>System: fetchApplicationWithTerms(application_id)
+    System-->>Student: renderContractForm(property, room, terms, house_rules, deposit_amount)
+    Student->>System: signAgreement(application_id, signature_name, agree_checkbox)
+    alt Missing Signature or Acknowledgment
+        System-->>Student: displayError("Please provide legal name signature and accept agreement.")
+    else Valid Signature
+        System->>System: saveDigitalSignature(signature_name, timestamp, ip_address)
+        System->>System: updateApplicationStatus("awaiting_deposit")
+        System->>System: dispatchNotificationToLandlord()
+        System-->>Student: redirectWithSuccess("Agreement signed successfully. Please upload deposit slip.")
+    end
+```
+
+---
+
+### SSD016: Manage Tenancy Deposit
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Student as Student
+    actor Landlord as Landlord
+    participant System as :System
+
+    Student->>System: submitDepositReceipt(application_id, receipt_file)
+    System->>System: storeReceiptFile(receipt_file)
+    System->>System: updateDepositStatus("submitted")
+    System-->>Student: flashSuccess("Deposit receipt submitted. Awaiting landlord verification.")
+
+    Landlord->>System: auditDepositSlip(application_id)
+    alt Verify Deposit
+        Landlord->>System: verifyDeposit(application_id)
+        System->>System: acquirePessimisticLock(property_id)
+        alt Student Already Actively Assigned Globally
+            System-->>Landlord: displayError("This student is already actively assigned to an accommodation.")
+        else Valid Tenancy Activation
+            System->>System: insertRoomTenant(share_count)
+            System->>System: updateLifestyleProfileLocation(property_id, room_id)
+            System->>System: updateApplication(status="approved", deposit_status="verified")
+            System->>System: notifyStudentTenancyActive()
+            System-->>Landlord: flashSuccess("Deposit verified! Student assigned to room.")
+        end
+    else Reject Deposit
+        Landlord->>System: rejectDeposit(application_id, rejection_reason)
+        System->>System: updateDepositStatus("rejected", rejection_reason)
+        System->>System: notifyStudentDepositRejected(rejection_reason)
+        System-->>Landlord: flashNotice("Deposit rejected. Student requested to re-upload.")
+    end
+```
+
+---
+
+### SSD017: View Active Accommodation Details
 
 ```mermaid
 sequenceDiagram
@@ -1281,7 +1667,61 @@ sequenceDiagram
 
 ---
 
-### SSD016: Set Lifestyle Preferences
+### SSD018: Submit Monthly Rent Payment Slip
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Student as Student
+    participant System as :System
+
+    Student->>System: submitRentSlip(billing_month, amount, payment_slip_file)
+    System->>System: validateReceiptFile(maxSize=5MB)
+    System->>System: checkExistingRentRecord(room_tenant_id, billing_month)
+    alt Month Already Marked Paid
+        System-->>Student: displayError("Payment for this billing month is already verified.")
+    else Valid Submission
+        System->>System: storeReceiptFile(payment_slip_file)
+        System->>System: upsertMonthlyRentRecord(status="pending")
+        System->>System: dispatchNotificationToLandlord()
+        System-->>Student: flashSuccess("Monthly rent slip submitted successfully. Awaiting verification.")
+    end
+```
+
+---
+
+### SSD019: Manage Monthly Rent Payment Ledger
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Landlord as Landlord
+    participant System as :System
+
+    Landlord->>System: requestRentLedger(property_id, billing_month)
+    System->>System: fetchMonthlyRentRecords(property_id, billing_month)
+    System-->>Landlord: renderLedgerTable(tenants, amounts, slips, statuses)
+
+    alt Verify Submitted Slip
+        Landlord->>System: verifyRentPayment(record_id)
+        System->>System: updateRentRecord(status="paid", paid_at=now())
+        System->>System: notifyTenantPaymentVerified()
+        System-->>Landlord: flashSuccess("Payment verified successfully.")
+    else Mark Paid Manually
+        Landlord->>System: markManualPaid(room_tenant_id, billing_month, amount, method)
+        System->>System: upsertRentRecord(status="paid", method=method)
+        System-->>Landlord: flashSuccess("Tenant marked as paid.")
+    else Reject Invalid Slip
+        Landlord->>System: rejectRentSlip(record_id, reason)
+        System->>System: updateRentRecord(status="unpaid", rejection_reason=reason)
+        System->>System: notifyTenantSlipRejected(reason)
+        System-->>Landlord: flashNotice("Payment slip rejected.")
+    end
+```
+
+---
+
+### SSD020: Set Lifestyle Preferences
 
 ```mermaid
 sequenceDiagram
@@ -1297,7 +1737,7 @@ sequenceDiagram
 
 ---
 
-### SSD017: Update Lifestyle Priorities
+### SSD021: Update Lifestyle Priority Weights
 
 ```mermaid
 sequenceDiagram
@@ -1316,7 +1756,7 @@ sequenceDiagram
 
 ---
 
-### SSD018: View Compatible Housemates Matching Board
+### SSD022: View Compatible Housemates
 
 ```mermaid
 sequenceDiagram
@@ -1342,7 +1782,7 @@ sequenceDiagram
 
 ---
 
-### SSD019: Send In-App Message
+### SSD023: Send In-App Message
 
 ```mermaid
 sequenceDiagram
@@ -1363,4 +1803,29 @@ sequenceDiagram
     System->>System: touchConversationTimestamp()
     System-->>Receiver: deliverMessageToRecipientInbox()
     System-->>Sender: appendMessageToThread()
+```
+
+---
+
+### SSD024: Manage In-App Notifications
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Student / Landlord / Admin
+    participant System as :System
+
+    User->>System: clickNotificationBell()
+    System->>System: fetchUnreadNotifications(Auth::id)
+    System-->>User: renderNotificationDropdown(notifications, unread_count)
+
+    alt Select Specific Notification
+        User->>System: openNotification(notification_id)
+        System->>System: markAsRead(notification_id)
+        System-->>User: redirectToTargetRoute(action_url)
+    else Mark All as Read
+        User->>System: markAllNotificationsAsRead()
+        System->>System: updateAllUnreadToRead(Auth::id)
+        System-->>User: refreshBadge(unread_count=0)
+    end
 ```

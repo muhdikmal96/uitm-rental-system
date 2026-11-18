@@ -13,10 +13,8 @@ return new class extends Migration
     {
         Schema::create('rental_applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('property_id')->constrained('properties')->cascadeOnDelete();
             $table->foreignId('room_id')->constrained('property_rooms')->cascadeOnDelete();
             $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('landlord_id')->constrained('users')->cascadeOnDelete();
 
             // Booking tenancy period
             $table->date('check_in_date');
@@ -26,10 +24,10 @@ return new class extends Migration
 
             // Offline deposit tracking (optional)
             $table->decimal('deposit_amount', 10, 2)->default(0.00);
-            $table->enum('deposit_status', ['pending', 'paid', 'refunded', 'forfeited'])->default('pending');
+            $table->string('deposit_status', 50)->default('pending');
 
             // Tenancy status
-            $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled'])->default('pending');
+            $table->string('status', 50)->default('pending');
             $table->text('landlord_notes')->nullable();
 
             $table->timestamps();

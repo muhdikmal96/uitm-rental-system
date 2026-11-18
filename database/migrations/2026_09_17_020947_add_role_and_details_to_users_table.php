@@ -14,7 +14,7 @@ return new class extends Migration
     Schema::table('users', function (Blueprint $table) {
         $table->string('role')->default('student'); // 'student', 'landlord', 'admin'
         $table->string('phone_number')->nullable();
-        $table->string('student_id')->nullable(); // Khusus pelajar UiTM
+        $table->string('student_id')->nullable(); // Dedicated for UiTM students
     });
 }
 

@@ -77,12 +77,12 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::get('/landlord/properties/create', [PropertyController::class, 'create'])->name('landlord.properties.create');
     Route::post('/landlord/properties', [PropertyController::class, 'store'])->name('landlord.properties.store');
 
-    // UC006 Update Listing & UC007 Delete Listing
+    // UC007 Update Rental Listing & UC008 Delete Rental Listing
     Route::get('/landlord/properties/{id}/edit', [PropertyController::class, 'edit'])->name('landlord.properties.edit');
     Route::put('/landlord/properties/{id}', [PropertyController::class, 'update'])->name('landlord.properties.update');
     Route::delete('/landlord/properties/{id}', [PropertyController::class, 'destroy'])->name('landlord.properties.destroy');
 
-    // Resubmit Rejected Document
+    // UC009 Resubmit Rejected Listing
     Route::post('/landlord/properties/{id}/resubmit', [PropertyController::class, 'resubmit'])->name('landlord.properties.resubmit');
 
     // Room & Tenant Management (Protected against IDOR)

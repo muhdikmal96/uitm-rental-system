@@ -54,7 +54,7 @@ class RoomApplicationNotification extends Notification
     {
         $room = $this->application->room;
         $roomName = $room->room_name ?? 'Room';
-        $propertyTitle = $room->property->title ?? ($this->application->property->title ?? 'Accommodation');
+        $propertyTitle = $room?->property?->title ?? 'Accommodation';
         $studentName = $this->application->student->name ?? 'A student';
 
         if ($this->type === 'new_application') {
@@ -137,7 +137,7 @@ class RoomApplicationNotification extends Notification
     {
         $room = $this->application->room;
         $roomName = $room->room_name ?? 'Room';
-        $propertyTitle = $room->property->title ?? ($this->application->property->title ?? 'Accommodation');
+        $propertyTitle = $room?->property?->title ?? 'Accommodation';
         $studentName = $this->application->student->name ?? 'A student';
 
         $title = match ($this->type) {

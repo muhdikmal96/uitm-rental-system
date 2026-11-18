@@ -11,7 +11,6 @@ class RoomTenant extends Model
 
     protected $fillable = [
         'property_room_id',
-        'property_id',
         'user_id',
         'share_count',
         'joined_at',
@@ -24,7 +23,7 @@ class RoomTenant extends Model
 
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->hasOneThrough(Property::class, PropertyRoom::class, 'id', 'id', 'property_room_id', 'property_id');
     }
 
     public function student()

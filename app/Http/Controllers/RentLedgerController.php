@@ -44,8 +44,6 @@ class RentLedgerController extends Controller
                 'billing_month' => $request->billing_month,
             ],
             [
-                'property_id' => $tenant->property_id,
-                'user_id' => $tenant->user_id,
                 'amount' => $request->amount,
                 'status' => 'pending',
                 'payment_method' => $request->payment_method ?: 'Online Transfer',
@@ -73,9 +71,10 @@ class RentLedgerController extends Controller
      */
     public function markAsPaid(Request $request, int $id): RedirectResponse
     {
-        $record = MonthlyRentRecord::with(['property', 'student'])->findOrFail($id);
+        $record = MonthlyRentRecord::with(['roomTenant.room.property', 'student'])->findOrFail($id);
+        $property = $record->roomTenant?->room?->property;
 
-        if ((int) $record->property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if (!$property || ((int) $property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin')) {
             abort(403, 'Unauthorized action: You do not own this property.');
         }
 
@@ -109,9 +108,10 @@ class RentLedgerController extends Controller
             'landlord_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $tenant = RoomTenant::with(['property', 'student'])->findOrFail($request->room_tenant_id);
+        $tenant = RoomTenant::with(['room.property', 'student'])->findOrFail($request->room_tenant_id);
+        $property = $tenant->room?->property;
 
-        if ((int) $tenant->property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if (!$property || ((int) $property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin')) {
             abort(403, 'Unauthorized action: You do not own this property.');
         }
 
@@ -121,8 +121,6 @@ class RentLedgerController extends Controller
                 'billing_month' => $request->billing_month,
             ],
             [
-                'property_id' => $tenant->property_id,
-                'user_id' => $tenant->user_id,
                 'amount' => $request->amount,
                 'status' => 'paid',
                 'payment_method' => 'Direct Bank Transfer / Cash',
@@ -148,9 +146,10 @@ class RentLedgerController extends Controller
      */
     public function markAsUnpaid(Request $request, int $id): RedirectResponse
     {
-        $record = MonthlyRentRecord::with('property')->findOrFail($id);
+        $record = MonthlyRentRecord::with('roomTenant.room.property')->findOrFail($id);
+        $property = $record->roomTenant?->room?->property;
 
-        if ((int) $record->property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if (!$property || ((int) $property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin')) {
             abort(403, 'Unauthorized action: You do not own this property.');
         }
 
@@ -171,9 +170,10 @@ class RentLedgerController extends Controller
             'rejection_reason' => ['required', 'string', 'max:500'],
         ]);
 
-        $record = MonthlyRentRecord::with(['property', 'student'])->findOrFail($id);
+        $record = MonthlyRentRecord::with(['roomTenant.room.property', 'student'])->findOrFail($id);
+        $property = $record->roomTenant?->room?->property;
 
-        if ((int) $record->property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+        if (!$property || ((int) $property->user_id !== (int) Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin')) {
             abort(403, 'Unauthorized action: You do not own this property.');
         }
 

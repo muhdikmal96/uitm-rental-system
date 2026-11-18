@@ -24,8 +24,7 @@ class StudentAccommodationController extends Controller
 
         // Retrieve student's rental applications (pending, offered, awaiting deposit, verified)
         $myApplications = RentalApplication::with([
-            'property.landlord',
-            'room'
+            'room.property.landlord'
         ])->where('student_id', $userId)->latest()->get();
 
         $property = null;

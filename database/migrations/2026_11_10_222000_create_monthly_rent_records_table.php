@@ -14,8 +14,6 @@ return new class extends Migration
         Schema::create('monthly_rent_records', function (Blueprint $table) {
             $table->id();
             $table->foreignId('room_tenant_id')->constrained('room_tenants')->cascadeOnDelete();
-            $table->foreignId('property_id')->constrained('properties')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('billing_month', 7); // Format: 'YYYY-MM' e.g. '2026-11'
             $table->decimal('amount', 10, 2);
             $table->string('status')->default('unpaid'); // 'unpaid', 'pending', 'paid'

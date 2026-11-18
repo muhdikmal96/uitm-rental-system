@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Electron" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="domain-class-diagram" name="Domain Class Diagram">
+    <mxGraphModel dx="1600" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <!-- Class: LifestyleProfile -->
+        <mxCell id="c_lifestyle" value="LifestyleProfile" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="50" y="60" width="210" height="385" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_lifestyle" value="id&#xa;user_id&#xa;property_id&#xa;property_room_id&#xa;gender&#xa;course_code&#xa;part_number&#xa;target_unit&#xa;roommates_needed&#xa;sleeping_routine&#xa;cleanliness_level&#xa;smoking_vaping&#xa;guest_policy&#xa;study_environment&#xa;transport_mode&#xa;cooking_habit&#xa;ac_usage&#xa;weight_sleeping&#xa;weight_cleanliness&#xa;weight_smoking&#xa;weight_guest&#xa;weight_study&#xa;weight_transport&#xa;weight_cooking&#xa;weight_ac" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_lifestyle">
+          <mxGeometry y="26" width="210" height="359" as="geometry" />
+        </mxCell>
+        <!-- Class: User -->
+        <mxCell id="c_user" value="User" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="480" y="60" width="210" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_user" value="id&#xa;name&#xa;email&#xa;email_verified_at&#xa;password&#xa;role&#xa;student_id&#xa;phone_number&#xa;gender&#xa;google_id&#xa;avatar&#xa;notification_preferences&#xa;is_identity_verified&#xa;identity_verified_at&#xa;identity_score&#xa;mykad_name&#xa;mykad_number&#xa;verification_method&#xa;verification_status&#xa;identity_selfie_path&#xa;identity_mykad_path" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_user">
+          <mxGeometry y="26" width="210" height="304" as="geometry" />
+        </mxCell>
+        <!-- Class: Conversation -->
+        <mxCell id="c_conversation" value="Conversation" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="900" y="60" width="210" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_conversation" value="id&#xa;sender_id&#xa;receiver_id&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_conversation">
+          <mxGeometry y="26" width="210" height="79" as="geometry" />
+        </mxCell>
+        <!-- Class: Message -->
+        <mxCell id="c_message" value="Message" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="60" width="210" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_message" value="id&#xa;conversation_id&#xa;user_id&#xa;body&#xa;is_read&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_message">
+          <mxGeometry y="26" width="210" height="104" as="geometry" />
+        </mxCell>
+        <!-- Class: Notification -->
+        <mxCell id="c_notification" value="Notification" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="260" width="210" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_notification" value="id&#xa;type&#xa;notifiable_type&#xa;notifiable_id&#xa;data&#xa;read_at&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_notification">
+          <mxGeometry y="26" width="210" height="119" as="geometry" />
+        </mxCell>
+        <!-- Class: Property -->
+        <mxCell id="c_property" value="Property" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="480" y="520" width="210" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_property" value="id&#xa;user_id&#xa;title&#xa;monthly_rent&#xa;address&#xa;room_count&#xa;distance_km&#xa;latitude&#xa;longitude&#xa;furnishing&#xa;amenities&#xa;verification_document&#xa;property_image&#xa;property_images&#xa;property_video&#xa;status&#xa;rejection_reason&#xa;gender_preference&#xa;deposit_amount&#xa;bank_name&#xa;bank_account_number&#xa;bank_account_holder&#xa;duitnow_qr&#xa;house_rules" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_property">
+          <mxGeometry y="26" width="210" height="344" as="geometry" />
+        </mxCell>
+        <!-- Class: RentalApplication -->
+        <mxCell id="c_application" value="RentalApplication" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="900" y="520" width="210" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_application" value="id&#xa;room_id&#xa;student_id&#xa;check_in_date&#xa;check_out_date&#xa;is_private&#xa;message&#xa;deposit_amount&#xa;deposit_receipt&#xa;deposit_status&#xa;deposit_paid_at&#xa;deposit_verified_at&#xa;status&#xa;contract_terms&#xa;house_rules&#xa;student_agreed_at&#xa;student_agreed_ip&#xa;student_signature_name&#xa;landlord_notes&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_application">
+          <mxGeometry y="26" width="210" height="304" as="geometry" />
+        </mxCell>
+        <!-- Class: PropertyRoom -->
+        <mxCell id="c_room" value="PropertyRoom" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="480" y="990" width="210" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_room" value="id&#xa;property_id&#xa;room_name&#xa;capacity&#xa;is_private&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_room">
+          <mxGeometry y="26" width="210" height="104" as="geometry" />
+        </mxCell>
+        <!-- Class: RoomTenant -->
+        <mxCell id="c_tenant" value="RoomTenant" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="900" y="990" width="210" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_tenant" value="id&#xa;property_room_id&#xa;user_id&#xa;share_count&#xa;joined_at&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_tenant">
+          <mxGeometry y="26" width="210" height="104" as="geometry" />
+        </mxCell>
+        <!-- Class: MonthlyRentRecord -->
+        <mxCell id="c_rent_record" value="MonthlyRentRecord" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="990" width="210" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="attrs_c_rent_record" value="id&#xa;room_tenant_id&#xa;billing_month&#xa;amount&#xa;status&#xa;payment_method&#xa;receipt_slip&#xa;student_notes&#xa;landlord_notes&#xa;submitted_at&#xa;verified_at&#xa;created_at&#xa;updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;fontColor=#000000;fontFamily=Helvetica;" vertex="1" parent="c_rent_record">
+          <mxGeometry y="26" width="210" height="189" as="geometry" />
+        </mxCell>
+        <!-- Relationships & Associations (PYXIS Standard: Monochrome, Plain Lines, Clean Labels) -->
+        <!-- Edge: e_user_prop (owns) -->
+        <mxCell id="e_user_prop" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_property">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_prop_name" value="owns" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_prop">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="20" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_prop_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_prop">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_prop_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_prop">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-16" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_prop_room (contains) -->
+        <mxCell id="e_prop_room" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_property" target="c_room">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_room_name" value="contains" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_room">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="28" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_room_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_room">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_room_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_room">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-16" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_room_ten (houses) -->
+        <mxCell id="e_room_ten" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_room" target="c_tenant">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_ten_name" value="houses" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_ten">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_ten_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_ten">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_ten_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_ten">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_ten_rent (billed by) -->
+        <mxCell id="e_ten_rent" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_tenant" target="c_rent_record">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_ten_rent_name" value="billed by" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_ten_rent">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_ten_rent_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_ten_rent">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_ten_rent_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_ten_rent">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_conv_msg (contains) -->
+        <mxCell id="e_conv_msg" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.4;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_conversation" target="c_message">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_conv_msg_name" value="contains" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_conv_msg">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_conv_msg_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_conv_msg">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_conv_msg_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_conv_msg">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_conv_s (starts) -->
+        <mxCell id="e_user_conv_s" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.1;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_conversation">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_s_name" value="starts" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_s">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_s_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_s">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_s_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_s">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_conv_r (receives) -->
+        <mxCell id="e_user_conv_r" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_conversation">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_r_name" value="receives" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_r">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_r_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_r">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_conv_r_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_conv_r">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_msg (sends) -->
+        <mxCell id="e_user_msg" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.85;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_message">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="658" y="35" /><mxPoint x="1425" y="35" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_msg_name" value="sends" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_msg">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_msg_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_msg">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_msg_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_msg">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_notif (receives) -->
+        <mxCell id="e_user_notif" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.67;exitDx=0;exitDy=0;entryX=0.0;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_notification">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_notif_name" value="receives" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_notif">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_notif_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_notif">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_notif_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_notif">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_life (defines) -->
+        <mxCell id="e_user_life" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.0;exitY=0.25;exitDx=0;exitDy=0;entryX=1.0;entryY=0.22;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_lifestyle">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_life_name" value="defines" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_life">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_life_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_life">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_life_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_life">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_prop_life (targets) -->
+        <mxCell id="e_prop_life" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.0;exitY=0.27;exitDx=0;exitDy=0;entryX=1.0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_property" target="c_lifestyle">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="370" y="620" /><mxPoint x="370" y="350" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_life_name" value="targets" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_life">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="-25" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_life_s" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_life">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_prop_life_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_prop_life">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_room_life (targets) -->
+        <mxCell id="e_room_life" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_room" target="c_lifestyle">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="25" y="1055" /><mxPoint x="25" y="350" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_life_name" value="targets" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_life">
+          <mxGeometry x="0.0" y="0" relative="1" as="geometry">
+            <mxPoint x="85" y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_life_s" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_life">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_life_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_life">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_app (submits) -->
+        <mxCell id="e_user_app" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=0.76;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_application">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="640" y="430" /><mxPoint x="760" y="430" /><mxPoint x="760" y="602" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_app_name" value="submits" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_app">
+          <mxGeometry x="0.55" y="0" relative="1" as="geometry">
+            <mxPoint x="26" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_app_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_app">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="-14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_app_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_app">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_room_app (targets) -->
+        <mxCell id="e_room_app" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.15;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_room" target="c_application">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="830" y="1010" /><mxPoint x="830" y="751" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_app_name" value="targets" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_app">
+          <mxGeometry x="0.5" y="0" relative="1" as="geometry">
+            <mxPoint x="26" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_app_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_app">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_room_app_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_room_app">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <!-- Edge: e_user_ten (occupies) -->
+        <mxCell id="e_user_ten" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;startArrow=none;endArrow=none;exitX=1.0;exitY=0.9;exitDx=0;exitDy=0;entryX=0.65;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_user" target="c_tenant">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1180" y="357" /><mxPoint x="1180" y="950" /><mxPoint x="1036" y="950" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_ten_name" value="occupies" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontColor=#000000;fillColor=#ffffff;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_ten">
+          <mxGeometry x="0.4" y="0" relative="1" as="geometry">
+            <mxPoint x="-28" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_ten_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_ten">
+          <mxGeometry x="-0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_e_user_ten_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;fontStyle=1;fontColor=#000000;fillColor=none;strokeColor=none;fontFamily=Helvetica;" vertex="1" connectable="0" parent="e_user_ten">
+          <mxGeometry x="0.85" y="0" relative="1" as="geometry">
+            <mxPoint x="14" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

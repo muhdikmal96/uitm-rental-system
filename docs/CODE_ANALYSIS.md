@@ -44,11 +44,12 @@ Matching formula is FYP-appropriate: `w_i = p_i / sum(p)`, similarity 0/1, score
 
 ## 3. SRS vs implementation gaps
 
-SRS lists 19 use cases. **Missing in code:**
+> **Historical Context Note (27 October 2026 Audit):** The section below documents the initial baseline review when the draft SRS contained 19 use cases. In the current system, all 24 authoritative use cases (`UC001`–`UC024`) are fully specified in `docs/SRS.md`, property update (`UC007`) and delete (`UC008`) actions are fully implemented in `PropertyController`, rejected listing resubmission is mapped to `UC009`, and domain test suites (`PropertyLifecycleTest`, `Strict3NFRegressionTest`, `GenderLockingTest`, `HousemateMatchingTest`, `RentLedgerTest`) are fully active.
 
-- **UC006 Update rental listing** — no property `update` action
-- **UC007 Delete rental listing** — no property `destroy` action
-- Landlord can only **resubmit verification document** on rejected listings (`PropertyController::resubmit`), not edit the listing fully
+*(Archived October 2026 baseline notes retained for audit history):*
+- Initial draft mapped update to UC006 and delete to UC007 (superseded by authoritative `UC007 Update Rental Listing` and `UC008 Delete Rental Listing`).
+- Initial draft lacked full property edit/destroy actions (now fully implemented and verified).
+- Landlord can only **resubmit verification document** on rejected listings (`PropertyController::resubmit`), not edit the listing fully (now expanded to full listing edit under UC007).
 
 Other mismatches:
 

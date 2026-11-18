@@ -48,9 +48,9 @@
                                             <span class="text-[10px] font-bold uppercase text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
                                                 {{ $app->room?->room_name }} ({{ $app->is_private ? 'Private Room' : 'Shared Slot' }})
                                             </span>
-                                            <h3 class="text-sm font-black text-slate-800">{{ $app->property?->title }}</h3>
+                                            <h3 class="text-sm font-black text-slate-800">{{ $app->room?->property?->title }}</h3>
                                         </div>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $app->property?->address }}</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ $app->room?->property?->address }}</p>
                                     </div>
 
                                     <div>
@@ -112,8 +112,8 @@
                                     </div>
                                     <div>
                                         <span class="text-[10px] text-slate-400 font-bold uppercase block">Landlord Contact</span>
-                                        <strong class="text-slate-800">{{ $app->landlord?->name }}</strong>
-                                        <p class="text-[10px] text-slate-500">{{ $app->landlord?->phone_number ?? '-' }}</p>
+                                        <strong class="text-slate-800">{{ $app->room?->property?->landlord?->name }}</strong>
+                                        <p class="text-[10px] text-slate-500">{{ $app->room?->property?->landlord?->phone_number ?? '-' }}</p>
                                     </div>
                                 </div>
 
@@ -139,7 +139,7 @@
                                             <p class="text-[11px] text-slate-600">Please transfer RM {{ number_format($app->deposit_amount, 2) }} to the landlord's account and upload your payment receipt slip.</p>
                                         </div>
                                         <button type="button"
-                                            onclick="triggerDepositModal('{{ route('rental.applications.submit_deposit', $app->id) }}', '{{ number_format($app->deposit_amount, 2) }}', {{ json_encode($app->property?->bank_name ?? 'Contact Landlord') }}, {{ json_encode($app->property?->bank_account_number ?? '-') }}, {{ json_encode($app->property?->bank_account_holder ?? ($app->landlord?->name ?? '-')) }}, {{ json_encode($app->property?->duitnow_qr ? asset('storage/' . $app->property->duitnow_qr) : '') }})"
+                                            onclick="triggerDepositModal('{{ route('rental.applications.submit_deposit', $app->id) }}', '{{ number_format($app->deposit_amount, 2) }}', {{ json_encode($app->room?->property?->bank_name ?? 'Contact Landlord') }}, {{ json_encode($app->room?->property?->bank_account_number ?? '-') }}, {{ json_encode($app->room?->property?->bank_account_holder ?? ($app->room?->property?->landlord?->name ?? '-')) }}, {{ json_encode($app->room?->property?->duitnow_qr ? asset('storage/' . $app->room->property->duitnow_qr) : '') }})"
                                             class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -174,7 +174,7 @@
 
                                 <!-- Footer Links -->
                                 <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                                    <a href="{{ route('chat.start', ['receiverId' => $app->landlord_id, 'type' => 'property', 'ref_id' => $app->property_id]) }}"
+                                    <a href="{{ route('chat.start', ['receiverId' => $app->room?->property?->user_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
                                         class="text-[#3b0764] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />

@@ -3,7 +3,7 @@
 ## Rental Accommodation and Housemate Recommendation System for Non-Resident Students UiTM Jasin (`uitm-rental-system`)
 
 **Course:** CS266 Final Year Project  
-**Faculty:** Faculty of Computer and Mathematical Sciences, Universiti Teknologi MARA (UiTM) Cawangan Melaka Kampus Jasin  
+**Faculty:** College of Computing, Informatics and Mathematics, Universiti Teknologi MARA (UiTM) Cawangan Melaka Kampus Jasin  
 **Academic Session:** Semester March 2026 - August 2026 / October 2026 - February 2027  
 
 **Prepared For:**  
@@ -282,7 +282,7 @@ In accordance with the faculty's CS266 architectural standard, the Use Case Diag
 - **Right Primary / Secondary Actor:** Student.
 - **Centered Vertical System Boundary:** All functional use cases aligned in a single vertical column.
 - **Clean Decomposition:** Login is eliminated (handled via session preconditions); generic "Manage" blocks are deconstructed into explicit operational CRUD use cases.
-- **Minimal Relationships:** Only essential domain extensions (such as `UC008 Resubmit Rejected Listing` extending `UC006 Update Rental Listing`) are modeled.
+- **Minimal Relationships:** Master use-case diagrams focus on direct primary actor associations with the system boundary (no drawn extension edges, preventing visual clutter). Domain extensions discussed textually (such as `UC009 Resubmit Rejected Listing` extending `UC007 Update Rental Listing`) are documented in tabular specifications and detailed use-case descriptions.
 
 ### 3.1.1 PlantUML Specification (Draw.io Native)
 
@@ -1126,7 +1126,7 @@ flowchart LR
 ## 5.1 Database Requirements {#51-database-requirements}
 
 * The system utilizes a relational database management system (**MySQL 8.0+** or **MariaDB 10.6+**) with the InnoDB engine to support foreign key constraints and transactional integrity.
-* Schemas are normalized to **Third Normal Form (3NF)** to eliminate data redundancy while supporting efficient join queries across properties, rooms, tenants, and applications.
+* Core transactional entity schemas (`room_tenants`, `monthly_rent_records`, and `rental_applications`) are normalized to **Third Normal Form (3NF)** by eliminating transitive foreign keys to remove data redundancy while supporting efficient join queries across properties, rooms, tenants, and applications; the co-dependency between `property_id` and `property_room_id` in `lifestyle_profiles` is an acknowledged domain dependency boundary.
 * Geographic coordinates (latitude and longitude) are stored with high decimal precision to accurately position properties on campus proximity maps.
 * Multimedia paths are stored as structured string or JSON arrays pointing to disk storage locations.
 
@@ -1152,14 +1152,222 @@ flowchart LR
 
 # Appendix A - REQUIREMENT MODELS {#appendix-a--requirement-models}
 
-Formal requirement models supporting the twenty-four decomposed CRUD use cases are documented in the companion specification:  
-👉 **[`docs/diagrams_mermaid.md`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams_mermaid.md)**
+Formal requirement models supporting the twenty-four decomposed CRUD use cases are documented below and in the companion specification:  
+👉 **[`docs/diagrams_mermaid.md`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams_mermaid.md)**  
+👉 **Draw.io File:** [`docs/diagrams/domain_class_diagram.drawio`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams/domain_class_diagram.drawio)
 
 Appendix A includes:
 1. **Master Use Case Diagram (PlantUML & Mermaid.js):** Landlord and URHP Admin on the left, Student on the right, and centered vertical boundary.
 2. **Business Activity Diagrams (Swimlane Format: Actor vs System):** Complete visual workflows for all twenty-four Use Cases (UC001 through UC024).
 3. **Class Diagram (Domain Model):** Complete class specifications depicting attributes, methods, data types, and multiplicities across domain entity models.
 4. **System Sequence Diagrams (SSD):** Detailed sequence diagrams for all twenty-four Use Cases featuring Actor, `:System` lifelines, exact method signatures, return types, and decision fragments (alternative and optional courses).
+
+---
+
+## A.1 Domain Class Diagram (DCD)
+
+The Domain Class Diagram defines the static conceptual structure of the UiTM Rental Accommodation and Housemate Recommendation System, detailing the 10 core domain entities, their attributes, domain operations, and structural associations:
+
+👉 **Draw.io File:** [`docs/diagrams/domain_class_diagram.drawio`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams/domain_class_diagram.drawio)  
+👉 **Rendered Graphic:** [`docs/diagrams/domain_class_diagram.png`](file:///c:/Users/User/Desktop/uitm-rental-system/docs/diagrams/domain_class_diagram.png)
+
+```mermaid
+classDiagram
+    class User {
+        +bigint id
+        +string name
+        +string email
+        +timestamp email_verified_at
+        +string password
+        +string role
+        +string student_id
+        +string phone_number
+        +string gender
+        +string google_id
+        +string avatar
+        +json notification_preferences
+        +boolean is_identity_verified
+        +timestamp identity_verified_at
+        +decimal identity_score
+        +string mykad_name
+        +string mykad_number
+        +string verification_method
+        +string verification_status
+        +string identity_selfie_path
+        +string identity_mykad_path
+        +isIdentityVerified() bool
+        +wantsEmailFor(key: string) bool
+    }
+
+    class Property {
+        +bigint id
+        +bigint user_id
+        +string title
+        +decimal monthly_rent
+        +text address
+        +int room_count
+        +decimal distance_km
+        +decimal latitude
+        +decimal longitude
+        +string furnishing
+        +json amenities
+        +string verification_document
+        +string property_image
+        +json property_images
+        +string property_video
+        +string status
+        +text rejection_reason
+        +string gender_preference
+        +decimal deposit_amount
+        +string bank_name
+        +string bank_account_number
+        +string bank_account_holder
+        +string duitnow_qr
+        +text house_rules
+        +scopeForStudentGender(query, gender: string) Builder
+        +isLockedByTenants() bool
+    }
+
+    class PropertyRoom {
+        +bigint id
+        +bigint property_id
+        +string room_name
+        +int capacity
+        +is_private: boolean
+        +getVacanciesCountAttribute() int
+    }
+
+    class RoomTenant {
+        +bigint id
+        +bigint property_room_id
+        +bigint user_id
+        +int share_count
+        +timestamp joined_at
+        +rentRecordForMonth(month: string) MonthlyRentRecord
+    }
+
+    class RentalApplication {
+        +bigint id
+        +bigint room_id
+        +bigint student_id
+        +date check_in_date
+        +date check_out_date
+        +is_private: boolean
+        +text message
+        +decimal deposit_amount
+        +string deposit_receipt
+        +string deposit_status
+        +timestamp deposit_paid_at
+        +timestamp deposit_verified_at
+        +string status
+        +text contract_terms
+        +house_rules: text
+        +timestamp student_agreed_at
+        +string student_agreed_ip
+        +string student_signature_name
+        +text landlord_notes
+        +isPending() bool
+        +isContractOffered() bool
+        +isAwaitingDeposit() bool
+        +isPaymentSubmitted() bool
+        +isApproved() bool
+        +isRejected() bool
+        +generateDefaultContract() string
+    }
+
+    class MonthlyRentRecord {
+        +bigint id
+        +bigint room_tenant_id
+        +string billing_month
+        +decimal amount
+        +string status
+        +string payment_method
+        +string receipt_slip
+        +text student_notes
+        +text landlord_notes
+        +timestamp submitted_at
+        +timestamp verified_at
+        +isPaid() bool
+        +isPending() bool
+        +isUnpaid() bool
+    }
+
+    class LifestyleProfile {
+        +bigint id
+        +bigint user_id
+        +bigint property_id
+        +bigint property_room_id
+        +string gender
+        +string course_code
+        +int part_number
+        +string target_unit
+        +int roommates_needed
+        +string sleeping_routine
+        +string cleanliness_level
+        +string smoking_vaping
+        +string guest_policy
+        +string study_environment
+        +string transport_mode
+        +string cooking_habit
+        +string ac_usage
+        +int weight_sleeping
+        +int weight_cleanliness
+        +int weight_smoking
+        +int weight_guest
+        +int weight_study
+        +int weight_transport
+        +int weight_cooking
+        +int weight_ac
+        +calculateMatchWith(other: LifestyleProfile) int
+    }
+
+    class Conversation {
+        +bigint id
+        +bigint sender_id
+        +bigint receiver_id
+        +timestamp created_at
+        +timestamp updated_at
+    }
+
+    class Message {
+        +bigint id
+        +bigint conversation_id
+        +bigint user_id
+        +text body
+        +boolean is_read
+        +timestamp created_at
+        +timestamp updated_at
+    }
+
+    class Notification {
+        +uuid id
+        +string type
+        +string notifiable_type
+        +bigint notifiable_id
+        +text data
+        +timestamp read_at
+        +timestamp created_at
+        +timestamp updated_at
+    }
+
+    User "1" --> "0..*" Property : owns (user_id)
+    User "1" --> "0..*" LifestyleProfile : defines (user_id)
+    User "1" --> "0..*" RentalApplication : submits as student (student_id)
+    User "1" --> "0..*" RoomTenant : occupies (user_id)
+    User "1" --> "0..*" Conversation : starts (sender_id)
+    User "1" --> "0..*" Conversation : receives (receiver_id)
+    User "1" --> "0..*" Message : sends (user_id)
+    User "1" --> "0..*" Notification : receives (notifiable_id)
+    Property "1" *-- "0..*" PropertyRoom : contains (property_id)
+    Property "0..1" <-- "0..*" LifestyleProfile : targeted by (property_id)
+    PropertyRoom "1" --> "0..*" RoomTenant : houses (property_room_id)
+    PropertyRoom "1" --> "0..*" RentalApplication : targets (room_id)
+    PropertyRoom "0..1" <-- "0..*" LifestyleProfile : targeted by (property_room_id)
+    RoomTenant "1" --> "0..*" MonthlyRentRecord : billed by (room_tenant_id)
+    Conversation "1" *-- "0..*" Message : contains (conversation_id)
+```
+
+> Note: `Room` (`app/Models/Room.php`) is an alias subclass of `PropertyRoom` mapped to the same `property_rooms` table and is not a separate domain entity.
 
 ---
 

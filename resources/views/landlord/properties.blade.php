@@ -94,7 +94,7 @@
                     <div class="space-y-3">
                         @foreach ($pendingApplications as $app)
                             @php
-                                $suggestedDeposit = $app->deposit_amount > 0 ? $app->deposit_amount : ($app->room?->price ?? ($app->property?->monthly_rent / max(1, $app->property?->room_count ?: 1)));
+                                $suggestedDeposit = $app->deposit_amount > 0 ? $app->deposit_amount : ($app->room?->price ?? (($app->room?->property?->monthly_rent ?? 0) / max(1, $app->room?->property?->room_count ?: 1)));
                             @endphp
                             <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs hover:border-purple-300 transition">
                                 <div class="space-y-1">
@@ -104,7 +104,7 @@
                                             {{ $app->room?->room_name ?? 'Room' }} ({{ $app->is_private ? 'Private' : 'Shared' }})
                                         </span>
                                         <span class="text-[10px] font-semibold text-slate-500">
-                                            in <strong>{{ $app->property?->title }}</strong>
+                                            in <strong>{{ $app->room?->property?->title }}</strong>
                                         </span>
                                         @if ($app->status === 'pending')
                                             <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
@@ -133,7 +133,7 @@
                                 </div>
 
                                 <div class="flex items-center gap-2 self-start sm:self-center flex-shrink-0">
-                                    <a href="{{ route('chat.start', ['receiverId' => $app->student_id, 'type' => 'property', 'ref_id' => $app->property_id]) }}"
+                                    <a href="{{ route('chat.start', ['receiverId' => $app->student_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
                                         class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
                                         Chat
                                     </a>
@@ -164,13 +164,13 @@
                                                 url: '{{ route('rental.applications.offer', $app->id) }}',
                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
-                                                property: {{ json_encode($app->property?->title ?? 'Property') }},
+                                                property: {{ json_encode($app->room?->property?->title ?? 'Property') }},
                                                 deposit: {{ (float) $suggestedDeposit }},
-                                                rules: {{ json_encode($app->house_rules ?: ($app->property?->house_rules ?? '')) }},
+                                                rules: {{ json_encode($app->house_rules ?: ($app->room?->property?->house_rules ?? '')) }},
                                                 contract: {{ json_encode($app->contract_terms ?: '') }},
-                                                bank_name: {{ json_encode($app->property?->bank_name ?? '') }},
-                                                bank_account: {{ json_encode($app->property?->bank_account_number ?? '') }},
-                                                bank_holder: {{ json_encode($app->property?->bank_account_holder ?? '') }}
+                                                bank_name: {{ json_encode($app->room?->property?->bank_name ?? '') }},
+                                                bank_account: {{ json_encode($app->room?->property?->bank_account_number ?? '') }},
+                                                bank_holder: {{ json_encode($app->room?->property?->bank_account_holder ?? '') }}
                                             })"
                                             class="px-4 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -487,7 +487,7 @@
                                     </button>
                                 @endif
 
-                                <!-- Edit Listing Button (UC006) -->
+                                <!-- Edit Listing Button (UC007) -->
                                 <a href="{{ route('landlord.properties.edit', $property->id) }}"
                                     class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
                                     title="Edit Listing">
@@ -497,7 +497,7 @@
                                     </svg>
                                 </a>
 
-                                <!-- Delete Listing Button (UC007) -->
+                                <!-- Delete Listing Button (UC008) -->
                                 <button type="button"
                                     onclick="if(confirm('Are you sure you want to delete listing \'{{ addslashes($property->title) }}\'? Active student tenants must be removed first.')) { document.getElementById('delete-listing-{{ $property->id }}').submit(); }"
                                     class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"

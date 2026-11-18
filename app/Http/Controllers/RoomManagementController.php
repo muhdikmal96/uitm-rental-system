@@ -7,6 +7,7 @@ use App\Models\PropertyRoom;
 use App\Models\RoomTenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RoomManagementController extends Controller
 {
@@ -83,39 +84,48 @@ class RoomManagementController extends Controller
 
         $isPrivate = $request->has('is_private');
 
-        // Check if student already assigned to this house
-        $existing = RoomTenant::where('property_id', $room->property_id)
-            ->where('user_id', $validated['user_id'])
-            ->first();
+        return DB::transaction(function () use ($room, $validated, $isPrivate) {
+            // Pessimistic lock on parent property to serialize room assignments
+            $property = Property::lockForUpdate()->find($room->property_id);
+            if (!$property) {
+                return back()->with('error', 'Property not found.');
+            }
 
-        if ($existing) {
-            return back()->with('error', 'This student is already assigned to a room in this house.');
-        }
+            // Check if student already assigned to this house
+            $existing = RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $room->property_id))
+                ->where('user_id', $validated['user_id'])
+                ->first();
 
-        // Check if room is full
-        if (!$isPrivate && $room->tenants()->count() >= $room->capacity) {
-            return back()->with('error', 'This room has already reached its maximum capacity.');
-        }
+            if ($existing) {
+                return back()->with('error', 'This student is already assigned to a room in this house.');
+            }
 
-        if ($isPrivate && $room->tenants()->count() > 0) {
-            return back()->with('error', 'Cannot set as private room because another student is currently occupying it.');
-        }
+            $lockedRoom = PropertyRoom::lockForUpdate()->find($room->id);
 
-        // Private occupant takes full room capacity shares (e.g. 2 shares)
-        $shareCount = $isPrivate ? $room->capacity : 1;
+            // Check if room is full
+            if (!$isPrivate && $lockedRoom->tenants()->count() >= $lockedRoom->capacity) {
+                return back()->with('error', 'This room has already reached its maximum capacity.');
+            }
 
-        RoomTenant::create([
-            'property_room_id' => $room->id,
-            'property_id'      => $room->property_id,
-            'user_id'          => $validated['user_id'],
-            'share_count'      => $shareCount,
-        ]);
+            if ($isPrivate && $lockedRoom->tenants()->count() > 0) {
+                return back()->with('error', 'Cannot set as private room because another student is currently occupying it.');
+            }
 
-        if ($isPrivate) {
-            $room->update(['is_private' => true]);
-        }
+            // Private occupant takes full room capacity shares (e.g. 2 shares)
+            $shareCount = $isPrivate ? $lockedRoom->capacity : 1;
 
-        return back()->with('success', 'Student successfully assigned to ' . $room->room_name . '.');
+            RoomTenant::create([
+                'property_room_id' => $lockedRoom->id,
+                'user_id'          => $validated['user_id'],
+                'share_count'      => $shareCount,
+            ]);
+
+            if ($isPrivate) {
+                $lockedRoom->update(['is_private' => true]);
+            }
+
+            return back()->with('success', 'Student successfully assigned to ' . $lockedRoom->room_name . '.');
+        });
     }
 
     /**

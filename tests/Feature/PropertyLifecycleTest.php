@@ -124,7 +124,7 @@ class PropertyLifecycleTest extends TestCase
         $this->assertEquals($room->id, $tenant->property_room_id);
     }
 
-    public function test_landlord_cannot_delete_property_with_active_tenants_uc008(): void
+    public function test_landlord_can_archive_and_restore_listing_safely_uc008(): void
     {
         $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
         $student = User::factory()->create(['role' => 'student', 'email' => 'student@student.uitm.edu.my']);
@@ -155,17 +155,21 @@ class PropertyLifecycleTest extends TestCase
             'share_count' => 1,
         ]);
 
-        // Attempt deletion while tenant is active -> should fail with error
+        // Attempt archival (or calling destroy route) -> should safely archive without deleting property or tenancy
         $response = $this->actingAs($landlord)->delete(route('landlord.properties.destroy', $property->id));
-        $response->assertSessionHas('error');
+        $response->assertRedirect(route('landlord.properties'));
         $this->assertDatabaseHas('properties', ['id' => $property->id]);
+        $this->assertNotNull($property->fresh()->archived_at);
+        $this->assertTrue($property->fresh()->isArchived());
 
-        // Remove tenant first
-        RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $property->id))->delete();
+        // Verify property is hidden from student directory search
+        $this->assertFalse(Property::discoverable()->where('properties.id', $property->id)->exists());
 
-        // Attempt deletion again -> should succeed
-        $responseSuccess = $this->actingAs($landlord)->delete(route('landlord.properties.destroy', $property->id));
-        $responseSuccess->assertRedirect(route('landlord.properties'));
-        $this->assertDatabaseMissing('properties', ['id' => $property->id]);
+        // Restore listing -> should clear archived_at
+        $restoreResponse = $this->actingAs($landlord)->post(route('landlord.properties.restore', $property->id));
+        $restoreResponse->assertRedirect(route('landlord.properties'));
+        $this->assertNull($property->fresh()->archived_at);
+        $this->assertFalse($property->fresh()->isArchived());
+        $this->assertTrue(Property::discoverable()->where('properties.id', $property->id)->exists());
     }
 }

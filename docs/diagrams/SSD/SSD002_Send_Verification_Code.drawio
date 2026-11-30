@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-29T15:40:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="ssd002-send-verification-code" name="SSD002: Send Verification Code">
+    <mxGraphModel dx="1000" dy="997" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="937" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="SSD002: Send Verification Code" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="280" y="14" width="420" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act_icon" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="148" y="48" width="34" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act" parent="1" value="Landlord" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="104" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="h_sy" parent="1" value=":System" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="470" y="62" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="l_act" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="134" as="sourcePoint" />
+            <mxPoint x="165" y="913" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_sy" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="106" as="sourcePoint" />
+            <mxPoint x="565" y="913" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_dispatch" parent="1" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="20" y="152" width="940" height="743" as="geometry" />
+        </mxCell>
+        <mxCell id="f_entry" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="36" y="244" width="908" height="221" as="geometry" />
+        </mxCell>
+        <mxCell id="f_delivery" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="36" y="663" width="908" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="g_dispatch" parent="1" value="[initial registration invocation OR&#10;((OTP expired, resend offered, or resend delivery pending) &amp; resend requested)]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="34" y="200" width="470" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="g_init" parent="1" value="[initial registration invocation]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="50" y="292" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" value="sendVerificationCode(email)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="330" as="sourcePoint" />
+            <mxPoint x="565" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_resend" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="36" y="345" as="sourcePoint" />
+            <mxPoint x="944" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_resend" parent="1" value="[(OTP expired, resend offered, or resend delivery pending) &amp; resend requested]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="50" y="371" width="445" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" value="resendVerificationCode(email)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="409" as="sourcePoint" />
+            <mxPoint x="565" y="409" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" parent="1" value="invalidatePriorOtp(email)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="429" as="sourcePoint" />
+            <mxPoint x="565" y="451" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="429" />
+              <mxPoint x="611" y="451" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" parent="1" value="generateAndStoreOtp(email,&#10;6-digit, 10-minExpiry)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="495" as="sourcePoint" />
+            <mxPoint x="565" y="517" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="495" />
+              <mxPoint x="611" y="517" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="renderVerificationEmailTemplate(otpCode)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="561" as="sourcePoint" />
+            <mxPoint x="565" y="583" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="561" />
+              <mxPoint x="611" y="583" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="dispatchVerificationEmail(email)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="627" as="sourcePoint" />
+            <mxPoint x="565" y="649" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="627" />
+              <mxPoint x="611" y="649" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_del_ok" parent="1" value="[mail delivery succeeded]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="50" y="711" width="175" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" parent="1" value="returnOtpDispatched(email, expiresAt)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="749" as="sourcePoint" />
+            <mxPoint x="165" y="749" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_del_fail" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="36" y="764" as="sourcePoint" />
+            <mxPoint x="944" y="764" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_del_fail" parent="1" value="[mail transport timeout or delivery rejection]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="50" y="790" width="310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" value="logMailTransportFailure(email, error)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="800" as="sourcePoint" />
+            <mxPoint x="565" y="822" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="800" />
+              <mxPoint x="611" y="822" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" parent="1" value="notifyUC001PromptRetry(deliveryError)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="866" as="sourcePoint" />
+            <mxPoint x="165" y="866" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

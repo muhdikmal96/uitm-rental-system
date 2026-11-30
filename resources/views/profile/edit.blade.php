@@ -245,11 +245,6 @@
                 @include('profile.partials.update-password-form')
             </div>
 
-            <!-- Delete Account Card -->
-            <div class="bg-white border border-rose-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
-                @include('profile.partials.delete-user-form')
-            </div>
-
         </div>
     </div>
 

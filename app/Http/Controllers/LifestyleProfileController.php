@@ -99,8 +99,8 @@ class LifestyleProfileController extends Controller
                                 'room_name' => $r->room_name,
                                 'capacity' => $r->capacity,
                                 'is_private' => (bool) $r->is_private,
-                                'tenants' => $r->tenants->map(fn($t) => ['id' => $t->id, 'name' => $t->student?->name ?? 'Occupant']),
-                                'vacancies_count' => max(0, $r->capacity - $r->tenants->count()),
+                                'tenants' => $r->activeTenants->map(fn($t) => ['id' => $t->id, 'name' => $t->student?->name ?? 'Occupant']),
+                                'vacancies_count' => max(0, $r->capacity - $r->activeTenants->count()),
                                 'is_candidate_room' => $isCandidateRoom,
                             ];
                         });
@@ -143,7 +143,7 @@ class LifestyleProfileController extends Controller
                     if (!$c->current_room || $c->current_room->is_private) {
                         return false;
                     }
-                    $vacancies = max(0, $c->current_room->capacity - $c->current_room->tenants->count());
+                    $vacancies = max(0, $c->current_room->capacity - $c->current_room->activeTenants->count());
                     return $vacancies > 0;
                 });
 
@@ -285,7 +285,6 @@ class LifestyleProfileController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'property_id'       => ['nullable', 'exists:properties,id'],
             'property_room_id'  => ['nullable', 'exists:property_rooms,id'],
             'gender'            => ['nullable', 'in:male,female,Male,Female'],
             'course_code'       => ['required', 'string', 'max:20'],
@@ -319,10 +318,8 @@ class LifestyleProfileController extends Controller
         // Auto-link active room tenancy if the student already occupies an assigned room
         $roomTenant = Auth::user()->roomTenant;
         if ($roomTenant) {
-            $validated['property_id'] = $roomTenant->room?->property_id;
             $validated['property_room_id'] = $roomTenant->property_room_id;
         } else {
-            $validated['property_id'] = null;
             $validated['property_room_id'] = null;
         }
 

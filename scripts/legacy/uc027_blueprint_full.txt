@@ -1,0 +1,471 @@
+<USER_REQUEST>
+No workspace or bridge files were changed. Cadangan ini treats `UC027` as a new top-level use case:
+
+- 27 master-diagram ellipses
+- 27 parent specifications
+- 13 existing child specifications
+- 40 total Section 3.2 specifications
+
+Use **Report Landlord** as the canonical name. It is clearer than `Submit Complaint`, directly identifies the target, and follows the existing active verb-noun naming style.
+
+## 1. UC027 Pyxis Specification
+
+### 3.2.27 UC027: Report Landlord
+
+| Field | Specification |
+|---|---|
+| Use Case ID | UC027 |
+| Use Case Name | Report Landlord |
+| Created By | Muhammad Ikmal Bin Russli |
+| Last Updated By | Muhammad Ikmal Bin Russli |
+| Date Created | 24 November 2026 |
+| Date Last Updated | 24 November 2026 |
+| Actor | Student |
+| Supporting Actor | URHP Admin reviews the submitted report through UC012.1 |
+| Description | Allows an authenticated Student to submit a confidential report about a Landlord for suspected fraud, misrepresentation, safety concerns, harassment, payment disputes, or other non-compliant conduct. The report may include an optional property reference, incident description, and supporting evidence. |
+| Preconditions | 1. The Student is authenticated and has an active account.<br>2. The target Landlord exists in the system.<br>3. The Student can identify the incident category and provide an incident description.<br>4. Supporting evidence is available if the Student chooses to attach it. |
+| Postconditions | 1. The report is assigned a unique reference and `Submitted` status.<br>2. The report and supporting evidence are available to URHP Admin for review.<br>3. The Student receives a submission confirmation and can view the report status.<br>4. No Landlord account or property status is changed automatically. |
+| Priority | High |
+| Frequency of Use | Occasional - when a Student encounters suspected non-compliance, fraud, safety concerns, or other serious misconduct. |
+
+### Normal Course of Events
+
+| Actor Action | System Response |
+|---|---|
+| 1. Student selects **Report Landlord** from a Landlord profile or property listing. | 1.1 System verifies that the Student is authenticated.<br>1.2 System displays the report form and preselects the Landlord.<br>1.3 If opened from a property listing, System preselects the related property. |
+| 2. Student selects an incident category. | 2.1 System displays the available categories, such as Fraud or Misrepresentation, Safety Concern, Harassment, Payment or Deposit Dispute, Unauthorized Listing, and Other. |
+| 3. Student enters the incident description. | 3.1 System validates that the description is provided and within the permitted length.<br>3.2 System displays the evidence upload control and submission declaration. |
+| 4. Student attaches supporting evidence, if available, and selects **Submit Report**. | 4.1 System validates the file type, file size, and number of attachments.<br>4.2 System creates the report with a unique reference and `Submitted` status.<br>4.3 System securely stores the submitted evidence.<br>4.4 System creates an administrative notification for the URHP Admin review queue.<br>4.5 System displays the report reference and confirmation message to the Student. |
+
+### Alternative Courses
+
+**A1: Report from a property listing**
+
+1. Student selects **Report Landlord** from a property listing.
+2. System preselects both the Landlord and the property.
+3. Student completes the remaining steps in the normal course.
+
+**A2: No evidence available**
+
+1. Student submits the report without an attachment.
+2. System accepts the report when the category and incident description are valid.
+3. System records that no supporting evidence was attached.
+
+**A3: Similar report warning**
+
+1. System identifies a potentially similar open report.
+2. System informs the Student that a similar report may already exist.
+3. Student may cancel or continue submitting the report.
+
+### Exception Courses
+
+**E1: Unauthenticated access**
+
+- System redirects the user to authentication and does not create a report.
+
+**E2: Invalid target**
+
+- The selected target is missing, invalid, or not a Landlord.
+- System rejects the submission and displays an appropriate validation message.
+
+**E3: Self-report attempt**
+
+- Student attempts to report their own account.
+- System rejects the submission.
+
+**E4: Invalid report content**
+
+- Category or incident description is missing or invalid.
+- System highlights the invalid fields and does not submit the report.
+
+**E5: Invalid evidence**
+
+- Evidence does not meet the permitted file type, size, or quantity rules.
+- System rejects the invalid attachment and allows the Student to select another file.
+
+**E6: Submission failure**
+
+- The report or evidence cannot be stored.
+- System does not show a successful submission and asks the Student to retry.
+
+### Includes
+
+Not Applicable. Notification delivery uses the existing notification capability represented by UC024; it does not create a new Student-to-Admin chat channel.
+
+### Notes / Issues
+
+- A report is an evidence intake and governance record, not an automatic suspension request.
+- URHP Admin review is performed through UC012.1, **Audit Landlord Directory**.
+- Suspension remains a deliberate UC012.2, **Suspend Landlord**, decision.
+- The reporting Student’s identity should be visible to URHP Admin but should not be exposed to the reported Landlord by default.
+- Evidence should be available only through authorized administrative access.
+
+## 2. Integration with UC012
+
+Do not create `UC012.4 Review Landlord Reports`. That would produce 41 specifications and unnecessarily expand the hierarchy.
+
+Use the existing workflow:
+
+```text
+UC027 Report Landlord
+        |
+        v
+UC012.1 Audit Landlord Directory
+        |
+        +--> No action / request more information
+        |
+        +--> Dismiss or resolve report
+        |
+        +--> UC012.2 Suspend Landlord
+```
+
+The `Landlord Directory` view should gain an **Open Reports** indicator for each landlord. Selecting a landlord should show:
+
+- Current account status
+- Verification status
+- Property portfolio
+- Number of submitted, open, and resolved reports
+- Report references and categories
+- Incident descriptions
+- Evidence preview/download controls
+- Previous administrative decisions
+
+The admin must explicitly choose an outcome:
+
+- `Under Review`
+- `Resolved - No Further Action`
+- `Resolved - Warning or Remediation`
+- `Dismissed`
+- `Resolved - Landlord Suspended`
+
+When suspension is selected, the existing UC012.2 flow remains responsible for:
+
+1. Mandatory suspension justification
+2. Landlord status change
+3. Listing withdrawal
+4. Existing `LandlordAuditLog` entry
+5. Linking the suspension action to the originating report
+
+A report must never suspend a landlord merely because it was submitted. That separation protects against malicious or mistaken complaints and preserves the administrative decision boundary.
+
+UC023 remains unchanged. The Student does not message URHP Admin through chat. UC024 can deliver:
+
+- New report notification to URHP Admin
+- Review-status notification to the reporting Student
+- Resolution notification to the reporting Student
+
+## 3. Artifact Impact
+
+### Master Use Case Diagram
+
+Add one ellipse:
+
+```text
+UC027: Report Landlord
+```
+
+Add one direct association:
+
+```text
+Student --- UC027
+```
+
+Do not add a direct `UC027 --> UC012.2` relationship. The report supports the administrative workflow, but it does not automatically extend or include suspension.
+
+The existing Draw.io file uses a two-column layout with `220 x 38` use-case ellipses and `55px` vertical spacing. The cleanest low-risk placement is:
+
+```text
+x = 270
+y = 660
+width = 220
+height = 38
+```
+
+This uses the unused slot below `UC022` in the right column and keeps the current boundary height sufficient. Route the Student association around the outer right side so it does not cross other ellipses.
+
+Verification targets:
+
+- 27 use-case ellipse nodes
+- 3 actors
+- No ellipse overlap
+- No connector through another ellipse
+- Valid uncompressed `.drawio` XML
+- Label exactly `Report Landlord`
+- Student association only
+
+### SRS Section 3.1.3 - Table 3 Summary
+
+Add one final parent row:
+
+| Use Case ID | Use Case Name | Actor | Description | Priority |
+|---|---|---|---|---|
+| UC027 | Report Landlord | Student | Submits a confidential report about suspected Landlord misconduct with category, incident description, optional property reference, and supporting evidence. | High |
+
+Update the summary metadata from:
+
+```text
+26 parent use cases
+39 total specifications
+26 diagram ellipses
+```
+
+to:
+
+```text
+27 parent use cases
+40 total specifications
+27 diagram ellipses
+```
+
+Keep the existing 13 child specifications unchanged.
+
+### SRS Section 3.2
+
+Add:
+
+```text
+3.2.27 UC027: Report Landlord
+```
+
+Place it after UC026 to preserve canonical numeric order.
+
+The document generator and comparator should update:
+
+- Canonical specification order from 39 to 40
+- Parent heading count from 26 to 27
+- Master diagram ellipse count from 26 to 27
+- Specification table-pair count from 39 to 40
+- TOC entry count and hierarchy
+- DOCX synchronization logic
+- Page-break handling for the new specification
+
+Do not assume the final DOCX table count manually. Derive it from the generator and verify the saved document after regeneration.
+
+### Recommended SDD additions
+
+The later SDD update should add:
+
+- `UC027_SDD.drawio`
+- `<<view>>` report form
+- `<<controller>>` report controller
+- `Model/Domain` landlord report model
+- `Data Access (DA)` report and evidence persistence
+- Admin review sequence showing the handoff into UC012.1
+- Suspension sequence showing the optional handoff into UC012.2
+
+The sequence must show that submission creates a report and notification; it must not show automatic suspension.
+
+## 4. Database Design
+
+Use a normalized report table, a separate evidence table, and a link from the existing landlord audit log.
+
+### `landlord_reports`
+
+| Attribute | Type | Required | Purpose |
+|---|---|---:|---|
+| `id` | BIGINT | Yes | Primary key |
+| `reference` | UUID | Yes | Student-facing report reference |
+| `reporter_id` | BIGINT | Yes | Student who submitted the report |
+| `landlord_id` | BIGINT | Yes | Reported Landlord |
+| `property_id` | BIGINT | No | Related property, when applicable |
+| `category` | VARCHAR(50) | Yes | Controlled incident category |
+| `incident_description` | TEXT | Yes | Student’s incident description |
+| `status` | VARCHAR(30) | Yes | `submitted`, `under_review`, `resolved`, or `dismissed` |
+| `assigned_admin_id` | BIGINT | No | URHP Admin responsible for review |
+| `resolution_action` | VARCHAR(50) | No | Administrative outcome |
+| `resolution_reason` | TEXT | No | Admin explanation |
+| `submitted_at` | TIMESTAMP | Yes | Submission time |
+| `reviewed_at` | TIMESTAMP | No | Review completion or decision time |
+| `resolved_at` | TIMESTAMP | No | Closure time |
+| `created_at` | TIMESTAMP | Yes | Laravel timestamp |
+| `updated_at` | TIMESTAMP | Yes | Laravel timestamp |
+
+Use strings for category and status instead of database-specific enums. Laravel currently supports SQLite, MySQL, and PostgreSQL configuration, so portable columns are safer.
+
+### `landlord_report_evidence`
+
+| Attribute | Type | Required | Purpose |
+|---|---|---:|---|
+| `id` | BIGINT | Yes | Primary key |
+| `report_id` | BIGINT | Yes | Parent report |
+| `original_name` | VARCHAR(255) | Yes | Original display name |
+| `storage_path` | VARCHAR(500) | Yes | Private storage path |
+| `mime_type` | VARCHAR(100) | Yes | Validated media type |
+| `size_bytes` | BIGINT | Yes | File size |
+| `sha256` | CHAR(64) | No | Evidence integrity hash |
+| `created_at` | TIMESTAMP | Yes | Upload time |
+
+Recommended initial upload policy:
+
+- Maximum 5 files per report
+- Maximum 5 MB per file
+- PDF, JPG, JPEG, and PNG only
+- Private storage disk
+- Evidence served through an authorized controller action
+- No public `storage` URL
+
+### Existing `landlord_audit_logs`
+
+Add:
+
+```text
+report_id nullable foreign key to landlord_reports
+```
+
+Then the UC012.2 suspension audit record can contain:
+
+```text
+admin_id
+landlord_id
+report_id
+action = suspended
+reason
+created_at
+```
+
+This creates the governance chain:
+
+```text
+Student report -> Admin review -> Suspension decision -> Audit log
+```
+
+For stronger historical traceability, add `landlord_report_events` later if every status transition must be immutable. The minimum viable design can use the report timestamps plus the existing audit log link.
+
+## 5. Laravel Structure
+
+### Models
+
+Add:
+
+```text
+app/Models/LandlordReport.php
+app/Models/LandlordReportEvidence.php
+```
+
+Relationships:
+
+```text
+LandlordReport
+- reporter()
+- landlord()
+- property()
+- assignedAdmin()
+- evidence()
+- events(), if event history is added
+- suspensionAuditLogs()
+
+LandlordReportEvidence
+- report()
+```
+
+Extend `LandlordAuditLog` with:
+
+```text
+report_id
+report()
+```
+
+### Controller
+
+Create:
+
+```text
+app/Http/Controllers/LandlordReportController.php
+```
+
+Minimum methods:
+
+```text
+create()
+store()
+index()
+show()
+adminIndex()
+adminShow()
+updateStatus()
+```
+
+Keep the existing suspension implementation in `PropertyController` or move it only if a later controller cleanup is approved. The immediate change should make UC012.2 accept an optional `report_id`, validate that it belongs to the selected Landlord, and store that link in `LandlordAuditLog`.
+
+### Routes
+
+Student routes:
+
+```php
+Route::middleware(['auth', 'role:student'])->group(function () {
+    Route::get('/reports/landlords/create', [LandlordReportController::class, 'create'])
+        ->name('landlord-reports.create');
+
+    Route::post('/reports/landlords', [LandlordReportController::class, 'store'])
+        ->name('landlord-reports.store');
+
+    Route::get('/reports/landlords', [LandlordReportController::class, 'index'])
+        ->name('landlord-reports.index');
+
+    Route::get('/reports/landlords/{report}', [LandlordReportController::class, 'show'])
+        ->name('landlord-reports.show');
+});
+```
+
+URHP Admin routes can remain under the existing `/upnr` namespace:
+
+```php
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('upnr')
+    ->group(function () {
+        Route::get('/landlord-reports', [LandlordReportController::class, 'adminIndex'])
+            ->name('admin.landlord-reports.index');
+
+        Route::get('/landlord-reports/{report}', [LandlordReportController::class, 'adminShow'])
+            ->name('admin.landlord-reports.show');
+
+        Route::patch('/landlord-reports/{report}/status', [LandlordReportController::class, 'updateStatus'])
+            ->name('admin.landlord-reports.status');
+    });
+```
+
+The route namespace may remain `/upnr` for compatibility, but all user-facing labels and documentation should use **URHP Admin**.
+
+### Authorization rules
+
+Enforce all of these:
+
+- Only authenticated Students can submit reports.
+- A Student cannot report their own account.
+- The target user must have the Landlord role.
+- A Student can view only their own submitted reports.
+- Only URHP Admin can view evidence and change report status.
+- The reported Landlord cannot access the reporter’s evidence through ordinary user routes.
+- Suspension can link only to a report belonging to that Landlord.
+- A report submission must be rate-limited to reduce abuse.
+
+## 6. Verification Checklist
+
+Before implementation is considered complete:
+
+- UC027 appears in Table 3, Section 3.2, the TOC, and the master diagram.
+- Section 3.2 contains exactly 40 specifications.
+- The master diagram contains exactly 27 ellipses.
+- The normal flow has separate `Actor Action` and `System Response` columns.
+- The first normal-flow actor step is numbered `1`.
+- The report does not automatically suspend a Landlord.
+- Evidence is private and authorization-protected.
+- Student submission, invalid target, invalid upload, and unauthorized admin access are tested.
+- UC012.2 suspension with `report_id` creates a linked audit entry.
+- Existing UC023 peer-to-peer chat behavior remains unchanged.
+- Existing UC024 notification behavior is reused.
+- The generated DOCX and Draw.io artifacts are rechecked after synchronization.
+
+The architecture is feasible and fits the current system cleanly. The key boundary is: **UC027 records the complaint; UC012 reviews it; UC012.2 decides whether suspension is justified.**
+
+If this blueprint is approved, the executor prompt would be:
+
+```text
+Implement UC027 Report Landlord exactly as specified in the architectural blueprint: add the 40th SRS specification and 27th master-diagram ellipse, integrate report review into UC012.1, link optional suspension evidence to UC012.2, add normalized landlord report and private evidence storage, preserve UC023 peer-to-peer chat, reuse UC024 notifications, and verify all documentation, authorization, upload, status, and audit-link requirements before reporting completion.
+```
+
+apabendalah ni siak dia pi tulis panjang2 ni.. bagi ringkasan wey, send kat aku
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-24T21:28:33+08:00.
+</ADDITIONAL_METADATA>

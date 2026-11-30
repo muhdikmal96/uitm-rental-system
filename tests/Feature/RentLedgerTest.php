@@ -73,6 +73,14 @@ class RentLedgerTest extends TestCase
 
     public function test_student_can_submit_monthly_rent_receipt_slip(): void
     {
+        // Pre-generated cycle exists for the active lease
+        MonthlyRentRecord::create([
+            'room_tenant_id' => $this->tenant->id,
+            'billing_month' => '2026-11',
+            'amount' => 300.00,
+            'status' => 'unpaid',
+        ]);
+
         $slipFile = UploadedFile::fake()->create('slip_nov.pdf', 200, 'application/pdf');
 
         $response = $this->actingAs($this->student)->post(route('rent.ledger.submit_slip'), [
@@ -124,6 +132,14 @@ class RentLedgerTest extends TestCase
 
     public function test_landlord_can_manually_mark_tenant_as_paid_without_prior_slip(): void
     {
+        // Pre-generated cycle exists for the active lease
+        MonthlyRentRecord::create([
+            'room_tenant_id' => $this->tenant->id,
+            'billing_month' => '2026-11',
+            'amount' => 300.00,
+            'status' => 'unpaid',
+        ]);
+
         $response = $this->actingAs($this->landlord)->post(route('rent.ledger.manual_paid'), [
             'room_tenant_id' => $this->tenant->id,
             'billing_month' => '2026-11',

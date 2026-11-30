@@ -25,6 +25,9 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'role',
+        'status',
+        'suspension_reason',
+        'suspended_at',
         'phone_number',
         'student_id',
         'gender',
@@ -67,7 +70,18 @@ class User extends Authenticatable
             'is_identity_verified' => 'boolean',
             'identity_verified_at' => 'datetime',
             'identity_score' => 'float',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    public function isActive(): bool
+    {
+        return ($this->status ?? 'active') === 'active';
+    }
+
+    public function isSuspended(): bool
+    {
+        return ($this->status ?? '') === 'suspended';
     }
 
     /**
@@ -119,7 +133,15 @@ class User extends Authenticatable
      */
     public function roomTenant(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasOne(RoomTenant::class, 'user_id');
+        return $this->hasOne(RoomTenant::class, 'user_id')->where('status', 'active');
+    }
+
+    /**
+     * Explicit alias for the active room tenancy record.
+     */
+    public function activeRoomTenant(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(RoomTenant::class, 'user_id')->where('status', 'active');
     }
 
     /**
@@ -144,5 +166,21 @@ class User extends Authenticatable
     public function lifestyleProfiles(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(LifestyleProfile::class, 'user_id');
+    }
+
+    /**
+     * Get all landlord reports submitted by this user (student).
+     */
+    public function submittedLandlordReports(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(LandlordReport::class, 'reporter_id');
+    }
+
+    /**
+     * Get all reports filed against this landlord.
+     */
+    public function landlordReports(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(LandlordReport::class, 'landlord_id');
     }
 }

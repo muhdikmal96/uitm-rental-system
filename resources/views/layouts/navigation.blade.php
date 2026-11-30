@@ -11,7 +11,7 @@
                             NR ACCOMMODATION PORTAL
                         </span>
                         <span class="text-[10px] text-slate-500 font-semibold tracking-wide block uppercase">
-                            UiTM Cawangan Melaka Kampus Jasin
+                            UiTM Melaka Jasin Campus
                         </span>
                     </div>
                 </a>
@@ -28,6 +28,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('admin.landlords')" :active="request()->routeIs('admin.landlords')">
                             {{ __('Landlords') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.landlord-reports.index')" :active="request()->routeIs('admin.landlord-reports*')">
+                            {{ __('Landlord Reports') }}
                         </x-nav-link>
                     @elseif(Auth::user()->role === 'landlord')
                         <!-- Landlord Navigation Tabs -->
@@ -111,6 +114,11 @@
                             <x-dropdown-link :href="route('profile.edit')" class="text-xs">
                                 {{ __('My Profile') }}
                             </x-dropdown-link>
+                            @if (Auth::user()->role === 'student')
+                                <x-dropdown-link :href="route('landlord-reports.index')" class="text-xs">
+                                    {{ __('My Landlord Reports') }}
+                                </x-dropdown-link>
+                            @endif
                             <x-dropdown-link :href="route('notifications.preferences')" class="text-xs flex items-center justify-between">
                                 <span>{{ __('Notification Settings') }}</span>
                                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-[#3b0764]">Email</span>

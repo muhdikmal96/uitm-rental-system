@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-25T14:45:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="ad010-resubmit-listing" name="AD010 Resubmit Listing">
+    <mxGraphModel dx="1160" dy="927" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="857" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="AD010: Resubmit Listing" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="340" y="14" width="340" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="frame" parent="1" value="Resubmit Listing" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=1;startSize=32;horizontalStack=1;html=1;fontSize=13;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1">
+          <mxGeometry x="40" y="52" width="940" height="769" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_actor" parent="frame" value="Landlord" style="swimlane;html=1;startSize=30;horizontal=1;fontSize=12;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1">
+          <mxGeometry x="0" y="32" width="370" height="737" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_sys" parent="frame" value="System" style="swimlane;html=1;startSize=30;horizontal=1;fontSize=12;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1">
+          <mxGeometry x="370" y="32" width="570" height="737" as="geometry" />
+        </mxCell>
+        <mxCell id="n_start" parent="lane_actor" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="169" y="46" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="a_nav" parent="lane_actor" value="Navigate to Rejected Listings &amp;&#10;Select 'Rectify and Resubmit'" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="102" width="230" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="a_up" parent="lane_actor" value="Upload Corrected Proof&#10;of Ownership" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="194" width="230" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="a_notes" parent="lane_actor" value="Describe the Changes and&#10;Submit for Review" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="360" width="230" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="s_form" parent="lane_sys" value="Display Listing Edit Form&#10;Highlighting Rejection Feedback" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="102" width="230" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="d_doc" parent="lane_sys" value="Document Present,&#10;Valid Format &amp; &lt;= 5 MB?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=10;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="95" y="184" width="130" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="s_doc_err" parent="lane_sys" value="Display Document&#10;Upload Error" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="275" y="195" width="160" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="s_replace" parent="lane_sys" value="Replace Previous&#10;Verification Document" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="288" width="230" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="s_status" parent="lane_sys" value="Set Listing Status to&#10;Pending Verification" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="361" width="230" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="s_record" parent="lane_sys" value="Record Resubmission&#10;Timestamp &amp; Notes" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="429" width="230" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="s_notify" parent="lane_sys" value="Notify URHP Admin" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="497" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="s_confirm" parent="lane_sys" value="Display Resubmission&#10;Confirmation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="45" y="563" width="230" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wp_end" parent="lane_sys" style="shape=waypoint;sketch=0;size=6;pointerEvents=1;points=[];fillColor=none;resizable=0;rotatable=0;perimeter=centerPerimeter;strokeWidth=2;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="150" y="633" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="n_end" parent="lane_sys" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="144" y="675" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="n_start" target="a_nav">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="a_nav" target="s_form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="s_form" target="a_up">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="204" />
+              <mxPoint x="185" y="204" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="a_up" target="d_doc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="frame" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="d_doc" target="s_doc_err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="frame" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="d_doc" target="s_replace">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="s_replace" target="a_notes">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="380" />
+              <mxPoint x="185" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="a_notes" target="s_status">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="s_status" target="s_record">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="s_record" target="s_notify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="s_notify" target="s_confirm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="s_confirm" target="wp_end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;exitX=0.5;exitY=1;" edge="1" source="s_doc_err" target="wp_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="725" y="675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="wp_end" target="n_end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

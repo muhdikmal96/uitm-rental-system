@@ -36,22 +36,33 @@ class RentLedgerController extends Controller
             abort(403, 'Unauthorized: You can only submit payment slips for your own tenancy.');
         }
 
+        if ($tenant->isConcluded()) {
+            return back()->with('error', 'Your tenancy has concluded. Concluded leases cannot accept new payment submissions.');
+        }
+
+        // Strictly bind submissions to pre-generated lease cycles
+        $record = MonthlyRentRecord::where('room_tenant_id', $tenant->id)
+            ->where('billing_month', $request->billing_month)
+            ->first();
+
+        if (!$record) {
+            return back()->with('error', "Invalid billing cycle: Month {$request->billing_month} does not belong to your pre-scheduled lease agreement.");
+        }
+
+        // Invariant: Paid records must never be overwritten by a second receipt
+        if ($record->isPaid()) {
+            return back()->with('error', "Billing cycle {$record->formatted_month} is already verified and marked as PAID. Verified payments cannot be overwritten.");
+        }
+
         $receiptPath = $request->file('receipt_slip')->store('rent_receipts', 'public');
 
-        $record = MonthlyRentRecord::updateOrCreate(
-            [
-                'room_tenant_id' => $tenant->id,
-                'billing_month' => $request->billing_month,
-            ],
-            [
-                'amount' => $request->amount,
-                'status' => 'pending',
-                'payment_method' => $request->payment_method ?: 'Online Transfer',
-                'receipt_slip' => $receiptPath,
-                'student_notes' => $request->student_notes,
-                'submitted_at' => now(),
-            ]
-        );
+        $record->update([
+            'status' => 'pending',
+            'payment_method' => $request->payment_method ?: 'Online Transfer',
+            'receipt_slip' => $receiptPath,
+            'student_notes' => $request->student_notes,
+            'submitted_at' => now(),
+        ]);
 
         // Notify landlord
         $landlord = $tenant->property->landlord;
@@ -104,7 +115,7 @@ class RentLedgerController extends Controller
         $request->validate([
             'room_tenant_id' => ['required', 'exists:room_tenants,id'],
             'billing_month' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['nullable', 'numeric', 'min:1'],
             'landlord_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -115,19 +126,34 @@ class RentLedgerController extends Controller
             abort(403, 'Unauthorized action: You do not own this property.');
         }
 
-        $record = MonthlyRentRecord::updateOrCreate(
-            [
-                'room_tenant_id' => $tenant->id,
-                'billing_month' => $request->billing_month,
-            ],
-            [
-                'amount' => $request->amount,
-                'status' => 'paid',
-                'payment_method' => 'Direct Bank Transfer / Cash',
-                'verified_at' => now(),
-                'landlord_notes' => $request->landlord_notes ?: 'Confirmed by landlord via direct bank transfer.',
-            ]
-        );
+        if ($tenant->status !== 'active') {
+            return back()->with('error', 'Tenancy record is no longer active.');
+        }
+
+        // Require an existing pre-generated cycle row for this lease
+        $record = MonthlyRentRecord::where('room_tenant_id', $tenant->id)
+            ->where('billing_month', $request->billing_month)
+            ->first();
+
+        if (!$record) {
+            return back()->with('error', 'No active billing cycle found for the specified month.');
+        }
+
+        if ($record->status === 'paid') {
+            return back()->with('info', "Rent for {$record->formatted_month} has already been recorded as paid.");
+        }
+
+        if ($record->status === 'pending') {
+            return back()->with('error', 'A payment slip is awaiting verification for this month. Please verify or reject the uploaded slip instead.');
+        }
+
+        $record->update([
+            'status' => 'paid',
+            'payment_method' => 'Direct Bank Transfer / Cash',
+            'verified_at' => now(),
+            'rejection_reason' => null,
+            'landlord_notes' => $request->filled('landlord_notes') ? $request->landlord_notes : $record->landlord_notes,
+        ]);
 
         // Notify student
         if ($record->student) {

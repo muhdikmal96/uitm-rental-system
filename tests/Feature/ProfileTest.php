@@ -83,7 +83,37 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_phone_number_digit_boundaries_are_enforced(): void
+    {
+        $user = User::factory()->create();
+
+        // 7 digits -> rejected
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => $user->email, 'phone_number' => '0123456'])
+            ->assertSessionHasErrors('phone_number');
+
+        // 16 digits -> rejected
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => $user->email, 'phone_number' => '1234567890123456'])
+            ->assertSessionHasErrors('phone_number');
+
+        // Separators without enough digits -> rejected
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => $user->email, 'phone_number' => '1-------'])
+            ->assertSessionHasErrors('phone_number');
+
+        // 8 digits -> accepted
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => $user->email, 'phone_number' => '012-34567'])
+            ->assertSessionHasNoErrors();
+
+        // 15 digits with + and separators -> accepted
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => $user->email, 'phone_number' => '+60 12345-67890123'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_self_service_account_deletion_is_unavailable(): void
     {
         $user = User::factory()->create();
 
@@ -93,30 +123,23 @@ class ProfileTest extends TestCase
                 'password' => 'password',
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        // Method Not Allowed as self-service deletion endpoint has been removed to preserve institutional audit integrity
+        $response->assertStatus(405);
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotNull($user->fresh());
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_profile_page_does_not_render_delete_account_form(): void
     {
         $user = User::factory()->create();
 
         $response = $this
             ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
+            ->get('/profile');
 
-        $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+        $response->assertOk();
+        $response->assertDontSee('Delete Account');
+        $response->assertDontSee('delete-user-form');
     }
 
     public function test_user_can_upload_and_update_avatar(): void

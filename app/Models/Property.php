@@ -27,6 +27,7 @@ class Property extends Model
         'property_images',
         'property_video',
         'status',
+        'archived_at',
         'rejection_reason',
         'house_rules',
         'deposit_amount',
@@ -41,7 +42,30 @@ class Property extends Model
         'monthly_rent' => 'decimal:2',
         'distance_km' => 'decimal:1',
         'property_images' => 'array',
+        'archived_at' => 'datetime',
     ];
+
+    public function isArchived(): bool
+    {
+        return !is_null($this->archived_at);
+    }
+
+    public function archive(): bool
+    {
+        return $this->update(['archived_at' => now()]);
+    }
+
+    public function restore(): bool
+    {
+        return $this->update(['archived_at' => null]);
+    }
+
+    public function scopeDiscoverable($query)
+    {
+        return $query->where('status', 'verified')
+            ->whereNull('archived_at')
+            ->whereHas('landlord', fn($q) => $q->where('status', 'active'));
+    }
 
     public function landlord(): BelongsTo
     {
@@ -55,6 +79,12 @@ class Property extends Model
     public function allTenants()
     {
         return $this->hasManyThrough(RoomTenant::class, PropertyRoom::class, 'property_id', 'property_room_id');
+    }
+
+    public function activeTenants()
+    {
+        return $this->hasManyThrough(RoomTenant::class, PropertyRoom::class, 'property_id', 'property_room_id')
+            ->where('room_tenants.status', 'active');
     }
 
     public function rentalApplications()
@@ -100,6 +130,7 @@ class Property extends Model
                       JOIN users u ON u.id = rt.user_id
                       LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
                       WHERE pr.property_id = properties.id
+                      AND rt.status = 'active'
                       AND (
                           LOWER(COALESCE(u.gender, '')) = 'female'
                           OR LOWER(COALESCE(lp.gender, '')) = 'female'
@@ -123,6 +154,7 @@ class Property extends Model
                       JOIN users u ON u.id = rt.user_id
                       LEFT JOIN lifestyle_profiles lp ON lp.user_id = u.id
                       WHERE pr.property_id = properties.id
+                      AND rt.status = 'active'
                       AND (
                           LOWER(COALESCE(u.gender, '')) = 'male'
                           OR LOWER(COALESCE(lp.gender, '')) = 'male'
@@ -145,9 +177,9 @@ class Property extends Model
             return $pref;
         }
 
-        $tenants = $this->relationLoaded('allTenants')
-            ? $this->allTenants
-            : $this->allTenants()->with(['student'])->get();
+        $tenants = $this->relationLoaded('activeTenants')
+            ? $this->activeTenants
+            : $this->activeTenants()->with(['student'])->get();
 
         if ($tenants->isEmpty()) {
             return 'Any / Mixed';

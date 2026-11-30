@@ -174,13 +174,21 @@
 
                                 <!-- Footer Links -->
                                 <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                                    <a href="{{ route('chat.start', ['receiverId' => $app->room?->property?->user_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
-                                        class="text-[#3b0764] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                        </svg>
-                                        <span>Chat with Landlord</span>
-                                    </a>
+                                    <div class="flex items-center gap-3">
+                                        <a href="{{ route('chat.start', ['receiverId' => $app->room?->property?->user_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
+                                            class="text-[#3b0764] font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                            </svg>
+                                            <span>Chat with Landlord</span>
+                                        </a>
+                                        @if ($app->room?->property?->user_id)
+                                            <a href="{{ route('landlord-reports.create', ['landlord_id' => $app->room->property->user_id, 'property_id' => $app->room->property_id]) }}"
+                                                class="text-rose-600 font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+                                                <span>Report Landlord</span>
+                                            </a>
+                                        @endif
+                                    </div>
 
                                     @if (!in_array($app->status, ['pending', 'contract_offered']))
                                         <a href="{{ route('rental.applications.contract', $app->id) }}" target="_blank"
@@ -332,14 +340,19 @@
                                     </a>
                                 @endif
 
-                                <a href="{{ route('chat.start', ['receiverId' => $property->user_id, 'type' => 'property', 'ref_id' => $property->id]) }}"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                    </svg>
-                                    Chat with Landlord
-                                </a>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('chat.start', ['receiverId' => $property->user_id, 'type' => 'property', 'ref_id' => $property->id]) }}"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                        </svg>
+                                        Chat with Landlord
+                                    </a>
+                                    <a href="{{ route('landlord-reports.create', ['landlord_id' => $property->user_id, 'property_id' => $property->id]) }}"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition">
+                                        Report Landlord
+                                    </a>
+                                </div>
                             </div>
 
                         </div>

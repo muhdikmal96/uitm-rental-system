@@ -11,7 +11,6 @@ class LifestyleProfile extends Model
 
     protected $fillable = [
         'user_id',
-        'property_id',
         'property_room_id',
         'gender',
         'course_code',
@@ -56,11 +55,11 @@ class LifestyleProfile extends Model
     }
 
     /**
-     * The targeted rental property.
+     * The targeted rental property (navigated strictly through allocated room in 3NF).
      */
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->hasOneThrough(Property::class, PropertyRoom::class, 'id', 'id', 'property_room_id', 'property_id');
     }
 
     /**

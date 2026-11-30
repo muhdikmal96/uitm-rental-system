@@ -191,8 +191,8 @@ class ChatController extends Controller
     public function sendMessage(Request $request, $conversationId)
     {
         $request->validate([
-            'body' => 'required|string|max:1000',
-            'inquiry_context' => 'nullable|string',
+            'body' => 'required|string|max:2000',
+            'inquiry_context' => 'nullable|string|max:2000',
         ]);
 
         $userId = Auth::id();
@@ -201,6 +201,16 @@ class ChatController extends Controller
             ->where(function ($q) use ($userId) {
                 $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
             })->firstOrFail();
+
+        // Verify recipient exists and is explicitly active before persisting messages (UC024 4.1-4.2, E4.2)
+        $recipientId = ((int) $conversation->sender_id === (int) $userId) ? $conversation->receiver_id : $conversation->sender_id;
+        $recipient = User::find($recipientId);
+
+        if (!$recipient || strtolower($recipient->status ?? '') !== 'active') {
+            return back()->withInput()->withErrors([
+                'body' => 'Cannot send message: Recipient account is inactive.',
+            ]);
+        }
 
         // 1. If floating inquiry context was attached, send it as the reference card message first
         if ($request->filled('inquiry_context')) {
@@ -221,9 +231,6 @@ class ChatController extends Controller
         $conversation->touch();
 
         // 3. Dispatch in-app and email notification to recipient
-        $recipientId = ($conversation->sender_id === $userId) ? $conversation->receiver_id : $conversation->sender_id;
-        $recipient = User::find($recipientId);
-
         if ($recipient) {
             try {
                 $isHousemateInquiry = $request->filled('inquiry_context') && str_contains($request->inquiry_context, 'Housemate');

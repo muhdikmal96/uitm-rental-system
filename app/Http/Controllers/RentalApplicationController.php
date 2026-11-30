@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
+use App\Models\MonthlyRentRecord;
 use App\Models\Property;
 use App\Models\RentalApplication;
 use App\Models\Room;
@@ -24,12 +25,12 @@ class RentalApplicationController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
-        if (strtolower($user->role ?? '') !== 'student' && strtolower($user->role ?? '') !== 'admin') {
-            return back()->with('error', 'Only registered students can apply for rental rooms.');
+        if (strtolower($user->role ?? '') !== 'student') {
+            abort(403, 'Only registered students can apply for rental rooms.');
         }
 
         // Active Tenancy Restriction: Students with an active room tenancy cannot apply for another accommodation
-        $activeTenancy = RoomTenant::with('property')->where('user_id', $user->id)->first();
+        $activeTenancy = RoomTenant::with('property')->where('user_id', $user->id)->active()->first();
         if ($activeTenancy) {
             $propName = $activeTenancy->property->title ?? 'another accommodation';
             return back()->with('error', 'Active Tenancy Restricted: You are currently an active resident at ' . $propName . '. You cannot submit new applications while your current tenancy contract is active.');
@@ -38,7 +39,7 @@ class RentalApplicationController extends Controller
         $request->validate([
             'room_id' => ['required', Rule::exists(Room::class, 'id')],
             'check_in_date' => 'required|date|after_or_equal:today',
-            'check_out_date' => 'required|date|after:check_in_date',
+            'term_months' => 'nullable|integer|in:6,12',
             'is_private' => 'nullable|boolean',
             'message' => 'nullable|string|max:500',
         ]);
@@ -46,6 +47,22 @@ class RentalApplicationController extends Controller
         $room = Room::with('property')->findOrFail($request->room_id);
         $studentId = Auth::id();
         $landlordId = $room->property->user_id;
+
+        if ($room->property->isArchived()) {
+            return back()->with('error', 'Cannot apply: This property listing is currently archived and not accepting new tenancy applications.');
+        }
+
+        // Enforce private-room exclusivity and room occupancy before creating application (UC013)
+        $activeCount = $room->activeTenants()->count();
+        if ($room->is_private && $activeCount > 0) {
+            return back()->with('error', 'Selected private room is already occupied.');
+        }
+        if ($request->boolean('is_private') && $activeCount > 0) {
+            return back()->with('error', 'Cannot apply for a private room because this room already has active occupants.');
+        }
+        if (!$request->boolean('is_private') && $activeCount >= $room->capacity) {
+            return back()->with('error', 'Selected room is fully occupied.');
+        }
 
         // Strict Gender Restriction Verification with Dynamic Resident Locking
         $studentGender = $user->gender;
@@ -84,11 +101,16 @@ class RentalApplicationController extends Controller
             return back()->with('error', 'You already have a pending application for this room.');
         }
 
+        $termMonths = (int) ($request->input('term_months') ?: 6);
+        $startDate = \Carbon\Carbon::parse($request->check_in_date);
+        $endDate = $startDate->copy()->addMonthsNoOverflow($termMonths)->subDay();
+
         $application = RentalApplication::create([
             'room_id' => $room->id,
             'student_id' => $studentId,
-            'check_in_date' => $request->check_in_date,
-            'check_out_date' => $request->check_out_date,
+            'check_in_date' => $startDate->toDateString(),
+            'check_out_date' => $endDate->toDateString(),
+            'term_months' => $termMonths,
             'is_private' => $request->boolean('is_private'),
             'message' => $request->message,
             'status' => 'pending',
@@ -117,6 +139,12 @@ class RentalApplicationController extends Controller
 
         if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
+        }
+
+        // Verify room vacancy before issuing contract offer (UC014 E3.1)
+        $room = $application->room;
+        if (!$room || $room->vacancies_count <= 0 || ($application->is_private && $room->activeTenants()->count() > 0)) {
+            return back()->with('error', 'Room has reached maximum capacity.');
         }
 
         $request->validate([
@@ -287,8 +315,13 @@ class RentalApplicationController extends Controller
                 return back()->with('error', 'Associated property not found.');
             }
 
+            $applicant = \App\Models\User::where('role', 'student')->find($application->student_id);
+            if (!$applicant) {
+                return back()->with('error', 'Only student accounts can be assigned to a room tenancy.');
+            }
+
             // Check if student already has active tenancy anywhere
-            $alreadyAssigned = RoomTenant::where('user_id', $application->student_id)->exists();
+            $alreadyAssigned = RoomTenant::where('user_id', $application->student_id)->active()->exists();
             if ($alreadyAssigned) {
                 return back()->with('error', 'This student is already actively assigned to an accommodation.');
             }
@@ -296,6 +329,7 @@ class RentalApplicationController extends Controller
             // Invariant check: student cannot be assigned to another room in the same property
             $alreadyInProperty = RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $property->id))
                 ->where('user_id', $application->student_id)
+                ->active()
                 ->exists();
             if ($alreadyInProperty) {
                 return back()->with('error', 'This student is already assigned to a room in this property.');
@@ -303,7 +337,10 @@ class RentalApplicationController extends Controller
 
             $room = Room::lockForUpdate()->find($application->room_id);
             if ($room) {
-                $currentTenantsCount = $room->tenants()->count();
+                $currentTenantsCount = $room->activeTenants()->count();
+                if ($room->is_private && $currentTenantsCount > 0) {
+                    return back()->with('error', 'Cannot assign: this private room is already occupied.');
+                }
                 if ($application->is_private && $currentTenantsCount > 0) {
                     return back()->with('error', 'Cannot assign as private room: this room already has active occupants.');
                 }
@@ -313,15 +350,43 @@ class RentalApplicationController extends Controller
             }
 
             // Assign student to room_tenants (Strict 3NF: property_room_id and user_id only)
-            RoomTenant::create([
+            $termMonths = (int) ($application->term_months ?: 6);
+            $roomTenant = RoomTenant::create([
                 'property_room_id' => $application->room_id,
                 'user_id' => $application->student_id,
                 'share_count' => $application->is_private ? ($room?->capacity ?? 2) : 1,
+                'term_months' => $termMonths,
+                'start_date' => $application->check_in_date,
+                'end_date' => $application->check_out_date,
+                'joined_at' => now(),
             ]);
 
-            // Synchronize active tenancy onto student's lifestyle profile if present (derived from locked property)
+            // Pre-generate exactly 6 or 12 billing cycles in monthly_rent_records for the active lease
+            $leaseStart = $application->check_in_date ? \Carbon\Carbon::parse($application->check_in_date) : now();
+
+            // Calculate monthly rent share accurately matching agreed contract terms
+            $capacitySum = $property?->rooms?->sum('capacity') ?? 0;
+            $roomSharePrice = $capacitySum > 0 
+                ? round(($property->monthly_rent ?? 0) / $capacitySum, 2)
+                : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2), 2);
+            $roomRent = $application->is_private ? ($roomSharePrice * ($room?->capacity ?? 2)) : $roomSharePrice;
+
+            for ($i = 0; $i < $termMonths; $i++) {
+                $cycleMonth = $leaseStart->copy()->addMonthsNoOverflow($i)->format('Y-m');
+                MonthlyRentRecord::firstOrCreate(
+                    [
+                        'room_tenant_id' => $roomTenant->id,
+                        'billing_month' => $cycleMonth,
+                    ],
+                    [
+                        'amount' => $roomRent,
+                        'status' => 'unpaid',
+                    ]
+                );
+            }
+
+            // Synchronize active tenancy onto student's lifestyle profile if present (strict 3NF: property_room_id only)
             \App\Models\LifestyleProfile::where('user_id', $application->student_id)->update([
-                'property_id' => $property->id,
                 'property_room_id' => $application->room_id,
             ]);
 
@@ -336,7 +401,7 @@ class RentalApplicationController extends Controller
             ]);
 
             // Auto-reject conflicting pending applications
-            if ($room && ($application->is_private || $room->fresh()->tenants()->count() >= $room->capacity)) {
+            if ($room && ($application->is_private || $room->fresh()->activeTenants()->count() >= $room->capacity)) {
                 RentalApplication::where('room_id', $room->id)
                     ->where('id', '!=', $application->id)
                     ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])

@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Electron" modified="2026-11-29T00:00:00.000Z" agent="Pyxis-SSD-Generator" version="24.7.17" type="device">
+  <diagram id="SSD025_1" name="SSD025.1: View Notifications">
+    <mxGraphModel dx="1160" dy="1326" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1140" pageHeight="1266" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="SSD025.1: View Notifications" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="320" y="14" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act_icon" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="163" y="48" width="34" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act" parent="1" value="Student / Landlord / URHP Admin" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="65" y="104" width="230" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="h_sy" parent="1" value=":System" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="600" y="62" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f_list" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="40" y="262" width="1060" height="940" as="geometry" />
+        </mxCell>
+        <mxCell id="f_action" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="56" y="531" width="1028" height="661" as="geometry" />
+        </mxCell>
+        <mxCell id="f_found" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="72" y="878" width="996" height="304" as="geometry" />
+        </mxCell>
+        <mxCell id="l_act" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="134" as="sourcePoint" />
+            <mxPoint x="180" y="1242" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_sy" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="106" as="sourcePoint" />
+            <mxPoint x="695" y="1242" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1" parent="1" value="clickNotificationBellIcon()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="176" as="sourcePoint" />
+            <mxPoint x="695" y="176" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="retrieveActiveNotificationsForUser(userId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="196" as="sourcePoint" />
+            <mxPoint x="695" y="218" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="196" />
+              <mxPoint x="733" y="218" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_empty" parent="1" value="[zero active notifications available]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="310" width="245" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" value="displayEmptyNotificationNotice('No notifications available.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="348" as="sourcePoint" />
+            <mxPoint x="180" y="348" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_list" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="373" as="sourcePoint" />
+            <mxPoint x="1100" y="373" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_has_alerts" parent="1" value="[active notifications exist]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="399" width="195" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" value="displayNotificationDropdown(unreadCount, latestAlerts,&#10;alertTitles, summaries, relativeTimestamps)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="455" as="sourcePoint" />
+            <mxPoint x="180" y="455" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_mark_all" parent="1" value="[user clicks Mark All as Read]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="579" width="215" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" parent="1" value="clickMarkAllAsRead()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="617" as="sourcePoint" />
+            <mxPoint x="695" y="617" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="markAllUnreadAsReadWithTimestampAndResetBadge(&#10;userId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="637" as="sourcePoint" />
+            <mxPoint x="695" y="659" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="637" />
+              <mxPoint x="733" y="659" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" parent="1" value="updateDropdownReadStatesAndResetBadgeCounter(unreadCount=0)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="703" as="sourcePoint" />
+            <mxPoint x="180" y="703" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_action" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="56" y="728" as="sourcePoint" />
+            <mxPoint x="1084" y="728" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_click_one" parent="1" value="[user clicks specific notification alert]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="754" width="255" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" value="selectNotificationAlert(notificationId)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="792" as="sourcePoint" />
+            <mxPoint x="695" y="792" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" parent="1" value="lookupNotificationAlert(notificationId,&#10;userId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="812" as="sourcePoint" />
+            <mxPoint x="695" y="834" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="812" />
+              <mxPoint x="733" y="834" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_unavail" parent="1" value="[notification alert not found]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="86" y="926" width="215" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" parent="1" value="displayUnavailableNotice('Notification is no longer available.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="964" as="sourcePoint" />
+            <mxPoint x="180" y="964" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_found" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="72" y="989" as="sourcePoint" />
+            <mxPoint x="1068" y="989" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_found" parent="1" value="[notification alert found]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="86" y="1015" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" parent="1" value="markNotificationAsReadWithCurrentTimestamp(&#10;notificationId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="1025" as="sourcePoint" />
+            <mxPoint x="695" y="1047" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="1025" />
+              <mxPoint x="733" y="1047" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" parent="1" value="decrementUnreadCounterBadge(userId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="1091" as="sourcePoint" />
+            <mxPoint x="695" y="1113" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="1091" />
+              <mxPoint x="733" y="1113" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" parent="1" value="redirectToContextualView(targetView, decrementedUnreadCount)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="1157" as="sourcePoint" />
+            <mxPoint x="180" y="1157" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="SSD025_2" name="SSD025.2: Manage Preferences">
+    <mxGraphModel dx="1140" dy="870" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="810" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="SSD025.2: Manage Preferences" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="310" y="14" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act_icon" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="163" y="48" width="34" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act" parent="1" value="Student / Landlord / URHP Admin" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="65" y="104" width="230" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="h_sy" parent="1" value=":System" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="600" y="62" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="f_save" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="40" y="546" width="1040" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="l_act" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="134" as="sourcePoint" />
+            <mxPoint x="180" y="786" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_sy" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="106" as="sourcePoint" />
+            <mxPoint x="695" y="786" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1" parent="1" value="openNotificationPreferences()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="176" as="sourcePoint" />
+            <mxPoint x="695" y="176" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="displayDeliveryPreferenceToggles(emailCheckboxes,&#10;mandatoryInAppAlertsRetained=true)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="252" as="sourcePoint" />
+            <mxPoint x="180" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" parent="1" value="toggleOptionalEmailCheckboxes(applications, chatMessages, ledgerVerification)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="328" as="sourcePoint" />
+            <mxPoint x="695" y="328" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" parent="1" value="reflectSelectedToggleStatesInUI(updatedEmailFlags)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="394" as="sourcePoint" />
+            <mxPoint x="180" y="394" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="selectSavePreferences(emailDeliveryFlags)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="460" as="sourcePoint" />
+            <mxPoint x="695" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="validateAndSaveEmailPreferenceFlags(userId,&#10;emailDeliveryFlags)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="480" as="sourcePoint" />
+            <mxPoint x="695" y="502" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="733" y="480" />
+              <mxPoint x="733" y="502" />
+            </Array>
+            <mxPoint x="10" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_save_fail" parent="1" value="[network failure or session expired]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="594" width="245" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" parent="1" value="displaySaveError('Failed to save preferences. Please sign in again.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="632" as="sourcePoint" />
+            <mxPoint x="180" y="632" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_save" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="657" as="sourcePoint" />
+            <mxPoint x="1080" y="657" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_save_ok" parent="1" value="[session valid and save succeeded]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="683" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" value="displaySaveConfirmation('Notification preferences saved successfully.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695" y="721" as="sourcePoint" />
+            <mxPoint x="180" y="721" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

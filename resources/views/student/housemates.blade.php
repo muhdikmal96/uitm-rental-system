@@ -8,27 +8,20 @@
         activeProp: { images: [], room_list: [], latitude: null, longitude: null },
         activeImageIndex: 0,
         appCheckIn: '',
-        appCheckOut: '',
+        appTermMonths: 6,
         get todayDate() {
             const now = new Date();
             return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         },
-        get minCheckOut() {
-            if (!this.appCheckIn) {
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                return tomorrow.getFullYear() + '-' + String(tomorrow.getMonth() + 1).padStart(2, '0') + '-' + String(tomorrow.getDate()).padStart(2, '0');
-            }
+        get computedEndDate() {
+            if (!this.appCheckIn) return 'Select start date';
             const parts = this.appCheckIn.split('-');
             const d = new Date(parts[0], parts[1] - 1, parts[2]);
-            d.setDate(d.getDate() + 1);
+            d.setMonth(d.getMonth() + parseInt(this.appTermMonths));
+            d.setDate(d.getDate() - 1);
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         },
-        onCheckInChange() {
-            if (this.appCheckOut && this.appCheckOut <= this.appCheckIn) {
-                this.appCheckOut = this.minCheckOut;
-            }
-        },
+        onCheckInChange() {},
         next() {
             if (this.activeProp && this.activeProp.images && this.activeProp.images.length > 0) {
                 this.activeImageIndex = (this.activeImageIndex + 1) % this.activeProp.images.length;
@@ -329,7 +322,7 @@
                                             @endphp
                                             @if($roomData)
                                                 <button type="button"
-                                                    @click="activeProp = {{ json_encode($candidate->property_payload) }}; selectedRoom = {{ json_encode($roomData) }}; appCheckIn = ''; appCheckOut = ''; applyModalOpen = true"
+                                                    @click="activeProp = {{ json_encode($candidate->property_payload) }}; selectedRoom = {{ json_encode($roomData) }}; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
                                                     class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1 cursor-pointer">
                                                     <span>Apply This Room</span>
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -656,7 +649,7 @@
                                                 </div>
 
                                                 <button type="button"
-                                                    @click="selectedRoom = room; appCheckIn = ''; appCheckOut = ''; applyModalOpen = true"
+                                                    @click="selectedRoom = room; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
                                                     class="px-3.5 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-[11px] font-bold rounded-xl shadow-xs transition flex-shrink-0 cursor-pointer">
                                                     Apply Room
                                                 </button>
@@ -748,14 +741,14 @@
                 </div>
 
                 <form action="{{ route('rental.applications.store') }}" method="POST"
-                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Check-in date cannot be in the past.'); } else if(appCheckIn && appCheckOut && appCheckOut <= appCheckIn) { $event.preventDefault(); alert('Check-out date must be after check-in date.'); }"
+                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Start date cannot be in the past.'); }"
                     class="space-y-3.5 text-xs">
                     @csrf
                     <input type="hidden" name="room_id" :value="selectedRoom ? selectedRoom.id : ''">
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Check-in Date *</label>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Start Date *</label>
                             <input type="date" name="check_in_date" required 
                                 :min="todayDate"
                                 x-model="appCheckIn"
@@ -764,11 +757,27 @@
                                 class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Check-out Date *</label>
-                            <input type="date" name="check_out_date" required 
-                                :min="minCheckOut"
-                                x-model="appCheckOut"
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Duration *</label>
+                            <select name="term_months" x-model="appTermMonths" @change="onCheckInChange()"
                                 class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                <option value="6">6 Months (1 Semester)</option>
+                                <option value="12">12 Months (1 Academic Year)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Computed Lease Schedule & Continuous Holiday Rent Policy -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 font-medium">Computed Lease End Date:</span>
+                            <strong class="text-purple-950 font-bold" x-text="computedEndDate"></strong>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 font-medium">Monthly Billing Schedule:</span>
+                            <span class="font-bold text-slate-700" x-text="appTermMonths + ' monthly payments'"></span>
+                        </div>
+                        <div class="pt-1.5 border-t border-slate-200/60 text-[10px] text-amber-900 bg-amber-50/80 p-2 rounded-lg border border-amber-200">
+                            <strong>Continuous Rent Policy:</strong> Rent is payable every month throughout the agreed tenancy, including semester breaks and holidays, even when you are away.
                         </div>
                     </div>
 
@@ -1218,15 +1227,22 @@
 
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
-                        <button type="button" @click="modalOpen = false"
-                            class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer">
-                            Cancel
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
+                        <button type="button"
+                            @click="$el.closest('form').querySelectorAll('input[name^=weight_][value=\'1\']').forEach(r => r.checked = true)"
+                            class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-[#3b0764] border border-purple-200 rounded-xl font-bold text-xs transition cursor-pointer">
+                            Reset to Equal Weights
                         </button>
-                        <button type="submit"
-                            class="px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white rounded-xl font-bold shadow-sm transition cursor-pointer">
-                            Save Preferences
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="modalOpen = false"
+                                class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white rounded-xl font-bold shadow-sm transition cursor-pointer">
+                                Save Preferences
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>

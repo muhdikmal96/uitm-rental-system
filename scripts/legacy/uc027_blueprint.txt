@@ -1,0 +1,71 @@
+<USER_REQUEST>
+No workspace or bridge files were changed. Cadangan ini treats `UC027` as a new top-level use case:
+
+- 27 master-diagram ellipses
+- 27 parent specifications
+- 13 existing child specifications
+- 40 total Section 3.2 specifications
+
+Use **Report Landlord** as the canonical name. It is clearer than `Submit Complaint`, directly identifies the target, and follows the existing active verb-noun naming style.
+
+## 1. UC027 Pyxis Specification
+
+### 3.2.27 UC027: Report Landlord
+
+| Field | Specification |
+|---|---|
+| Use Case ID | UC027 |
+| Use Case Name | Report Landlord |
+| Created By | Muhammad Ikmal Bin Russli |
+| Last Updated By | Muhammad Ikmal Bin Russli |
+| Date Created | 24 November 2026 |
+| Date Last Updated | 24 November 2026 |
+| Actor | Student |
+| Supporting Actor | URHP Admin reviews the submitted report through UC012.1 |
+| Description | Allows an authenticated Student to submit a confidential report about a Landlord for suspected fraud, misrepresentation, safety concerns, harassment, payment disputes, or other non-compliant conduct. The report may include an optional property reference, incident description, and supporting evidence. |
+| Preconditions | 1. The Student is authenticated and has an active account.<br>2. The target Landlord exists in the system.<br>3. The Student can identify the incident category and provide an incident description.<br>4. Supporting evidence is available if the Student chooses to attach it. |
+| Postconditions | 1. The report is assigned a unique reference and `Submitted` status.<br>2. The report and supporting evidence are available to URHP Admin for review.<br>3. The Student receives a submission confirmation and can view the report status.<br>4. No Landlord account or property status is changed automatically. |
+| Priority | High |
+| Frequency of Use | Occasional - when a Student encounters suspected non-compliance, fraud, safety concerns, or other serious misconduct. |
+
+### Normal Course of Events
+
+| Actor Action | System Response |
+|---|---|
+| 1. Student selects
+<truncated 13009 bytes>
+Admin can view evidence and change report status.
+- The reported Landlord cannot access the reporter’s evidence through ordinary user routes.
+- Suspension can link only to a report belonging to that Landlord.
+- A report submission must be rate-limited to reduce abuse.
+
+## 6. Verification Checklist
+
+Before implementation is considered complete:
+
+- UC027 appears in Table 3, Section 3.2, the TOC, and the master diagram.
+- Section 3.2 contains exactly 40 specifications.
+- The master diagram contains exactly 27 ellipses.
+- The normal flow has separate `Actor Action` and `System Response` columns.
+- The first normal-flow actor step is numbered `1`.
+- The report does not automatically suspend a Landlord.
+- Evidence is private and authorization-protected.
+- Student submission, invalid target, invalid upload, and unauthorized admin access are tested.
+- UC012.2 suspension with `report_id` creates a linked audit entry.
+- Existing UC023 peer-to-peer chat behavior remains unchanged.
+- Existing UC024 notification behavior is reused.
+- The generated DOCX and Draw.io artifacts are rechecked after synchronization.
+
+The architecture is feasible and fits the current system cleanly. The key boundary is: **UC027 records the complaint; UC012 reviews it; UC012.2 decides whether suspension is justified.**
+
+If this blueprint is approved, the executor prompt would be:
+
+```text
+Implement UC027 Report Landlord exactly as specified in the architectural blueprint: add the 40th SRS specification and 27th master-diagram ellipse, integrate report review into UC012.1, link optional suspension evidence to UC012.2, add normalized landlord report and private evidence storage, preserve UC023 peer-to-peer chat, reuse UC024 notifications, and verify all documentation, authorization, upload, status, and audit-link requirements before reporting completion.
+```
+
+apabendalah ni siak dia pi tulis panjang2 ni.. bagi ringkasan wey, send kat aku
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-24T21:28:33+08:00.
+</ADDITIONAL_METADATA>

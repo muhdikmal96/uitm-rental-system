@@ -1,0 +1,293 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-29T15:40:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="ssd005-verify-landlord" name="SSD005: Verify Landlord">
+    <mxGraphModel dx="1120" dy="1858" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1798" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="SSD005: Verify Landlord" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="340" y="14" width="420" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act_icon" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" vertex="1">
+          <mxGeometry x="148" y="48" width="34" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="h_act" parent="1" value="Landlord / URHP Admin" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="70" y="104" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="h_sy" parent="1" value=":System" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontSize=13;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="470" y="62" width="190" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="l_act" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="134" as="sourcePoint" />
+            <mxPoint x="165" y="1774" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_sy" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;strokeWidth=1.2;dashPattern=6 6;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="106" as="sourcePoint" />
+            <mxPoint x="565" y="1774" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_cam" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="20" y="228" width="1060" height="1528" as="geometry" />
+        </mxCell>
+        <mxCell id="f_doc" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="34" y="515" width="1032" height="1231" as="geometry" />
+        </mxCell>
+        <mxCell id="f_face" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="48" y="860" width="1004" height="876" as="geometry" />
+        </mxCell>
+        <mxCell id="f_match" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="62" y="1047" width="976" height="679" as="geometry" />
+        </mxCell>
+        <mxCell id="f_manual" parent="1" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=0;collapsible=0;width=48;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="76" y="1384" width="948" height="332" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" value="navigateToIdentityVerification()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="172" as="sourcePoint" />
+            <mxPoint x="565" y="172" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" parent="1" value="checkCameraAccessPermission()" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="192" as="sourcePoint" />
+            <mxPoint x="565" y="214" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="192" />
+              <mxPoint x="611" y="214" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_cam_no" parent="1" value="[camera access denied]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="34" y="276" width="165" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" value="promptEnableCameraAccess()" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="314" as="sourcePoint" />
+            <mxPoint x="165" y="314" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_cam_ok" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="20" y="329" as="sourcePoint" />
+            <mxPoint x="1080" y="329" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_cam_yes" parent="1" value="[camera access granted]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="34" y="355" width="165" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" value="displayBiometricInterfaceAndViewfinder()" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="393" as="sourcePoint" />
+            <mxPoint x="165" y="393" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" parent="1" value="uploadMyKadImage(myKadImage)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="459" as="sourcePoint" />
+            <mxPoint x="565" y="459" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" parent="1" value="validateMyKadFormatAndSize(myKadImage)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="479" as="sourcePoint" />
+            <mxPoint x="565" y="501" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="479" />
+              <mxPoint x="611" y="501" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_doc_bad" parent="1" value="[invalid MyKad format or size &gt; 5 MB]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="48" y="563" width="255" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" parent="1" value="displayInvalidDocumentAlert()" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="601" as="sourcePoint" />
+            <mxPoint x="165" y="601" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_doc_ok" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="34" y="616" as="sourcePoint" />
+            <mxPoint x="1066" y="616" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_doc_ok" parent="1" value="[valid MyKad (JPEG, PNG &lt;= 5 MB)]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="48" y="642" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" parent="1" value="storeTempMyKad(myKadImage)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="652" as="sourcePoint" />
+            <mxPoint x="565" y="674" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="652" />
+              <mxPoint x="611" y="674" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" parent="1" value="captureLiveSelfie(liveSelfie)" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="718" as="sourcePoint" />
+            <mxPoint x="565" y="718" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" parent="1" value="storeTempSelfie(liveSelfie)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="738" as="sourcePoint" />
+            <mxPoint x="565" y="760" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="738" />
+              <mxPoint x="611" y="760" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" parent="1" value="submitBiometricVerification()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="804" as="sourcePoint" />
+            <mxPoint x="565" y="804" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" parent="1" value="detectFacialLandmarks(myKadImage, liveSelfie)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="824" as="sourcePoint" />
+            <mxPoint x="565" y="846" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="824" />
+              <mxPoint x="611" y="846" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_face_no" parent="1" value="[no clear face detected]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="62" y="908" width="165" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m13" parent="1" value="displayFaceDetectionError('Face detection failed:&#10;Please ensure an unobstructed, clearly visible face photo.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="960" as="sourcePoint" />
+            <mxPoint x="165" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_face_ok" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="48" y="975" as="sourcePoint" />
+            <mxPoint x="1052" y="975" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_face_yes" parent="1" value="[clear faces detected]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="62" y="1001" width="155" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m14" parent="1" value="computeBiometricSimilarity(myKadImage, liveSelfie)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1011" as="sourcePoint" />
+            <mxPoint x="565" y="1033" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="1011" />
+              <mxPoint x="611" y="1033" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_match_ok" parent="1" value="[similarity score meets threshold]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="76" y="1095" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m15" parent="1" value="verifyLandlordGrantBadgeAnd&#10;UnlockPublishing(landlordId)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1105" as="sourcePoint" />
+            <mxPoint x="565" y="1127" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="1105" />
+              <mxPoint x="611" y="1127" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16" parent="1" value="removeTempSelfie(liveSelfie)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1171" as="sourcePoint" />
+            <mxPoint x="565" y="1193" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="1171" />
+              <mxPoint x="611" y="1193" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" parent="1" value="displayVerificationSuccess('Biometric identity&#10;verified successfully.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1237" as="sourcePoint" />
+            <mxPoint x="165" y="1237" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_match_no" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="62" y="1252" as="sourcePoint" />
+            <mxPoint x="1038" y="1252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_match_no" parent="1" value="[similarity score below threshold]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="76" y="1278" width="225" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m18" parent="1" value="displayFacialMismatchError('Face verification did not&#10;meet the similarity threshold. Please ensure&#10;adequate lighting and retake your selfie.')" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1354" as="sourcePoint" />
+            <mxPoint x="165" y="1354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_man_no" parent="1" value="[retake selfie selected]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="90" y="1432" width="170" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m19" parent="1" value="promptRetakeSelfieAndResubmit()" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1470" as="sourcePoint" />
+            <mxPoint x="165" y="1470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d_man_yes" parent="1" style="endArrow=none;dashed=1;html=1;dashPattern=6 6;strokeColor=#000000;strokeWidth=1.1;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" y="1485" as="sourcePoint" />
+            <mxPoint x="1024" y="1485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_man_yes" parent="1" value="[request manual administrative review]" style="text;html=0;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=#FFFFFF;fontSize=11;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="90" y="1511" width="255" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m20" parent="1" value="requestManualReview()" style="html=0;verticalAlign=bottom;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165" y="1549" as="sourcePoint" />
+            <mxPoint x="565" y="1549" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m21" parent="1" value="queueManualVerificationRequest(landlordId,&#10;myKadImage, liveSelfie)" style="html=0;align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;endArrow=classic;endFill=1;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1569" as="sourcePoint" />
+            <mxPoint x="565" y="1591" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="611" y="1569" />
+              <mxPoint x="611" y="1591" />
+            </Array>
+            <mxPoint x="8" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m22" parent="1" value="notifyURHPAdminQueuedRequest(landlordId, requestId)" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1635" as="sourcePoint" />
+            <mxPoint x="165" y="1635" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m23" parent="1" value="displayManualReviewPendingNotice()" style="html=0;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;fontSize=13;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="1701" as="sourcePoint" />
+            <mxPoint x="165" y="1701" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

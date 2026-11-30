@@ -209,6 +209,12 @@
 
                         <!-- Chat Input Box (Always Fixed at Bottom) -->
                         <div class="p-3 border-t border-slate-200 bg-white flex-shrink-0">
+                            @error('body')
+                                <p class="text-[11px] font-semibold text-rose-600 mb-1.5">{{ $message }}</p>
+                            @enderror
+                            @error('inquiry_context')
+                                <p class="text-[11px] font-semibold text-rose-600 mb-1.5">{{ $message }}</p>
+                            @enderror
                             <form action="{{ route('chat.send', $activeConversation->id) }}" method="POST"
                                 class="flex items-center gap-2">
                                 @csrf
@@ -219,7 +225,7 @@
                                         value="{{ $inquiryData['text_payload'] }}">
                                 @endif
 
-                                <input type="text" name="body" placeholder="Type your message here..." required
+                                <input type="text" name="body" placeholder="Type your message here..." required maxlength="2000"
                                     autofocus
                                     class="flex-1 text-xs rounded-xl border border-slate-300 px-4 py-3 focus:ring-purple-600 focus:border-purple-600 shadow-sm">
 

@@ -26,12 +26,17 @@ class PropertyRoom extends Model
         return $this->hasMany(RoomTenant::class, 'property_room_id');
     }
 
+    public function activeTenants()
+    {
+        return $this->hasMany(RoomTenant::class, 'property_room_id')->where('status', 'active');
+    }
+
     // Helper: Check whether this room has available vacancies
     public function getVacanciesCountAttribute()
     {
         if ($this->is_private) {
-            return 0; // If private room, 0 vacancies available
+            return $this->activeTenants()->count() > 0 ? 0 : 1;
         }
-        return max(0, $this->capacity - $this->tenants()->count());
+        return max(0, $this->capacity - $this->activeTenants()->count());
     }
 }

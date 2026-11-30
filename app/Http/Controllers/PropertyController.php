@@ -24,10 +24,10 @@ class PropertyController extends Controller
 
         // 1. Fetch properties along with rooms, room tenants, student details, rent records, and rental applications
         $properties = Property::with([
-            'rooms.tenants.student',
-            'allTenants.student',
-            'allTenants.room',
-            'allTenants.rentRecords',
+            'rooms.activeTenants.student',
+            'activeTenants.student',
+            'activeTenants.room',
+            'activeTenants.rentRecords',
             'rentalApplications.student',
             'rentalApplications.room'
         ])
@@ -40,7 +40,7 @@ class PropertyController extends Controller
             'approved' => $properties->where('status', 'verified')->count(),
             'pending' => $properties->where('status', 'pending')->count(),
             'rejected' => $properties->where('status', 'rejected')->count(),
-            'total_tenants' => $properties->sum(fn($p) => $p->allTenants->count()),
+            'total_tenants' => $properties->sum(fn($p) => $p->activeTenants->count()),
         ];
 
         // 2. Fetch active room tenancy applications for this landlord (pending, contract offered, awaiting deposit, deposit submitted)
@@ -54,11 +54,21 @@ class PropertyController extends Controller
         $students = User::where('role', 'student')->orderBy('name')->get();
         $currentMonth = now()->format('Y-m');
 
-        // Selectable billing months for the landlord rent checklist (past 5 months + current + next 2 months)
-        $billingMonths = collect();
-        for ($i = -5; $i <= 2; $i++) {
-            $date = now()->addMonths($i);
-            $billingMonths->put($date->format('Y-m'), $date->format('F Y'));
+        // Selectable billing months derived from actual initialized rent records (fallback to current month if none exist)
+        $billingMonths = $properties
+            ->flatMap(fn($p) => $p->activeTenants)
+            ->flatMap(fn($t) => $t->rentRecords)
+            ->pluck('billing_month')
+            ->unique()
+            ->sort()
+            ->mapWithKeys(fn($m) => [$m => \Carbon\Carbon::createFromFormat('Y-m', $m)->format('F Y')]);
+
+        if ($billingMonths->isEmpty()) {
+            $billingMonths = collect([$currentMonth => now()->format('F Y')]);
+        }
+
+        if (!$billingMonths->has($currentMonth)) {
+            $currentMonth = $billingMonths->keys()->first();
         }
 
         return view('landlord.properties', compact('properties', 'stats', 'students', 'pendingApplications', 'currentMonth', 'billingMonths'));
@@ -278,25 +288,53 @@ class PropertyController extends Controller
     /**
      * Delete an existing property listing (UC008).
      */
-    public function destroy($id)
+    /**
+     * Landlord/Admin action: Archive listing (withdraw from advertising without deleting historical records).
+     */
+    public function archive($id)
     {
-        $property = Property::with('allTenants')->findOrFail($id);
+        $property = Property::findOrFail($id);
 
         if (Auth::user()->role !== 'admin' && (int)$property->user_id !== (int)Auth::id()) {
-            abort(403, 'Unauthorized action: You do not have ownership permission to delete this property listing.');
+            abort(403, 'Unauthorized action: You do not have ownership permission to archive this property listing.');
         }
 
-        // Prevent deletion if active tenants exist
-        if ($property->allTenants()->count() > 0) {
-            return back()->with('error', 'Cannot delete listing: There are active student tenants residing in this property. Please checkout or reassign tenants first.');
+        $property->update([
+            'archived_at' => now(),
+        ]);
+
+        return redirect()->route('landlord.properties')->with('success', "Property '{$property->title}' has been archived. It is now hidden from public search while historical tenancy records remain safe.");
+    }
+
+    /**
+     * Landlord/Admin action: Restore archived listing.
+     */
+    public function restore($id)
+    {
+        $property = Property::findOrFail($id);
+
+        if (Auth::user()->role !== 'admin' && (int)$property->user_id !== (int)Auth::id()) {
+            abort(403, 'Unauthorized action: You do not have ownership permission to restore this property listing.');
         }
 
-        // Remove related rooms and applications
-        RentalApplication::whereHas('room', fn($q) => $q->where('property_id', $property->id))->delete();
-        $property->rooms()->delete();
-        $property->delete();
+        if ($property->landlord && $property->landlord->isSuspended()) {
+            return back()->with('error', 'Cannot restore listing: The landlord account is currently suspended by URHP administration.');
+        }
 
-        return redirect()->route('landlord.properties')->with('success', 'Property listing deleted successfully.');
+        $property->update([
+            'archived_at' => null,
+        ]);
+
+        return redirect()->route('landlord.properties')->with('success', "Property '{$property->title}' has been restored and unarchived successfully.");
+    }
+
+    /**
+     * Delete/Archive property route (Reversible archival replacing destructive deletion per UC008).
+     */
+    public function destroy($id)
+    {
+        // Safe archival instead of destructive cascade deletion
+        return $this->archive($id);
     }
 
     /**
@@ -304,8 +342,11 @@ class PropertyController extends Controller
      */
     public function directory(Request $request)
     {
-        // Eager load landlord, rooms, and room tenants
-        $query = Property::with(['landlord', 'rooms.tenants', 'allTenants.student'])->where('status', 'verified');
+        // Eager load landlord, rooms, and room tenants (Only verified, unarchived listings with active landlords)
+        $query = Property::with(['landlord', 'rooms.tenants', 'allTenants.student'])
+            ->where('status', 'verified')
+            ->whereNull('archived_at')
+            ->whereHas('landlord', fn($q) => $q->where('status', 'active'));
 
         // Automatic Gender Restriction Scoping with Dynamic Tenant Locking:
         // - Authenticated students cannot see opposite-gender restricted listings.
@@ -362,7 +403,7 @@ class PropertyController extends Controller
                 $query->orderByRaw('(monthly_rent / GREATEST(1, COALESCE((SELECT SUM(capacity) FROM property_rooms WHERE property_id = properties.id AND capacity > 0), properties.room_count * 2))) ASC');
                 break;
             case 'most_vacancies':
-                $query->orderByRaw('(COALESCE((SELECT SUM(GREATEST(0, pr.capacity - (SELECT COUNT(*) FROM room_tenants rt WHERE rt.property_room_id = pr.id))) FROM property_rooms pr WHERE pr.property_id = properties.id AND pr.is_private = false), 0)) DESC');
+                $query->orderByRaw('(COALESCE((SELECT SUM(GREATEST(0, pr.capacity - (SELECT COUNT(*) FROM room_tenants rt WHERE rt.property_room_id = pr.id AND rt.status = \'active\'))) FROM property_rooms pr WHERE pr.property_id = properties.id AND pr.is_private = false), 0)) DESC');
                 break;
             default:
                 $query->latest();
@@ -526,6 +567,93 @@ class PropertyController extends Controller
         $landlords = $query->paginate(10)->withQueryString();
 
         return view('admin.landlords', compact('landlords'));
+    }
+
+    /**
+     * Admin action: Suspend a non-compliant or fraudulent landlord account (UC012).
+     */
+    public function adminSuspendLandlord(Request $request, $id)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'reason' => 'required|string|max:1000',
+            'report_id' => 'nullable|exists:landlord_reports,id',
+        ]);
+
+        $landlord = User::where('role', 'landlord')->findOrFail($id);
+
+        if ((int)$landlord->id === (int)Auth::id()) {
+            return back()->with('error', 'You cannot suspend your own administrative account.');
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($landlord, $request) {
+            $landlord->update([
+                'status' => 'suspended',
+                'suspension_reason' => $request->reason,
+                'suspended_at' => now(),
+            ]);
+
+            $reportId = null;
+            if ($request->filled('report_id')) {
+                $report = \App\Models\LandlordReport::where('landlord_id', $landlord->id)->find($request->report_id);
+                if ($report) {
+                    $reportId = $report->id;
+                    $report->update([
+                        'status' => 'resolved',
+                        'resolution_action' => 'landlord_suspended',
+                        'resolution_reason' => $request->reason,
+                        'assigned_admin_id' => Auth::id(),
+                        'resolved_at' => now(),
+                    ]);
+                }
+            }
+
+            \App\Models\LandlordAuditLog::create([
+                'admin_id' => Auth::id(),
+                'landlord_id' => $landlord->id,
+                'report_id' => $reportId,
+                'action' => 'suspended',
+                'reason' => $request->reason,
+            ]);
+        });
+
+        return back()->with('success', "Landlord '{$landlord->name}' has been suspended successfully. Their listings are now hidden from public search.");
+    }
+
+    /**
+     * Admin action: Reinstate a suspended landlord account (UC012).
+     */
+    public function adminReinstateLandlord(Request $request, $id)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'reason' => 'required|string|max:1000',
+        ]);
+
+        $landlord = User::where('role', 'landlord')->findOrFail($id);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($landlord, $request) {
+            $landlord->update([
+                'status' => 'active',
+                'suspension_reason' => null,
+                'suspended_at' => null,
+            ]);
+
+            \App\Models\LandlordAuditLog::create([
+                'admin_id' => Auth::id(),
+                'landlord_id' => $landlord->id,
+                'action' => 'reinstated',
+                'reason' => $request->reason,
+            ]);
+        });
+
+        return back()->with('success', "Landlord '{$landlord->name}' has been reinstated successfully.");
     }
 
     /**

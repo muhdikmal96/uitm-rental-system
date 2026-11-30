@@ -19,8 +19,8 @@ class StudentAccommodationController extends Controller
         // Retrieve active tenancy record for the authenticated student
         $myTenancy = RoomTenant::with([
             'room.property.landlord',
-            'room.property.rooms.tenants.student'
-        ])->where('user_id', $userId)->first();
+            'room.property.rooms.activeTenants.student'
+        ])->where('user_id', $userId)->active()->first();
 
         // Retrieve student's rental applications (pending, offered, awaiting deposit, verified)
         $myApplications = RentalApplication::with([
@@ -39,7 +39,7 @@ class StudentAccommodationController extends Controller
             // Calculate total shares across all rooms in this property
             $totalPropertyShares = 0;
             foreach ($property->rooms as $room) {
-                foreach ($room->tenants as $tenant) {
+                foreach ($room->activeTenants as $tenant) {
                     $totalPropertyShares += $tenant->share_count;
                     if ($tenant->user_id !== $userId) {
                         $housemates->push($tenant);

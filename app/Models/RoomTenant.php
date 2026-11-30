@@ -13,8 +13,44 @@ class RoomTenant extends Model
         'property_room_id',
         'user_id',
         'share_count',
+        'status',
+        'term_months',
+        'start_date',
+        'end_date',
+        'concluded_at',
         'joined_at',
     ];
+
+    protected $casts = [
+        'term_months' => 'integer',
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'concluded_at' => 'datetime',
+        'joined_at' => 'datetime',
+    ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    public function isConcluded(): bool
+    {
+        return $this->status === 'concluded';
+    }
+
+    public function concludeTenancy(): void
+    {
+        $this->update([
+            'status' => 'concluded',
+            'concluded_at' => now(),
+        ]);
+    }
 
     public function room()
     {

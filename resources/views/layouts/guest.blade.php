@@ -42,7 +42,7 @@
 
             <!-- Footer Copyright & Info -->
             <div class="text-center mt-6 text-[11px] text-slate-400 font-medium">
-                Unit Pengurusan Non-Resident (UPNR) &bull; UiTM Cawangan Melaka Kampus Jasin
+                Non-Resident &amp; Housing Placement Unit (URHP) &bull; UiTM Melaka Jasin Campus
             </div>
         </div>
 

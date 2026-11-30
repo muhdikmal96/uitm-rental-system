@@ -4,43 +4,43 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.8.1 Detail Class Diagram - Delete Rental Listing" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.8.1 Detail Class Diagram - Archive Listing" vertex="1">
       <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
     </mxCell>
 <mxCell id="v_del" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;view&amp;raquo;&lt;br&gt;&lt;b&gt;LandlordPortfolioView&lt;/b&gt;" vertex="1">
       <mxGeometry x="40" y="80" width="280" height="319" as="geometry" />
     </mxCell>
-<mxCell id="v_del_attrs" parent="v_del" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- listingCard: Card&lt;br&gt;- deleteConfirmModal: Modal&lt;br&gt;- activeTenantsWarning: Alert&lt;br&gt;- deletionSuccessBanner: Alert" vertex="1">
+<mxCell id="v_del_attrs" parent="v_del" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- listingCard: Card&lt;br&gt;- archiveConfirmModal: Modal&lt;br&gt;- restoreConfirmModal: Modal&lt;br&gt;- activeTenantsWarning: Alert&lt;br&gt;- archivalSuccessBanner: Alert" vertex="1">
       <mxGeometry y="42" width="280" height="86" as="geometry" />
     </mxCell>
 <mxCell id="v_del_sep" parent="v_del" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
       <mxGeometry y="128" width="280" height="8" as="geometry" />
     </mxCell>
-<mxCell id="v_del_meths" parent="v_del" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ promptDeleteConfirmation(propertyId): void&lt;br&gt;+ confirmDeletion(propertyId): void&lt;br&gt;+ displayDeletionSuccess(): void&lt;br&gt;+ displayActiveTenantsError(message): void" vertex="1">
+<mxCell id="v_del_meths" parent="v_del" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ promptDeleteConfirmation(propertyId): void&lt;br&gt;+ confirmDeletion(propertyId): void&lt;br&gt;+ displayArchivalSuccess(): void&lt;br&gt;+ displayActiveTenantsError(message): void" vertex="1">
       <mxGeometry y="136" width="280" height="146" as="geometry" />
     </mxCell>
 <mxCell id="c_prop8" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&amp;laquo;controller&amp;raquo;&lt;br&gt;&lt;b&gt;PropertyController&lt;/b&gt;" vertex="1">
       <mxGeometry x="380" y="80" width="300" height="133" as="geometry" />
     </mxCell>
-<mxCell id="c_prop8_meths" parent="c_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ destroy(id: bigint): RedirectResponse" vertex="1">
+<mxCell id="c_prop8_meths" parent="c_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ archive(id: bigint): RedirectResponse&lt;br&gt;+ restore(id: bigint): RedirectResponse" vertex="1">
       <mxGeometry y="42" width="300" height="56" as="geometry" />
     </mxCell>
 <mxCell id="m_prop8" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;" value="&lt;b&gt;Property&lt;/b&gt;" vertex="1">
       <mxGeometry x="740" y="80" width="340" height="287" as="geometry" />
     </mxCell>
-<mxCell id="m_prop8_attrs" parent="m_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- title: string&lt;br&gt;- status: string = &quot;pending&quot;" vertex="1">
+<mxCell id="m_prop8_attrs" parent="m_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="- id: bigint {key}&lt;br&gt;- user_id: bigint {fk}&lt;br&gt;- title: string&lt;br&gt;- status: string = &quot;pending&quot;&lt;br&gt;- archived_at: timestamp {nullable}" vertex="1">
       <mxGeometry y="28" width="340" height="86" as="geometry" />
     </mxCell>
 <mxCell id="m_prop8_sep" parent="m_prop8" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;rotatable=0;strokeColor=#000000;html=1;" value="" vertex="1">
       <mxGeometry y="114" width="340" height="8" as="geometry" />
     </mxCell>
-<mxCell id="m_prop8_meths" parent="m_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ with(relation: string): Builder&lt;br&gt;+ findOrFail(id: bigint): Property&lt;br&gt;+ allTenants(): HasManyThrough&lt;br&gt;+ rooms(): HasMany&lt;br&gt;+ rentalApplications(): HasMany&lt;br&gt;+ delete(): boolean" vertex="1">
+<mxCell id="m_prop8_meths" parent="m_prop8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#000000;" value="+ with(relation: string): Builder&lt;br&gt;+ findOrFail(id: bigint): Property&lt;br&gt;+ allTenants(): HasManyThrough&lt;br&gt;+ rooms(): HasMany&lt;br&gt;+ rentalApplications(): HasMany&lt;br&gt;+ archive(): void&lt;br&gt;+ restore(): void&lt;br&gt;+ isArchived(): boolean" vertex="1">
       <mxGeometry y="122" width="340" height="128" as="geometry" />
     </mxCell>
 <mxCell id="assoc_1" edge="1" parent="1" source="v_del" target="c_prop8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="requests deletion via">
       <mxGeometry relative="1" as="geometry"></mxGeometry>
     </mxCell>
-<mxCell id="assoc_2" edge="1" parent="1" source="c_prop8" target="m_prop8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="deletes via">
+<mxCell id="assoc_2" edge="1" parent="1" source="c_prop8" target="m_prop8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;verticalAlign=bottom;fontSize=10;fontColor=#000000;" value="updates via">
       <mxGeometry relative="1" as="geometry"></mxGeometry>
     </mxCell>
       </root>
@@ -51,7 +51,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.8.2 Multilayer Sequence Diagram - Delete Rental Listing" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontColor=#000000;fontStyle=1;" value="8.8.2 Multilayer Sequence Diagram - Archive Listing" vertex="1">
       <mxGeometry x="100" y="25" width="950" height="30" as="geometry" />
     </mxCell>
 <mxCell id="act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontColor=#000000;fontSize=11;fontStyle=1;" value="Landlord / Admin" vertex="1">
@@ -120,7 +120,7 @@
 <mxCell id="alt_box_1_div_1" parent="alt_box_1" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;html=1;" value="" vertex="1">
   <mxGeometry y="130" width="1020" height="8" as="geometry" />
 </mxCell>
-<mxCell id="alt_box_1_c_2" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else 0 active tenants: cascade delete related rooms &amp; applications]" vertex="1">
+<mxCell id="alt_box_1_c_2" parent="alt_box_1" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[proceed: withdraw publication without deleting records]" vertex="1">
   <mxGeometry x="193" y="134" width="550" height="20" as="geometry" />
 </mxCell>
 <mxCell id="alt_box_2" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1;fillColor=none;fontSize=11;fontStyle=1;align=left;spacingLeft=8;" value="alt" vertex="1">
@@ -135,25 +135,25 @@
 <mxCell id="alt_box_2_c_2" parent="alt_box_2" style="text;html=1;strokeColor=none;fillColor=#ffffff;labelBackgroundColor=#ffffff;align=left;verticalAlign=middle;fontSize=10;fontColor=#000000;fontStyle=0;spacingLeft=4;spacingRight=4;whiteSpace=wrap;" value="[else authorized: check for active residents]" vertex="1">
   <mxGeometry x="203" y="134" width="550" height="20" as="geometry" />
 </mxCell>
-<mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="clickDeleteListing(propertyId)">
+<mxCell id="msg_1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="clickArchiveListing(propertyId)">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="120" y="185" as="sourcePoint" />
         <mxPoint x="374" y="185" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayDeleteConfirmationModal()">
+<mxCell id="msg_2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayArchiveConfirmationModal()">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="374" y="223" as="sourcePoint" />
         <mxPoint x="120" y="223" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="confirmDeleteListing(propertyId)">
+<mxCell id="msg_3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="confirmArchiveListing(propertyId)">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="120" y="261" as="sourcePoint" />
         <mxPoint x="374" y="261" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="destroy(propertyId)">
+<mxCell id="msg_4" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="archive(propertyId)">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="386" y="299" as="sourcePoint" />
         <mxPoint x="654" y="299" as="targetPoint" />
@@ -217,31 +217,31 @@
         <mxPoint x="120" y="785" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="deleteRooms()">
+<mxCell id="msg_14" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="preserveRoomsAndTenants()">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="666" y="869" as="sourcePoint" />
         <mxPoint x="944" y="869" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="roomsDeleted">
+<mxCell id="msg_15" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="recordsPreserved">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="944" y="907" as="sourcePoint" />
         <mxPoint x="666" y="907" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="deleteRentalApplications()">
+<mxCell id="msg_16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="setArchivedAt(now())">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="666" y="945" as="sourcePoint" />
         <mxPoint x="944" y="945" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="applicationsDeleted">
+<mxCell id="msg_17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="timestampSet">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="944" y="983" as="sourcePoint" />
         <mxPoint x="666" y="983" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="delete()">
+<mxCell id="msg_18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=block;endFill=1;verticalAlign=bottom;" value="updateArchivedAt(id, now())">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="666" y="1021" as="sourcePoint" />
         <mxPoint x="944" y="1021" as="targetPoint" />
@@ -253,13 +253,13 @@
         <mxPoint x="666" y="1059" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_20" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectRoute(&quot;landlord.properties&quot;, &quot;Property listing deleted successfully.&quot;)">
+<mxCell id="msg_20" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="redirectRoute(&quot;landlord.properties&quot;, &quot;Listing archived successfully. Advertisement withdrawn from public directory.&quot;)">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="654" y="1097" as="sourcePoint" />
         <mxPoint x="386" y="1097" as="targetPoint" />
       </mxGeometry>
     </mxCell>
-<mxCell id="msg_21" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayDeletionSuccess()">
+<mxCell id="msg_21" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontColor=#000000;endArrow=open;endFill=0;dashed=1;verticalAlign=bottom;" value="displayArchivalSuccess()">
       <mxGeometry relative="1" as="geometry">
         <mxPoint x="374" y="1135" as="sourcePoint" />
         <mxPoint x="120" y="1135" as="targetPoint" />

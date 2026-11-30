@@ -1,14 +1,34 @@
-# Project Coding Standards & Guidelines
+# Project Coding Standards & Guidelines for AI Agents (Codex / Cursor / Antigravity / Astra)
 
 ## 1. Strictly English-Only in Code, Diagrams, and UI
 - All coding, variable names, functions, comments, documentation, UI texts, labels, placeholder strings, validation messages, error alerts, notification messages, database column names, route names, and Draw.io diagram labels MUST BE IN **ENGLISH ONLY**.
-- Under no circumstances should Malay or Indonesian terms be used anywhere in the codebase.
+- Under no circumstances should Malay or Indonesian terms be used anywhere in the codebase (code, blade templates, scripts, documentation, or comments).
 
 ## 2. Official SRS & SDD Documentation Standards (Strictly Pyxis Reference)
-- All SRS, SDD, use cases, sequence diagrams, and architecture deliverables MUST STRICTLY follow the structure and formats in:
-  - `docs/SRS (PYXIS).pdf`
-  - `docs/SDD (PYXIS).pdf`
+- All system analysis, software requirements specifications (SRS), software design documents (SDD), use case specifications, sequence diagrams, and architecture diagrams MUST STRICTLY follow the structure, notation, and formatting in:
+  - `docs/_references/pyxis/SRS (PYXIS).pdf`
+  - `docs/_references/pyxis/SDD (PYXIS).pdf`
   - `.agents/rules/srs-sdd-standards.md`
-- Do NOT hallucinate custom templates or formats.
-- Use Case identifiers must strictly follow the 3-digit Pyxis format (UC001 through UC024).
-- All Draw.io diagrams must be saved under `docs/diagrams/` as uncompressed XML.
+- Do NOT hallucinate custom templates, arbitrary headings, or alternative UML styles.
+- Use Case identifiers must strictly follow the 3-digit Pyxis format (`UC001` through `UC027`) matching `docs/SRS/SRS.md`.
+- All Draw.io diagrams must be saved under `docs/diagrams/` (`AD/`, `SSD/`, `sdd/`) as uncompressed XML and readable via the VS Code Draw.io Integration extension.
+
+## 3. Official UiTM Thesis & Report Writing Guidelines
+- For writing, structuring, or revising thesis chapters, MUST strictly follow the token-optimized Markdown guidelines in `docs/references_md/`:
+  - `docs/references_md/00_FYP_GUIDELINE_REPORT_FORMAT_AND_TEMPLATES.md` (Universal formatting: Left margin 4.0cm, Right 2.5cm, Top 3.0cm, Bottom 2.0cm, 1.5 line spacing, 3 line spaces between paragraphs, 12pt Times New Roman, APA referencing, Table/Figure captions 10pt).
+  - `docs/references_md/01_LECTURE_OVERVIEW.md` (Milestones & Grading Rubrics).
+  - `docs/references_md/02_LECTURE_CHAPTER_1_STRUCTURE.md` (Chapter 1 Introduction & Problem Formulation).
+  - `docs/references_md/03_LECTURE_REVISED_CHAPTER_2.md` (Chapter 2 Literature Review & Comparison Table).
+  - `docs/references_md/04_LECTURE_REVISED_CHAPTER_3.md` (Chapter 3 Methodology & Architecture).
+  - `docs/references_md/05_LECTURE_LEAN_CANVAS_MODEL.md` (Lean Canvas Model 9 Blocks).
+  - `docs/references_md/06_LECTURE_RESULTS_AND_FINDINGS.md` (Chapter 4 Implementation & Testing).
+  - `docs/references_md/07_LECTURE_CONCLUSION_AND_ABSTRACT.md` (Chapter 5 Conclusion, Limitations, Future Works & Abstract).
+  - `docs/references_md/08_LECTURE_PRESENTATION.md` & `08b_LECTURE_PRESENTATION_OUTLINE.md` (Viva Presentation).
+
+## 4. Test-Driven Verification Protocol
+- Never assume changes work without test verification.
+- Always run `php artisan test` after backend/database modifications.
+- Maintain test coverage for all user journeys, roles (Student, Landlord, Admin), and authentication flows.
+
+## 5. Canonical Bridge Protocol
+- Follow [AGENTS.md](AGENTS.md) and [the Dual-Agent Workflow Protocol](docs/bridge/DUAL_AGENT_PROTOCOL.md) for agent roles, verification, and handoffs.

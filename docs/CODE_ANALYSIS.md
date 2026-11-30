@@ -9,7 +9,7 @@
 
 ## 1. What the system is
 
-FYP CS266 (Muhammad Ikmal Bin Russli): **Rental Accommodation and Housemate Recommendation System for Non-Resident Students UiTM Jasin**.
+FYP CS266 (Muhammad Ikmal Bin Russli): **Rental Accommodation and Housemate Matching System for UiTM Jasin**.
 
 Laravel MVC portal that replaces informal Telegram/WhatsApp rental groups with a university-governed flow:
 

@@ -14,6 +14,7 @@ class RentalApplication extends Model
         'student_id',
         'check_in_date',
         'check_out_date',
+        'term_months',
         'is_private',
         'message',
         'contract_terms',
@@ -33,6 +34,7 @@ class RentalApplication extends Model
     protected $casts = [
         'check_in_date' => 'date',
         'check_out_date' => 'date',
+        'term_months' => 'integer',
         'is_private' => 'boolean',
         'deposit_amount' => 'decimal:2',
         'deposit_paid_at' => 'datetime',

@@ -25,5 +25,6 @@ Homestead.yaml
 Thumbs.db
 *.tmp
 ~$*
-docs/bridge/
+/docs/bridge/*
+!/docs/bridge/DUAL_AGENT_PROTOCOL.md
 

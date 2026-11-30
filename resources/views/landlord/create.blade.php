@@ -62,7 +62,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Property Title *</label>
                         <input type="text" name="title" value="{{ old('title') }}" required
-                            placeholder="e.g. Rumah Sewa Taman Maju Jasin"
+                            placeholder="e.g. Taman Maju Rental House, Jasin"
                             class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
                     </div>
 

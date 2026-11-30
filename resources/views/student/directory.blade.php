@@ -8,27 +8,20 @@
         activeProp: { images: [], room_list: [], latitude: null, longitude: null },
         activeImageIndex: 0,
         appCheckIn: '',
-        appCheckOut: '',
+        appTermMonths: 6,
         get todayDate() {
             const now = new Date();
             return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         },
-        get minCheckOut() {
-            if (!this.appCheckIn) {
-                const tomorrow = new Date();
-                tomorrow.setDate(tomorrow.getDate() + 1);
-                return tomorrow.getFullYear() + '-' + String(tomorrow.getMonth() + 1).padStart(2, '0') + '-' + String(tomorrow.getDate()).padStart(2, '0');
-            }
+        get computedEndDate() {
+            if (!this.appCheckIn) return 'Select start date';
             const parts = this.appCheckIn.split('-');
             const d = new Date(parts[0], parts[1] - 1, parts[2]);
-            d.setDate(d.getDate() + 1);
+            d.setMonth(d.getMonth() + parseInt(this.appTermMonths));
+            d.setDate(d.getDate() - 1);
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         },
-        onCheckInChange() {
-            if (this.appCheckOut && this.appCheckOut <= this.appCheckIn) {
-                this.appCheckOut = this.minCheckOut;
-            }
-        },
+        onCheckInChange() {},
         next() {
             if (this.activeProp.images && this.activeProp.images.length > 0) {
                 this.activeImageIndex = (this.activeImageIndex + 1) % this.activeProp.images.length;
@@ -296,7 +289,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                                 d="M5 13l4 4L19 7" />
                                         </svg>
-                                        UPNR Verified
+                                        URHP Verified
                                     </span>
                                 </div>
 
@@ -400,7 +393,7 @@
                                 <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                UPNR Verified Accommodation
+                                URHP Verified Accommodation
                             </span>
                         </div>
                         <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight" x-text="activeProp.title"></h3>
@@ -669,7 +662,7 @@
                                                     </button>
                                                 @else
                                                     <button type="button"
-                                                        @click="selectedRoom = room; appCheckIn = ''; appCheckOut = ''; applyModalOpen = true"
+                                                        @click="selectedRoom = room; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
                                                         class="px-3.5 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-[11px] font-bold rounded-xl shadow-xs transition flex-shrink-0 cursor-pointer">
                                                         Apply Room
                                                     </button>
@@ -689,6 +682,13 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                 </svg>
                                 <span>Chat with Landlord (<span x-text="activeProp.landlord_name || 'Landlord'"></span>)</span>
+                            </a>
+                            <a :href="'{{ route('landlord-reports.create') }}?landlord_id=' + activeProp.landlord_id + '&property_id=' + activeProp.id"
+                                class="w-full py-2 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-2xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <span>Report Landlord</span>
                             </a>
                             <p class="text-[10px] text-center text-slate-400">
                                 Official UiTM NR Housing Channel &bull; Direct in-app communication
@@ -837,14 +837,14 @@
                 </div>
 
                 <form action="{{ route('rental.applications.store') }}" method="POST"
-                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Check-in date cannot be in the past.'); } else if(appCheckIn && appCheckOut && appCheckOut <= appCheckIn) { $event.preventDefault(); alert('Check-out date must be after check-in date.'); }"
+                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Start date cannot be in the past.'); }"
                     class="space-y-3.5 text-xs">
                     @csrf
                     <input type="hidden" name="room_id" :value="selectedRoom ? selectedRoom.id : ''">
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Check-in Date *</label>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Start Date *</label>
                             <input type="date" name="check_in_date" required 
                                 :min="todayDate"
                                 x-model="appCheckIn"
@@ -853,11 +853,27 @@
                                 class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Check-out Date *</label>
-                            <input type="date" name="check_out_date" required 
-                                :min="minCheckOut"
-                                x-model="appCheckOut"
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Duration *</label>
+                            <select name="term_months" x-model="appTermMonths" @change="onCheckInChange()"
                                 class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                <option value="6">6 Months (1 Semester)</option>
+                                <option value="12">12 Months (1 Academic Year)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Computed Lease Schedule & Continuous Holiday Rent Policy -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 font-medium">Computed Lease End Date:</span>
+                            <strong class="text-purple-950 font-bold" x-text="computedEndDate"></strong>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500 font-medium">Monthly Billing Schedule:</span>
+                            <span class="font-bold text-slate-700" x-text="appTermMonths + ' monthly payments'"></span>
+                        </div>
+                        <div class="pt-1.5 border-t border-slate-200/60 text-[10px] text-amber-900 bg-amber-50/80 p-2 rounded-lg border border-amber-200">
+                            <strong>Continuous Rent Policy:</strong> Rent is payable every month throughout the agreed tenancy, including semester breaks and holidays, even when you are away.
                         </div>
                     </div>
 

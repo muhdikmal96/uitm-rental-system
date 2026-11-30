@@ -214,7 +214,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span>Biometric Identity Verified &bull; Official House Provider</span>
                     </div>
-                    <span class="text-[11px] text-emerald-700 font-bold uppercase tracking-wider">UPNR Authorized Landlord</span>
+                    <span class="text-[11px] text-emerald-700 font-bold uppercase tracking-wider">URHP Authorized Landlord</span>
                 </div>
             @endif
 
@@ -255,7 +255,7 @@
                     </div>
                     <div class="flex items-baseline space-x-2">
                         <span class="text-3xl font-extrabold text-amber-600">{{ $stats['pending'] ?? 0 }}</span>
-                        <span class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-semibold">UPNR Review</span>
+                        <span class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-semibold">URHP Review</span>
                     </div>
                 </div>
 
@@ -349,7 +349,11 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-base sm:text-lg font-bold text-slate-900">{{ $property->title }}</h3>
 
-                                    @if ($property->status === 'verified')
+                                    @if ($property->isArchived())
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800 border border-slate-300">
+                                            📦 Archived (Hidden from Search)
+                                        </span>
+                                    @elseif ($property->status === 'verified')
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
                                             Verified & Live
@@ -361,7 +365,7 @@
                                         </span>
                                     @else
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300">
-                                            Rejected by UPNR
+                                            Rejected by URHP
                                         </span>
                                     @endif
 
@@ -371,9 +375,9 @@
                                         </span>
                                     @endif
 
-                                    @if ($property->allTenants->count() > 0)
+                                    @if ($property->activeTenants->count() > 0)
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200">
-                                            ⭐ {{ $property->allTenants->count() }} Students Staying
+                                            ⭐ {{ $property->activeTenants->count() }} Students Staying
                                         </span>
                                     @endif
                                 </div>
@@ -456,15 +460,15 @@
                                 <!-- Manage Rooms & Tenants Button -->
                                 <button type="button"
                                     @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'rooms' })"
-                                    class="px-3.5 py-2 rounded-xl text-xs font-bold {{ $property->allTenants->count() > 0 ? 'bg-purple-900 hover:bg-purple-950 text-white ring-2 ring-purple-600/30' : 'bg-slate-900 hover:bg-purple-950 text-white' }} shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
+                                    class="px-3.5 py-2 rounded-xl text-xs font-bold {{ $property->activeTenants->count() > 0 ? 'bg-purple-900 hover:bg-purple-950 text-white ring-2 ring-purple-600/30' : 'bg-slate-900 hover:bg-purple-950 text-white' }} shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
                                     <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>
-                                    <span>Rooms & Tenants ({{ $property->allTenants->count() }})</span>
+                                    <span>Rooms & Tenants ({{ $property->activeTenants->count() }})</span>
                                 </button>
 
-                                @if ($property->allTenants->count() > 0)
+                                @if ($property->activeTenants->count() > 0)
                                     <button type="button"
                                         @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'ledger' })"
                                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition flex items-center space-x-1.5 cursor-pointer">
@@ -497,20 +501,33 @@
                                     </svg>
                                 </a>
 
-                                <!-- Delete Listing Button (UC008) -->
-                                <button type="button"
-                                    onclick="if(confirm('Are you sure you want to delete listing \'{{ addslashes($property->title) }}\'? Active student tenants must be removed first.')) { document.getElementById('delete-listing-{{ $property->id }}').submit(); }"
-                                    class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
-                                    title="Delete Listing">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
-                                <form id="delete-listing-{{ $property->id }}" action="{{ route('landlord.properties.destroy', $property->id) }}" method="POST" class="hidden">
-                                    @csrf
-                                    @method('DELETE')
-                                </form>
+                                @if ($property->isArchived())
+                                    <!-- Restore Listing Button (UC008 Alternative) -->
+                                    <form action="{{ route('landlord.properties.restore', $property->id) }}" method="POST" class="inline" onsubmit="return confirm('Restore and unarchive listing \'{{ addslashes($property->title) }}\'?');">
+                                        @csrf
+                                        <button type="submit"
+                                            class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer flex items-center gap-1"
+                                            title="Restore Listing (Unarchive)">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                            </svg>
+                                            <span>Restore</span>
+                                        </button>
+                                    </form>
+                                @else
+                                    <!-- Archive Listing Button (UC008) -->
+                                    <form action="{{ route('landlord.properties.archive', $property->id) }}" method="POST" class="inline" onsubmit="return confirm('Archive listing \'{{ addslashes($property->title) }}\'? It will be hidden from student search while preserving all tenancy records.');">
+                                        @csrf
+                                        <button type="submit"
+                                            class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition cursor-pointer flex items-center gap-1"
+                                            title="Archive Listing (Withdraw from search)">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                            </svg>
+                                            <span>Archive</span>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
 
                         </div>
@@ -520,7 +537,7 @@
                             <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div class="space-y-1">
                                     <span class="text-[10px] font-black uppercase tracking-wider text-rose-700 block">
-                                        UPNR Rejection Reason
+                                        URHP Rejection Reason
                                     </span>
                                     <p class="text-xs text-rose-900 font-medium leading-relaxed">
                                         {{ $property->rejection_reason ?? 'Please provide a clearer proof of ownership utility bill.' }}
@@ -593,7 +610,7 @@
                         </button>
                         <button type="submit"
                             class="px-5 py-2 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow transition cursor-pointer">
-                            Resubmit to UPNR Queue
+                            Resubmit to URHP Queue
                         </button>
                     </div>
                 </form>
@@ -715,7 +732,7 @@
                             <button type="button" @click="modalTab = 'rooms'"
                                 :class="modalTab === 'rooms' ? 'bg-[#3b0764] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
                                 class="px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
-                                Rooms & Tenants ({{ $property->allTenants->count() }})
+                                Rooms & Tenants ({{ $property->activeTenants->count() }})
                             </button>
                             <button type="button" @click="modalTab = 'ledger'"
                                 :class="modalTab === 'ledger' ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
@@ -731,8 +748,8 @@
 
                         <!-- Dynamic Rent Split Ledger Notice -->
                         @php
-                            $totalShares = $property->allTenants->sum('share_count');
-                            $totalTenants = $property->allTenants->count();
+                            $totalShares = $property->activeTenants->sum('share_count');
+                            $totalTenants = $property->activeTenants->count();
                             $rentPerShare = $totalShares > 0 ? round($property->monthly_rent / $totalShares) : $property->monthly_rent;
                         @endphp
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
@@ -835,6 +852,22 @@
                             </div>
                         @endif
 
+                        <!-- Add Custom Room (UC012.1 — available regardless of existing room count) -->
+                        <form action="{{ route('rooms.store', $property->id) }}" method="POST"
+                            class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row items-center gap-2">
+                            @csrf
+                            <input type="text" name="room_name" required maxlength="100"
+                                placeholder="New Room Name (e.g., Guest Room)"
+                                class="flex-1 w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 py-1.5">
+                            <input type="number" name="capacity" required min="1" max="6" value="2"
+                                title="Capacity (1-6)"
+                                class="w-24 text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 py-1.5">
+                            <button type="submit"
+                                class="px-3.5 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl transition whitespace-nowrap cursor-pointer">
+                                + Add Custom Room
+                            </button>
+                        </form>
+
                         <!-- Auto-Generate Rooms Button If No Rooms Configured -->
                         @if ($property->rooms->isEmpty())
                             <div class="p-6 bg-purple-50/50 border border-purple-200 rounded-2xl text-center space-y-3">
@@ -846,7 +879,7 @@
                                 </div>
                                 <div>
                                     <h4 class="text-xs font-bold text-slate-800 uppercase">Rooms Unconfigured</h4>
-                                    <p class="text-xs text-slate-500 mt-0.5">This accommodation has {{ $property->room_count }} bedrooms registered. Click below to generate room slots automatically.</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">This accommodation has {{ $property->room_count }} bedrooms registered. Click below to generate room slots automatically, or add a custom room above.</p>
                                 </div>
                                 <form action="{{ route('rooms.auto_generate', $property->id) }}" method="POST">
                                     @csrf
@@ -859,7 +892,9 @@
                         @else
                             <!-- Room List Breakdown -->
                             <div class="space-y-4">
-                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-400">Individual Room Allocation</h4>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-400">Individual Room Allocation</h4>
+                                </div>
 
                                 <div class="grid grid-cols-1 gap-4">
                                     @foreach ($property->rooms as $room)
@@ -873,7 +908,7 @@
                                                         </span>
                                                     @else
                                                         <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                                            Capacity: {{ $room->tenants->count() }} / {{ $room->capacity }} Occupants
+                                                            Capacity: {{ $room->activeTenants->count() }} / {{ $room->capacity }} Occupants
                                                         </span>
                                                     @endif
                                                 </div>
@@ -885,7 +920,7 @@
 
                                             <!-- Tenants currently assigned in this room -->
                                             <div class="space-y-2">
-                                                @forelse ($room->tenants as $tenant)
+                                                @forelse ($room->activeTenants as $tenant)
                                                     <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-lg text-xs">
                                                         <div class="flex items-center gap-2.5">
                                                             <div class="w-7 h-7 rounded-full bg-[#3b0764] text-white text-[10px] font-bold flex items-center justify-center">
@@ -929,7 +964,7 @@
                                                         @endforeach
                                                     </select>
 
-                                                    @if ($room->tenants->isEmpty())
+                                                    @if ($room->activeTenants->isEmpty())
                                                         <label class="flex items-center gap-1.5 text-[11px] text-slate-600 whitespace-nowrap cursor-pointer">
                                                             <input type="checkbox" name="is_private" value="1"
                                                                 class="rounded border-slate-300 text-purple-600 focus:ring-purple-500">
@@ -971,7 +1006,7 @@
                                 </div>
                             </div>
 
-                            @if ($property->allTenants->isEmpty())
+                            @if ($property->activeTenants->isEmpty())
                                 <div class="text-center py-8 bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-1">
                                     <p class="text-xs font-bold text-slate-600">No active tenants assigned to this property yet.</p>
                                     <p class="text-[11px] text-slate-400">Tenant records will appear here automatically when students move in.</p>
@@ -980,13 +1015,12 @@
                                 <!-- Dynamic month-by-month reactive panels -->
                                 @foreach ($billingMonths as $mKey => $mLabel)
                                     <div x-show="selectedMonth === '{{ $mKey }}'" class="space-y-2.5">
-                                        @foreach ($property->allTenants as $tenant)
+                                        @foreach ($property->activeTenants as $tenant)
                                             @php
-                                                $tenantShareCost = $tenant->share_count * $rentPerShare;
                                                 $rec = $tenant->rentRecordForMonth($mKey);
                                                 $isPaid = $rec && $rec->isPaid();
                                             @endphp
-                                            <div class="p-3 bg-white border border-slate-200/90 rounded-xl flex items-center justify-between gap-3 text-xs hover:border-slate-300 transition shadow-2xs">
+                                            <div class="p-3 bg-white border border-slate-200/90 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-slate-300 transition shadow-2xs">
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     <div class="w-8 h-8 rounded-full bg-[#3b0764] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                                                         {{ strtoupper(substr($tenant->student->name ?? 'S', 0, 2)) }}
@@ -999,17 +1033,28 @@
                                                             </span>
                                                         </div>
                                                         <p class="text-[11px] text-slate-500 mt-0.5">
-                                                            Share: <strong class="text-slate-700">RM {{ number_format($tenantShareCost, 2) }}</strong>
-                                                            @if ($isPaid)
-                                                                <span class="text-slate-400">&bull;</span>
-                                                                <span class="text-slate-500">Paid on {{ $rec->verified_at?->format('d M Y') ?? 'Recently' }}</span>
+                                                            @if ($rec)
+                                                                Cycle Amount: <strong class="text-slate-700">RM {{ number_format($rec->amount, 2) }}</strong>
+                                                                @if ($isPaid)
+                                                                    <span class="text-slate-400">&bull;</span>
+                                                                    <span class="text-slate-500">Paid on {{ $rec->verified_at?->format('d M Y') ?? 'Recently' }}</span>
+                                                                @elseif ($rec->landlord_notes)
+                                                                    <span class="text-slate-400">&bull;</span>
+                                                                    <span class="text-slate-500">{{ $rec->landlord_notes }}</span>
+                                                                @endif
+                                                            @else
+                                                                <span class="text-slate-400 italic">No billing cycle initialized for this month</span>
                                                             @endif
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 <div class="flex items-center gap-2 flex-shrink-0">
-                                                    @if ($isPaid)
+                                                    @if (!$rec)
+                                                        <span class="inline-flex items-center px-2.5 py-1 bg-slate-50 text-slate-400 border border-slate-200 text-xs font-medium rounded-lg">
+                                                            Not Scheduled
+                                                        </span>
+                                                    @elseif ($isPaid)
                                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg">
                                                             <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -1028,16 +1073,34 @@
                                                                 <span>Mark Unpaid</span>
                                                             </button>
                                                         </form>
+                                                    @elseif ($rec->status === 'pending')
+                                                        <span class="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium rounded-lg">
+                                                            Pending Verification
+                                                        </span>
+                                                        @if ($rec->receipt_path)
+                                                            <a href="{{ asset('storage/' . $rec->receipt_path) }}" target="_blank"
+                                                                class="text-[11px] font-bold text-[#3b0764] hover:underline">
+                                                                View Slip
+                                                            </a>
+                                                        @endif
+                                                        <form action="{{ route('rent.ledger.verify', $rec->id) }}" method="POST" class="inline">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer">
+                                                                <span>Verify Payment</span>
+                                                            </button>
+                                                        </form>
                                                     @else
                                                         <span class="inline-flex items-center px-2.5 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-lg">
                                                             Unpaid
                                                         </span>
 
-                                                        <form action="{{ route('rent.ledger.manual_paid') }}" method="POST" class="inline">
+                                                        <form action="{{ route('rent.ledger.manual_paid') }}" method="POST" class="inline-flex items-center gap-1.5">
                                                             @csrf
                                                             <input type="hidden" name="room_tenant_id" value="{{ $tenant->id }}">
                                                             <input type="hidden" name="billing_month" value="{{ $mKey }}">
-                                                            <input type="hidden" name="amount" value="{{ $tenantShareCost }}">
+                                                            <input type="text" name="landlord_notes" maxlength="500" placeholder="Optional note..."
+                                                                class="w-28 text-[11px] rounded-lg border-slate-300 py-1 px-2 focus:ring-emerald-600 focus:border-emerald-600">
                                                             <button type="submit"
                                                                 class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer">
                                                                 <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1131,7 +1194,7 @@
                         <label class="block font-bold text-slate-700 uppercase mb-1">
                             Security Deposit Required (RM) *
                         </label>
-                        <input type="number" step="10" name="deposit_amount" required x-model="depositAmount"
+                        <input type="number" step="0.01" min="0" name="deposit_amount" required x-model="depositAmount"
                             class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 font-bold"
                             placeholder="e.g. 200">
                         <p class="text-[10px] text-slate-400 mt-1">
@@ -1170,7 +1233,7 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Account Holder</label>
-                                <input type="text" name="bank_account_holder" x-model="bankHolder" placeholder="e.g. Encik Roslan"
+                                <input type="text" name="bank_account_holder" x-model="bankHolder" placeholder="e.g. Roslan Ahmad"
                                     class="w-full text-xs rounded-lg border-slate-300 focus:ring-purple-600 focus:border-purple-600">
                             </div>
                         </div>

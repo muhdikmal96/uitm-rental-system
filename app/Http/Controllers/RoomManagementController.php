@@ -78,7 +78,10 @@ class RoomManagementController extends Controller
         $this->authorizePropertyAccess($room->property);
 
         $validated = $request->validate([
-            'user_id'    => 'required|exists:users,id',
+            'user_id'    => [
+                'required',
+                \Illuminate\Validation\Rule::exists('users', 'id')->where(fn($q) => $q->where('role', 'student')),
+            ],
             'is_private' => 'nullable',
         ]);
 
@@ -94,6 +97,7 @@ class RoomManagementController extends Controller
             // Check if student already assigned to this house
             $existing = RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $room->property_id))
                 ->where('user_id', $validated['user_id'])
+                ->active()
                 ->first();
 
             if ($existing) {
@@ -101,20 +105,25 @@ class RoomManagementController extends Controller
             }
 
             $lockedRoom = PropertyRoom::lockForUpdate()->find($room->id);
+            $activeCount = $lockedRoom->activeTenants()->count();
 
-            // Check if room is full
-            if (!$isPrivate && $lockedRoom->tenants()->count() >= $lockedRoom->capacity) {
+            // Enforce existing private room exclusivity and capacity
+            if ($lockedRoom->is_private && $activeCount > 0) {
+                return back()->with('error', 'This private room is already occupied.');
+            }
+
+            if (!$isPrivate && $activeCount >= $lockedRoom->capacity) {
                 return back()->with('error', 'This room has already reached its maximum capacity.');
             }
 
-            if ($isPrivate && $lockedRoom->tenants()->count() > 0) {
+            if ($isPrivate && $activeCount > 0) {
                 return back()->with('error', 'Cannot set as private room because another student is currently occupying it.');
             }
 
             // Private occupant takes full room capacity shares (e.g. 2 shares)
             $shareCount = $isPrivate ? $lockedRoom->capacity : 1;
 
-            RoomTenant::create([
+            $roomTenant = RoomTenant::create([
                 'property_room_id' => $lockedRoom->id,
                 'user_id'          => $validated['user_id'],
                 'share_count'      => $shareCount,
@@ -124,25 +133,53 @@ class RoomManagementController extends Controller
                 $lockedRoom->update(['is_private' => true]);
             }
 
+            // Initialize 6 monthly billing cycles so Rent Tracker / Manual Mark Paid works immediately
+            $capacitySum = $property->rooms()->sum('capacity');
+            $roomSharePrice = $capacitySum > 0
+                ? round(($property->monthly_rent ?? 0) / $capacitySum, 2)
+                : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2), 2);
+            $monthlyAmount = (int) round($shareCount * $roomSharePrice);
+            $leaseStart = now()->startOfMonth();
+
+            for ($i = 0; $i < 6; $i++) {
+                \App\Models\MonthlyRentRecord::firstOrCreate(
+                    [
+                        'room_tenant_id' => $roomTenant->id,
+                        'billing_month'  => $leaseStart->copy()->addMonthsNoOverflow($i)->format('Y-m'),
+                    ],
+                    [
+                        'amount' => $monthlyAmount,
+                        'status' => 'unpaid',
+                    ]
+                );
+            }
+
             return back()->with('success', 'Student successfully assigned to ' . $lockedRoom->room_name . '.');
         });
     }
 
     /**
-     * Remove / Checkout a student from room (e.g. got college offer).
+     * Conclude / Checkout a student from room while strictly preserving financial ledger history.
      */
     public function removeTenant(RoomTenant $tenant)
     {
         $this->authorizePropertyAccess($tenant->property);
 
         $room = $tenant->room;
-        $tenant->delete();
+        
+        // Preserve all financial history: transition status to concluded instead of deleting record
+        $tenant->concludeTenancy();
 
-        // If no occupants remain in room, reset private status
-        if ($room && $room->tenants()->count() === 0) {
+        // Release lifestyle profile room assignment
+        \App\Models\LifestyleProfile::where('user_id', $tenant->user_id)->update([
+            'property_room_id' => null,
+        ]);
+
+        // If no active occupants remain in room, reset private status
+        if ($room && $room->activeTenants()->count() === 0) {
             $room->update(['is_private' => false]);
         }
 
-        return back()->with('success', 'Student removed from tenancy.');
+        return back()->with('success', 'Student tenancy concluded successfully. Rent ledger records and receipts preserved.');
     }
 }

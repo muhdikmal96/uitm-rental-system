@@ -22,6 +22,10 @@ class EnsureUserHasRole
             return redirect()->route('login');
         }
 
+        if ($user->status === 'suspended') {
+            abort(403, 'Account Suspended: Your landlord account has been suspended by URHP administration for compliance review.');
+        }
+
         $userRole = strtolower(trim($user->role ?? ''));
         $allowedRoles = array_map(fn($r) => strtolower(trim($r)), $roles);
 

@@ -14,7 +14,7 @@ use App\Http\Controllers\IdentityVerificationController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes — UiTM Non-Resident Rental Accommodation & Housemate Matching
+| Web Routes — Rental Accommodation and Housemate Matching System for UiTM Jasin
 |--------------------------------------------------------------------------
 */
 
@@ -36,7 +36,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // In-App Notification System & Preferences
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
@@ -62,6 +61,13 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
 
     // Monthly Rent Ledger Slip Submission (Option B)
     Route::post('/rent-ledger/submit-slip', [\App\Http\Controllers\RentLedgerController::class, 'submitSlip'])->name('rent.ledger.submit_slip');
+
+    // Landlord Incident Reports (UC027)
+    Route::get('/reports/landlords/create', [\App\Http\Controllers\LandlordReportController::class, 'create'])->name('landlord-reports.create');
+    Route::post('/reports/landlords', [\App\Http\Controllers\LandlordReportController::class, 'store'])->name('landlord-reports.store');
+    Route::get('/reports/landlords', [\App\Http\Controllers\LandlordReportController::class, 'index'])->name('landlord-reports.index');
+    Route::get('/reports/landlords/{report}', [\App\Http\Controllers\LandlordReportController::class, 'show'])->name('landlord-reports.show');
+    Route::get('/reports/evidence/{evidence}', [\App\Http\Controllers\LandlordReportController::class, 'downloadEvidence'])->name('landlord-reports.evidence.download');
 });
 
 // 4. Landlord Management Routes (Landlord & Admin)
@@ -81,6 +87,8 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::get('/landlord/properties/{id}/edit', [PropertyController::class, 'edit'])->name('landlord.properties.edit');
     Route::put('/landlord/properties/{id}', [PropertyController::class, 'update'])->name('landlord.properties.update');
     Route::delete('/landlord/properties/{id}', [PropertyController::class, 'destroy'])->name('landlord.properties.destroy');
+    Route::post('/landlord/properties/{id}/archive', [PropertyController::class, 'archive'])->name('landlord.properties.archive');
+    Route::post('/landlord/properties/{id}/restore', [PropertyController::class, 'restore'])->name('landlord.properties.restore');
 
     // UC009 Resubmit Rejected Listing
     Route::post('/landlord/properties/{id}/resubmit', [PropertyController::class, 'resubmit'])->name('landlord.properties.resubmit');
@@ -118,6 +126,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/upnr/properties/{id}/reject', [PropertyController::class, 'reject'])->name('admin.properties.reject');
     Route::get('/upnr/all-properties', [PropertyController::class, 'adminAllProperties'])->name('admin.properties.all');
     Route::get('/upnr/landlords', [PropertyController::class, 'adminLandlords'])->name('admin.landlords');
+    Route::post('/upnr/landlords/{id}/suspend', [PropertyController::class, 'adminSuspendLandlord'])->name('admin.landlords.suspend');
+    Route::post('/upnr/landlords/{id}/reinstate', [PropertyController::class, 'adminReinstateLandlord'])->name('admin.landlords.reinstate');
+
+    // Landlord Incident Reports Moderation (UC012.1 / UC027)
+    Route::get('/upnr/landlord-reports', [\App\Http\Controllers\LandlordReportController::class, 'adminIndex'])->name('admin.landlord-reports.index');
+    Route::get('/upnr/landlord-reports/{report}', [\App\Http\Controllers\LandlordReportController::class, 'adminShow'])->name('admin.landlord-reports.show');
+    Route::patch('/upnr/landlord-reports/{report}/status', [\App\Http\Controllers\LandlordReportController::class, 'updateStatus'])->name('admin.landlord-reports.status');
 });
 
 require __DIR__ . '/auth.php';

@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -40,23 +40,32 @@
             </script>
         @endif
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100 print:bg-white print:min-h-0">
+    <body class="font-sans text-[var(--to-ink)] antialiased selection:bg-[var(--to-primary)] selection:text-white">
+        <div class="min-h-screen bg-[var(--to-canvas)] relative print:bg-white print:min-h-0">
+            <!-- Subtle Ice-Mint Top Atmospheric Wash (Non-White Canvas) -->
+            <div class="fixed inset-x-0 top-0 h-80 -z-10 pointer-events-none print:hidden"
+                style="background: linear-gradient(180deg, rgba(217, 250, 246, 0.72) 0%, rgba(238, 248, 247, 0) 100%);">
+            </div>
+
+            <!-- Structured SaaS Sidebar + Top Utility Navigation -->
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow print:hidden">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
+            <!-- Main Content Column (Offset for Desktop Sidebar) -->
+            <div class="lg:pl-64 flex flex-col min-h-[calc(100vh-4rem)] print:pl-0">
+                <!-- Optional Page Heading Slot -->
+                @isset($header)
+                    <header class="bg-white/90 border-b border-[var(--to-border)] print:hidden">
+                        <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
+                            {{ $header }}
+                        </div>
+                    </header>
+                @endisset
 
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+                <!-- Page Content -->
+                <main class="flex-1">
+                    {{ $slot }}
+                </main>
+            </div>
         </div>
 
         <!-- Global Fullscreen Blur Loading Overlay -->

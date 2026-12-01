@@ -1,8 +1,263 @@
+/* Hallmark · Teal Ocean Fusion (Minimalism + SaaS Sidebar + Tactile Clay + Recessed Skeuo) */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Global Backdrop Blur Loading Overlay */
+:root {
+    /* 08. Teal Ocean Palette Tokens */
+    --to-deepest: #062C30;
+    --to-deep: #0B6B6E;
+    --to-primary: #0FA3A8;
+    --to-bright: #2ED4C7;
+    --to-aqua: #82ECE4;
+    --to-ice: #D9FAF6;
+
+    /* Derived Tinted Neutrals (Hue-locked to Teal Ocean) */
+    --to-canvas: #EEF8F7;
+    --to-canvas-deep: #E2F4F2;
+    --to-surface: #FFFFFF;
+    --to-surface-tint: #F5FCFB;
+    --to-well: #E5F5F3;
+    --to-border: #C5E4E0;
+    --to-border-strong: #9ED3CC;
+
+    /* High-Contrast Typography Ink */
+    --to-ink: #062C30;
+    --to-ink-secondary: #2B5357;
+    --to-ink-muted: #4C7175;
+
+    /* Shape & Radius Lock */
+    --to-radius-sm: 0.625rem;
+    --to-radius-md: 0.875rem;
+    --to-radius-lg: 1.25rem;
+    --to-radius-xl: 1.5rem;
+}
+
+html,
+body {
+    overflow-x: clip;
+    background-color: var(--to-canvas);
+    color: var(--to-ink);
+}
+
+/* Instant keyboard focus visibility */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--to-primary);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Teal Ocean Surface System: Claymorphism + Tasteful Skeuomorphism
+   ========================================================================== */
+
+/* Elevated Card Surface with subtle tactile clay bevel & lift */
+.card-clay {
+    background-color: var(--to-surface);
+    border: 1px solid var(--to-border);
+    border-radius: var(--to-radius-lg);
+    box-shadow:
+        0 10px 26px -14px rgba(6, 44, 48, 0.16),
+        0 2px 6px -2px rgba(6, 44, 48, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition:
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s ease,
+        border-color 0.24s ease;
+}
+
+.card-clay-interactive:hover {
+    transform: translateY(-3px);
+    border-color: var(--to-primary);
+    box-shadow:
+        0 18px 34px -14px rgba(6, 44, 48, 0.22),
+        0 4px 12px -4px rgba(15, 163, 168, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Tactile Claymorphism Primary CTA Button */
+.btn-clay-primary {
+    background: linear-gradient(180deg, #13B3B8 0%, var(--to-primary) 60%, #0C8F94 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(6, 44, 48, 0.14);
+    box-shadow:
+        0 8px 18px -6px rgba(11, 107, 110, 0.45),
+        0 2px 4px -1px rgba(6, 44, 48, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -2px 0 rgba(6, 44, 48, 0.22);
+    transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+.btn-clay-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow:
+        0 12px 22px -6px rgba(11, 107, 110, 0.52),
+        0 4px 8px -2px rgba(6, 44, 48, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -2px 0 rgba(6, 44, 48, 0.24);
+}
+
+.btn-clay-primary:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+        0 3px 8px -2px rgba(11, 107, 110, 0.35),
+        inset 0 2px 4px rgba(6, 44, 48, 0.24);
+}
+
+/* Tactile Claymorphism Deep Ocean Secondary/Dark CTA Button */
+.btn-clay-dark {
+    background: linear-gradient(180deg, #0D7A7D 0%, var(--to-deep) 65%, #085558 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(6, 44, 48, 0.22);
+    box-shadow:
+        0 8px 18px -6px rgba(6, 44, 48, 0.42),
+        0 2px 4px -1px rgba(6, 44, 48, 0.20),
+        inset 0 1px 0 rgba(130, 236, 228, 0.32),
+        inset 0 -2px 0 rgba(6, 44, 48, 0.32);
+    transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+.btn-clay-dark:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow:
+        0 12px 24px -6px rgba(6, 44, 48, 0.48),
+        inset 0 1px 0 rgba(130, 236, 228, 0.42),
+        inset 0 -2px 0 rgba(6, 44, 48, 0.35);
+}
+
+.btn-clay-dark:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow:
+        0 3px 8px -2px rgba(6, 44, 48, 0.36),
+        inset 0 2px 4px rgba(6, 44, 48, 0.32);
+}
+
+/* Tactile Soft Surface Button */
+.btn-clay-soft {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--to-surface-tint) 100%);
+    color: var(--to-deepest);
+    border: 1px solid var(--to-border);
+    box-shadow:
+        0 4px 10px -4px rgba(6, 44, 48, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(6, 44, 48, 0.06);
+    transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.btn-clay-soft:hover {
+    transform: translateY(-1px);
+    border-color: var(--to-primary);
+    box-shadow:
+        0 6px 14px -4px rgba(15, 163, 168, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.btn-clay-soft:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: inset 0 2px 4px rgba(6, 44, 48, 0.10);
+}
+
+/* Skeuomorphic Recessed Well (for ledgers, search strips, spec groups) */
+.skeuo-well {
+    background-color: var(--to-well);
+    border: 1px solid rgba(11, 107, 110, 0.14);
+    box-shadow:
+        inset 0 2px 5px rgba(6, 44, 48, 0.08),
+        inset 0 1px 1px rgba(6, 44, 48, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Skeuomorphic Recessed Progress Track & Raised Fill */
+.skeuo-track {
+    background-color: #D2ECE9;
+    border: 1px solid rgba(6, 44, 48, 0.12);
+    box-shadow:
+        inset 0 2px 4px rgba(6, 44, 48, 0.16),
+        inset 0 1px 1px rgba(6, 44, 48, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.90);
+    overflow: hidden;
+}
+
+.skeuo-fill {
+    background: linear-gradient(90deg, var(--to-deep) 0%, var(--to-primary) 55%, var(--to-bright) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 0 10px rgba(46, 212, 199, 0.35);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+/* Recessed Step Node */
+.skeuo-node-idle {
+    background-color: var(--to-well);
+    border: 1px solid var(--to-border);
+    box-shadow:
+        inset 0 2px 3px rgba(6, 44, 48, 0.10),
+        0 1px 0 rgba(255, 255, 255, 0.90);
+}
+
+.skeuo-node-done {
+    background: linear-gradient(180deg, #16B8BD 0%, var(--to-deep) 100%);
+    color: #FFFFFF;
+    box-shadow:
+        0 4px 10px -2px rgba(11, 107, 110, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.40);
+}
+
+.skeuo-node-active {
+    background: linear-gradient(180deg, var(--to-bright) 0%, var(--to-primary) 100%);
+    color: var(--to-deepest);
+    box-shadow:
+        0 0 0 4px rgba(46, 212, 199, 0.28),
+        0 4px 12px -2px rgba(15, 163, 168, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Hero Banner Atmospheric Depth (Teal Ocean) */
+.hero-ocean {
+    background:
+        radial-gradient(120% 140% at 95% 0%, rgba(46, 212, 199, 0.24) 0%, rgba(15, 163, 168, 0.08) 42%, transparent 72%),
+        radial-gradient(90% 120% at 0% 100%, rgba(11, 107, 110, 0.45) 0%, transparent 65%),
+        linear-gradient(135deg, var(--to-deepest) 0%, #083D42 58%, #0B5659 100%);
+    border: 1px solid rgba(130, 236, 228, 0.18);
+    box-shadow:
+        0 18px 36px -18px rgba(6, 44, 48, 0.45),
+        inset 0 1px 0 rgba(130, 236, 228, 0.20);
+}
+
+/* Subtle Entrance Motion */
+@keyframes to-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.animate-enter {
+    animation: to-fade-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-enter-delay-1 { animation-delay: 0.05s; }
+.animate-enter-delay-2 { animation-delay: 0.10s; }
+.animate-enter-delay-3 { animation-delay: 0.15s; }
+
+/* ==========================================================================
+   Global Backdrop Blur Loading Overlay (Teal Ocean Theme)
+   ========================================================================== */
 #global-page-loader {
     position: fixed;
     inset: 0;
@@ -10,7 +265,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: rgba(15, 23, 42, 0.45);
+    background-color: rgba(6, 44, 48, 0.48);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     opacity: 0;
@@ -31,16 +286,16 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #581c87, #9333ea, #f59e0b);
+    background: linear-gradient(90deg, var(--to-deep), var(--to-primary), var(--to-bright));
     width: 0%;
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.8);
-    transition: width 0.3s ease-out;
+    box-shadow: 0 0 12px rgba(46, 212, 199, 0.75);
+    transition: opacity 0.25s ease;
 }
 
 .global-loader-card {
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 25px 50px -12px rgba(88, 28, 135, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--to-border);
+    box-shadow: 0 25px 50px -12px rgba(6, 44, 48, 0.30), 0 0 0 1px rgba(6, 44, 48, 0.04);
     border-radius: 1.25rem;
     padding: 1.75rem 2.5rem;
     display: flex;
@@ -70,9 +325,9 @@
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    border: 4px solid #ede9fe;
-    border-top-color: #581c87;
-    border-right-color: #f59e0b;
+    border: 4px solid var(--to-ice);
+    border-top-color: var(--to-deep);
+    border-right-color: var(--to-bright);
     animation: global-spin 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
@@ -80,15 +335,15 @@
     width: 1rem;
     height: 1rem;
     border-radius: 9999px;
-    background: radial-gradient(circle, #7c3aed 0%, #581c87 100%);
-    box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+    background: radial-gradient(circle, var(--to-bright) 0%, var(--to-primary) 100%);
+    box-shadow: 0 0 12px rgba(15, 163, 168, 0.55);
     animation: global-pulse 1.4s ease-in-out infinite;
 }
 
 .global-loader-title {
     font-size: 0.9375rem;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--to-ink);
     letter-spacing: -0.01em;
     line-height: 1.25rem;
 }
@@ -96,7 +351,7 @@
 .global-loader-subtitle {
     font-size: 0.75rem;
     font-weight: 500;
-    color: #64748b;
+    color: var(--to-ink-muted);
     margin-top: 0.125rem;
     line-height: 1rem;
 }
@@ -113,10 +368,42 @@
 
 /* Smooth auto-dismiss flash alert styling */
 .flash-alert {
-    will-change: opacity, transform, max-height;
-    transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
-                transform 1s cubic-bezier(0.4, 0, 0.2, 1),
-                max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-                margin 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity, transform;
+    transition:
+        opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reduced motion accessibility fallback */
+@media (prefers-reduced-motion: reduce) {
+    .animate-enter,
+    .global-loader-ring,
+    .global-loader-core {
+        animation: none !important;
+    }
+
+    .card-clay,
+    .card-clay-interactive:hover,
+    .btn-clay-primary,
+    .btn-clay-primary:hover,
+    .btn-clay-primary:active,
+    .btn-clay-dark,
+    .btn-clay-dark:hover,
+    .btn-clay-dark:active,
+    .btn-clay-soft,
+    .btn-clay-soft:hover,
+    .btn-clay-soft:active,
+    .skeuo-fill {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* Reduced transparency accessibility fallback */
+@media (prefers-reduced-transparency: reduce) {
+    #global-page-loader {
+        background-color: rgba(6, 44, 48, 0.92);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }

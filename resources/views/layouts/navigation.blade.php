@@ -60,8 +60,11 @@
                 this.activeKey = key;
                 this.syncPill(true);
                 setTimeout(() => {
+                    if (typeof window.showGlobalLoader === 'function') {
+                        window.showGlobalLoader('Loading...', '');
+                    }
                     window.location.href = el.href;
-                }, 290);
+                }, 260);
             },
             showTooltip(label, el) {
                 if (!sidebarCollapsed || !this.$refs.sidebarAside) return;
@@ -126,7 +129,7 @@
         <!-- Official Branding Header -->
         <div class="h-16 flex items-center border-b border-white/10 shrink-0"
             :class="sidebarCollapsed ? 'justify-center px-2' : 'px-5'">
-            <a href="{{ route('dashboard') }}" data-no-loader
+            <a href="{{ route('dashboard') }}"
                 @mouseenter="showTooltip('NR Accommodation Portal', $el)"
                 @mouseleave="hideTooltip()"
                 class="flex items-center gap-3 group min-w-0"
@@ -312,7 +315,6 @@
         <!-- Sidebar Bottom Frosted Profile Card -->
         <div class="p-3 border-t border-white/10">
             <a href="{{ route('profile.edit') }}"
-                data-no-loader
                 @mouseenter="showTooltip('{{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})', $el)"
                 @mouseleave="hideTooltip()"
                 :class="sidebarCollapsed ? 'justify-center p-2 hover:scale-105' : 'p-2.5'"
@@ -354,14 +356,14 @@
                     </svg>
                 </button>
 
-                <a href="{{ route('dashboard') }}" data-no-loader class="flex lg:hidden items-center gap-2.5 min-w-0">
-                    <img src="{{ asset('images/uitm-logo.png') }}" alt="UiTM Logo" class="h-8 w-auto object-contain shrink-0">
+                <a href="{{ route('dashboard') }}" class="flex lg:hidden items-center gap-2.5 min-w-0">
+                    <img src="{{ asset('images/favicon-uitm.png') }}" alt="UiTM Crest" class="h-8 w-8 object-contain shrink-0">
                     <div class="min-w-0">
                         <span class="text-xs font-extrabold text-[var(--to-deepest)] block leading-tight truncate">
-                            NR Accommodation Portal
+                            UiTM NR Housing
                         </span>
                         <span class="text-[11px] text-[var(--to-deep)] font-semibold block truncate">
-                            UiTM Melaka Jasin
+                            Melaka Jasin
                         </span>
                     </div>
                 </a>
@@ -392,6 +394,8 @@
                             Incident Reports
                         @elseif (request()->routeIs('chat*'))
                             Messages
+                        @elseif (request()->routeIs('landlord-reports*'))
+                            My Reports
                         @elseif (request()->routeIs('profile*'))
                             My Profile
                         @else
@@ -452,22 +456,22 @@
                         </div>
 
                         <div class="py-1">
-                            <x-dropdown-link :href="route('profile.edit')" data-no-loader class="text-xs text-[var(--to-ink)]">
+                            <x-dropdown-link :href="route('profile.edit')" class="text-xs text-[var(--to-ink)]">
                                 {{ __('My Profile') }}
                             </x-dropdown-link>
                             @if (Auth::user()->role === 'student')
-                                <x-dropdown-link :href="route('landlord-reports.index')" data-no-loader class="text-xs text-[var(--to-ink)]">
+                                <x-dropdown-link :href="route('landlord-reports.index')" class="text-xs text-[var(--to-ink)]">
                                     {{ __('My Landlord Reports') }}
                                 </x-dropdown-link>
                             @endif
-                            <x-dropdown-link :href="route('notifications.preferences')" data-no-loader class="text-xs flex items-center justify-between text-[var(--to-ink)]">
+                            <x-dropdown-link :href="route('notifications.preferences')" class="text-xs flex items-center justify-between text-[var(--to-ink)]">
                                 <span>{{ __('Notification Settings') }}</span>
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--to-ice)] text-[var(--to-deep)]">Email</span>
                             </x-dropdown-link>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault(); this.closest('form').submit();"
+                                    onclick="event.preventDefault(); if (typeof window.showGlobalLoader === 'function') { window.showGlobalLoader('Signing out...', ''); } this.closest('form').submit();"
                                     class="text-xs text-rose-700 font-semibold hover:bg-rose-50">
                                     {{ __('Log Out') }}
                                 </x-dropdown-link>
@@ -501,7 +505,7 @@
             x-transition:leave-end="-translate-x-full"
             class="sidebar-glass relative w-72 max-w-[85vw] text-white flex flex-col shadow-2xl">
             <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
-                <a href="{{ route('dashboard') }}" data-no-loader class="flex items-center gap-2.5 min-w-0">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
                         <img src="{{ asset('images/uitm-logo.png') }}" alt="UiTM Logo" class="h-6 w-auto object-contain">
                     </div>
@@ -521,42 +525,42 @@
 
             <nav class="flex-1 overflow-y-auto px-3.5 py-5 space-y-1.5">
                 @if (Auth::user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Overview') }}
                     </a>
-                    <a href="{{ route('admin.properties') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.properties') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('admin.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.properties') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Verification Queue') }}
                     </a>
-                    <a href="{{ route('admin.properties.all') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.properties.all') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('admin.properties.all') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.properties.all') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('All Properties') }}
                     </a>
-                    <a href="{{ route('admin.landlords') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlords') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('admin.landlords') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlords') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Landlords') }}
                     </a>
-                    <a href="{{ route('admin.landlord-reports.index') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlord-reports*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('admin.landlord-reports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlord-reports*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Landlord Reports') }}
                     </a>
                 @elseif (Auth::user()->role === 'landlord')
-                    <a href="{{ route('landlord.properties') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('My Listed Houses') }}
                     </a>
-                    <a href="{{ route('landlord.properties.create') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties.create') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('landlord.properties.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties.create') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Register New House') }}
                     </a>
                 @else
-                    <a href="{{ route('properties.directory') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('properties.directory') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('properties.directory') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('properties.directory') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Find Houses') }}
                     </a>
-                    <a href="{{ route('housemates.index') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('housemates*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('housemates.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('housemates*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Find Housemates') }}
                     </a>
-                    <a href="{{ route('student.accommodation') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('student.accommodation*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('student.accommodation') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('student.accommodation*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('My Accommodation') }}
                     </a>
                 @endif
 
                 <div class="pt-3 mt-3 border-t border-white/10">
-                    <a href="{{ route('chat.index') }}" data-no-loader class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('chat*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                    <a href="{{ route('chat.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('chat*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Messages') }}
                     </a>
                 </div>

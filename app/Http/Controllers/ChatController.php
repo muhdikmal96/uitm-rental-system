@@ -147,8 +147,6 @@ class ChatController extends Controller
                     }
                 }
             }
-        } elseif ($conversations->isNotEmpty()) {
-            return redirect()->route('chat.show', $conversations->first()->id);
         }
 
         return view('chat.index', compact('conversations', 'activeConversation', 'inquiryData', 'partnerRoomContext'));

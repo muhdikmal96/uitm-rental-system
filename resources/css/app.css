@@ -332,7 +332,7 @@ body {
 .animate-enter-delay-3 { animation-delay: 0.15s; }
 
 /* ==========================================================================
-   Global Backdrop Blur Loading Overlay (Teal Ocean Theme)
+   Global Dynamic-Pill Loading Overlay (Teal Ocean Obsidian Theme)
    ========================================================================== */
 #global-page-loader {
     position: fixed;
@@ -341,13 +341,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: rgba(6, 44, 48, 0.48);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background-color: rgba(3, 21, 24, 0.24);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 
 #global-page-loader.active {
@@ -362,74 +360,91 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--to-deep), var(--to-primary), var(--to-bright));
+    background: linear-gradient(90deg, var(--to-deep), var(--to-primary), var(--to-bright), var(--to-aqua));
     width: 0%;
-    box-shadow: 0 0 12px rgba(46, 212, 199, 0.75);
-    transition: opacity 0.25s ease;
+    box-shadow: 0 0 14px rgba(46, 212, 199, 0.85);
+    transition: opacity 0.22s ease;
 }
 
 .global-loader-card {
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid var(--to-border);
-    box-shadow: 0 25px 50px -12px rgba(6, 44, 48, 0.30), 0 0 0 1px rgba(6, 44, 48, 0.04);
-    border-radius: 1.25rem;
-    padding: 1.75rem 2.5rem;
-    display: flex;
-    flex-direction: column;
+    background: linear-gradient(145deg, rgba(6, 44, 48, 0.96) 0%, rgba(4, 27, 30, 0.98) 100%);
+    border: 1px solid rgba(46, 212, 199, 0.36);
+    box-shadow:
+        0 20px 44px -12px rgba(3, 21, 24, 0.62),
+        0 0 26px -6px rgba(46, 212, 199, 0.30),
+        inset 0 1px 0 rgba(130, 236, 228, 0.18);
+    border-radius: 9999px;
+    padding: 0.72rem 1.35rem 0.72rem 0.95rem;
+    display: inline-flex;
+    flex-direction: row;
     align-items: center;
-    gap: 0.875rem;
-    min-width: 220px;
-    text-align: center;
-    transform: scale(0.92);
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    gap: 0.75rem;
+    max-width: calc(100vw - 2.5rem);
+    text-align: left;
+    transform: translateY(8px) scale(0.92);
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 #global-page-loader.active .global-loader-card {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
 }
 
 .global-loader-spinner-wrap {
     position: relative;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 1.65rem;
+    height: 1.65rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .global-loader-ring {
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    border: 4px solid var(--to-ice);
-    border-top-color: var(--to-deep);
-    border-right-color: var(--to-bright);
-    animation: global-spin 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    border: 2.25px solid rgba(130, 236, 228, 0.16);
+    border-top-color: var(--to-bright);
+    border-right-color: var(--to-aqua);
+    animation: global-spin 0.78s cubic-bezier(0.5, 0.12, 0.5, 0.88) infinite;
+}
+
+.global-loader-ring-inner {
+    position: absolute;
+    inset: 4px;
+    border-radius: 9999px;
+    border: 1.75px solid transparent;
+    border-bottom-color: var(--to-primary);
+    border-left-color: rgba(130, 236, 228, 0.65);
+    animation: global-spin-reverse 1.15s linear infinite;
 }
 
 .global-loader-core {
-    width: 1rem;
-    height: 1rem;
+    width: 0.32rem;
+    height: 0.32rem;
     border-radius: 9999px;
-    background: radial-gradient(circle, var(--to-bright) 0%, var(--to-primary) 100%);
-    box-shadow: 0 0 12px rgba(15, 163, 168, 0.55);
-    animation: global-pulse 1.4s ease-in-out infinite;
+    background: var(--to-aqua);
+    box-shadow: 0 0 8px rgba(46, 212, 199, 0.95);
+    animation: global-pulse 1.3s ease-in-out infinite;
+}
+
+.global-loader-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .global-loader-title {
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    color: var(--to-ink);
+    color: #F2FFFE;
     letter-spacing: -0.01em;
-    line-height: 1.25rem;
+    line-height: 1.15rem;
+    white-space: nowrap;
 }
 
 .global-loader-subtitle {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--to-ink-muted);
-    margin-top: 0.125rem;
-    line-height: 1rem;
+    display: none;
 }
 
 @keyframes global-spin {
@@ -437,9 +452,14 @@ body {
     100% { transform: rotate(360deg); }
 }
 
+@keyframes global-spin-reverse {
+    0% { transform: rotate(360deg); }
+    100% { transform: rotate(0deg); }
+}
+
 @keyframes global-pulse {
-    0%, 100% { transform: scale(0.85); opacity: 0.65; }
-    50% { transform: scale(1.15); opacity: 1; }
+    0%, 100% { transform: scale(0.8); opacity: 0.65; }
+    50% { transform: scale(1.25); opacity: 1; }
 }
 
 /* Smooth auto-dismiss flash alert styling */
@@ -974,5 +994,44 @@ body {
         background-color: rgba(6, 44, 48, 0.92);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+    }
+}
+
+/* ==========================================================================
+   Global Mobile & Touch Ergonomics (320px–768px Polish)
+   ========================================================================== */
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+.overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (pointer: coarse) {
+    .btn-clay-primary,
+    .btn-clay-dark,
+    .btn-clay-soft,
+    .btn-clay-emerald,
+    .btn-clay-amber,
+    .btn-clay-rose {
+        min-height: 44px;
+    }
+
+    .card-clay-interactive:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .hero-ocean {
+        border-radius: 1.25rem;
+        padding: 1.25rem;
     }
 }

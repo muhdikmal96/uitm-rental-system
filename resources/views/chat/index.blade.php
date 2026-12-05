@@ -1,12 +1,12 @@
 <x-app-layout>
-    <div class="py-5 sm:py-6 min-h-[calc(100vh-65px)] flex flex-col justify-center">
-        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="py-3 sm:py-6 min-h-[calc(100dvh-65px)] flex flex-col justify-center">
+        <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8">
 
-            <!-- Chat Main Container: Fixed Height & Strict Viewport Containment -->
-            <div class="card-clay animate-enter overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-115px)] min-h-[580px] max-h-[850px]">
+            <!-- Chat Main Container: Responsive Split-Pane (WhatsApp-style on mobile) -->
+            <div class="card-clay animate-enter overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100dvh-96px)] sm:h-[calc(100dvh-115px)] min-h-[380px] max-h-[850px]">
 
-                <!-- Left Sidebar: Conversation List (4 Columns) -->
-                <div class="md:col-span-4 border-r border-[var(--to-border)] flex flex-col bg-[var(--to-surface-tint)] h-full min-h-0 overflow-hidden">
+                <!-- Left Sidebar: Conversation List (Hidden on mobile when a conversation is active) -->
+                <div class="{{ $activeConversation ? 'hidden md:flex' : 'flex' }} md:col-span-4 md:border-r border-[var(--to-border)] flex-col bg-[var(--to-surface-tint)] h-full min-h-0 overflow-hidden">
                     <!-- Left Sidebar Header -->
                     <div class="p-4 border-b border-[var(--to-border)] bg-white shrink-0">
                         <h1 class="text-base font-extrabold text-[var(--to-deepest)]">Messages &amp; Enquiries</h1>
@@ -61,8 +61,8 @@
                     </div>
                 </div>
 
-                <!-- Right Pane: Active Chat Room (8 Columns) -->
-                <div class="md:col-span-8 flex flex-col bg-white h-full min-h-0 overflow-hidden" x-data="{ hasInquiry: {{ $inquiryData ? 'true' : 'false' }} }">
+                <!-- Right Pane: Active Chat Room (Full-screen on mobile when active; hidden on mobile when none selected) -->
+                <div class="{{ $activeConversation ? 'flex' : 'hidden md:flex' }} md:col-span-8 flex-col bg-white h-full min-h-0 overflow-hidden" x-data="{ hasInquiry: {{ $inquiryData ? 'true' : 'false' }} }">
                     @if ($activeConversation)
                         @php
                             $chatPartner = ($activeConversation->sender_id === Auth::id())
@@ -72,8 +72,16 @@
                         @endphp
 
                         <!-- Active Chat Header -->
-                        <div class="p-3.5 sm:p-4 border-b border-[var(--to-border)] flex items-center justify-between bg-white shrink-0 z-10">
-                            <div class="flex items-center gap-3 min-w-0">
+                        <div class="p-3 sm:p-4 border-b border-[var(--to-border)] flex items-center justify-between bg-white shrink-0 z-10">
+                            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                <!-- Mobile Back Button to Conversation List -->
+                                <a href="{{ route('chat.index') }}"
+                                    class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] hover:border-[var(--to-primary)] shrink-0"
+                                    aria-label="Back to conversations">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                </a>
                                 <div class="w-10 h-10 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs
                                     {{ $partnerRole === 'landlord' ? 'bg-amber-600' : '' }}
                                     {{ $partnerRole === 'student' ? 'bg-[var(--to-deep)]' : '' }}

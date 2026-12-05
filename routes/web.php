@@ -71,7 +71,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/chat/start/{receiverId}', [ChatController::class, 'startOrOpen'])->name('chat.start');
     Route::get('/chat/{conversationId}/poll', [ChatController::class, 'poll'])->name('chat.poll');
     Route::get('/chat/{conversationId}', [ChatController::class, 'index'])->name('chat.show');
-    Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])
+        ->middleware('throttle:30,1')
+        ->name('chat.send');
 });
 
 // 3. Student Dedicated Routes
@@ -99,8 +101,12 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
 Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     // Biometric e-KYC Identity Verification
     Route::get('/landlord/verification', [IdentityVerificationController::class, 'show'])->name('landlord.ekyc');
-    Route::post('/landlord/verification/verify', [IdentityVerificationController::class, 'verify'])->name('landlord.ekyc.verify');
-    Route::post('/landlord/verification/manual-review', [IdentityVerificationController::class, 'requestManualReview'])->name('landlord.ekyc.manual');
+    Route::post('/landlord/verification/verify', [IdentityVerificationController::class, 'verify'])
+        ->middleware('throttle:5,1')
+        ->name('landlord.ekyc.verify');
+    Route::post('/landlord/verification/manual-review', [IdentityVerificationController::class, 'requestManualReview'])
+        ->middleware('throttle:3,5')
+        ->name('landlord.ekyc.manual');
     Route::post('/landlord/verification/reset-test', [IdentityVerificationController::class, 'resetForTesting'])->name('landlord.ekyc.reset_test');
 
     Route::get('/landlord/properties', [PropertyController::class, 'index'])->name('landlord.properties');

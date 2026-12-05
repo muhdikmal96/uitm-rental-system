@@ -20,5 +20,10 @@ storage/app/ai_models/*.onnx
 !.env.example
 docs/
 tests/
+scripts/
 scratch/
+demo_checklist.html
+*.docx
+*.sqlite
+database/*.sqlite
 *.log

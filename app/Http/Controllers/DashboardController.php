@@ -25,6 +25,11 @@ class DashboardController extends Controller
             return redirect()->route('properties.directory');
         }
 
+        // Strictly verify admin role before rendering administrative aggregates
+        if ($user->role !== 'admin') {
+            abort(403, 'Unauthorized access.');
+        }
+
         // URHP Admin Analytical Aggregates
         $pendingCount = Property::where('status', 'pending')->count();
         $verifiedCount = Property::where('status', 'verified')->count();

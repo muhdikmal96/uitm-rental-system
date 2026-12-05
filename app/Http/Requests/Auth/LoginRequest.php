@@ -50,6 +50,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (Auth::user()?->isSuspended()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been suspended by URHP administration. Please contact support for assistance.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

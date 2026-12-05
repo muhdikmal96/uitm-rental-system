@@ -94,7 +94,9 @@ class ChatController extends Controller
                 }
             } elseif ($chatPartner && strtolower($chatPartner->role ?? '') === 'landlord') {
                 $propertyId = $request->query('ref_id');
-                $property = $propertyId ? Property::find($propertyId) : Property::where('user_id', $chatPartner->id)->where('status', 'verified')->latest()->first();
+                $property = $propertyId
+                    ? Property::where('status', 'verified')->whereNull('archived_at')->where('user_id', $chatPartner->id)->find($propertyId)
+                    : Property::where('user_id', $chatPartner->id)->where('status', 'verified')->whereNull('archived_at')->latest()->first();
 
                 if ($property) {
                     $partnerRoomContext = [
@@ -129,7 +131,7 @@ class ChatController extends Controller
                         ];
                     }
                 } elseif ($request->inquiry_type === 'property') {
-                    $property = Property::find($request->ref_id);
+                    $property = Property::where('status', 'verified')->whereNull('archived_at')->find($request->ref_id);
                     if ($property) {
                         $inquiryData = [
                             'type' => 'property',
@@ -159,8 +161,13 @@ class ChatController extends Controller
     {
         $userId = Auth::id();
 
-        if ($userId == $receiverId) {
+        if ((int) $userId === (int) $receiverId) {
             return redirect()->back()->with('error', 'You cannot start a chat with yourself.');
+        }
+
+        $receiver = User::where('id', $receiverId)->where('status', 'active')->first();
+        if (!$receiver) {
+            return redirect()->back()->with('error', 'Cannot start a chat: Recipient account is unavailable.');
         }
 
         // Find existing conversation between both parties or create new

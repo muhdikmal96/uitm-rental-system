@@ -38,7 +38,12 @@ class NotificationController extends Controller
 
         $notification->markAsRead();
 
-        $actionUrl = $notification->data['action_url'] ?? route('dashboard');
+        $rawActionUrl = (string) ($notification->data['action_url'] ?? route('dashboard'));
+        $parsedHost = parse_url($rawActionUrl, PHP_URL_HOST);
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $isSafeRelative = str_starts_with($rawActionUrl, '/') && !str_starts_with($rawActionUrl, '//');
+        $isSafeSameHost = $parsedHost !== null && in_array($parsedHost, array_filter([$appHost, $request->getHost()]), true);
+        $actionUrl = ($isSafeRelative || $isSafeSameHost) ? $rawActionUrl : route('dashboard');
 
         if ($request->wantsJson()) {
             return response()->json([

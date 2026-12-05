@@ -159,7 +159,13 @@ class PropertyController extends Controller
             $duitnowQrPath = $request->file('duitnow_qr')->store('properties/qr', 'public');
             \App\Services\ImageService::autoCropQrCode(storage_path('app/public/' . $duitnowQrPath));
         } elseif ($request->filled('existing_duitnow_qr')) {
-            $duitnowQrPath = $request->input('existing_duitnow_qr');
+            $candidateQr = (string) $request->input('existing_duitnow_qr');
+            $ownsQr = Property::where('user_id', Auth::id())
+                ->where('duitnow_qr', $candidateQr)
+                ->exists();
+            if ($ownsQr) {
+                $duitnowQrPath = $candidateQr;
+            }
         }
 
         $amenities = $request->input('amenities', []);

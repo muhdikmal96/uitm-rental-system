@@ -53,6 +53,11 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'verification_code',
+        'mykad_number',
+        'identity_selfie_path',
+        'identity_mykad_path',
+        'google_id',
     ];
 
     /**

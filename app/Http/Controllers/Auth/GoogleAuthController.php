@@ -28,7 +28,8 @@ class GoogleAuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Exception $e) {
-            return redirect()->route('login')->with('error', 'Google authentication failed or was cancelled: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::warning('Google OAuth callback failed: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Google authentication failed or was cancelled. Please try again.');
         }
 
         $email = strtolower(trim($googleUser->getEmail()));
@@ -85,7 +86,12 @@ class GoogleAuthController extends Controller
             ]
         );
 
+        if ($user->isSuspended()) {
+            return redirect()->route('login')->with('error', 'Your account has been suspended by URHP administration. Please contact support for assistance.');
+        }
+
         Auth::login($user);
+        request()->session()->regenerate();
 
         // Redirect based on role
         if ($user->role === 'admin') {

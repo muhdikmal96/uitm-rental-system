@@ -118,19 +118,27 @@ class RegisteredUserController extends Controller
         $pending = session('pending_landlord_registration');
 
         if ($pending) {
+            // Enforce maximum OTP verification attempts per session (anti-brute-force)
+            $attempts = (int) session('pending_otp_attempts', 0);
+            if ($attempts >= 5) {
+                session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
+                return redirect()->route('register')->with('error', 'Too many invalid verification attempts. Please register again to request a new code.');
+            }
+
             // Check expiry
             if (Carbon::parse($pending['verification_code_expires_at'])->isPast()) {
                 return back()->with('error', 'This verification code has expired. Please click "Resend Code" below.');
             }
 
-            // Check code match
-            if ($pending['verification_code'] !== $request->code) {
+            // Timing-safe code comparison
+            if (!hash_equals((string) $pending['verification_code'], (string) $request->code)) {
+                session(['pending_otp_attempts' => $attempts + 1]);
                 return back()->with('error', 'Invalid verification code. Please check your email or click resend.');
             }
 
             // Check if email was registered concurrently
             if (User::where('email', $pending['email'])->exists()) {
-                session()->forget(['pending_landlord_registration', 'pending_verification_email']);
+                session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
                 return redirect()->route('login')->with('error', 'This email address is already registered. Please log in.');
             }
 
@@ -147,21 +155,39 @@ class RegisteredUserController extends Controller
                 'verification_code_expires_at' => null,
             ]);
 
-            session()->forget(['pending_landlord_registration', 'pending_verification_email']);
+            session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
             Auth::login($user);
+            $request->session()->regenerate();
 
             return redirect()->route('landlord.dashboard')->with('success', 'Email verified successfully! Welcome to your Landlord Portal.');
         }
 
-        // Fallback for legacy database records
-        $email = session('pending_verification_email') ?? $request->input('email');
-        $user = User::where('email', $email)->first();
-
-        if (!$user) {
+        // Strict session-bound fallback for unverified legacy landlord records only (never trust request email)
+        $email = session('pending_verification_email');
+        if (!$email) {
             return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
         }
 
-        if ($user->verification_code !== $request->code) {
+        $user = User::where('email', $email)
+            ->where('role', 'landlord')
+            ->whereNull('email_verified_at')
+            ->whereNotNull('verification_code')
+            ->first();
+
+        if (!$user) {
+            session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
+            return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
+        }
+
+        $attempts = (int) session('pending_otp_attempts', 0);
+        if ($attempts >= 5) {
+            $user->update(['verification_code' => null, 'verification_code_expires_at' => null]);
+            session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
+            return redirect()->route('register')->with('error', 'Too many invalid verification attempts. Please register again.');
+        }
+
+        if (!hash_equals((string) $user->verification_code, (string) $request->code)) {
+            session(['pending_otp_attempts' => $attempts + 1]);
             return back()->with('error', 'Invalid verification code. Please check your email or click resend.');
         }
 
@@ -175,14 +201,11 @@ class RegisteredUserController extends Controller
             'verification_code_expires_at' => null,
         ]);
 
-        session()->forget(['pending_landlord_registration', 'pending_verification_email']);
+        session()->forget(['pending_landlord_registration', 'pending_verification_email', 'pending_otp_attempts']);
         Auth::login($user);
+        $request->session()->regenerate();
 
-        if ($user->role === 'landlord') {
-            return redirect()->route('landlord.dashboard')->with('success', 'Email verified successfully! Welcome to your Landlord Portal.');
-        }
-
-        return redirect()->route('student.directory')->with('success', 'Email verified successfully! Welcome to the Accommodation Portal.');
+        return redirect()->route('landlord.dashboard')->with('success', 'Email verified successfully! Welcome to your Landlord Portal.');
     }
 
     /**
@@ -196,7 +219,10 @@ class RegisteredUserController extends Controller
             $newOtp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
             $pending['verification_code'] = $newOtp;
             $pending['verification_code_expires_at'] = now()->addMinutes(15)->toIso8601String();
-            session(['pending_landlord_registration' => $pending]);
+            session([
+                'pending_landlord_registration' => $pending,
+                'pending_otp_attempts' => 0,
+            ]);
 
             try {
                 Notification::route('mail', $pending['email'])
@@ -208,11 +234,19 @@ class RegisteredUserController extends Controller
             return back()->with('status', 'A new 6-digit verification code has been sent to your email.');
         }
 
-        // Fallback for legacy records
-        $email = session('pending_verification_email') ?? $request->input('email');
-        $user = User::where('email', $email)->first();
+        // Strict session-bound fallback for unverified legacy landlord records only
+        $email = session('pending_verification_email');
+        if (!$email) {
+            return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
+        }
+
+        $user = User::where('email', $email)
+            ->where('role', 'landlord')
+            ->whereNull('email_verified_at')
+            ->first();
 
         if (!$user) {
+            session()->forget(['pending_verification_email', 'pending_otp_attempts']);
             return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
         }
 
@@ -221,6 +255,7 @@ class RegisteredUserController extends Controller
             'verification_code' => $newOtp,
             'verification_code_expires_at' => now()->addMinutes(15),
         ]);
+        session(['pending_otp_attempts' => 0]);
 
         try {
             $user->notify(new LandlordVerificationOtpNotification($newOtp, $user->name));
@@ -245,14 +280,18 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        // Fallback for legacy records
-        $email = session('pending_verification_email') ?? $request->query('email');
+        // Strict session-bound fallback for unverified legacy landlord records only (never trust query email)
+        $email = session('pending_verification_email');
         if (!$email) {
             return redirect()->route('register');
         }
 
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', $email)
+            ->where('role', 'landlord')
+            ->whereNull('email_verified_at')
+            ->first();
         if (!$user) {
+            session()->forget(['pending_verification_email', 'pending_otp_attempts']);
             return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
         }
 
@@ -305,11 +344,19 @@ class RegisteredUserController extends Controller
             return redirect()->route('otp.verify.form')->with('status', "Email updated successfully! A new 6-digit code has been dispatched to {$request->email}.");
         }
 
-        // Fallback for legacy records
-        $currentEmail = session('pending_verification_email') ?? $request->input('current_email');
-        $user = User::where('email', $currentEmail)->first();
+        // Strict session-bound fallback for unverified legacy landlord records only (never trust request current_email)
+        $currentEmail = session('pending_verification_email');
+        if (!$currentEmail) {
+            return redirect()->route('register')->with('error', 'Registration session expired. Please register again.');
+        }
+
+        $user = User::where('email', $currentEmail)
+            ->where('role', 'landlord')
+            ->whereNull('email_verified_at')
+            ->first();
 
         if (!$user) {
+            session()->forget(['pending_verification_email', 'pending_otp_attempts']);
             return redirect()->route('register')->with('error', 'Registration record not found. Please register again.');
         }
 

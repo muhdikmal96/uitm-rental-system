@@ -67,6 +67,10 @@ RUN mkdir -p storage/app/ai_models && \
         "https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx"; \
     fi
 
+# Harden PHP runtime settings for production
+RUN printf "expose_php = Off\ndisplay_errors = Off\nlog_errors = On\nsession.cookie_httponly = 1\nsession.use_strict_mode = 1\n" \
+    > /usr/local/etc/php/conf.d/security.ini
+
 # Configure Nginx & entrypoint
 COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

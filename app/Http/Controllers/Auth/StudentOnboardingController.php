@@ -42,6 +42,11 @@ class StudentOnboardingController extends Controller
             return redirect()->route('login');
         }
 
+        // Gender is permanently locked once assigned to preserve single-gender institutional isolation
+        if (!empty($user->gender)) {
+            abort(403, 'Gender selection is permanently locked once confirmed.');
+        }
+
         $validated = $request->validate([
             'gender' => ['required', 'string', 'in:Male,Female'],
         ], [

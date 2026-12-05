@@ -49,8 +49,7 @@ class BiometricVerificationService
                     'success' => false,
                     'matched' => false,
                     'confidence' => 0,
-                    'message' => 'AI face verification engine encountered an execution error.',
-                    'error' => $process->getErrorOutput(),
+                    'message' => 'AI face verification engine encountered an execution error. Please try again later.',
                 ];
             }
 
@@ -80,7 +79,7 @@ class BiometricVerificationService
                 'success' => false,
                 'matched' => false,
                 'confidence' => 0,
-                'message' => 'Server exception during biometric processing: ' . $e->getMessage(),
+                'message' => 'An internal server error occurred during biometric processing. Please try again.',
             ];
         }
     }

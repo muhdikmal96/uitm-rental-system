@@ -62,7 +62,7 @@ class IdentityVerificationController extends Controller
 
             // 2. Decode and store temporary webcam snapshot via Laravel private Storage
             $selfieDataUri = $request->input('webcam_selfie');
-            if (!preg_match('/^data:image\/(\w+);base64,/', $selfieDataUri, $matches)) {
+            if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,/', $selfieDataUri, $matches)) {
                 Storage::disk('local')->delete($mykadRelativePath);
                 return response()->json([
                     'success' => false,
@@ -72,7 +72,15 @@ class IdentityVerificationController extends Controller
             }
 
             $selfieExt = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
-            $selfieDecoded = base64_decode(substr($selfieDataUri, strpos($selfieDataUri, ',') + 1));
+            $selfieDecoded = base64_decode(substr($selfieDataUri, strpos($selfieDataUri, ',') + 1), true);
+            if ($selfieDecoded === false || strlen($selfieDecoded) < 1024 || strlen($selfieDecoded) > 5 * 1024 * 1024) {
+                Storage::disk('local')->delete($mykadRelativePath);
+                return response()->json([
+                    'success' => false,
+                    'matched' => false,
+                    'message' => 'Webcam snapshot is invalid or exceeds the 5MB size limit. Please retake your selfie.',
+                ], 422);
+            }
             $selfieTempName = 'temp_selfie_' . $user->id . '_' . Str::random(10) . '.' . $selfieExt;
             $selfieRelativePath = 'temp/' . $selfieTempName;
 
@@ -93,7 +101,7 @@ class IdentityVerificationController extends Controller
             return response()->json([
                 'success' => false,
                 'matched' => false,
-                'message' => 'Failed to process biometric image: ' . $e->getMessage(),
+                'message' => 'An internal error occurred while processing your biometric verification. Please try again.',
             ], 500);
         } finally {
             if ($mykadRelativePath) {
@@ -109,7 +117,6 @@ class IdentityVerificationController extends Controller
                 'success' => false,
                 'matched' => false,
                 'message' => $result['error'] ?? $result['message'] ?? 'Face matching could not be completed.',
-                'details' => $result,
             ], 400);
         }
 
@@ -180,10 +187,10 @@ class IdentityVerificationController extends Controller
         }
 
         $holdingDecoded = base64_decode(substr($holdingDataUri, strpos($holdingDataUri, ',') + 1), true);
-        if ($holdingDecoded === false || strlen($holdingDecoded) < 1024) {
+        if ($holdingDecoded === false || strlen($holdingDecoded) < 1024 || strlen($holdingDecoded) > 5 * 1024 * 1024) {
             return response()->json([
                 'success' => false,
-                'message' => 'Captured photo is empty or corrupted. Please retake your photo.',
+                'message' => 'Captured photo is empty, corrupted, or exceeds the 5MB limit. Please retake your photo.',
             ], 422);
         }
 
@@ -323,6 +330,10 @@ class IdentityVerificationController extends Controller
      */
     public function resetForTesting(Request $request)
     {
+        if (app()->environment('production')) {
+            abort(404);
+        }
+
         /** @var User $user */
         $user = Auth::user();
 

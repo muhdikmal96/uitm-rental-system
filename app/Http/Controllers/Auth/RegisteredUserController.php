@@ -32,7 +32,7 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:100', "regex:/^[A-Za-z\s@'.\-\/]+$/"],
             'email' => [
                 'required',
                 'string',
@@ -49,21 +49,25 @@ class RegisteredUserController extends Controller
                     ->numbers()
                     ->symbols(),
             ],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'phone_number' => ['required', 'string', 'max:20', 'regex:/^\+?(?:[\-\s]*\d){8,15}[\-\s]*$/'],
         ], [
+            'name.regex' => 'Full name may only contain letters, spaces, and standard IC characters (@, ., -, /, \').',
             'email.unique' => 'This email address is already registered in our system.',
             'password.confirmed' => 'The password confirmation does not match.',
+            'phone_number.regex' => 'Please enter a valid phone number (8 to 15 digits, e.g. 012-3456789).',
         ]);
 
         $otpCode = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
+        $normalizedName = mb_strtoupper(trim($request->name));
+
         // Store registration in session — zero database insertion until email is verified!
         $pendingData = [
-            'name' => $request->name,
+            'name' => $normalizedName,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'landlord',
-            'gender' => AuthController::detectGenderFromName($request->name),
+            'gender' => AuthController::detectGenderFromName($normalizedName),
             'phone_number' => $request->phone_number,
             'verification_code' => $otpCode,
             'verification_code_expires_at' => now()->addMinutes(15)->toIso8601String(),

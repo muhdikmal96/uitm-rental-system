@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\IdentityVerificationStatusNotification;
 use App\Services\BiometricVerificationService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class IdentityVerificationController extends Controller
 {
@@ -45,7 +49,7 @@ class IdentityVerificationController extends Controller
             'webcam_selfie.required' => 'Live webcam snapshot is required for anti-spoofing verification.',
         ]);
 
-        // 1. Store temporary MyKad image via Laravel Storage
+        // 1. Store temporary MyKad image via Laravel private Storage
         $mykadFile = $request->file('mykad_document');
         $mykadExt = $mykadFile->getClientOriginalExtension() ?: 'jpg';
         $mykadTempName = 'temp_ic_' . $user->id . '_' . Str::random(10) . '.' . $mykadExt;
@@ -56,7 +60,7 @@ class IdentityVerificationController extends Controller
             Storage::disk('local')->put($mykadRelativePath, file_get_contents($mykadFile->getRealPath()));
             $mykadPath = Storage::disk('local')->path($mykadRelativePath);
 
-            // 2. Decode and store temporary webcam snapshot via Laravel Storage
+            // 2. Decode and store temporary webcam snapshot via Laravel private Storage
             $selfieDataUri = $request->input('webcam_selfie');
             if (!preg_match('/^data:image\/(\w+);base64,/', $selfieDataUri, $matches)) {
                 Storage::disk('local')->delete($mykadRelativePath);
@@ -78,18 +82,26 @@ class IdentityVerificationController extends Controller
             // 3. Execute Biometric Verification Engine
             $result = $this->verifier->verify($mykadPath, $selfiePath);
         } catch (\Throwable $e) {
-            if ($mykadRelativePath) Storage::disk('local')->delete($mykadRelativePath);
-            if ($selfieRelativePath) Storage::disk('local')->delete($selfieRelativePath);
+            if ($mykadRelativePath) {
+                Storage::disk('local')->delete($mykadRelativePath);
+            }
+            if ($selfieRelativePath) {
+                Storage::disk('local')->delete($selfieRelativePath);
+            }
 
-            \Illuminate\Support\Facades\Log::error('Verification Controller Exception: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            Log::error('Verification Controller Exception: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
             return response()->json([
                 'success' => false,
                 'matched' => false,
                 'message' => 'Failed to process biometric image: ' . $e->getMessage(),
             ], 500);
         } finally {
-            if ($mykadRelativePath) Storage::disk('local')->delete($mykadRelativePath);
-            if ($selfieRelativePath) Storage::disk('local')->delete($selfieRelativePath);
+            if ($mykadRelativePath) {
+                Storage::disk('local')->delete($mykadRelativePath);
+            }
+            if ($selfieRelativePath) {
+                Storage::disk('local')->delete($selfieRelativePath);
+            }
         }
 
         if (!$result['success']) {
@@ -102,6 +114,8 @@ class IdentityVerificationController extends Controller
         }
 
         if ($result['matched']) {
+            $this->purgeManualReviewFiles($user);
+
             $user->update([
                 'is_identity_verified' => true,
                 'identity_verified_at' => now(),
@@ -110,6 +124,8 @@ class IdentityVerificationController extends Controller
                 'verification_method' => 'biometric_ekyc',
                 'mykad_name' => $result['mykad_name'] ?? $user->mykad_name,
                 'mykad_number' => $result['mykad_number'] ?? $user->mykad_number,
+                'identity_selfie_path' => null,
+                'identity_mykad_path' => null,
             ]);
 
             return response()->json([
@@ -122,6 +138,13 @@ class IdentityVerificationController extends Controller
             ]);
         }
 
+        // Persist latest AI score & OCR metadata for potential URHP manual review context (no images retained here)
+        $user->update([
+            'identity_score' => $result['confidence'] ?? $user->identity_score,
+            'mykad_name' => $result['mykad_name'] ?? $user->mykad_name,
+            'mykad_number' => $result['mykad_number'] ?? $user->mykad_number,
+        ]);
+
         return response()->json([
             'success' => true,
             'matched' => false,
@@ -133,21 +156,166 @@ class IdentityVerificationController extends Controller
     }
 
     /**
-     * Submit manual verification request to UPNR officers.
+     * Submit manual verification request with a live selfie holding the physical MyKad
+     * stored strictly in private storage until URHP Admin reviews and auto-deletes it.
      */
     public function requestManualReview(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = Auth::user();
 
+        $request->validate([
+            'holding_mykad_selfie' => ['required', 'string'],
+            'mykad_document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'holding_mykad_selfie.required' => 'Please capture a live photo holding your physical MyKad beside your face for manual Admin review.',
+        ]);
+
+        $holdingDataUri = $request->input('holding_mykad_selfie');
+        if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,/', $holdingDataUri, $matches)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid photo format. Please retake the selfie holding your MyKad.',
+            ], 422);
+        }
+
+        $holdingDecoded = base64_decode(substr($holdingDataUri, strpos($holdingDataUri, ',') + 1), true);
+        if ($holdingDecoded === false || strlen($holdingDecoded) < 1024) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Captured photo is empty or corrupted. Please retake your photo.',
+            ], 422);
+        }
+
+        // Clean up any previous private manual-review files first
+        $this->purgeManualReviewFiles($user);
+
+        $holdingExt = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+        $holdingRelativePath = 'kyc_manual/holding_' . $user->id . '_' . Str::random(16) . '.' . $holdingExt;
+        Storage::disk('local')->put($holdingRelativePath, $holdingDecoded);
+
+        $mykadRelativePath = null;
+        if ($request->hasFile('mykad_document')) {
+            $mykadFile = $request->file('mykad_document');
+            $mykadExt = strtolower($mykadFile->getClientOriginalExtension() ?: 'jpg');
+            $mykadRelativePath = 'kyc_manual/mykad_' . $user->id . '_' . Str::random(16) . '.' . $mykadExt;
+            Storage::disk('local')->put($mykadRelativePath, file_get_contents($mykadFile->getRealPath()));
+        }
+
         $user->update([
             'verification_status' => 'pending_manual_review',
+            'verification_method' => 'manual_urhp_review',
+            'identity_selfie_path' => $holdingRelativePath,
+            'identity_mykad_path' => $mykadRelativePath,
         ]);
+
+        // Notify all Admin accounts so the pending manual e-KYC appears in their bell dropdown
+        User::where('role', 'admin')->get()->each(function (User $admin) use ($user) {
+            $admin->notify(new IdentityVerificationStatusNotification('submitted', null, $user->name));
+        });
 
         return response()->json([
             'success' => true,
-            'message' => 'Your request for manual UPNR verification has been submitted successfully.',
+            'message' => 'Your manual verification request has been submitted securely to Admin. Your photo will be automatically deleted once reviewed.',
         ]);
+    }
+
+    /**
+     * Stream private manual-review e-KYC evidence strictly to authenticated URHP Admins
+     * with no-store/no-cache headers so the browser never persists the image on disk.
+     */
+    public function adminEvidence(User $landlord, string $type): Response
+    {
+        if (!in_array($type, ['holding', 'mykad'], true)) {
+            abort(404);
+        }
+
+        if ($landlord->verification_status !== 'pending_manual_review') {
+            abort(403, 'Evidence is only accessible while pending manual review.');
+        }
+
+        $relativePath = $type === 'holding'
+            ? $landlord->identity_selfie_path
+            : $landlord->identity_mykad_path;
+
+        if (!$relativePath || !Storage::disk('local')->exists($relativePath)) {
+            abort(404, 'Verification evidence not found or already deleted.');
+        }
+
+        $bytes = Storage::disk('local')->get($relativePath);
+        $mimeType = Storage::disk('local')->mimeType($relativePath) ?: 'image/jpeg';
+
+        Log::info('URHP Admin inspected private e-KYC evidence', [
+            'admin_id' => Auth::id(),
+            'landlord_id' => $landlord->id,
+            'evidence_type' => $type,
+        ]);
+
+        return response($bytes, 200, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+        ]);
+    }
+
+    /**
+     * Approve a landlord's manual e-KYC request and immediately purge private images.
+     */
+    public function adminApproveManual(Request $request, User $landlord): RedirectResponse
+    {
+        $this->purgeManualReviewFiles($landlord);
+
+        $landlord->update([
+            'is_identity_verified' => true,
+            'identity_verified_at' => now(),
+            'verification_status' => 'verified',
+            'verification_method' => 'manual_urhp_review',
+            'identity_selfie_path' => null,
+            'identity_mykad_path' => null,
+        ]);
+
+        $landlord->notify(new IdentityVerificationStatusNotification('verified'));
+
+        Log::info('URHP Admin approved manual e-KYC and purged private evidence', [
+            'admin_id' => Auth::id(),
+            'landlord_id' => $landlord->id,
+        ]);
+
+        return back()->with('status', "Landlord {$landlord->name} has been verified via manual review. All verification photos have been permanently deleted.");
+    }
+
+    /**
+     * Reject a landlord's manual e-KYC request and immediately purge private images.
+     */
+    public function adminRejectManual(Request $request, User $landlord): RedirectResponse
+    {
+        $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $this->purgeManualReviewFiles($landlord);
+
+        $landlord->update([
+            'is_identity_verified' => false,
+            'identity_verified_at' => null,
+            'verification_status' => 'rejected',
+            'identity_selfie_path' => null,
+            'identity_mykad_path' => null,
+        ]);
+
+        $landlord->notify(new IdentityVerificationStatusNotification('rejected', $request->input('reason')));
+
+        Log::info('URHP Admin rejected manual e-KYC and purged private evidence', [
+            'admin_id' => Auth::id(),
+            'landlord_id' => $landlord->id,
+            'reason' => $request->input('reason'),
+        ]);
+
+        return back()->with('status', "Manual verification for {$landlord->name} was rejected and all verification photos have been permanently deleted.");
     }
 
     /**
@@ -158,6 +326,8 @@ class IdentityVerificationController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $this->purgeManualReviewFiles($user);
+
         $user->update([
             'is_identity_verified' => false,
             'identity_verified_at' => null,
@@ -166,6 +336,8 @@ class IdentityVerificationController extends Controller
             'verification_method' => null,
             'mykad_name' => null,
             'mykad_number' => null,
+            'identity_selfie_path' => null,
+            'identity_mykad_path' => null,
         ]);
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -176,5 +348,18 @@ class IdentityVerificationController extends Controller
         }
 
         return redirect()->route('landlord.ekyc')->with('status', 'e-KYC verification status has been reset in the database. You can now test with another document or photo.');
+    }
+
+    /**
+     * Permanently delete private manual-review evidence files from disk.
+     */
+    protected function purgeManualReviewFiles(User $user): void
+    {
+        if ($user->identity_selfie_path && Storage::disk('local')->exists($user->identity_selfie_path)) {
+            Storage::disk('local')->delete($user->identity_selfie_path);
+        }
+        if ($user->identity_mykad_path && Storage::disk('local')->exists($user->identity_mykad_path)) {
+            Storage::disk('local')->delete($user->identity_mykad_path);
+        }
     }
 }

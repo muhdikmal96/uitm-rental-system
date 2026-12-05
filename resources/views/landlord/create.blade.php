@@ -1,43 +1,50 @@
 <x-app-layout>
-    <div class="py-8 bg-slate-50 min-h-screen">
+    <style>
+        .no-spinner::-webkit-outer-spin-button,
+        .no-spinner::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .no-spinner {
+            -moz-appearance: textfield;
+        }
+    </style>
+    <div class="py-7 sm:py-8 min-h-screen">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Back to Listings Navigation Link -->
             <div>
                 <a href="{{ route('landlord.properties') }}"
-                    class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-purple-900 transition bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs">
-                    <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="btn-clay-soft inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl">
+                    <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     <span>Back to My Listed Properties</span>
                 </a>
             </div>
 
-            <!-- Standardized Portal Header -->
-            <div
-                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
-                        <span>📝</span>
-                        <span class="tracking-wide uppercase">New Property Registration</span>
-                        <span class="text-purple-300 font-normal">&bull; Official UPNR Verification</span>
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+            <!-- Teal Ocean Portal Header -->
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white">
+                <div class="space-y-1.5 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                         Register New Rental House
                     </h1>
+                    <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
+                        Submit your property details, room layout, photos, and ownership documents for URHP verification.
+                    </p>
                 </div>
-            </div>
+            </section>
 
-            <!-- Flash Error Message (Validation or Server Error) -->
+            <!-- Flash Error Message -->
             @if ($errors->any())
-                <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-xl shadow-xs">
+                <div class="bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 p-4 rounded-2xl shadow-xs">
                     <div class="flex items-center gap-2 mb-1">
-                        <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <span class="text-xs font-bold text-rose-800">Please review and correct the errors below:</span>
+                        <span class="text-xs font-bold text-rose-900">Please review and correct the errors below:</span>
                     </div>
-                    <ul class="list-disc list-inside text-xs text-rose-700 space-y-0.5 ml-2">
+                    <ul class="list-disc list-inside text-xs text-rose-800 space-y-0.5 ml-2">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -50,117 +57,108 @@
                 @csrf
 
                 <!-- Section 1: Basic Information -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">1</span>
-                            <span>Property Details & Pricing</span>
+                <section class="card-clay animate-enter animate-enter-delay-1 p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">1</span>
+                            <span>Property Details &amp; Pricing</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Specify basic title, full address, and monthly rent.</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Specify basic title, full address, and monthly rent.</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Property Title *</label>
+                        <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Property Title *</label>
                         <input type="text" name="title" value="{{ old('title') }}" required
+                            maxlength="255"
                             placeholder="e.g. Taman Maju Rental House, Jasin"
-                            class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                            class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Monthly Rent (RM) *</label>
-                            <input type="number" name="monthly_rent" value="{{ old('monthly_rent') }}" required
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Monthly Rent (RM) *</label>
+                            <input type="number" step="0.01" min="1" name="monthly_rent" value="{{ old('monthly_rent') }}" required
                                 placeholder="e.g. 1200"
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                class="no-spinner skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] tabular-nums">
                         </div>
                         <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-bold text-slate-700 uppercase">Distance to UiTM Jasin (KM) *</label>
-                                <span id="distanceManualHint" class="text-[9px] text-purple-700 font-bold hidden">Manual Entry Mode</span>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-[var(--to-ink)]">Distance to UiTM Jasin (KM) *</label>
+                                <span id="distanceManualHint" class="text-[11px] text-[var(--to-deep)] font-bold hidden">Manual Entry Mode</span>
                             </div>
-                            <input type="number" step="0.1" name="distance_km" id="distanceKmInput"
+                            <input type="number" step="0.1" min="0" name="distance_km" id="distanceKmInput"
                                 value="{{ old('distance_km') }}" required readonly placeholder="Auto-calculated from Map Pin"
-                                class="w-full text-xs rounded-xl border-slate-300 bg-slate-100 text-slate-600 font-bold focus:ring-purple-600 focus:border-purple-600 cursor-not-allowed transition">
+                                class="no-spinner w-full text-xs sm:text-sm rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] text-[var(--to-ink-muted)] font-bold focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] cursor-not-allowed tabular-nums">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Physical House Address *</label>
+                        <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Full Physical House Address *</label>
                         <textarea name="address" id="propertyAddress" rows="2" required
-                            placeholder="Full physical house address or search on map..."
-                            class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">{{ old('address') }}</textarea>
+                            placeholder="Enter full house address matching your utility bill (e.g. No. 12, Jalan Jasin Permai 3, 77000 Jasin, Melaka)..."
+                            class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">{{ old('address') }}</textarea>
                     </div>
-                </div>
+                </section>
 
                 <!-- Section 2: Interactive Google Maps Location Picker -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">2</span>
+                            <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">2</span>
                                 <span>Pin Property Location</span>
                             </h2>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Drag the red marker to your house location for driving distance routing.</p>
+                            <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Drag the red marker to your house location for driving distance routing.</p>
                         </div>
-                        <span id="mapStatusPill"
-                            class="text-[10px] text-purple-700 font-bold bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200 flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
-                            Google Maps Routing
-                        </span>
                     </div>
 
                     <!-- API Key Fallback Notice -->
                     <div id="gmapsWarningNotice" class="hidden p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1 text-xs">
-                        <div class="flex items-center gap-1.5 font-bold text-amber-800">
-                            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        <div class="flex items-center gap-1.5 font-bold text-amber-900">
+                            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                             <span>Google Maps API Inactive / Unrestricted Key Required</span>
                         </div>
-                        <p class="text-[11px] text-amber-700 leading-relaxed">
-                            Interactive Google routing paused. Distance (KM) & physical address inputs are <strong>unlocked for manual entry</strong> so you can still publish your property.
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            Interactive Google routing paused. Distance (KM) &amp; physical address inputs are <strong>unlocked for manual entry</strong> so you can still publish your property.
                         </p>
                     </div>
 
                     <!-- Map Dimming Backdrop for Expanded Mode -->
-                    <div id="mapBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+                    <div id="mapBackdrop" style="margin-top: 0; z-index: 60;" class="fixed inset-0 bg-[#062C30]/65 backdrop-blur-sm hidden transition-opacity"></div>
 
                     <!-- Map Main Wrapper Card -->
-                    <div id="mapWrapper" class="relative transition-all duration-300 space-y-3">
-                        <!-- Top Map Action Bar (Search, GPS & Expand Button) -->
+                    <div id="mapWrapper" class="relative space-y-3">
                         <div class="flex items-center gap-2">
-                            <!-- Google Places Search Bar -->
                             <div class="relative flex-1">
                                 <input type="text" id="mapSearchInput"
                                     placeholder="Search Taman, Street, or Landmark (e.g. Taman Maju, Merlimau)..."
-                                    class="w-full text-xs rounded-xl border-slate-300 pl-8 pr-3 py-2.5 focus:ring-purple-600 focus:border-purple-600 shadow-xs">
-                                <svg class="w-3.5 h-3.5 absolute left-2.5 top-3 text-slate-400 pointer-events-none"
+                                    class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl pl-9 pr-3 py-2.5 focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                <svg class="w-4 h-4 absolute left-3 top-2.5 text-[var(--to-ink-muted)] pointer-events-none"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                             </div>
 
-                            <!-- Search Submit Button -->
                             <button type="button" id="searchAreaBtn" onclick="manualSearchArea()"
-                                class="px-4 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                                class="btn-clay-primary px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
                                 Search
                             </button>
 
-                            <!-- GPS Auto-Detect Button -->
                             <button type="button" id="locateGpsBtn" onclick="autoDetectCurrentLocation()"
-                                title="Detect Current GPS Location"
-                                class="p-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl shadow-xs transition flex items-center justify-center cursor-pointer">
-                                <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                title="Detect Current GPS Location" aria-label="Detect Current GPS Location"
+                                class="btn-clay-soft p-2.5 rounded-xl flex items-center justify-center cursor-pointer">
+                                <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <circle cx="12" cy="12" r="3" stroke-width="2" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v3m0 14v3M2 12h3m14 0h3" />
                                 </svg>
                             </button>
 
-                            <!-- Expand / Fullscreen Toggle Button -->
                             <button type="button" id="expandMapBtn" onclick="toggleMapExpansion()" title="Expand or Minimize Map"
-                                class="px-3 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="btn-clay-soft px-3 py-2.5 text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                                 </svg>
@@ -168,169 +166,173 @@
                             </button>
                         </div>
 
-                        <!-- Google Maps Canvas Container (Spacious Height) -->
-                        <div id="landlordMap" class="w-full h-80 sm:h-96 rounded-2xl border border-slate-300 overflow-hidden shadow-inner relative" style="z-index: 1;"></div>
+                        <div id="landlordMap" class="w-full h-80 sm:h-96 rounded-2xl border border-[var(--to-border)] overflow-hidden shadow-inner relative" style="z-index: 1;"></div>
 
-                        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                        <div class="flex items-center justify-between text-xs text-[var(--to-ink-muted)] pt-1">
                             <span id="mapInstructionText">Click or drag the red marker to pin the exact accommodation.</span>
-                            <span id="gpsStatusText" class="text-purple-700 font-bold"></span>
+                            <span id="gpsStatusText" class="text-[var(--to-deep)] font-bold"></span>
                         </div>
 
-                        <!-- Fullscreen Close Button (Only visible in expanded mode) -->
                         <div id="confirmMapBtnWrap" class="pt-3 hidden">
                             <button type="button" onclick="toggleMapExpansion()"
-                                class="w-full py-3 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow transition tracking-wider uppercase">
-                                Confirm Pinned Location & Return
+                                class="btn-clay-primary w-full py-3 text-xs font-bold rounded-xl cursor-pointer">
+                                Confirm Pinned Location &amp; Return
                             </button>
                         </div>
                     </div>
 
-                    <!-- Hidden Coordinate Inputs for Backend Storage -->
                     <input type="hidden" name="latitude" id="inputLat" value="{{ old('latitude', '2.2280') }}">
                     <input type="hidden" name="longitude" id="inputLng" value="{{ old('longitude', '102.4480') }}">
-                </div>
+                </section>
 
                 <!-- Section 3: Rooms, Furnishing & Gender Preference -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">3</span>
-                            <span>Specifications & Capacity</span>
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">3</span>
+                            <span>Specifications &amp; Capacity</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Specify room count, furnishings, and gender preferences.</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Specify room count, furnishings, and gender preferences.</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bedrooms / Rooms *</label>
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Bedrooms / Rooms *</label>
                             <input type="number" name="room_count" value="{{ old('room_count', 4) }}" min="1" required
                                 placeholder="e.g. 4"
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                class="no-spinner skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] tabular-nums">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Furnishing Status *</label>
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Furnishing Status *</label>
                             <select name="furnishing" required
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 <option value="Fully Furnished" {{ old('furnishing') === 'Fully Furnished' ? 'selected' : '' }}>Fully Furnished</option>
                                 <option value="Partially Furnished" {{ old('furnishing') === 'Partially Furnished' ? 'selected' : '' }}>Partially Furnished</option>
                                 <option value="Unfurnished" {{ old('furnishing') === 'Unfurnished' ? 'selected' : '' }}>Unfurnished</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Target Gender *</label>
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Target Gender *</label>
                             <select name="gender_preference" required
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 <option value="Any / Mixed" {{ old('gender_preference') === 'Any / Mixed' ? 'selected' : '' }}>Any / Mixed</option>
                                 <option value="Male Only" {{ old('gender_preference') === 'Male Only' ? 'selected' : '' }}>Male Only</option>
                                 <option value="Female Only" {{ old('gender_preference') === 'Female Only' ? 'selected' : '' }}>Female Only</option>
                             </select>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- Section 4: Amenities Multi-Select -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">4</span>
-                            <span>Amenities & House Facilities</span>
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">4</span>
+                            <span>Amenities &amp; House Facilities</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Select facilities provided for student reference.</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Select facilities provided for student reference.</p>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         @php
                             $defaultAmenities = [
-                                'WiFi' => '🌐 High-Speed WiFi',
-                                'Air Conditioner' => '❄️ Air Conditioner',
-                                'Washing Machine' => '🧺 Washing Machine',
-                                'Refrigerator' => '🧊 Refrigerator',
-                                'Cooking Allowed' => '🍳 Cooking Allowed',
-                                'Water Heater' => '🚿 Water Heater',
-                                'Parking' => '🚗 Vehicle Parking',
-                                'Near Bus Stop' => '🚌 Near Bus Stop',
-                                'Bed & Mattress' => '🛏️ Bed & Mattress',
+                                'WiFi' => 'WiFi',
+                                'Air Conditioner' => 'Air Conditioner',
+                                'Washing Machine' => 'Washing Machine',
+                                'Refrigerator' => 'Refrigerator',
+                                'Cooking Allowed' => 'Cooking Allowed',
+                                'Water Heater' => 'Water Heater',
+                                'Parking' => 'Vehicle Parking',
+                                'Near Bus Stop' => 'Near Bus Stop',
+                                'Bed & Mattress' => 'Bed & Mattress',
                             ];
                             $oldAmenities = old('amenities', []);
                         @endphp
                         @foreach ($defaultAmenities as $aKey => $aLabel)
-                            <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:bg-purple-50/50 hover:border-purple-300 cursor-pointer text-xs transition">
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] hover:border-[var(--to-primary)] cursor-pointer text-xs transition-colors">
                                 <input type="checkbox" name="amenities[]" value="{{ $aKey }}"
                                     {{ in_array($aKey, $oldAmenities) ? 'checked' : '' }}
-                                    class="rounded text-purple-700 focus:ring-purple-600 w-4 h-4">
-                                <span class="text-slate-800 font-semibold">{{ $aLabel }}</span>
+                                    class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)] w-4 h-4">
+                                <span class="text-[var(--to-ink)] font-semibold">{{ $aLabel }}</span>
                             </label>
                         @endforeach
                     </div>
-                </div>
+
+                    <div class="pt-1">
+                        <label for="customAmenitiesInput" class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
+                            Other Facilities (Optional)
+                        </label>
+                        <input type="text" id="customAmenitiesInput" name="custom_amenities" value="{{ old('custom_amenities') }}"
+                            maxlength="255"
+                            placeholder="e.g. Study Table, CCTV, Water Filter, Wardrobe (separate multiple items with commas)"
+                            class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                    </div>
+                </section>
 
                 <!-- Section 5: Property Media (Photos & Video Tour) -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">5</span>
-                            <span>Property Photos & Video Tour</span>
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">5</span>
+                            <span>Property Photos &amp; Video Tour</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Upload 1 to 10 photos of the rooms, hall, and exterior (cover photo first).</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Upload 1 to 10 photos of the rooms, hall, and exterior (cover photo first).</p>
                     </div>
 
                     <!-- Photos Manager -->
                     <div x-data="photoManager()" class="space-y-3">
                         <div class="flex items-center justify-between">
-                            <label class="block text-xs font-bold text-slate-700 uppercase">
+                            <label class="block text-xs font-bold text-[var(--to-ink)]">
                                 Property Photos (1 - 10 Images) *
                             </label>
-                            <span class="text-[10px] text-purple-700 font-bold bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                            <span class="text-[11px] text-[var(--to-deepest)] font-bold bg-[var(--to-ice)] px-2.5 py-0.5 rounded-full border border-[var(--to-border-strong)]">
                                 Max 10 Photos
                             </span>
                         </div>
 
-                        <!-- Hidden Real Input for Form Submission -->
                         <input type="file" name="property_images[]" id="actualFileInput" multiple accept="image/*" class="hidden" required>
 
-                        <!-- Action Buttons Trigger -->
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <label for="tempFileInput"
-                                class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-[#3b0764] text-xs font-bold rounded-xl border border-purple-200 transition">
-                                <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="btn-clay-soft cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl">
+                                <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 <span>Choose Property Photos...</span>
                             </label>
                             <input type="file" id="tempFileInput" multiple accept="image/*" @change="handleFileSelect($event)" class="hidden">
-
-                            <template x-if="photos.length > 0">
-                                <button type="button" @click="modalOpen = true"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                                    </svg>
-                                    <span>Manage / Reorder Photos (<span x-text="photos.length"></span>)</span>
-                                </button>
-                            </template>
                         </div>
 
-                        <!-- Thumbnails Preview Grid -->
+                        <!-- Thumbnails Preview Grid (Direct Drag & Drop Reorder) -->
                         <template x-if="photos.length > 0">
-                            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                                <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                    <span>Selected Photos: <strong class="text-slate-800" x-text="photos.length"></strong> / 10</span>
-                                    <span class="text-purple-700 font-bold text-[10px]">Star ⭐ indicates cover photo</span>
+                            <div class="skeuo-well p-3.5 rounded-2xl space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--to-ink-muted)]">
+                                    <span>Selected Photos: <strong class="text-[var(--to-ink)] tabular-nums" x-text="photos.length"></strong> / 10</span>
+                                    <span class="text-[var(--to-deep)] font-bold text-[11px]">Drag photos to reorder &bull; First photo is used as the cover</span>
                                 </div>
                                 <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                                    <template x-for="(p, idx) in photos" :key="idx">
-                                        <div class="relative group rounded-xl overflow-hidden border-2 aspect-video bg-slate-200"
-                                            :class="idx === 0 ? 'border-amber-400 ring-2 ring-amber-300/50' : 'border-slate-200'">
-                                            <img :src="p.url" class="w-full h-full object-cover">
+                                    <template x-for="(p, idx) in photos" :key="p.url">
+                                        <div draggable="true"
+                                            @dragstart="dragStart(idx)"
+                                            @dragover.prevent="dragOver(idx)"
+                                            @dragleave="dragLeave()"
+                                            @drop.prevent="dropPhoto(idx)"
+                                            @dragend="dragEnd()"
+                                            class="relative group rounded-xl overflow-hidden border-2 aspect-video bg-white cursor-grab active:cursor-grabbing transition-all select-none"
+                                            :class="[
+                                                idx === 0 ? 'border-[var(--to-primary)] ring-2 ring-[var(--to-bright)]/40' : 'border-[var(--to-border)]',
+                                                draggedIdx === idx ? 'opacity-40 scale-95' : '',
+                                                dragOverIdx === idx && draggedIdx !== idx ? 'ring-2 ring-[var(--to-deep)] scale-[1.03]' : ''
+                                            ]">
+                                            <img :src="p.url" class="w-full h-full object-cover pointer-events-none" alt="Selected property preview">
                                             <template x-if="idx === 0">
-                                                <span class="absolute top-1 left-1 bg-amber-400 text-amber-950 font-black text-[9px] px-1.5 py-0.5 rounded shadow">
-                                                    COVER
+                                                <span class="absolute top-1 left-1 bg-[var(--to-deepest)] text-[var(--to-bright)] font-bold text-[10px] px-1.5 py-0.5 rounded shadow">
+                                                    Cover
                                                 </span>
                                             </template>
-                                            <button type="button" @click="removePhoto(idx)"
-                                                class="absolute top-1 right-1 bg-rose-600 hover:bg-rose-700 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition shadow">
+                                            <button type="button" @click.stop="removePhoto(idx)" aria-label="Remove photo"
+                                                class="absolute top-1 right-1 bg-rose-600 hover:bg-rose-700 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow cursor-pointer">
                                                 &times;
                                             </button>
                                         </div>
@@ -338,231 +340,220 @@
                                 </div>
                             </div>
                         </template>
-
-                        <!-- Photo Reordering Modal -->
-                        <div x-show="modalOpen" x-cloak
-                            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-                            <div @click.away="modalOpen = false" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                    <div>
-                                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">
-                                            Organize Property Photos
-                                        </h3>
-                                        <p class="text-[11px] text-slate-400">First image will be displayed as the main listing cover.</p>
-                                    </div>
-                                    <button type="button" @click="modalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
-                                </div>
-
-                                <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                                    <template x-for="(p, idx) in photos" :key="idx">
-                                        <div class="flex items-center justify-between p-2 rounded-xl border border-slate-200 bg-slate-50 gap-2">
-                                            <div class="flex items-center gap-2.5 min-w-0">
-                                                <img :src="p.url" class="w-12 h-10 object-cover rounded-lg border border-slate-300 flex-shrink-0">
-                                                <div class="min-w-0">
-                                                    <span class="text-xs font-semibold text-slate-700 truncate block" x-text="p.file.name"></span>
-                                                    <span class="text-[10px] text-slate-400" x-text="(p.file.size / 1024).toFixed(0) + ' KB'"></span>
-                                                </div>
-                                            </div>
-
-                                            <div class="flex items-center gap-1 flex-shrink-0">
-                                                <button type="button" @click="setAsCover(idx)"
-                                                    :class="idx === 0 ? 'bg-amber-400 text-amber-950 font-bold' : 'bg-slate-200 text-slate-600 hover:bg-slate-300'"
-                                                    class="px-2 py-1 rounded-lg text-[10px] transition" title="Set as Cover Photo">
-                                                    <span x-text="idx === 0 ? 'Cover Photo' : 'Make Cover'"></span>
-                                                </button>
-                                                <button type="button" @click="moveUp(idx)" :disabled="idx === 0"
-                                                    class="p-1 text-slate-500 hover:text-purple-700 disabled:opacity-30">
-                                                    ▲
-                                                </button>
-                                                <button type="button" @click="moveDown(idx)" :disabled="idx === photos.length - 1"
-                                                    class="p-1 text-slate-500 hover:text-purple-700 disabled:opacity-30">
-                                                    ▼
-                                                </button>
-                                                <button type="button" @click="removePhoto(idx)" class="p-1 text-rose-500 hover:text-rose-700">
-                                                    &times;
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </div>
-
-                                <div class="flex justify-end pt-2 border-t border-slate-100">
-                                    <button type="button" @click="modalOpen = false"
-                                        class="px-5 py-2 bg-purple-900 hover:bg-purple-950 text-white text-xs font-bold rounded-xl shadow transition">
-                                        Done
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Video Tour Walkthrough -->
-                    <div class="pt-4 border-t border-slate-100">
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    <div class="pt-4 border-t border-[var(--to-border)]">
+                        <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
                             Video Tour Walkthrough (Optional)
                         </label>
                         <input type="file" name="property_video" accept="video/mp4,video/mov,video/webm"
-                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 border border-slate-200 rounded-xl p-1">
-                        <span class="text-[10px] text-slate-400 mt-1 block">MP4, MOV, or WebM format (Maximum 25MB). Students value short video tours!</span>
+                            class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] rounded-xl p-1 cursor-pointer">
+                        <span class="text-[11px] text-[var(--to-ink-muted)] mt-1.5 block">MP4, MOV, or WebM format (Maximum 25MB). Students value short video tours.</span>
                     </div>
-                </div>
+                </section>
 
                 <!-- Section 6: Proof of Ownership (Utility Bill) -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">6</span>
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">6</span>
                             <span>Proof of Ownership Verification</span>
                         </h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Required for official UiTM Non-Resident (UPNR) verification to ensure student security.</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Required for official UiTM Unit Residensi &amp; Hospitaliti Pelajar (URHP) verification to ensure student security.</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                        <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
                             Utility Bill / Ownership Document *
                         </label>
                         <input type="file" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
-                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 border border-slate-200 rounded-xl p-1">
-                        <span class="text-[11px] text-slate-400 mt-1.5 block">
+                            class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] rounded-xl p-1 cursor-pointer">
+                        <span class="text-[11px] text-[var(--to-ink-muted)] mt-1.5 block">
                             Recent TNB electricity or water bill matching the registered house address.
                         </span>
                     </div>
-                </div>
+                </section>
 
                 <!-- Section 7: Tenancy Rules, Deposit & Receiving Bank Account -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
-                    <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center text-xs font-black">7</span>
-                                <span>House Rules, Tenancy Terms & Security Deposit</span>
-                            </h2>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Pre-set standard rules, required deposit, and bank transfer details so digital contracts auto-populate when students apply.</p>
-                        </div>
-                        @if ($savedBankDetails)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full text-[10px] font-bold self-start sm:self-auto">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                Reusing Details from: {{ $savedBankDetails->title }}
-                            </span>
-                        @endif
+                <section class="card-clay p-6 space-y-4">
+                    <div class="border-b border-[var(--to-border)] pb-3">
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">7</span>
+                            <span>House Rules, Tenancy Terms &amp; Security Deposit</span>
+                        </h2>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Pre-set standard rules, required deposit, and bank transfer details so digital contracts auto-populate when students apply.</p>
                     </div>
 
                     <div class="space-y-4 text-xs">
-                        <!-- House Rules / Tenancy Clauses -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                                House Rules & Tenancy Agreement Clauses (Optional)
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
+                                House Rules &amp; Tenancy Agreement Clauses (Optional)
                             </label>
                             <textarea name="house_rules" rows="5"
                                 placeholder="- Quiet hours observed from 11:00 PM to 7:00 AM daily.&#10;- Strictly no smoking or vaping inside the premises.&#10;- Visitors of opposite gender strictly prohibited in bedrooms.&#10;- Maintain cleanliness of common areas (kitchen, toilet, living room).&#10;- Lock all security gates upon entering or leaving.&#10;- Premature lease termination / early move-out forfeits the security deposit."
-                                class="w-full text-xs font-mono rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 leading-relaxed">{{ old('house_rules', $savedBankDetails?->house_rules ?? "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Lock all security gates upon entering or leaving.\n- Premature lease termination / early move-out forfeits the security deposit.") }}</textarea>
-                            <span class="text-[10px] text-slate-400 block mt-1">
+                                class="skeuo-well w-full text-xs font-mono text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] leading-relaxed">{{ old('house_rules', $savedBankDetails?->house_rules ?? "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Lock all security gates upon entering or leaving.\n- Premature lease termination / early move-out forfeits the security deposit.") }}</textarea>
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1.5">
                                 These rules will be included in the digital tenancy agreement issued to applicant students.
                             </span>
                         </div>
 
-                        <!-- Security Deposit -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                                Default Security Deposit per Room Slot (RM) (Optional)
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
+                                Security Deposit per Room Slot (RM) (Optional)
                             </label>
                             <input type="number" step="0.01" min="0" name="deposit_amount" value="{{ old('deposit_amount', $savedBankDetails?->deposit_amount ?? 200) }}"
                                 placeholder="e.g. 200.00"
-                                class="w-full sm:w-1/2 text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
-                            <span class="text-[10px] text-slate-400 block mt-1">
+                                class="no-spinner skeuo-well w-full sm:w-1/2 text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] tabular-nums">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1.5">
                                 Recommended: 1 month rental share or standard security bond (refundable at end of lease subject to terms).
                             </span>
                         </div>
 
-                        <!-- Bank Details -->
-                        <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-black uppercase tracking-wider text-purple-900 block">
-                                    Receiving Bank Account for Deposit & Monthly Rent Transfers
-                                </span>
-                                @if ($savedBankDetails)
-                                    <span class="text-[10px] text-purple-700 font-semibold italic">Auto-filled (You can edit if using another account)</span>
-                                @endif
+                        <!-- Allowed Tenancy Durations -->
+                        <div>
+                            <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
+                                Allowed Tenancy Durations *
+                            </label>
+                            @php
+                                $durationOptions = [
+                                    3 => '3 Months (Short / Mid-Sem)',
+                                    4 => '4 Months (1 Short Sem)',
+                                    6 => '6 Months (1 Semester)',
+                                    12 => '12 Months (1 Academic Year)',
+                                ];
+                                $selectedDurations = array_map('intval', (array) old('allowed_tenancy_durations', [6, 12]));
+                            @endphp
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                @foreach ($durationOptions as $months => $label)
+                                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] hover:border-[var(--to-primary)] cursor-pointer text-xs transition-colors">
+                                        <input type="checkbox" name="allowed_tenancy_durations[]" value="{{ $months }}"
+                                            {{ in_array($months, $selectedDurations, true) ? 'checked' : '' }}
+                                            class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)] w-4 h-4">
+                                        <span class="text-[var(--to-ink)] font-semibold">{{ $label }}</span>
+                                    </label>
+                                @endforeach
                             </div>
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1.5">
+                                Choose which tenancy durations students can apply for (at least one). Enable 3 or 4 months if you accept late-entry or short-semester students.
+                            </span>
+                        </div>
+
+                        <!-- Bank Details -->
+                        <div class="skeuo-well p-4 rounded-2xl space-y-3">
+                            <div>
+                                <span class="text-xs font-extrabold text-[var(--to-deepest)] block">
+                                    Receiving Bank Account for Deposit &amp; Monthly Rent Transfers
+                                </span>
+                            </div>
+
+                            @php
+                                $malaysianBanks = [
+                                    'Maybank / Maybank Islamic',
+                                    'CIMB Bank / CIMB Islamic',
+                                    'Public Bank / Public Islamic Bank',
+                                    'RHB Bank / RHB Islamic Bank',
+                                    'Hong Leong Bank / Hong Leong Islamic Bank',
+                                    'AmBank / AmBank Islamic',
+                                    'Bank Islam Malaysia',
+                                    'Bank Rakyat',
+                                    'Bank Simpanan Nasional (BSN)',
+                                    'Affin Bank / Affin Islamic Bank',
+                                    'Alliance Bank / Alliance Islamic Bank',
+                                    'Bank Muamalat Malaysia',
+                                    'Agrobank',
+                                    'MBSB Bank',
+                                    'UOB Malaysia',
+                                    'OCBC Bank Malaysia',
+                                    'HSBC Bank Malaysia',
+                                    'Standard Chartered Malaysia',
+                                    'GXBank',
+                                    'AEON Bank',
+                                    'Boost Bank',
+                                    "Touch 'n Go eWallet",
+                                ];
+                                $selectedBank = old('bank_name');
+                            @endphp
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Bank Name</label>
-                                    <input type="text" name="bank_name" value="{{ old('bank_name', $savedBankDetails?->bank_name) }}"
-                                        placeholder="e.g. Maybank / CIMB / Bank Islam"
-                                        class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                    <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Bank / eWallet Name</label>
+                                    <select name="bank_name"
+                                        class="w-full text-xs text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                        <option value="">Select Bank / eWallet...</option>
+                                        @foreach ($malaysianBanks as $bankOption)
+                                            <option value="{{ $bankOption }}" {{ $selectedBank === $bankOption ? 'selected' : '' }}>
+                                                {{ $bankOption }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Account Number</label>
-                                    <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $savedBankDetails?->bank_account_number) }}"
+                                    <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Number</label>
+                                    <input type="text" name="bank_account_number" value="{{ old('bank_account_number') }}"
+                                        inputmode="numeric"
+                                        maxlength="30"
+                                        pattern="[0-9\-\s]{6,30}"
+                                        title="Bank account number may only contain digits, spaces, or hyphens."
+                                        oninput="this.value = this.value.replace(/[^0-9\-\s]/g, '')"
                                         placeholder="e.g. 164012345678"
-                                        class="w-full text-xs font-mono rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                        class="w-full text-xs font-mono text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] tabular-nums">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Account Holder Name</label>
-                                    <input type="text" name="bank_account_holder" value="{{ old('bank_account_holder', $savedBankDetails?->bank_account_holder ?? Auth::user()->name) }}"
-                                        placeholder="e.g. Encik Roslan"
-                                        class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                    <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Holder Name</label>
+                                    <input type="text" name="bank_account_holder" value="{{ old('bank_account_holder', strtoupper(Auth::user()->name)) }}"
+                                        maxlength="150"
+                                        pattern="[A-Za-z\s@'.\-\/]{2,150}"
+                                        title="Account holder name may only contain letters and standard name characters."
+                                        oninput="this.value = this.value.replace(/[^A-Za-z\s@'.\-\/]/g, '')"
+                                        placeholder="e.g. ENCIK ROSLAN"
+                                        class="w-full text-xs text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 </div>
                             </div>
 
                             @if ($savedBankDetails?->duitnow_qr)
-                                <div class="p-3 bg-white border border-purple-200 rounded-xl flex items-center justify-between">
+                                <div class="p-3 bg-white border border-[var(--to-border-strong)] rounded-xl flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ asset('storage/' . $savedBankDetails->duitnow_qr) }}" alt="Saved QR" class="w-12 h-12 object-contain border border-purple-200 rounded-lg p-0.5 bg-white">
+                                        <img src="{{ asset('storage/' . $savedBankDetails->duitnow_qr) }}" alt="Saved QR" class="w-12 h-12 object-contain border border-[var(--to-border)] rounded-lg p-0.5 bg-white">
                                         <div>
-                                            <span class="text-[10px] font-bold text-emerald-700 block">Saved DuitNow QR Available</span>
-                                            <span class="text-[10px] text-slate-500">Auto-saved from: {{ $savedBankDetails->title }}</span>
+                                            <span class="text-xs font-bold text-emerald-800 block">Saved DuitNow QR Available</span>
+                                            <span class="text-[11px] text-[var(--to-ink-muted)]">Auto-saved from: {{ $savedBankDetails->title }}</span>
                                         </div>
                                     </div>
                                     <input type="hidden" name="existing_duitnow_qr" value="{{ $savedBankDetails->duitnow_qr }}">
-                                    <span class="text-[10px] text-purple-700 font-bold bg-purple-50 px-2 py-1 rounded">Using Saved QR</span>
+                                    <span class="text-[11px] text-[var(--to-deepest)] font-bold bg-[var(--to-ice)] px-2.5 py-1 rounded-lg">Using Saved QR</span>
                                 </div>
                             @endif
 
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                                <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">
                                     {{ $savedBankDetails?->duitnow_qr ? 'Replace DuitNow QR (Optional)' : 'DuitNow QR Code (Optional Screenshot / Image)' }}
                                 </label>
                                 <input type="file" name="duitnow_qr" accept="image/*"
-                                    class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-purple-100 file:text-[#3b0764] hover:file:bg-purple-200 border border-slate-200 rounded-xl p-1">
-                                <span class="text-[10px] text-slate-400 block mt-1">Students can scan your DuitNow QR directly with any Malaysian banking app.</span>
+                                    class="w-full text-xs text-[var(--to-ink-secondary)] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] bg-white border border-[var(--to-border)] rounded-xl p-1 cursor-pointer">
+                                <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1">Students can scan your DuitNow QR directly with any Malaysian banking app.</span>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- Form Action Buttons -->
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <a href="{{ route('landlord.properties') }}"
-                        class="px-5 py-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition">
+                        class="btn-clay-soft px-5 py-3 rounded-xl text-xs font-bold">
                         Cancel
                     </a>
                     <button type="submit" :disabled="isSubmitting"
-                        class="px-8 py-3.5 bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-900 hover:from-purple-900 hover:to-indigo-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition cursor-pointer flex items-center gap-2">
+                        class="btn-clay-primary px-8 py-3.5 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-2">
                         <span x-show="!isSubmitting">Submit Property for Verification</span>
-                        <span x-show="isSubmitting" class="flex items-center gap-2">
-                            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <span x-show="isSubmitting" x-cloak class="flex items-center gap-2">
+                            <svg class="animate-spin -ml-1 mr-1 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            Uploading & Submitting Listing...
+                            Uploading &amp; Submitting Listing...
                         </span>
                     </button>
-                </div>
-
-                <!-- Fullscreen Uploading Overlay -->
-                <div x-show="isSubmitting" x-cloak style="display: none;"
-                    class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white p-4 text-center">
-                    <div class="bg-white/10 p-6 rounded-3xl border border-white/20 max-w-sm w-full space-y-4 shadow-2xl">
-                        <div class="w-12 h-12 rounded-full border-4 border-amber-400 border-t-transparent animate-spin mx-auto"></div>
-                        <div class="space-y-1">
-                            <h3 class="text-base font-black text-white">Submitting Property</h3>
-                            <p class="text-xs text-purple-200 leading-relaxed">
-                                Uploading photos, verification document, and saving listing. Please do not refresh.
-                            </p>
-                        </div>
-                    </div>
                 </div>
 
             </form>
@@ -572,18 +563,18 @@
 
     <!-- Scripts for Google Maps & Photo Manager -->
     <script>
-        // Photo Manager Component with Alpine.js
         function photoManager() {
             return {
                 photos: [],
-                modalOpen: false,
+                draggedIdx: null,
+                dragOverIdx: null,
                 handleFileSelect(event) {
                     const files = Array.from(event.target.files);
                     if (!files.length) return;
 
                     const remainingSlots = 10 - this.photos.length;
                     if (remainingSlots <= 0) {
-                        alert('You can upload a maximum of 10 photos in total.');
+                        window.showToast('You can upload a maximum of 10 photos in total.', 'warning');
                         return;
                     }
 
@@ -603,23 +594,28 @@
                     this.photos.splice(index, 1);
                     this.syncToActualInput();
                 },
-                setAsCover(index) {
-                    if (index === 0) return;
-                    const item = this.photos.splice(index, 1)[0];
-                    this.photos.unshift(item);
-                    this.syncToActualInput();
+                dragStart(index) {
+                    this.draggedIdx = index;
                 },
-                moveUp(index) {
-                    if (index === 0) return;
-                    const item = this.photos.splice(index, 1)[0];
-                    this.photos.splice(index - 1, 0, item);
-                    this.syncToActualInput();
+                dragOver(index) {
+                    this.dragOverIdx = index;
                 },
-                moveDown(index) {
-                    if (index === this.photos.length - 1) return;
-                    const item = this.photos.splice(index, 1)[0];
-                    this.photos.splice(index + 1, 0, item);
+                dragLeave() {
+                    this.dragOverIdx = null;
+                },
+                dropPhoto(targetIndex) {
+                    if (this.draggedIdx === null || this.draggedIdx === targetIndex) {
+                        this.dragEnd();
+                        return;
+                    }
+                    const moved = this.photos.splice(this.draggedIdx, 1)[0];
+                    this.photos.splice(targetIndex, 0, moved);
                     this.syncToActualInput();
+                    this.dragEnd();
+                },
+                dragEnd() {
+                    this.draggedIdx = null;
+                    this.dragOverIdx = null;
                 },
                 syncToActualInput() {
                     const input = document.getElementById('actualFileInput');
@@ -630,7 +626,6 @@
             };
         }
 
-        // Google Maps Initialization & Routing
         let landlordMap, houseMarker, uitmMarker, isMapExpanded = false;
         let directionsService, directionsRenderer;
         let mapInitAttempts = 0;
@@ -656,12 +651,6 @@
             const notice = document.getElementById('gmapsWarningNotice');
             if (notice) notice.classList.remove('hidden');
 
-            const pill = document.getElementById('mapStatusPill');
-            if (pill) {
-                pill.className = "text-[10px] text-amber-800 font-bold bg-amber-50 px-2.5 py-1 rounded-full border border-amber-300 flex items-center gap-1.5";
-                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Manual Entry Mode';
-            }
-
             const addrInput = document.getElementById('propertyAddress');
             if (addrInput) {
                 if (addrInput.value.includes('Oops!')) addrInput.value = '';
@@ -672,8 +661,8 @@
             const distHint = document.getElementById('distanceManualHint');
             if (distInput) {
                 distInput.readOnly = false;
-                distInput.classList.remove('bg-slate-100', 'cursor-not-allowed');
-                distInput.classList.add('bg-white');
+                distInput.classList.remove('cursor-not-allowed', 'text-[var(--to-ink-muted)]');
+                distInput.classList.add('skeuo-well', 'text-[var(--to-ink)]');
                 distInput.placeholder = 'e.g. 2.5 (Enter KM to UiTM Jasin)';
                 if (!distInput.value) distInput.value = '2.5';
             }
@@ -682,20 +671,20 @@
             const mapEl = document.getElementById('landlordMap');
             if (mapEl) {
                 mapEl.innerHTML = `
-                    <div class="h-full w-full bg-gradient-to-br from-slate-50 to-purple-50/30 p-6 flex flex-col justify-center items-center text-center space-y-3">
-                        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold shadow-xs">
-                            <svg class="w-5 h-5 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="h-full w-full bg-[#EEF8F7] p-6 flex flex-col justify-center items-center text-center space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#D9FAF6] text-[#0B6B6E] border border-[#C5E4E0] flex items-center justify-center font-bold shadow-xs">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
                         </div>
                         <div>
-                            <p class="text-xs font-bold text-slate-800">Coordinates Set (Lat: 2.2280, Lng: 102.4480)</p>
-                            <p class="text-[11px] text-slate-500 max-w-sm mt-0.5">Preset to UiTM Jasin vicinity. You can detect GPS or enter the address and distance manually above.</p>
+                            <p class="text-xs font-bold text-[#062C30]">Coordinates Set (Lat: 2.2280, Lng: 102.4480)</p>
+                            <p class="text-xs text-[#4C7175] max-w-sm mt-0.5">Preset to UiTM Jasin vicinity. You can detect GPS or enter the address and distance manually above.</p>
                         </div>
                         <div class="flex items-center gap-2 pt-1">
                             <button type="button" onclick="autoDetectCurrentLocation()"
-                                class="px-3.5 py-2 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                class="btn-clay-primary px-3.5 py-2 text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer">
                                 <span>Detect GPS Coordinates</span>
                             </button>
                         </div>
@@ -743,17 +732,17 @@
                 directionsRenderer = new google.maps.DirectionsRenderer({
                     map: landlordMap,
                     suppressMarkers: true,
-                    polylineOptions: { strokeColor: '#3b0764', strokeWeight: 5, strokeOpacity: 0.85 }
+                    polylineOptions: { strokeColor: '#0B6B6E', strokeWeight: 5, strokeOpacity: 0.9 }
                 });
 
                 uitmMarker = new google.maps.Marker({
                     position: uitmJasin,
                     map: landlordMap,
-                    title: 'UiTM Cawangan Melaka Kampus Jasin',
+                    title: 'UiTM Melaka Jasin Campus',
                     icon: {
                         path: google.maps.SymbolPath.CIRCLE,
                         scale: 10,
-                        fillColor: '#3b0764',
+                        fillColor: '#0B6B6E',
                         fillOpacity: 1,
                         strokeWeight: 2,
                         strokeColor: '#ffffff',
@@ -900,21 +889,25 @@
 
             if (isMapExpanded) {
                 wrapper.classList.remove('relative');
-                wrapper.classList.add('fixed', 'inset-4', 'sm:inset-10', 'z-50', 'bg-white', 'p-5', 'rounded-2xl',
-                    'shadow-2xl', 'flex', 'flex-col', 'border', 'border-slate-300');
+                wrapper.classList.add('fixed', 'inset-4', 'sm:inset-6', 'bg-white', 'p-5', 'rounded-3xl',
+                    'shadow-2xl', 'flex', 'flex-col', 'overflow-hidden', 'border', 'border-[var(--to-border)]');
+                wrapper.style.marginTop = '0';
+                wrapper.style.zIndex = '70';
                 backdrop.classList.remove('hidden');
                 mapContainer.classList.remove('h-80', 'sm:h-96');
-                mapContainer.classList.add('flex-1', 'min-h-[400px]');
+                mapContainer.classList.add('flex-1', 'min-h-0');
                 expandBtnText.innerText = 'Minimize';
                 confirmBtnWrap.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
             } else {
                 wrapper.classList.add('relative');
-                wrapper.classList.remove('fixed', 'inset-4', 'sm:inset-10', 'z-50', 'bg-white', 'p-5', 'rounded-2xl',
-                    'shadow-2xl', 'flex', 'flex-col', 'border', 'border-slate-300');
+                wrapper.classList.remove('fixed', 'inset-4', 'sm:inset-6', 'bg-white', 'p-5', 'rounded-3xl',
+                    'shadow-2xl', 'flex', 'flex-col', 'overflow-hidden', 'border', 'border-[var(--to-border)]');
+                wrapper.style.marginTop = '';
+                wrapper.style.zIndex = '';
                 backdrop.classList.add('hidden');
                 mapContainer.classList.add('h-80', 'sm:h-96');
-                mapContainer.classList.remove('flex-1', 'min-h-[400px]');
+                mapContainer.classList.remove('flex-1', 'min-h-0');
                 expandBtnText.innerText = 'Expand';
                 confirmBtnWrap.classList.add('hidden');
                 document.body.classList.remove('overflow-hidden');

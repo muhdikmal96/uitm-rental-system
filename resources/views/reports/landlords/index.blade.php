@@ -1,81 +1,85 @@
 <x-app-layout>
-    <div class="py-8 bg-slate-50 min-h-screen">
+    <div class="py-7 sm:py-8 min-h-screen">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Breadcrumb Navigation -->
-            <div class="flex items-center gap-2 text-sm text-slate-500">
-                <a href="{{ route('dashboard') }}" class="hover:text-slate-800 transition">Dashboard</a>
-                <span>/</span>
-                <span class="text-slate-900 font-medium">My Landlord Reports</span>
-            </div>
+            <nav class="flex items-center gap-2 text-xs text-[var(--to-ink-muted)] font-medium">
+                <a href="{{ route('dashboard') }}" class="hover:text-[var(--to-deep)] transition-colors">Dashboard</a>
+                <span class="text-[var(--to-border-strong)]">/</span>
+                <span class="text-[var(--to-ink)] font-bold">My Landlord Reports</span>
+            </nav>
 
-            <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <!-- Teal Ocean Header Banner -->
+            <section class="hero-ocean animate-enter rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl font-bold text-slate-900">My Submitted Reports (UC027)</h1>
-                    <p class="text-sm text-slate-500">Track the review status and investigation outcomes of your confidential reports.</p>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">My Submitted Reports</h1>
+                    <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 mt-1">
+                        Track the review status and investigation outcomes of your confidential reports.
+                    </p>
                 </div>
-            </div>
+            </section>
 
             @if(session('success'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-800">
+                <div class="flash-alert p-4 bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 rounded-2xl text-xs font-semibold text-emerald-900 shadow-xs">
                     {{ session('success') }}
                 </div>
             @endif
 
             <!-- Reports Table -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <section class="card-clay animate-enter animate-enter-delay-1 overflow-hidden">
                 @if($reports->isEmpty())
-                    <div class="p-12 text-center">
-                        <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <div class="p-12 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-[var(--to-ice)] border border-[var(--to-border-strong)] flex items-center justify-center text-[var(--to-deep)] mx-auto">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <h3 class="text-base font-semibold text-slate-900">No reports filed</h3>
-                        <p class="text-sm text-slate-500 mt-1">You have not submitted any complaints against landlords.</p>
+                        <h2 class="text-base font-extrabold text-[var(--to-ink)]">No reports filed</h2>
+                        <p class="text-xs sm:text-sm text-[var(--to-ink-muted)]">You have not submitted any complaints against landlords.</p>
                     </div>
                 @else
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                            <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
+                        <table class="min-w-full divide-y divide-[var(--to-border)] text-left text-sm">
+                            <thead class="bg-[var(--to-surface-tint)] text-xs font-bold text-[var(--to-ink-secondary)]">
                                 <tr>
-                                    <th class="px-6 py-3">Reference</th>
-                                    <th class="px-6 py-3">Reported Landlord</th>
-                                    <th class="px-6 py-3">Category</th>
-                                    <th class="px-6 py-3">Status</th>
-                                    <th class="px-6 py-3">Submitted At</th>
-                                    <th class="px-6 py-3 text-right">Action</th>
+                                    <th class="px-6 py-3.5">Reference</th>
+                                    <th class="px-6 py-3.5">Reported Landlord</th>
+                                    <th class="px-6 py-3.5">Category</th>
+                                    <th class="px-6 py-3.5">Status</th>
+                                    <th class="px-6 py-3.5">Submitted At</th>
+                                    <th class="px-6 py-3.5 text-right">Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <tbody class="divide-y divide-[var(--to-border)]/70 text-[var(--to-ink-secondary)]">
                                 @foreach($reports as $report)
-                                    <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="px-6 py-4 font-mono text-xs text-slate-500">
+                                    <tr class="hover:bg-[var(--to-surface-tint)] transition-colors">
+                                        <td class="px-6 py-4 font-mono text-xs text-[var(--to-ink-muted)] tabular-nums">
                                             {{ substr($report->reference, 0, 8) }}...
                                         </td>
-                                        <td class="px-6 py-4 font-medium text-slate-900">
+                                        <td class="px-6 py-4 font-bold text-[var(--to-ink)]">
                                             {{ $report->landlord->name ?? 'Unknown Landlord' }}
                                         </td>
-                                        <td class="px-6 py-4 text-xs font-medium text-slate-600">
+                                        <td class="px-6 py-4 text-xs font-semibold text-[var(--to-ink-secondary)]">
                                             {{ ucwords(str_replace('_', ' ', $report->category)) }}
                                         </td>
                                         <td class="px-6 py-4">
                                             @if($report->status === 'submitted')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Submitted</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">Submitted</span>
                                             @elseif($report->status === 'under_review')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Under Review</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)]">Under Review</span>
                                             @elseif($report->status === 'resolved')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Resolved</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">Resolved</span>
                                             @elseif($report->status === 'dismissed')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">Dismissed</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)]">Dismissed</span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 text-xs text-slate-500">
+                                        <td class="px-6 py-4 text-xs text-[var(--to-ink-muted)] tabular-nums">
                                             {{ $report->submitted_at ? $report->submitted_at->format('d/m/Y H:i') : '-' }}
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <a href="{{ route('landlord-reports.show', $report) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-900">View Details &rarr;</a>
+                                            <a href="{{ route('landlord-reports.show', $report) }}" class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] transition-colors">
+                                                View Details
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -83,12 +87,12 @@
                         </table>
                     </div>
                     @if($reports->hasPages())
-                        <div class="p-4 border-t border-slate-200">
+                        <div class="p-4 border-t border-[var(--to-border)]">
                             {{ $reports->links() }}
                         </div>
                     @endif
                 @endif
-            </div>
+            </section>
 
         </div>
     </div>

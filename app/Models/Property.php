@@ -31,6 +31,7 @@ class Property extends Model
         'rejection_reason',
         'house_rules',
         'deposit_amount',
+        'allowed_tenancy_durations',
         'bank_name',
         'bank_account_number',
         'bank_account_holder',
@@ -39,11 +40,31 @@ class Property extends Model
 
     protected $casts = [
         'amenities' => 'array',
+        'allowed_tenancy_durations' => 'array',
         'monthly_rent' => 'decimal:2',
         'distance_km' => 'decimal:1',
         'property_images' => 'array',
         'archived_at' => 'datetime',
     ];
+
+    /**
+     * Normalized list of allowed tenancy durations (months), defaulting to [6, 12].
+     *
+     * @return array<int>
+     */
+    public function getAllowedTenancyDurationsListAttribute(): array
+    {
+        $raw = $this->allowed_tenancy_durations;
+        if (!is_array($raw) || empty($raw)) {
+            return [6, 12];
+        }
+        $clean = array_values(array_unique(array_filter(
+            array_map('intval', $raw),
+            fn($m) => in_array($m, [3, 4, 6, 12], true)
+        )));
+        sort($clean);
+        return !empty($clean) ? $clean : [6, 12];
+    }
 
     public function isArchived(): bool
     {

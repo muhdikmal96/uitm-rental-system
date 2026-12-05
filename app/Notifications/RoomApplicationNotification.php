@@ -36,9 +36,9 @@ class RoomApplicationNotification extends Notification
         $channels = ['database'];
 
         // Determine relevant email preference key based on notification recipient/type
-        $prefKey = ($this->type === 'new_application')
-            ? 'email_rental_application'   // For Landlords receiving new applications
-            : 'email_application_status';  // For Students receiving approval/rejection updates
+        $prefKey = in_array($this->type, ['new_application', 'withdrawn'], true)
+            ? 'email_rental_application'   // For Landlords receiving new/withdrawn application updates
+            : 'email_application_status';  // For Students receiving approval/rejection/expiry updates
 
         if (method_exists($notifiable, 'wantsEmailFor') && $notifiable->wantsEmailFor($prefKey)) {
             $channels[] = 'mail';
@@ -118,6 +118,29 @@ class RoomApplicationNotification extends Notification
                 ->line('Welcome to your new home! Please check your dashboard for further details.');
         }
 
+        if ($this->type === 'withdrawn') {
+            return (new MailMessage)
+                ->subject("Application Withdrawn by Student: {$roomName}")
+                ->greeting("Hello {$notifiable->name},")
+                ->line("**{$studentName}** has withdrawn their tenancy application for **{$roomName}** at **{$propertyTitle}**.")
+                ->line("**Reason:** " . ($this->notes ?: 'Withdrawn by student.'))
+                ->action('View Properties', route('landlord.properties'))
+                ->line('The room remains open for other prospective UiTM student applicants.');
+        }
+
+        if ($this->type === 'expired') {
+            return (new MailMessage)
+                ->subject("Tenancy Application Expired: {$roomName} - {$propertyTitle}")
+                ->greeting("Hello {$notifiable->name},")
+                ->line("The tenancy application for **{$roomName}** at **{$propertyTitle}** has expired automatically.")
+                ->line("**Details:** " . ($this->notes ?: 'Action deadline elapsed without completion.'))
+                ->action(
+                    $notifiable->role === 'landlord' ? 'View Properties' : 'Browse Listings',
+                    $notifiable->role === 'landlord' ? route('landlord.properties') : route('properties.directory')
+                )
+                ->line('You may submit or review other available accommodation options in the portal.');
+        }
+
         // Rejected
         return (new MailMessage)
             ->subject("Update on your Rental Application - {$roomName}")
@@ -148,17 +171,21 @@ class RoomApplicationNotification extends Notification
             'deposit_rejected' => 'Deposit Receipt Rejected',
             'approved' => 'Tenancy Active & Room Assigned',
             'rejected' => 'Application Declined',
+            'withdrawn' => 'Application Withdrawn',
+            'expired' => 'Application Expired',
             default => 'Rental Application Update',
         };
 
         $message = match ($this->type) {
             'new_application' => "{$studentName} applied for {$roomName} at {$propertyTitle}.",
-            'contract_offered' => "Landlord offered a Tenancy Contract for {$roomName} at {$propertyTitle}. Please review and sign.",
-            'agreement_signed' => "{$studentName} signed the Tenancy Agreement for {$roomName}. Awaiting deposit payment.",
+            'contract_offered' => "Landlord offered a Tenancy Contract for {$roomName} at {$propertyTitle}. Please review and sign within 48 hours.",
+            'agreement_signed' => "{$studentName} signed the Tenancy Agreement for {$roomName}. Awaiting deposit payment within 48 hours.",
             'deposit_submitted' => "{$studentName} uploaded a deposit payment slip for {$roomName}. Please verify.",
-            'deposit_rejected' => "Your deposit receipt for {$roomName} was rejected. Please re-upload.",
+            'deposit_rejected' => "Your deposit receipt for {$roomName} was rejected. Please re-upload within 48 hours.",
             'approved' => "Deposit verified! Your tenancy for {$roomName} at {$propertyTitle} is now officially active.",
             'rejected' => "Your application for {$roomName} was declined.",
+            'withdrawn' => "{$studentName} withdrew their application for {$roomName} at {$propertyTitle}.",
+            'expired' => $this->notes ?: "The application for {$roomName} at {$propertyTitle} has expired automatically.",
             default => "Update regarding {$roomName} application.",
         };
 
@@ -174,6 +201,8 @@ class RoomApplicationNotification extends Notification
             'deposit_rejected' => 'exclamation-circle',
             'approved' => 'check-circle',
             'rejected' => 'x-circle',
+            'withdrawn' => 'arrow-uturn-left',
+            'expired' => 'clock',
             default => 'bell',
         };
 

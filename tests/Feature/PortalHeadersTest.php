@@ -97,7 +97,7 @@ class PortalHeadersTest extends TestCase
         $response = $this->actingAs($student)->get('/profile');
 
         $response->assertStatus(200);
-        $response->assertSee('bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950', false);
+        $response->assertSee('hero-ocean', false);
     }
 
     public function test_admin_dashboard_has_standardized_header_without_subtitle(): void
@@ -119,7 +119,7 @@ class PortalHeadersTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.properties'));
 
         $response->assertStatus(200);
-        $response->assertSee('UPNR Accommodation Verification Portal');
+        $response->assertSee('URHP Accommodation Verification Portal');
     }
 
     public function test_admin_all_properties_has_standardized_header(): void

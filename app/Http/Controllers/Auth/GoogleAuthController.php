@@ -135,17 +135,21 @@ class GoogleAuthController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'name' => ['required', 'string', 'min:2', 'max:100', "regex:/^[A-Za-z\s@'.\-\/]+$/"],
+            'phone_number' => ['required', 'string', 'max:20', 'regex:/^\+?(?:[\-\s]*\d){8,15}[\-\s]*$/'],
         ], [
             'name.required' => 'Please enter your full legal name as per your IC/MyKad.',
+            'name.regex' => 'Full name may only contain letters, spaces, and standard IC characters (@, ., -, /, \').',
             'phone_number.required' => 'Please provide an active phone number for tenant enquiries.',
+            'phone_number.regex' => 'Please enter a valid phone number (8 to 15 digits, e.g. 012-3456789).',
         ]);
 
+        $normalizedName = mb_strtoupper(trim($validated['name']));
+
         $user->update([
-            'name' => $validated['name'],
+            'name' => $normalizedName,
             'phone_number' => $validated['phone_number'],
-            'gender' => AuthController::detectGenderFromName($validated['name']) ?? $user->gender,
+            'gender' => AuthController::detectGenderFromName($normalizedName) ?? $user->gender,
         ]);
 
         return redirect()->route('landlord.dashboard')

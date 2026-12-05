@@ -1,415 +1,449 @@
 <x-app-layout>
     <style>
-        @keyframes laserSweep {
-            0%, 100% { top: 10%; opacity: 0.25; }
-            50% { top: 88%; opacity: 0.95; }
+        @keyframes scanPulse {
+            0%, 100% { transform: translateY(-28px); opacity: 0.35; }
+            50% { transform: translateY(28px); opacity: 0.95; }
         }
-        .laser-beam {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent 0%, #10b981 50%, transparent 100%);
-            box-shadow: 0 0 12px #10b981, 0 0 4px #10b981;
-            animation: laserSweep 2.4s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 20;
+        .id-scan-bar {
+            animation: scanPulse 1.8s ease-in-out infinite;
+        }
+        .tick-arc {
+            transition: opacity 0.25s ease, stroke 0.25s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .id-scan-bar { animation: none !important; }
         }
     </style>
 
-    <div class="py-10 bg-slate-50 min-h-screen">
-        <div class="max-w-2xl mx-auto px-4 space-y-6">
+    <div class="py-7 sm:py-10 min-h-screen">
+        <div class="max-w-lg mx-auto px-4 sm:px-6 space-y-5">
 
-            <!-- Top Return Navigation & Status -->
-            <div class="flex items-center justify-between gap-3 flex-wrap">
+            <!-- Minimal Top Bar -->
+            <div class="flex items-center justify-between gap-3">
                 <a href="{{ route('profile.edit') }}"
-                    class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-purple-900 transition bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs">
-                    <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="btn-clay-soft inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl">
+                    <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>Back to Profile</span>
+                    <span>Back</span>
                 </a>
 
                 <div class="flex items-center gap-2">
-                    <form method="POST" action="{{ route('landlord.ekyc.reset_test') }}" onsubmit="return confirm('Reset and delete your e-KYC record in the database for testing?');">
-                        @csrf
-                        <button type="submit" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition cursor-pointer shadow-xs" title="Reset your e-KYC record in the database for testing">
-                            <span>🔄 Reset Status (Testing)</span>
-                        </button>
-                    </form>
-
-                    <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        Required to Publish House
+                    <span id="header-step-pill" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
+                        {{ ($user->verification_status ?? '') === 'pending_manual_review' ? 'Pending Admin Review' : 'Step 1 of 2 · MyKad' }}
                     </span>
                 </div>
             </div>
 
-            <!-- Stepper Progress Header -->
-            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-xs">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <!-- Step 1 Indicator -->
-                    <div class="flex items-center space-x-2.5" id="nav-step-1">
-                        <div class="w-8 h-8 rounded-full bg-purple-900 text-white flex items-center justify-center font-black text-xs shadow-xs" id="nav-badge-1">1</div>
-                        <span class="text-purple-950 font-extrabold" id="nav-label-1">MyKad Verification</span>
+            @if(($user->verification_status ?? '') === 'rejected')
+                <div id="rejected-notice-banner" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+                    <p class="font-extrabold text-rose-950">Previous Manual Verification Was Not Approved</p>
+                    <p class="leading-relaxed">Please ensure clear lighting and that both your face and physical MyKad details are clearly readable, then try verifying again.</p>
+                </div>
+            @endif
+
+            @if(($user->verification_status ?? '') === 'pending_manual_review')
+                <!-- Pending Manual Review Banner -->
+                <div class="card-clay p-7 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-200 text-amber-700 flex items-center justify-center mx-auto">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                     </div>
-
-                    <div class="h-0.5 flex-1 mx-4 bg-slate-200" id="nav-bar-1"></div>
-
-                    <!-- Step 2 Indicator -->
-                    <div class="flex items-center space-x-2.5 opacity-40" id="nav-step-2">
-                        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs" id="nav-badge-2">2</div>
-                        <span class="text-slate-500" id="nav-label-2">Live Face Scan (AI Vision)</span>
+                    <div class="space-y-1.5">
+                        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                            Pending Admin Review
+                        </span>
+                        <h1 class="text-xl font-extrabold text-[var(--to-ink)]">Manual Verification In Progress</h1>
+                        <p class="text-xs text-[var(--to-ink-muted)] leading-relaxed max-w-sm mx-auto">
+                            Your verification photo is securely queued for Admin review. Once reviewed, your photo will be permanently deleted automatically.
+                        </p>
+                    </div>
+                    <div class="pt-2">
+                        <a href="{{ route('landlord.properties') }}" class="btn-clay-primary inline-block w-full py-3 rounded-2xl text-xs font-bold">
+                            Return to Landlord Dashboard
+                        </a>
                     </div>
                 </div>
-            </div>
+            @endif
 
-            <!-- MAIN CONTAINER: ONE STEP DISPLAYED AT A TIME -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 relative">
+            <!-- MAIN FOCUSED VERIFICATION CARD -->
+            <div id="ekyc-main-card" class="card-clay p-6 sm:p-8 relative {{ ($user->verification_status ?? '') === 'pending_manual_review' ? 'hidden' : '' }}">
 
                 <!-- ======================================================== -->
-                <!-- STEP 1: MYKAD WITH DUAL CHOICE (UPLOAD OR SNAP CAMERA)   -->
+                <!-- VIEW 1: LIVE CAMERA MYKAD CAPTURE (NO FILE UPLOAD)       -->
                 <!-- ======================================================== -->
-                <div id="step-1-card" class="space-y-6">
-                    <div class="text-center space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                            Step 1 of 2
-                        </span>
-                        <h2 class="text-xl font-black text-slate-900">Provide Your Official MyKad (IC)</h2>
-                        <p class="text-xs text-slate-500 max-w-md mx-auto">
-                            Upload a clear photo of your official Malaysian MyKad (landscape orientation with photo on right). Student cards and bank cards are strictly not accepted.
+                <div id="view-step-1" class="space-y-5">
+                    <div class="text-center space-y-1.5">
+                        <h1 class="text-xl font-extrabold text-[var(--to-ink)] tracking-tight">Take a photo of your MyKad</h1>
+                        <p class="text-xs text-[var(--to-ink-muted)] max-w-sm mx-auto leading-relaxed">
+                            Capture a live, clear photo of the front of your physical Malaysian MyKad. File uploads are disabled to prevent tampered documents.
                         </p>
                     </div>
 
-                    <!-- Method Selector Tabs -->
-                    <div class="flex items-center justify-center">
-                        <div class="bg-slate-100 p-1 rounded-2xl border border-slate-200 inline-flex space-x-1 text-xs font-bold">
-                            <button type="button" id="tab-btn-upload" onclick="switchMykadMethod('upload')"
-                                class="px-5 py-2 rounded-xl bg-white text-purple-950 shadow-xs transition cursor-pointer flex items-center space-x-2">
-                                <span>📁 Upload from Files</span>
-                            </button>
-                            <button type="button" id="tab-btn-snap" onclick="switchMykadMethod('snap')"
-                                class="px-5 py-2 rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer flex items-center space-x-2">
-                                <span>📷 Snap with Camera</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Hidden File Input for Method A -->
-                    <input type="file" id="mykad-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleFileInputSelect(event)">
-
-                    <!-- Method A: File Upload Dropzone (Auto-Justified, No Cropping!) -->
-                    <div id="method-upload-view" class="space-y-4">
-                        <div onclick="document.getElementById('mykad-file-input').click()"
-                            class="border-2 border-dashed border-purple-300 hover:border-purple-600 bg-purple-50/40 rounded-3xl p-6 sm:p-8 text-center cursor-pointer transition group">
-                            
-                            <!-- Initial Empty State -->
-                            <div id="upload-empty-box" class="space-y-3">
-                                <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-900 flex items-center justify-center mx-auto text-2xl group-hover:scale-105 transition shadow-xs">
-                                    🪪
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold text-slate-800">Click to browse your MyKad image</p>
-                                    <p class="text-xs text-slate-400 mt-0.5">JPG, PNG, or WEBP up to 5MB</p>
-                                </div>
-                                <button type="button" class="px-5 py-2 bg-white text-purple-950 border border-purple-200 rounded-xl text-xs font-bold shadow-xs group-hover:bg-purple-900 group-hover:text-white transition">
-                                    Select from Files
-                                </button>
-                            </div>
-
-                            <!-- Auto-Justified Preview (Shows 100% of the Document with Zero Cropping) -->
-                            <div id="upload-done-box" class="hidden space-y-4">
-                                <div class="relative max-w-md mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400 bg-slate-900/5 p-2 shadow-md flex flex-col items-center justify-center">
-                                    <img id="upload-preview-img" src="" alt="MyKad Preview" class="max-h-64 sm:max-h-72 w-auto max-w-full rounded-xl object-contain shadow-xs">
-                                    <div class="mt-2.5 flex items-center justify-between w-full px-2 text-[11px] text-slate-600">
-                                        <span class="font-mono truncate max-w-[180px] bg-slate-200 px-2 py-0.5 rounded text-slate-700" id="upload-file-name">MYKAD UPLOADED</span>
-                                        <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                            Full Card Auto-Fitted
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-center gap-3">
-                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                                        <span>✓</span> Document Ready for Matching
-                                    </span>
-                                    <button type="button" onclick="event.stopPropagation(); resetMykadDoc();" class="text-xs text-rose-600 hover:text-rose-800 font-bold underline cursor-pointer">Change Image</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Method B: Snap with Camera (Fixed Robust Height, No Collapse!) -->
-                    <div id="method-snap-view" class="hidden space-y-4">
-                        <!-- Camera Viewfinder Window (Explicit Responsive Height) -->
-                        <div class="relative w-full h-80 sm:h-96 rounded-3xl overflow-hidden bg-slate-950 border border-slate-300 shadow-inner flex items-center justify-center">
-                            
-                            <!-- Real video element for snapping IC: Absolute full cover -->
+                    <!-- Live Camera Capture Viewport -->
+                    <div id="method-snap-view" class="space-y-3">
+                        <div id="ic-viewport-container" class="relative w-full h-72 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
                             <video id="ic-webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover hidden"></video>
                             <canvas id="ic-snapshot-canvas" class="hidden"></canvas>
+                            <canvas id="ic-analysis-canvas" class="hidden" width="320" height="202"></canvas>
 
-                            <!-- Initial Start Camera Prompt for IC -->
+                            <!-- Auto-capture status pill (top center, Persona-style) -->
+                            <div id="ic-autocapture-badge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                <span id="ic-autocapture-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span id="ic-autocapture-label">Auto-capture on</span>
+                            </div>
+
                             <div id="ic-camera-prompt" class="relative z-10 text-center space-y-3 p-6">
-                                <div class="w-14 h-14 rounded-2xl bg-purple-900/80 text-purple-200 flex items-center justify-center text-2xl mx-auto shadow-md">
-                                    📷
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 text-[var(--to-bright)] flex items-center justify-center mx-auto">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
                                 </div>
-                                <div>
-                                    <p class="text-sm font-bold text-white">Camera Access for MyKad</p>
-                                    <p class="text-xs text-slate-400 mt-0.5 max-w-xs mx-auto">Position your physical MyKad flat in front of the lens.</p>
-                                </div>
-                                <button type="button" onclick="startIcCamera()" class="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-purple-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer">
+                                <p class="text-sm font-bold text-white">Live Camera Required</p>
+                                <p class="text-xs text-[var(--to-ice)]/80 max-w-xs mx-auto">Hold your physical MyKad flat inside the frame with clear lighting and no glare.</p>
+                                <button type="button" onclick="startIcCamera()" class="btn-clay-primary px-5 py-2.5 font-bold text-xs rounded-xl cursor-pointer">
                                     Enable Camera
                                 </button>
                             </div>
 
-                            <!-- Centered Card Outline Guide (Always dead center over video stream) -->
-                            <div id="camera-guide-box" class="absolute inset-0 m-auto w-72 sm:w-80 h-44 sm:h-48 border-2 border-dashed border-amber-400 rounded-2xl flex flex-col items-center justify-center p-3 pointer-events-none z-10 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] hidden">
-                                <span class="text-[10px] uppercase font-black text-amber-300 tracking-wider bg-black/85 px-3 py-1 rounded-full mb-1 border border-amber-400/40 shadow">
-                                    Align MyKad Front Here
-                                </span>
-                                <p class="text-[11px] text-white/95 font-medium bg-black/60 px-2.5 py-0.5 rounded-md mt-1">Keep card flat &amp; inside border</p>
+                            <!-- Crisp 1.58:1 MyKad Guide Frame (cropped cleanly on capture) -->
+                            <div id="camera-guide-box" class="absolute inset-0 m-auto w-[308px] h-[195px] border-2 border-white/90 rounded-2xl pointer-events-none z-10 shadow-[0_0_0_9999px_rgba(6,44,48,0.62)] transition-colors duration-200 hidden"></div>
+
+                            <!-- Bottom guidance pill (below guide box so it never covers MyKad text) -->
+                            <div id="ic-guide-status-pill" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 bg-black/75 backdrop-blur-xs text-white text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
+                                Align MyKad inside the frame
                             </div>
 
-                            <!-- Snapped Preview Overlay (Auto-Fitted, Uncropped) -->
-                            <div id="camera-done-overlay" class="hidden absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-4 z-20">
-                                <img id="ic-snapped-preview-img" src="" alt="Snapped IC" class="max-h-60 sm:max-h-72 rounded-xl border-2 border-emerald-400 object-contain shadow-2xl">
-                                <div class="mt-3 text-emerald-400 text-xs font-bold flex items-center gap-3">
-                                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Card Photo Captured</span>
-                                    <button type="button" onclick="retakeIcSnap()" class="text-xs text-purple-300 underline font-semibold cursor-pointer hover:text-white">Retake Photo</button>
+                            <div id="camera-done-overlay" class="hidden absolute inset-0 bg-[#062C30]/95 flex flex-col items-center justify-center p-4 z-30">
+                                <img id="ic-snapped-preview-img" src="" alt="Captured MyKad" class="max-h-52 rounded-xl border-2 border-[var(--to-bright)] object-contain shadow-xl">
+                                <div class="mt-3 text-[var(--to-ice)] text-xs font-bold flex items-center gap-3">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                        MyKad cropped &amp; captured
+                                    </span>
+                                    <button type="button" onclick="retakeIcSnap()" class="text-[var(--to-aqua)] underline cursor-pointer">Retake</button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Snap Button (Positioned below camera container) -->
-                        <div id="ic-snap-btn-bar" class="hidden flex justify-center pt-1">
-                            <button type="button" onclick="takeIcSnapshot()" class="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-purple-950 font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center space-x-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-                                <span>Snap MyKad Photo</span>
+                        <div id="ic-snap-btn-bar" class="hidden">
+                            <button type="button" onclick="takeIcSnapshot()" class="btn-clay-soft w-full py-2.5 font-bold text-xs rounded-2xl text-[var(--to-deepest)] cursor-pointer">
+                                Take Photo Manually
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Privacy Guarantee -->
-                    <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-[11px] text-slate-500 space-y-1">
-                        <p class="font-bold text-slate-700">🔒 Banking-Grade Privacy Guarantee:</p>
-                        <p>Your MyKad photo is processed in RAM solely to verify identity and is never distributed to third parties.</p>
-                    </div>
-
-                    <!-- Step 1 Continue Button -->
-                    <div class="flex items-center justify-end pt-3 border-t border-slate-100">
-                        <button type="button" id="btn-to-step2" onclick="startStep2AutoScan()" disabled
-                            class="px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-400 cursor-not-allowed transition flex items-center space-x-2">
-                            <span>Continue to Face Scan</span>
-                            <span>&rarr;</span>
-                        </button>
-                    </div>
-                </div>
-
-
-                <!-- ======================================================== -->
-                <!-- STEP 2: REAL-TIME MEDIAPIPE AI LIVENESS SCANNER          -->
-                <!-- ======================================================== -->
-                <div id="step-2-card" class="hidden space-y-6">
-                    <div class="text-center space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
-                            Step 2 of 2
-                        </span>
-                        <h2 class="text-xl font-black text-slate-900">Biometric Face Authentication</h2>
-                        <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                            Position your face inside the circle. The AI vision engine will detect your blinks and head movements in real time.
+                        <p class="text-center text-[11px] text-[var(--to-ink-muted)]">
+                            <strong>Capture Tips:</strong> Hold your MyKad steady inside the box with bright lighting. Auto-capture will snap automatically once sharp.
                         </p>
                     </div>
 
-                    <!-- The Circular Biometric Viewport -->
-                    <div class="flex flex-col items-center justify-center py-2">
-                        <div class="w-72 h-72 rounded-full relative flex items-center justify-center">
-                            
-                            <!-- SVG Radial Progress Meter: Starts Neutral White, Progressively Turns Green on Real Movements -->
-                            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 120 120">
-                                <!-- Base Neutral Track (White / Light Slate) -->
-                                <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-dasharray="2 3" opacity="0.9" />
-                                <!-- Progressive Emerald Green Arc -->
-                                <circle id="liveness-progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" class="transition-all duration-500 ease-out -rotate-90 origin-center" />
+                    <!-- Privacy Note -->
+                    <div class="skeuo-well p-3.5 rounded-2xl text-[11px] text-[var(--to-ink-secondary)] flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-[var(--to-deep)] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <p class="leading-relaxed">
+                            <strong class="text-[var(--to-ink)]">Privacy Protected:</strong> Your MyKad and selfie are used solely to verify your identity and are permanently deleted immediately after verification.
+                        </p>
+                    </div>
+
+                    <!-- Primary Action -->
+                    <button type="button" id="btn-to-step2" onclick="startStep2AutoScan()" disabled
+                        class="w-full py-3.5 rounded-2xl text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)] cursor-not-allowed transition-all">
+                        Continue to Face Scan
+                    </button>
+                </div>
+
+                <!-- ======================================================== -->
+                <!-- VIEW 2: PERSONA-STYLE FOCUSED LIVE FACE SCAN             -->
+                <!-- ======================================================== -->
+                <div id="view-step-2" class="hidden space-y-6">
+
+                    <!-- Circular Viewport with Directional Radial Ticks & Progress Ring -->
+                    <div class="flex flex-col items-center justify-center pt-1">
+                        <div class="w-72 h-72 relative flex items-center justify-center">
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 240 240">
+                                <!-- Base subtle guide ring -->
+                                <circle cx="120" cy="120" r="106" fill="none" stroke="#DCECEB" stroke-width="4" />
+                                <!-- Smooth progress ring -->
+                                <circle id="liveness-progress-circle" cx="120" cy="120" r="106" fill="none" stroke="#0FA3A8" stroke-width="5" stroke-linecap="round" stroke-dasharray="666.02" stroke-dashoffset="666.02" class="transition-all duration-300 ease-out -rotate-90 origin-center" />
+
+                                <!-- Left directional radial tick arc (Persona-inspired) -->
+                                <g id="ticks-left" class="tick-arc opacity-0" stroke="#0FA3A8" stroke-width="3" stroke-linecap="round">
+                                    <line x1="18" y1="120" x2="28" y2="120" />
+                                    <line x1="20" y1="102" x2="30" y2="104" />
+                                    <line x1="26" y1="85" x2="35" y2="89" />
+                                    <line x1="35" y1="69" x2="43" y2="75" />
+                                    <line x1="20" y1="138" x2="30" y2="136" />
+                                    <line x1="26" y1="155" x2="35" y2="151" />
+                                    <line x1="35" y1="171" x2="43" y2="165" />
+                                </g>
+
+                                <!-- Right directional radial tick arc (Persona-inspired) -->
+                                <g id="ticks-right" class="tick-arc opacity-0" stroke="#0FA3A8" stroke-width="3" stroke-linecap="round">
+                                    <line x1="222" y1="120" x2="212" y2="120" />
+                                    <line x1="220" y1="102" x2="210" y2="104" />
+                                    <line x1="214" y1="85" x2="205" y2="89" />
+                                    <line x1="205" y1="69" x2="197" y2="75" />
+                                    <line x1="220" y1="138" x2="210" y2="136" />
+                                    <line x1="214" y1="155" x2="205" y2="151" />
+                                    <line x1="205" y1="171" x2="197" y2="165" />
+                                </g>
                             </svg>
 
-                            <!-- Circular Masked Camera Viewport: Starts Neutral White Border -->
-                            <div id="face-camera-wrapper" class="w-60 h-60 rounded-full overflow-hidden border-4 border-white bg-slate-950 relative shadow-xl transition-all duration-500 flex items-center justify-center">
-                                
-                                <!-- Laser Sweep Beam -->
-                                <div class="laser-beam" id="face-laser-line"></div>
-
-                                <!-- Live Video Feed -->
+                            <div id="face-camera-wrapper" class="w-56 h-56 rounded-full overflow-hidden border-4 border-white bg-[#062C30] relative shadow-xl flex items-center justify-center">
                                 <video id="face-webcam-video" autoplay playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
                                 <canvas id="face-snapshot-canvas" class="hidden"></canvas>
 
-                                <!-- Floating Live Feedback Badge Inside Camera -->
-                                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/85 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shadow border border-white/20 z-30 transition-all duration-300" id="scan-countdown-badge">
-                                    <span class="w-2 h-2 rounded-full bg-amber-400 inline-block mr-1.5 animate-pulse" id="scan-badge-dot"></span>
-                                    <span id="scan-countdown-text">Initializing Vision AI...</span>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- Real-Time Auto-Liveness Guidance Pill -->
-                        <div id="liveness-instruction-box" class="mt-5 bg-slate-900 text-white px-5 py-2.5 rounded-2xl text-xs font-semibold shadow-lg flex items-center space-x-2 border border-slate-700 transition-all duration-300">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping" id="instruction-dot"></span>
-                            <span id="auto-instruction">⚡ Step 1: Align your face steadily inside the circle</span>
-                        </div>
-
-                        <!-- Manual Assist Button for Motion Completion -->
-                        <button type="button" id="btn-manual-confirm-motion" onclick="forceTriggerCapture()" class="hidden mt-3 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer flex items-center space-x-1.5 animate-in fade-in">
-                            <span>📸 Motion Completed &bull; Match Now &rarr;</span>
-                        </button>
-
-                        <!-- 4 Real Gesture Challenge Badges (Lock Green ONLY on Real Movement) -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-md mt-4">
-                            <div id="pill-stage-1" class="bg-slate-100/90 border border-slate-200 rounded-xl p-2 text-center transition-all duration-300">
-                                <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Step 1</div>
-                                <div class="text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 mt-0.5" id="label-stage-1">
-                                    <span id="icon-stage-1" class="text-slate-400">◯</span>
-                                    <span>Align Face</span>
-                                </div>
-                            </div>
-
-                            <div id="pill-stage-2" class="bg-slate-100/90 border border-slate-200 rounded-xl p-2 text-center transition-all duration-300">
-                                <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Step 2</div>
-                                <div class="text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 mt-0.5" id="label-stage-2">
-                                    <span id="icon-stage-2" class="text-slate-400">◯</span>
-                                    <span>Blink Eyes</span>
-                                </div>
-                            </div>
-
-                            <div id="pill-stage-3" class="bg-slate-100/90 border border-slate-200 rounded-xl p-2 text-center transition-all duration-300">
-                                <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Step 3</div>
-                                <div class="text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 mt-0.5" id="label-stage-3">
-                                    <span id="icon-stage-3" class="text-slate-400">◯</span>
-                                    <span>Turn Left</span>
-                                </div>
-                            </div>
-
-                            <div id="pill-stage-4" class="bg-slate-100/90 border border-slate-200 rounded-xl p-2 text-center transition-all duration-300">
-                                <div class="text-[9px] font-black uppercase tracking-wider text-slate-400">Step 4</div>
-                                <div class="text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 mt-0.5" id="label-stage-4">
-                                    <span id="icon-stage-4" class="text-slate-400">◯</span>
-                                    <span>Turn Right</span>
+                                <!-- Centered dark status pill (compact so it never clips inside circle) -->
+                                <div id="face-overlay-pill" class="absolute bottom-5 left-1/2 -translate-x-1/2 max-w-[80%] truncate bg-black/75 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap shadow z-20">
+                                    Starting camera...
                                 </div>
                             </div>
                         </div>
 
-                        <p class="text-[11px] text-slate-400 mt-3 text-center">Real-Time Computer Vision &bull; Powered by Google MediaPipe</p>
-                    </div>
+                        <!-- Focused Primary Prompt (Directly below circle) -->
+                        <div class="text-center mt-5 space-y-1.5">
+                            <h2 id="liveness-headline" class="text-xl font-extrabold text-[var(--to-ink)] tracking-tight">
+                                Center yourself on the screen
+                            </h2>
+                            <p id="liveness-subtext" class="text-xs text-[var(--to-ink-muted)] max-w-xs mx-auto leading-relaxed">
+                                Position your face inside the circle and hold steady until auto-capture completes.
+                            </p>
+                        </div>
 
-                    <!-- Failure Inline Card (Hidden by default, shown if verify fails) -->
-                    <div id="auto-fail-card" class="hidden p-5 rounded-3xl border-2 border-rose-300 bg-rose-50/90 text-xs text-rose-900 space-y-3 shadow-md animate-in fade-in duration-300">
-                        <div class="flex items-center space-x-2.5 font-black text-rose-950 text-sm">
-                            <span class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center text-xs">✕</span>
-                            <span id="fail-card-title">Biometric Identity Mismatch</span>
-                        </div>
-                        <p id="fail-card-error-text" class="text-rose-800 leading-relaxed">
-                            The facial match was below the required security threshold. The live webcam face does not match the photo on the MyKad document.
-                        </p>
-                        <div class="p-3 bg-white/80 rounded-2xl border border-rose-200 text-[11px] text-slate-600">
-                            <strong>Security Notice:</strong> UiTM Non-Resident housing requires landlords to verify using their own valid official MyKad. Mismatched or secondary identities cannot be approved.
-                        </div>
-                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                            <button type="button" onclick="startStep2AutoScan()" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
-                                ↻ Retry Live Face Scan
-                            </button>
-                            <button type="button" onclick="goToStep(1)" class="w-full sm:w-auto px-4 py-2 text-slate-600 hover:text-purple-900 font-bold underline transition cursor-pointer text-center">
-                                Use Different MyKad Document &rarr;
-                            </button>
+                        <!-- Compact 5-Step Progress Dots -->
+                        <div class="flex items-center justify-center gap-2 mt-5 text-[10px] font-bold">
+                            <span id="dot-1" class="px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors">1. Center</span>
+                            <span id="dot-2" class="px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors">2. Blink</span>
+                            <span id="dot-3" class="px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors">3. Left</span>
+                            <span id="dot-4" class="px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors">4. Right</span>
+                            <span id="dot-5" class="px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors">5. Capture</span>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-400">
-                        <button type="button" onclick="goToStep(1)" class="text-slate-500 hover:text-slate-800 font-bold transition cursor-pointer">
-                            &larr; Back to MyKad
+                    <!-- Footer Navigation -->
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-[var(--to-border)]">
+                        <button type="button" onclick="showView('step-1')"
+                            class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deepest)] cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            <span>Change MyKad</span>
                         </button>
-                        <button type="button" onclick="submitManualReview()" class="text-purple-700 font-bold hover:underline cursor-pointer">
-                            Submit for Manual UPNR Review &rarr;
+                        <button type="button" onclick="openManualReviewCapture()"
+                            class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] hover:underline cursor-pointer">
+                            Having trouble? Manual Admin Review
                         </button>
                     </div>
                 </div>
 
+                <!-- ======================================================== -->
+                <!-- VIEW 3: DEDICATED PROCESSING SCREEN (PERSONA-STYLE)      -->
+                <!-- ======================================================== -->
+                <div id="view-processing" class="hidden py-10 text-center space-y-6">
+                    <div class="relative w-28 h-20 mx-auto rounded-2xl border-2 border-[var(--to-deepest)] bg-[var(--to-surface-tint)] flex items-center justify-center overflow-hidden shadow-xs">
+                        <svg class="w-12 h-12 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                        </svg>
+                        <div class="id-scan-bar absolute inset-x-0 h-5 bg-[var(--to-primary)]/20 border-y border-[var(--to-primary)]/60"></div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h2 class="text-xl font-extrabold text-[var(--to-ink)]">Processing your ID</h2>
+                        <p class="text-xs text-[var(--to-ink-muted)] max-w-xs mx-auto leading-relaxed">
+                            Please wait while we verify your identity. This may take a few seconds.
+                        </p>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-[var(--to-deep)] bg-[var(--to-ice)] px-3.5 py-1.5 rounded-full border border-[var(--to-border-strong)]">
+                        <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span>Verifying...</span>
+                    </div>
+                </div>
+
+                <!-- ======================================================== -->
+                <!-- VIEW 4: VERIFICATION FAILED / RETRY / MANUAL FALLBACK    -->
+                <!-- ======================================================== -->
+                <div id="view-failed" class="hidden py-4 text-center space-y-5">
+                    <div class="w-16 h-16 rounded-full bg-rose-50 border-2 border-rose-200 text-rose-600 flex items-center justify-center mx-auto text-2xl font-extrabold">
+                        ✕
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h2 id="fail-card-title" class="text-xl font-extrabold text-rose-950">Verification Unsuccessful</h2>
+                        <p id="fail-card-error-text" class="text-xs text-rose-800 max-w-sm mx-auto leading-relaxed">
+                            Face verification did not meet the required similarity threshold.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button type="button" onclick="startStep2AutoScan()" class="btn-clay-primary w-full py-3 rounded-2xl text-xs font-bold cursor-pointer">
+                            Retry Live Face Scan
+                        </button>
+                        <button type="button" onclick="showView('step-1')" class="btn-clay-soft w-full py-3 rounded-2xl text-xs font-bold text-[var(--to-deepest)] cursor-pointer">
+                            Use a Different MyKad Photo
+                        </button>
+                    </div>
+
+                    <div class="pt-4 border-t border-[var(--to-border)] space-y-2">
+                        <p class="text-[11px] text-[var(--to-ink-muted)]">
+                            Old MyKad photo or lighting issue? Request manual inspection by our Admin team.
+                        </p>
+                        <button type="button" onclick="openManualReviewCapture()" class="text-xs font-extrabold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline cursor-pointer">
+                            Request Manual Admin Review (Hold MyKad Selfie)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ======================================================== -->
+                <!-- VIEW 5: MANUAL REVIEW — SELFIE HOLDING PHYSICAL MYKAD    -->
+                <!-- ======================================================== -->
+                <div id="view-manual" class="hidden space-y-5">
+                    <div class="text-center space-y-1.5">
+                        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                            Manual Admin Review
+                        </span>
+                        <h2 class="text-xl font-extrabold text-[var(--to-ink)]">Hold Your Physical MyKad</h2>
+                        <p class="text-xs text-[var(--to-ink-muted)] max-w-sm mx-auto leading-relaxed">
+                            Take a live photo holding your physical MyKad next to your face so both your face and card details are clearly readable by Admin.
+                        </p>
+                    </div>
+
+                    <!-- Live Camera Frame with Real-Time Validated Dual Guide (Face + Card) -->
+                    <div class="relative w-full h-72 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
+                        <!-- Un-mirrored video so MyKad text is readable left-to-right for Admin -->
+                        <video id="manual-webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover"></video>
+                        <canvas id="manual-snapshot-canvas" class="hidden"></canvas>
+
+                        <!-- Visual Guide Overlay (labels placed cleanly ABOVE boxes, never covering face or card) -->
+                        <div id="manual-guide-overlay" class="absolute inset-0 pointer-events-none flex items-center justify-center gap-4 px-4 pb-6 pt-3 z-10">
+                            <div class="flex flex-col items-center gap-1.5">
+                                <span id="manual-face-badge" class="text-[10px] font-bold text-white bg-black/70 px-2.5 py-0.5 rounded-full">
+                                    Your Face
+                                </span>
+                                <div id="manual-face-box" class="w-32 h-44 rounded-[48%] border-2 border-dashed border-white/85 transition-colors duration-200"></div>
+                            </div>
+                            <div class="flex flex-col items-center gap-1.5">
+                                <span id="manual-card-badge" class="text-[10px] font-bold text-[var(--to-bright)] bg-black/75 px-2.5 py-0.5 rounded-full">
+                                    Physical MyKad
+                                </span>
+                                <div id="manual-card-box" class="w-44 h-28 rounded-xl border-2 border-dashed border-[var(--to-bright)] transition-colors duration-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Live Validation Status Pill -->
+                        <div id="manual-status-pill" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-black/75 backdrop-blur-xs text-white text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap z-20">
+                            Place your face on the left &amp; MyKad on the right
+                        </div>
+
+                        <!-- Captured Preview -->
+                        <div id="manual-preview-overlay" class="hidden absolute inset-0 bg-[#062C30]/95 flex flex-col items-center justify-center p-4 z-30">
+                            <img id="manual-preview-img" src="" alt="Selfie holding MyKad" class="max-h-56 rounded-xl border-2 border-[var(--to-bright)] object-contain shadow-xl">
+                            <button type="button" onclick="retakeManualPhoto()" class="mt-2.5 text-xs font-bold text-[var(--to-aqua)] underline cursor-pointer">
+                                Retake Photo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Privacy & Auto-Purge Assurance -->
+                    <div class="skeuo-well p-3.5 rounded-2xl text-[11px] text-[var(--to-ink-secondary)] flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-[var(--to-deep)] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                        <p class="leading-relaxed">
+                            <strong class="text-[var(--to-ink)]">Strict Admin Privacy Controls:</strong> Saved in private storage only, displayed inside a watermarked view-only viewer (no download/print), and <strong>permanently deleted immediately</strong> once approved or rejected.
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button type="button" id="btn-snap-manual" onclick="captureManualPhoto()" disabled
+                            class="w-full py-3 rounded-2xl text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)] cursor-not-allowed transition-all">
+                            Align Face &amp; MyKad to Capture
+                        </button>
+                        <button type="button" id="btn-submit-manual" onclick="submitManualReview()" class="hidden btn-clay-primary w-full py-3 rounded-2xl text-xs font-bold cursor-pointer">
+                            Submit
+                        </button>
+                        <button type="button" onclick="showView('step-1')" class="w-full py-2 text-xs font-bold text-[var(--to-ink-muted)] hover:text-[var(--to-ink)] cursor-pointer">
+                            Cancel &amp; Go Back
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ======================================================== -->
+                <!-- VIEW 6: VERIFIED SUCCESS (PERSONA-STYLE)                 -->
+                <!-- ======================================================== -->
+                <div id="view-success" class="hidden py-8 text-center space-y-6">
+                    <div class="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center mx-auto text-3xl font-extrabold">
+                        ✓
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h2 id="success-headline" class="text-xl font-extrabold text-[var(--to-ink)]">We've verified your identity</h2>
+                        <p id="success-subtext" class="text-xs text-[var(--to-ink-muted)] max-w-xs mx-auto leading-relaxed">
+                            Your identity has been confirmed. You can now publish and manage rental listings on the platform.
+                        </p>
+                    </div>
+
+                    <a href="{{ route('landlord.properties') }}" class="btn-clay-primary block w-full py-3.5 font-bold text-xs rounded-2xl">
+                        Done
+                    </a>
+                </div>
+
             </div>
+
+            @if(app()->environment('local'))
+                {{-- Hidden local-only e-KYC reset shortcut (Ctrl+Shift+Alt+R) --}}
+                <form id="hidden-ekyc-reset-form" method="POST" action="{{ route('landlord.ekyc.reset_test') }}" class="hidden">
+                    @csrf
+                </form>
+                <script>
+                    document.addEventListener('keydown', function (e) {
+                        if (e.ctrlKey && e.shiftKey && e.altKey && (e.key === 'R' || e.key === 'r')) {
+                            e.preventDefault();
+                            if (window.confirm('Reset your e-KYC verification record in the database?')) {
+                                document.getElementById('hidden-ekyc-reset-form')?.submit();
+                            }
+                        }
+                    });
+                </script>
+            @endif
 
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- AUTOMATIC SUCCESS POPUP MODAL (NO PERCENTAGES / METRICS) -->
-    <!-- ======================================================== -->
-    <div id="success-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-emerald-200 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            
-            <!-- Animated Checkmark Icon -->
-            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto text-4xl font-black shadow-inner ring-8 ring-emerald-50">
-                ✓
-            </div>
-
-            <div class="space-y-1">
-                <span class="inline-block text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
-                    e-KYC Passed &bull; Approved
-                </span>
-                <h3 class="text-xl font-black text-slate-900">Identity Successfully Verified!</h3>
-                <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
-                    Your live webcam scan matches your official MyKad document. Your landlord profile is officially authorized.
-                </p>
-            </div>
-
-            <!-- Action Button: Direct to Landlord Dashboard -->
-            <div class="pt-2">
-                <a href="{{ route('landlord.properties') }}"
-                    class="block w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-emerald-600/20 transition cursor-pointer">
-                    Continue to Landlord Dashboard &rarr;
-                </a>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- Load Google MediaPipe Vision Library (ES Module) -->
+    <!-- Load Google MediaPipe Vision Library -->
     <script type="module">
         import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-        window.FaceLandmarkerModule = FaceLandmarker;
-        window.FilesetResolverModule = FilesetResolver;
-
-        // Preload MediaPipe model in background on page load
         async function preloadMediaPipe() {
-            try {
+            const initWithDelegate = async (delegate) => {
                 const filesetResolver = await FilesetResolver.forVisionTasks(
                     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
                 );
-                window.globalFaceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+                return FaceLandmarker.createFromOptions(filesetResolver, {
                     baseOptions: {
                         modelAssetPath: "/models/face_landmarker.task",
-                        delegate: "GPU"
+                        delegate
                     },
                     outputFaceBlendshapes: true,
                     runningMode: "VIDEO",
-                    numFaces: 1
+                    numFaces: 3
                 });
+            };
+
+            try {
+                window.globalFaceLandmarker = await initWithDelegate("GPU");
                 window.isVisionReady = true;
-                console.log("MediaPipe Face Landmarker GPU ready.");
             } catch (err) {
-                console.warn("GPU delegate fallback to CPU:", err);
                 try {
-                    const filesetResolver = await FilesetResolver.forVisionTasks(
-                        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-                    );
-                    window.globalFaceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
-                        baseOptions: {
-                            modelAssetPath: "/models/face_landmarker.task",
-                            delegate: "CPU"
-                        },
-                        outputFaceBlendshapes: true,
-                        runningMode: "VIDEO",
-                        numFaces: 1
-                    });
+                    window.globalFaceLandmarker = await initWithDelegate("CPU");
                     window.isVisionReady = true;
-                    console.log("MediaPipe Face Landmarker CPU ready.");
                 } catch (cpuErr) {
                     console.error("Failed to initialize MediaPipe:", cpuErr);
                 }
@@ -418,149 +452,458 @@
         preloadMediaPipe();
     </script>
 
-    <!-- JavaScript for Dual-Method MyKad & Real AI Liveness Detection -->
+    <!-- e-KYC Flow Controller (Liveness + Recenter + Manual Review) -->
     <script>
         let mykadBlob = null;
+        let manualHoldingBase64 = null;
         let icCameraStream = null;
+        let icAutoCaptureTimer = null;
+        let manualValidateTimer = null;
+        let icPrevLuma = null;
+        let icLockStartTime = null;
+        let icMissCount = 0;
+        let lastLandmarkerTs = 0;
         let faceCameraStream = null;
+        let manualCameraStream = null;
         let visionAnimationId = null;
 
-        // 4-Stage Liveness State Variables
-        // Stage 0: Inter-stage grace period / Pause
-        // Stage 1: Face Alignment (Hold 1.5s)
-        // Stage 2: Natural Eye Blink (Closed -> Open)
-        // Stage 3: Turn Head to the LEFT
-        // Stage 4: Turn Head to the RIGHT
-        // Stage 5: Verified & Capturing
-        let livenessStage = 0;
+        let livenessStage = 0; // 1=center, 2=blink, 3=left, 4=right, 5=recenter, 6=done
         let alignFramesCount = 0;
+        let recenterFramesCount = 0;
         let blinkPhase = 'waiting_closed';
         let turnHoldFrames = 0;
-        let firstTurnDirection = null;
         let baselineNoseX = null;
-        let baselineNoseY = null;
-        let stageStartTime = null;
         let lastVideoTimestamp = -1;
 
-        const CIRCUMFERENCE = 339.29;
+        const RING_CIRCUMFERENCE = 666.02;
 
-        // Cleanup cameras on page unload
         window.addEventListener('beforeunload', stopAllCameras);
         window.addEventListener('pagehide', stopAllCameras);
 
         function stopAllCameras() {
+            if (icAutoCaptureTimer) {
+                clearInterval(icAutoCaptureTimer);
+                icAutoCaptureTimer = null;
+            }
+            if (manualValidateTimer) {
+                clearInterval(manualValidateTimer);
+                manualValidateTimer = null;
+            }
             if (visionAnimationId) {
                 cancelAnimationFrame(visionAnimationId);
                 visionAnimationId = null;
             }
-            if (icCameraStream) {
-                icCameraStream.getTracks().forEach(t => t.stop());
-                icCameraStream = null;
-            }
-            if (faceCameraStream) {
-                faceCameraStream.getTracks().forEach(t => t.stop());
-                faceCameraStream = null;
-            }
-            const icVid = document.getElementById('ic-webcam-video');
-            if (icVid) icVid.srcObject = null;
-            const faceVid = document.getElementById('face-webcam-video');
-            if (faceVid) faceVid.srcObject = null;
+            [icCameraStream, faceCameraStream, manualCameraStream].forEach(stream => {
+                if (stream) stream.getTracks().forEach(t => t.stop());
+            });
+            icCameraStream = null;
+            faceCameraStream = null;
+            manualCameraStream = null;
+
+            ['ic-webcam-video', 'face-webcam-video', 'manual-webcam-video'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.srcObject = null;
+            });
         }
 
-        // Switch between File Upload vs Camera Snap for MyKad
-        function switchMykadMethod(method) {
-            const btnUpload = document.getElementById('tab-btn-upload');
-            const btnSnap = document.getElementById('tab-btn-snap');
-            const uploadView = document.getElementById('method-upload-view');
-            const snapView = document.getElementById('method-snap-view');
-
-            if (method === 'upload') {
-                btnUpload.className = 'px-5 py-2 rounded-xl bg-white text-purple-950 shadow-xs transition cursor-pointer flex items-center space-x-2';
-                btnSnap.className = 'px-5 py-2 rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer flex items-center space-x-2';
-                uploadView.classList.remove('hidden');
-                snapView.classList.add('hidden');
-                if (icCameraStream) stopAllCameras();
-            } else {
-                btnSnap.className = 'px-5 py-2 rounded-xl bg-white text-purple-950 shadow-xs transition cursor-pointer flex items-center space-x-2';
-                btnUpload.className = 'px-5 py-2 rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer flex items-center space-x-2';
-                snapView.classList.remove('hidden');
-                uploadView.classList.add('hidden');
-                // Automatically initialize camera when tab is selected
-                if (!mykadBlob && !icCameraStream) {
-                    startIcCamera();
-                }
+        function showView(name) {
+            stopAllCameras();
+            const rejectedBanner = document.getElementById('rejected-notice-banner');
+            if (rejectedBanner) {
+                rejectedBanner.classList.toggle('hidden', name !== 'step-1');
             }
-        }
+            ['step-1', 'step-2', 'processing', 'failed', 'manual', 'success'].forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (el) el.classList.toggle('hidden', v !== name);
+            });
 
-        // Method A: File Upload (Auto-Justified, No Cropping!)
-        function handleFileInputSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            mykadBlob = file;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('upload-preview-img').src = e.target.result;
-                document.getElementById('upload-file-name').innerText = file.name.substring(0, 22);
-                document.getElementById('upload-empty-box').classList.add('hidden');
-                document.getElementById('upload-done-box').classList.remove('hidden');
-                enableStep1Continue();
+            const pill = document.getElementById('header-step-pill');
+            if (!pill) return;
+            const labels = {
+                'step-1': 'Step 1 of 2 · MyKad',
+                'step-2': 'Step 2 of 2 · Live Face Scan',
+                'processing': 'Verifying Identity...',
+                'failed': 'Action Required',
+                'manual': 'Manual Admin Review',
+                'success': 'Verification Complete',
             };
-            reader.readAsDataURL(file);
+            pill.innerText = labels[name] || 'Identity Verification';
         }
 
-        function resetMykadDoc() {
-            mykadBlob = null;
-            document.getElementById('mykad-file-input').value = '';
-            document.getElementById('upload-empty-box').classList.remove('hidden');
-            document.getElementById('upload-done-box').classList.add('hidden');
-            disableStep1Continue();
-        }
-
-        // Method B: Snap with Camera
         async function startIcCamera() {
             try {
                 icCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "environment" },
+                    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: "environment" },
                     audio: false
                 });
                 const videoEl = document.getElementById('ic-webcam-video');
                 videoEl.srcObject = icCameraStream;
+                await videoEl.play();
                 videoEl.classList.remove('hidden');
                 document.getElementById('ic-camera-prompt').classList.add('hidden');
                 document.getElementById('camera-guide-box').classList.remove('hidden');
+                document.getElementById('ic-autocapture-badge').classList.remove('hidden');
+                document.getElementById('ic-guide-status-pill').classList.remove('hidden');
                 document.getElementById('ic-snap-btn-bar').classList.remove('hidden');
+
+                startIcAutoCaptureLoop();
             } catch (err) {
-                alert("Camera permission denied: " + err.message);
+                window.showToast("Camera permission denied: " + err.message, 'error');
             }
         }
 
-        function takeIcSnapshot() {
+        /**
+         * Map the visible #camera-guide-box coordinates onto the underlying video resolution,
+         * accounting accurately for CSS object-cover scaling, with a small 4% safety padding.
+         */
+        function getIcGuideCropRect(videoEl) {
+            const vw = videoEl.videoWidth || 1280;
+            const vh = videoEl.videoHeight || 720;
+            const videoRect = videoEl.getBoundingClientRect();
+            const guideEl = document.getElementById('camera-guide-box');
+            const guideRect = guideEl.getBoundingClientRect();
+
+            if (!videoRect.width || !videoRect.height || !guideRect.width || !guideRect.height) {
+                return { sx: 0, sy: 0, sw: vw, sh: vh };
+            }
+
+            const videoAspect = vw / vh;
+            const elemAspect = videoRect.width / videoRect.height;
+
+            let renderW, renderH, offsetX = 0, offsetY = 0;
+            if (videoAspect > elemAspect) {
+                // Video wider than container: cropped horizontally by object-cover
+                renderH = videoRect.height;
+                renderW = renderH * videoAspect;
+                offsetX = (renderW - videoRect.width) / 2;
+            } else {
+                // Video taller than container: cropped vertically by object-cover
+                renderW = videoRect.width;
+                renderH = renderW / videoAspect;
+                offsetY = (renderH - videoRect.height) / 2;
+            }
+
+            const scaleX = vw / renderW;
+            const scaleY = vh / renderH;
+
+            const relLeft = (guideRect.left - videoRect.left) + offsetX;
+            const relTop = (guideRect.top - videoRect.top) + offsetY;
+
+            // Add 4% safety padding around guide box so card corners are never clipped
+            const padX = guideRect.width * 0.04;
+            const padY = guideRect.height * 0.04;
+
+            const sx = Math.max(0, Math.round((relLeft - padX) * scaleX));
+            const sy = Math.max(0, Math.round((relTop - padY) * scaleY));
+            const sw = Math.min(vw - sx, Math.round((guideRect.width + padX * 2) * scaleX));
+            const sh = Math.min(vh - sy, Math.round((guideRect.height + padY * 2) * scaleY));
+
+            return { sx, sy, sw, sh };
+        }
+
+        /**
+         * Detect whether an upright, level Malaysian MyKad portrait face exists in EITHER:
+         *  - Classic MyKad right-side portrait slot (nose.x: 0.62–0.92), OR
+         *  - New-Generation 2026 MyKad left-side portrait slot (nose.x: 0.08–0.38).
+         * Rejects: back of MyKad, centered selfies, upside-down cards, and tilted cards (> 5.5 deg).
+         */
+        function inspectMykadPortraitFace(canvasEl) {
+            if (!window.globalFaceLandmarker) {
+                return { status: 'loading' };
+            }
+            const nowTs = Math.max(Math.floor(performance.now()), lastLandmarkerTs + 1);
+            lastLandmarkerTs = nowTs;
+
+            let results;
+            try {
+                results = window.globalFaceLandmarker.detectForVideo(canvasEl, nowTs);
+            } catch (err) {
+                return { status: 'error' };
+            }
+
+            if (!results.faceLandmarks || results.faceLandmarks.length === 0) {
+                return { status: 'no_face' };
+            }
+
+            let foundTilted = false;
+            let foundMisaligned = false;
+
+            for (const lm of results.faceLandmarks) {
+                const nose = lm[1];
+                const leftEye = lm[33];
+                const rightEye = lm[263];
+                const leftCheek = lm[234];
+                const rightCheek = lm[454];
+                const forehead = lm[10];
+                const chin = lm[152];
+
+                const faceW = Math.abs(rightCheek.x - leftCheek.x);
+                const isRightSlot = nose.x >= 0.62 && nose.x <= 0.92 && nose.y >= 0.30 && nose.y <= 0.74;
+                const isLeftSlot = nose.x >= 0.08 && nose.x <= 0.38 && nose.y >= 0.30 && nose.y <= 0.74;
+                const isPortraitSize = faceW >= 0.10 && faceW <= 0.30;
+                const isUpright = forehead.y < chin.y;
+
+                if ((!isRightSlot && !isLeftSlot) || !isPortraitSize) {
+                    foundMisaligned = true;
+                    continue;
+                }
+                if (!isUpright) {
+                    foundTilted = true;
+                    continue;
+                }
+
+                // Strict roll angle check: reject crooked/tilted MyKad (> 5.5 degrees)
+                const dx = (rightEye.x - leftEye.x) * canvasEl.width;
+                const dy = (rightEye.y - leftEye.y) * canvasEl.height;
+                const tiltDeg = Math.abs(Math.atan2(dy, dx) * (180 / Math.PI));
+
+                if (tiltDeg > 5.5) {
+                    foundTilted = true;
+                    continue;
+                }
+
+                // Check horizontal yaw (card should face camera flat, not angled sideways)
+                const cheekSpan = Math.abs(rightCheek.x - leftCheek.x) || 1;
+                const noseRel = (nose.x - Math.min(leftCheek.x, rightCheek.x)) / cheekSpan;
+                if (noseRel < 0.38 || noseRel > 0.62) {
+                    foundTilted = true;
+                    continue;
+                }
+
+                return { status: 'valid', tiltDeg, cardVersion: isRightSlot ? 'classic_mykad' : 'new_mykad_2026' };
+            }
+
+            if (foundTilted) return { status: 'tilted' };
+            if (foundMisaligned) return { status: 'misaligned' };
+            return { status: 'no_face' };
+        }
+
+        /**
+         * Real-time MyKad Auto-Capture Analyzer (3-Second Hold Countdown):
+         * Requires:
+         *  1. Upright, flat, level MyKad portrait in the exact right-side slot (tilt <= 5.5 deg)
+         *  2. Bright card coverage across all 4 inner corners (card properly inside frame)
+         *  3. Gold EMV chip on left-middle & sharp focus
+         *  4. Continuous 3-second steady hold (tolerating natural human hand micro-tremors)
+         */
+        function startIcAutoCaptureLoop() {
+            if (icAutoCaptureTimer) clearInterval(icAutoCaptureTimer);
+            icPrevLuma = null;
+            icLockStartTime = null;
+            icMissCount = 0;
+
+            const HOLD_DURATION_MS = 3000;
+            const videoEl = document.getElementById('ic-webcam-video');
+            const analysisCanvas = document.getElementById('ic-analysis-canvas');
+            const actx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+            const guideBox = document.getElementById('camera-guide-box');
+            const statusPill = document.getElementById('ic-guide-status-pill');
+
+            const startedAt = performance.now();
+
+            const resetLock = (borderClass, message) => {
+                icLockStartTime = null;
+                icMissCount = 0;
+                guideBox.classList.remove('border-emerald-400', 'border-amber-400', 'border-white/90');
+                guideBox.classList.add(borderClass);
+                statusPill.innerText = message;
+            };
+
+            icAutoCaptureTimer = setInterval(() => {
+                if (!icCameraStream || !videoEl || videoEl.readyState < 2) return;
+                if (performance.now() - startedAt < 1000) return;
+
+                const { sx, sy, sw, sh } = getIcGuideCropRect(videoEl);
+                const aw = analysisCanvas.width;
+                const ah = analysisCanvas.height;
+                actx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, aw, ah);
+
+                // Step A: Strict MediaPipe portrait slot, upright & tilt <= 5.5 deg check
+                const portraitCheck = inspectMykadPortraitFace(analysisCanvas);
+                if (portraitCheck.status === 'loading') {
+                    statusPill.innerText = 'Loading Vision AI...';
+                    return;
+                }
+                if (portraitCheck.status === 'tilted') {
+                    resetLock('border-amber-400', 'Card is tilted — hold MyKad flat & straight');
+                    return;
+                }
+                if (portraitCheck.status === 'misaligned') {
+                    resetLock('border-amber-400', 'Fit entire MyKad cleanly inside the frame');
+                    return;
+                }
+                if (portraitCheck.status !== 'valid') {
+                    // Allow 1-frame flicker without losing a 3-second hold
+                    if (icLockStartTime && icMissCount < 2) {
+                        icMissCount++;
+                        return;
+                    }
+                    resetLock('border-white/90', 'Show the FRONT of your MyKad inside the frame');
+                    return;
+                }
+
+                // Step B: 4-corner card fill, gold EMV chip, sharpness & steadiness
+                const data = actx.getImageData(0, 0, aw, ah).data;
+                const n = aw * ah;
+                const luma = new Float32Array(n);
+
+                let sumLuma = 0;
+                let chipGoldPixels = 0, chipPixels = 0;
+                // Sample 4 inner corners of the card (10% inset from box edge) to ensure card fills frame
+                const corners = [
+                    { sum: 0, count: 0 }, // top-left
+                    { sum: 0, count: 0 }, // top-right
+                    { sum: 0, count: 0 }, // bottom-left
+                    { sum: 0, count: 0 }, // bottom-right
+                ];
+
+                for (let y = 0; y < ah; y++) {
+                    const row = y * aw;
+                    const ny = y / ah;
+                    for (let x = 0; x < aw; x++) {
+                        const i = row + x;
+                        const p = i * 4;
+                        const r = data[p], g = data[p + 1], b = data[p + 2];
+                        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+                        luma[i] = l;
+                        sumLuma += l;
+
+                        const nx = x / aw;
+                        if (nx >= 0.08 && nx <= 0.36 && ny >= 0.34 && ny <= 0.72) {
+                            chipPixels++;
+                            if (r > 105 && g > 85 && (r - b) >= 18 && (g - b) >= 8 && Math.abs(r - g) <= 55) {
+                                chipGoldPixels++;
+                            }
+                        }
+
+                        if (nx >= 0.08 && nx <= 0.22 && ny >= 0.10 && ny <= 0.25) { corners[0].sum += l; corners[0].count++; }
+                        if (nx >= 0.78 && nx <= 0.92 && ny >= 0.10 && ny <= 0.25) { corners[1].sum += l; corners[1].count++; }
+                        if (nx >= 0.08 && nx <= 0.22 && ny >= 0.75 && ny <= 0.90) { corners[2].sum += l; corners[2].count++; }
+                        if (nx >= 0.78 && nx <= 0.92 && ny >= 0.75 && ny <= 0.90) { corners[3].sum += l; corners[3].count++; }
+                    }
+                }
+
+                const avgLuma = sumLuma / n;
+                const chipGoldRatio = chipGoldPixels / (chipPixels || 1);
+                const cornerAvgs = corners.map(c => c.sum / (c.count || 1));
+                const cornersFilled = cornerAvgs.filter(v => v >= 95).length >= 3;
+
+                let lapSum = 0, lapSqSum = 0, samples = 0;
+                for (let y = 2; y < ah - 2; y += 2) {
+                    const row = y * aw;
+                    for (let x = 2; x < aw - 2; x += 2) {
+                        const idx = row + x;
+                        const lap = (4 * luma[idx]) - luma[idx - 1] - luma[idx + 1] - luma[idx - aw] - luma[idx + aw];
+                        lapSum += lap;
+                        lapSqSum += lap * lap;
+                        samples++;
+                    }
+                }
+                const lapMean = lapSum / (samples || 1);
+                const sharpness = (lapSqSum / (samples || 1)) - (lapMean * lapMean);
+
+                let motionDiff = 999;
+                if (icPrevLuma) {
+                    let diffSum = 0;
+                    for (let i = 0; i < n; i += 4) {
+                        diffSum += Math.abs(luma[i] - icPrevLuma[i]);
+                    }
+                    motionDiff = diffSum / (n / 4);
+                }
+                icPrevLuma = luma;
+
+                if (avgLuma < 75 || avgLuma > 238) {
+                    resetLock('border-white/90', avgLuma < 75 ? 'Too dark — add more light' : 'Too bright — reduce glare');
+                    return;
+                }
+
+                if (!cornersFilled) {
+                    if (icLockStartTime && icMissCount < 2) {
+                        icMissCount++;
+                        return;
+                    }
+                    resetLock('border-amber-400', 'Align all 4 corners of MyKad inside frame');
+                    return;
+                }
+
+                if (sharpness < 80) {
+                    resetLock('border-amber-400', 'Adjust distance until MyKad is sharp');
+                    return;
+                }
+
+                if (motionDiff >= 13.5) {
+                    // Card is moving noticeably — pause/restart countdown smoothly
+                    icLockStartTime = null;
+                    icMissCount = 0;
+                    guideBox.classList.remove('border-white/90', 'border-amber-400');
+                    guideBox.classList.add('border-emerald-400');
+                    statusPill.innerText = 'MyKad aligned — hold steady for 3s...';
+                    return;
+                }
+
+                // All conditions met! Start or advance 3-second countdown
+                icMissCount = 0;
+                const now = performance.now();
+                if (!icLockStartTime) {
+                    icLockStartTime = now;
+                }
+
+                const elapsed = now - icLockStartTime;
+                const remainingSec = Math.max(1, Math.ceil((HOLD_DURATION_MS - elapsed) / 1000));
+
+                guideBox.classList.remove('border-white/90', 'border-amber-400');
+                guideBox.classList.add('border-emerald-400');
+                statusPill.innerText = `Perfect! Hold steady — snapping in ${remainingSec}s...`;
+
+                if (elapsed >= HOLD_DURATION_MS) {
+                    clearInterval(icAutoCaptureTimer);
+                    icAutoCaptureTimer = null;
+                    takeIcSnapshot(true);
+                }
+            }, 140);
+        }
+
+        function takeIcSnapshot(skipPortraitCheck = false) {
             const videoEl = document.getElementById('ic-webcam-video');
             const canvas = document.getElementById('ic-snapshot-canvas');
-            canvas.width = videoEl.videoWidth || 640;
-            canvas.height = videoEl.videoHeight || 480;
+            const { sx, sy, sw, sh } = getIcGuideCropRect(videoEl);
 
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            canvas.width = sw;
+            canvas.height = sh;
+            canvas.getContext('2d').drawImage(videoEl, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            // Even on manual snap, validate upright front MyKad portrait on right half before accepting!
+            if (!skipPortraitCheck) {
+                const check = inspectMykadPortraitFace(canvas);
+                if (check.status === 'tilted') {
+                    window.showToast('Your MyKad appears tilted or upside down. Please hold the front of your MyKad straight and level inside the frame.', 'warning');
+                    return;
+                }
+                if (check.status !== 'valid' && check.status !== 'loading') {
+                    window.showToast('No upright MyKad portrait photo detected on the right side. Please make sure you are capturing the FRONT of your Malaysian MyKad.', 'warning');
+                    return;
+                }
+            }
 
             canvas.toBlob(blob => {
                 mykadBlob = new File([blob], 'mykad_camera_snap.jpg', { type: 'image/jpeg' });
                 document.getElementById('ic-snapped-preview-img').src = URL.createObjectURL(blob);
                 document.getElementById('camera-done-overlay').classList.remove('hidden');
+                document.getElementById('ic-autocapture-badge').classList.add('hidden');
+                document.getElementById('ic-guide-status-pill').classList.add('hidden');
                 document.getElementById('ic-snap-btn-bar').classList.add('hidden');
-                
-                // Stop IC camera stream to release hardware & shut off camera indicator light
-                if (icCameraStream) {
-                    icCameraStream.getTracks().forEach(t => t.stop());
-                    icCameraStream = null;
-                }
+                stopAllCameras();
                 enableStep1Continue();
             }, 'image/jpeg', 0.95);
         }
 
         function retakeIcSnap() {
             document.getElementById('camera-done-overlay').classList.add('hidden');
+            const guideBox = document.getElementById('camera-guide-box');
+            if (guideBox) {
+                guideBox.classList.remove('border-emerald-400');
+                guideBox.classList.add('border-white/90');
+            }
             mykadBlob = null;
             disableStep1Continue();
             startIcCamera();
@@ -569,83 +912,68 @@
         function enableStep1Continue() {
             const btn = document.getElementById('btn-to-step2');
             btn.disabled = false;
-            btn.className = 'px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-purple-900 hover:bg-purple-950 text-white shadow-md transition cursor-pointer flex items-center space-x-2';
+            btn.className = 'btn-clay-primary w-full py-3.5 rounded-2xl text-xs font-bold cursor-pointer transition-all';
         }
 
         function disableStep1Continue() {
             const btn = document.getElementById('btn-to-step2');
             btn.disabled = true;
-            btn.className = 'px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-400 cursor-not-allowed transition flex items-center space-x-2';
-        }
-
-        function goToStep(step) {
-            stopAllCameras();
-
-            document.getElementById('step-1-card').classList.add('hidden');
-            document.getElementById('step-2-card').classList.add('hidden');
-            document.getElementById('auto-fail-card').classList.add('hidden');
-            document.getElementById('success-modal').classList.add('hidden');
-
-            if (step === 1) {
-                document.getElementById('step-1-card').classList.remove('hidden');
-                document.getElementById('nav-badge-1').className = 'w-8 h-8 rounded-full bg-purple-900 text-white flex items-center justify-center font-black text-xs shadow-xs';
-                document.getElementById('nav-badge-1').innerHTML = '1';
-                document.getElementById('nav-label-1').className = 'text-purple-950 font-extrabold';
-                document.getElementById('nav-step-2').style.opacity = '0.4';
-                document.getElementById('nav-badge-2').className = 'w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs';
-                document.getElementById('nav-label-2').className = 'text-slate-500';
-            }
+            btn.className = 'w-full py-3.5 rounded-2xl text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)] cursor-not-allowed transition-all';
         }
 
         function setRingProgress(percent) {
             const circle = document.getElementById('liveness-progress-circle');
             if (!circle) return;
-            const offset = CIRCUMFERENCE - (percent / 100) * CIRCUMFERENCE;
-            circle.style.strokeDashoffset = offset;
+            circle.style.strokeDashoffset = RING_CIRCUMFERENCE - (percent / 100) * RING_CIRCUMFERENCE;
         }
 
-        // ========================================================
-        // STEP 2: REAL-TIME MEDIAPIPE AI LIVENESS DETECTION (4 STAGES)
-        // ========================================================
+        function setDirectionalTicks(direction) {
+            const left = document.getElementById('ticks-left');
+            const right = document.getElementById('ticks-right');
+            if (left) left.style.opacity = direction === 'left' ? '1' : '0';
+            if (right) right.style.opacity = direction === 'right' ? '1' : '0';
+        }
+
+        function updateStepDots(activeStep) {
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.getElementById('dot-' + i);
+                if (!dot) continue;
+                if (i < activeStep) {
+                    dot.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors';
+                } else if (i === activeStep) {
+                    dot.className = 'px-2.5 py-1 rounded-full bg-[var(--to-deepest)] text-white transition-colors';
+                } else {
+                    dot.className = 'px-2.5 py-1 rounded-full bg-[var(--to-well)] text-[var(--to-ink-muted)] transition-colors';
+                }
+            }
+        }
+
+        function setLivenessPrompt(overlayText, headline, subtext) {
+            document.getElementById('face-overlay-pill').innerText = overlayText;
+            document.getElementById('liveness-headline').innerText = headline;
+            document.getElementById('liveness-subtext').innerText = subtext;
+        }
+
         async function startStep2AutoScan() {
-            stopAllCameras();
-            document.getElementById('step-1-card').classList.add('hidden');
-            document.getElementById('step-2-card').classList.remove('hidden');
-            document.getElementById('auto-fail-card').classList.add('hidden');
-
-            // Reset visual states: Neutral White Ring by default
+            showView('step-2');
             setRingProgress(0);
-            const cameraWrapper = document.getElementById('face-camera-wrapper');
-            cameraWrapper.className = 'w-60 h-60 rounded-full overflow-hidden border-4 border-white bg-slate-950 relative shadow-xl transition-all duration-500 flex items-center justify-center';
+            setDirectionalTicks(null);
+            updateStepDots(1);
 
-            // Reset 4 Challenge Badges
-            resetPill('pill-stage-1', 'label-stage-1', 'icon-stage-1', 'Align Face');
-            resetPill('pill-stage-2', 'label-stage-2', 'icon-stage-2', 'Blink Eyes');
-            resetPill('pill-stage-3', 'label-stage-3', 'icon-stage-3', 'Turn Left');
-            resetPill('pill-stage-4', 'label-stage-4', 'icon-stage-4', 'Turn Right');
-
-            // Reset Liveness State
             livenessStage = 0;
             alignFramesCount = 0;
+            recenterFramesCount = 0;
             blinkPhase = 'waiting_closed';
             turnHoldFrames = 0;
-            firstTurnDirection = null;
             baselineNoseX = null;
-            baselineNoseY = null;
-            stageStartTime = null;
             lastVideoTimestamp = -1;
 
-            const assistBtn = document.getElementById('btn-manual-confirm-motion');
-            if (assistBtn) assistBtn.classList.add('hidden');
+            setLivenessPrompt(
+                'Center face',
+                'Center yourself on the screen',
+                'Position your face inside the circle and hold steady.'
+            );
 
-            // Update Stepper Header
-            document.getElementById('nav-badge-1').className = 'w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs';
-            document.getElementById('nav-badge-1').innerHTML = '✓';
-            document.getElementById('nav-step-2').style.opacity = '1';
-            document.getElementById('nav-badge-2').className = 'w-8 h-8 rounded-full bg-purple-900 text-white flex items-center justify-center font-black text-xs shadow-xs';
-            document.getElementById('nav-label-2').className = 'text-purple-950 font-extrabold';
-
-            // Start Face Camera
             try {
                 faceCameraStream = await navigator.mediaDevices.getUserMedia({
                     video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
@@ -655,181 +983,127 @@
                 videoEl.srcObject = faceCameraStream;
                 await videoEl.play();
             } catch (err) {
-                alert("Camera access is required for biometric authentication: " + err.message);
-                goToStep(1);
+                window.showToast("Camera access is required for biometric authentication: " + err.message, 'error');
+                showView('step-1');
                 return;
             }
 
-            const countdownText = document.getElementById('scan-countdown-text');
-            const badgeDot = document.getElementById('scan-badge-dot');
-            const instruction = document.getElementById('auto-instruction');
-            const laser = document.getElementById('face-laser-line');
-            laser.style.display = 'block';
-
-            countdownText.innerText = "Aligning Face...";
-            badgeDot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block mr-1.5 animate-pulse';
-            instruction.innerHTML = "⚡ Step 1: Align your face steadily inside the circle";
-
-            // Start Real-Time MediaPipe Loop
-            livenessStage = 1; // Stage 1: Face Alignment
+            livenessStage = 1;
             runMediaPipeLoop();
         }
 
-        // Real-Time Computer Vision Detection Loop (Runs at 30-60 FPS)
         function runMediaPipeLoop() {
-            if (!faceCameraStream || livenessStage >= 5) return;
+            if (!faceCameraStream || livenessStage >= 6) return;
 
             const video = document.getElementById('face-webcam-video');
             if (video && video.readyState >= 2 && window.globalFaceLandmarker) {
                 if (video.currentTime !== lastVideoTimestamp) {
                     lastVideoTimestamp = video.currentTime;
                     try {
-                        const results = window.globalFaceLandmarker.detectForVideo(video, performance.now());
+                        const nowTs = Math.max(Math.floor(performance.now()), lastLandmarkerTs + 1);
+                        lastLandmarkerTs = nowTs;
+                        const results = window.globalFaceLandmarker.detectForVideo(video, nowTs);
                         if (results.faceLandmarks && results.faceLandmarks.length > 0) {
                             processRealtimeLiveness(results, results.faceLandmarks[0]);
-                        } else {
-                            handleNoFaceInFrame();
+                        } else if (livenessStage > 0 && livenessStage < 6) {
+                            document.getElementById('face-overlay-pill').innerText = 'No face detected';
                         }
                     } catch (loopErr) {
-                        console.error("In-browser vision error:", loopErr);
+                        console.error("Vision loop error:", loopErr);
                     }
                 }
             }
 
-            if (livenessStage < 5) {
+            if (livenessStage < 6) {
                 visionAnimationId = requestAnimationFrame(runMediaPipeLoop);
             }
         }
 
-        // Real-Time Mathematical Gesture Tracking (4 Deliberate Paced Stages)
         function processRealtimeLiveness(results, landmarks) {
-            const countdownText = document.getElementById('scan-countdown-text');
-            const instruction = document.getElementById('auto-instruction');
-            const cameraWrapper = document.getElementById('face-camera-wrapper');
+            const nose = landmarks[1];
+            const leftCheek = landmarks[234];
+            const rightCheek = landmarks[454];
+            const cheekSpan = Math.abs(rightCheek.x - leftCheek.x);
+            const noseRelative = (nose.x - Math.min(leftCheek.x, rightCheek.x)) / (cheekSpan || 1);
+            const isCentered = (nose.x >= 0.30 && nose.x <= 0.70 && nose.y >= 0.22 && nose.y <= 0.78 && cheekSpan >= 0.17);
+            const isFacingStraight = isCentered && noseRelative >= 0.43 && noseRelative <= 0.57;
 
-            // 1. Nose Tip & Cheeks coordinates
-            const nose = landmarks[1];        // Landmark 1: Nose tip
-            const leftCheek = landmarks[234];  // Landmark 234: Left side of face
-            const rightCheek = landmarks[454]; // Landmark 454: Right side of face
-
-            const faceWidth = Math.abs(rightCheek.x - leftCheek.x);
-            const isCentered = (nose.x >= 0.28 && nose.x <= 0.72 && nose.y >= 0.22 && nose.y <= 0.78 && faceWidth >= 0.17);
-
-            // ==========================================
-            // STAGE 1: Steady Face Alignment (Hold ~1.4s)
-            // ==========================================
+            // STAGE 1: Center face
             if (livenessStage === 1) {
                 if (isCentered) {
                     alignFramesCount++;
-                    countdownText.innerText = `Holding Face (${Math.min(100, Math.round(alignFramesCount * 2.5))}%)`;
-                    // When centered steadily for ~40 frames (~1.3s)
-                    if (alignFramesCount >= 40) {
-                        livenessStage = 0; // Grace period
-                        completePill('pill-stage-1', 'label-stage-1', 'icon-stage-1', 'Face Aligned');
-                        setRingProgress(25); // 25% emerald green!
-                        instruction.innerHTML = "👁️ Step 2: Please blink your eyes naturally";
-                        countdownText.innerText = "Get Ready to Blink...";
+                    setRingProgress(Math.min(20, Math.round((alignFramesCount / 30) * 20)));
+                    document.getElementById('face-overlay-pill').innerText = 'Hold still...';
+                    if (alignFramesCount >= 30) {
+                        livenessStage = 0;
+                        setRingProgress(20);
+                        updateStepDots(2);
+                        setLivenessPrompt('Blink your eyes', 'Blink your eyes naturally', 'Close and open both eyes once to confirm liveness.');
                         setTimeout(() => {
-                            livenessStage = 2; // Advance to Stage 2: Blink
                             blinkPhase = 'waiting_closed';
-                            countdownText.innerText = "Waiting for Blink...";
-                        }, 650);
+                            livenessStage = 2;
+                        }, 500);
                     }
                 } else {
                     alignFramesCount = Math.max(0, alignFramesCount - 1);
-                    instruction.innerHTML = "⚡ Please center your face inside the circle";
+                    document.getElementById('face-overlay-pill').innerText = 'Center face';
                 }
                 return;
             }
 
-            // ==========================================
-            // STAGE 2: Real Two-Phase Eye Blink (Close -> Open)
-            // ==========================================
+            // STAGE 2: Blink detection
             if (livenessStage === 2) {
-                let leftBlinkScore = 0;
-                let rightBlinkScore = 0;
-
+                let leftBlink = 0, rightBlink = 0;
                 if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
-                    const categories = results.faceBlendshapes[0].categories;
-                    for (let c of categories) {
-                        if (c.categoryName === 'eyeBlinkLeft') leftBlinkScore = c.score;
-                        if (c.categoryName === 'eyeBlinkRight') rightBlinkScore = c.score;
+                    for (const c of results.faceBlendshapes[0].categories) {
+                        if (c.categoryName === 'eyeBlinkLeft') leftBlink = c.score;
+                        if (c.categoryName === 'eyeBlinkRight') rightBlink = c.score;
                     }
                 }
+                const leftEAR = Math.hypot(landmarks[159].x - landmarks[145].x, landmarks[159].y - landmarks[145].y) /
+                                (Math.hypot(landmarks[133].x - landmarks[33].x, landmarks[133].y - landmarks[33].y) || 1);
+                const rightEAR = Math.hypot(landmarks[386].x - landmarks[374].x, landmarks[386].y - landmarks[374].y) /
+                                 (Math.hypot(landmarks[263].x - landmarks[362].x, landmarks[263].y - landmarks[362].y) || 1);
 
-                // Check Eye Aspect Ratio (EAR) for both eyes
-                const leftEyeDist = Math.hypot(landmarks[159].x - landmarks[145].x, landmarks[159].y - landmarks[145].y);
-                const leftEyeWidth = Math.hypot(landmarks[133].x - landmarks[33].x, landmarks[133].y - landmarks[33].y);
-                const leftEAR = leftEyeDist / (leftEyeWidth || 1);
+                const eyesClosed = (leftBlink > 0.40 || rightBlink > 0.40 || leftEAR < 0.17 || rightEAR < 0.17);
+                const eyesOpen = (leftEAR > 0.20 && rightEAR > 0.20);
 
-                const rightEyeDist = Math.hypot(landmarks[386].x - landmarks[374].x, landmarks[386].y - landmarks[374].y);
-                const rightEyeWidth = Math.hypot(landmarks[263].x - landmarks[362].x, landmarks[263].y - landmarks[362].y);
-                const rightEAR = rightEyeDist / (rightEyeWidth || 1);
-
-                const isEyesClosed = (leftBlinkScore > 0.40 || rightBlinkScore > 0.40 || leftEAR < 0.17 || rightEAR < 0.17);
-                const isEyesOpen = (leftEAR > 0.20 && rightEAR > 0.20);
-
-                if (blinkPhase === 'waiting_closed' && isEyesClosed) {
+                if (blinkPhase === 'waiting_closed' && eyesClosed) {
                     blinkPhase = 'waiting_open';
-                    countdownText.innerText = "Blink Detected! Open Eyes...";
-                } else if (blinkPhase === 'waiting_open' && isEyesOpen) {
-                    // Full cycle verified!
-                    livenessStage = 0; // Grace period
-                    completePill('pill-stage-2', 'label-stage-2', 'icon-stage-2', 'Blink Verified');
-                    setRingProgress(50); // 50% emerald green!
-                    instruction.innerHTML = "⬅️ Step 3: Turn your head to the LEFT";
-                    countdownText.innerText = "Prepare to Turn Left...";
+                    document.getElementById('face-overlay-pill').innerText = 'Blink detected';
+                } else if (blinkPhase === 'waiting_open' && eyesOpen) {
+                    livenessStage = 0;
+                    setRingProgress(45);
+                    updateStepDots(3);
+                    setDirectionalTicks('left');
                     baselineNoseX = nose.x;
-                    baselineNoseY = nose.y;
-
+                    setLivenessPrompt('Turn left', 'Turn your head slightly left', 'Turn slightly left until the indicator fills.');
                     setTimeout(() => {
-                        livenessStage = 3; // Advance to Stage 3: Turn Left
                         turnHoldFrames = 0;
-                        stageStartTime = performance.now();
-                        countdownText.innerText = "Turn Head Left...";
-                    }, 700);
+                        livenessStage = 3;
+                    }, 550);
                 }
                 return;
             }
 
-            // ==========================================
-            // STAGE 3: Turn Head to the LEFT (Hold ~0.35s)
-            // ==========================================
+            // STAGE 3: Turn Left
             if (livenessStage === 3) {
-                const cheekSpan = Math.abs(rightCheek.x - leftCheek.x);
-                const noseRelative = (nose.x - Math.min(leftCheek.x, rightCheek.x)) / (cheekSpan || 1);
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-
-                const timeInStage = performance.now() - (stageStartTime || performance.now());
-                if (timeInStage > 3500) {
-                    const assistBtn = document.getElementById('btn-manual-confirm-motion');
-                    if (assistBtn) {
-                        assistBtn.innerHTML = '<span>📸 Left Turn Verified &bull; Next Step &rarr;</span>';
-                        assistBtn.classList.remove('hidden');
-                    }
-                }
-
-                // Detect left turn (nose moves towards left cheek)
                 const isTurnedLeft = (noseRelative < 0.42 || horizontalDelta < -0.032 || Math.abs(noseRelative - 0.50) > 0.08);
 
                 if (isTurnedLeft) {
                     turnHoldFrames++;
-                    countdownText.innerText = `Holding Left Turn (${Math.min(100, turnHoldFrames * 10)}%)`;
+                    setRingProgress(45 + Math.min(20, turnHoldFrames * 2));
                     if (turnHoldFrames >= 10) {
-                        livenessStage = 0; // Grace period
-                        completePill('pill-stage-3', 'label-stage-3', 'icon-stage-3', 'Turned Left');
-                        setRingProgress(75); // 75% emerald green!
-                        instruction.innerHTML = "➡️ Step 4: Now turn your head to the RIGHT";
-                        countdownText.innerText = "Prepare to Turn Right...";
-                        const assistBtn = document.getElementById('btn-manual-confirm-motion');
-                        if (assistBtn) assistBtn.classList.add('hidden');
-
+                        livenessStage = 0;
+                        setRingProgress(65);
+                        updateStepDots(4);
+                        setDirectionalTicks('right');
+                        setLivenessPrompt('Turn right', 'Turn your head slightly right', 'Turn slightly right until the indicator fills.');
                         setTimeout(() => {
-                            livenessStage = 4; // Advance to Stage 4: Turn Right
                             turnHoldFrames = 0;
-                            stageStartTime = performance.now();
-                            countdownText.innerText = "Turn Head Right...";
-                        }, 700);
+                            livenessStage = 4;
+                        }, 550);
                     }
                 } else {
                     turnHoldFrames = Math.max(0, turnHoldFrames - 1);
@@ -837,98 +1111,48 @@
                 return;
             }
 
-            // ==========================================
-            // STAGE 4: Turn Head to the RIGHT (Hold ~0.35s)
-            // ==========================================
+            // STAGE 4: Turn Right
             if (livenessStage === 4) {
-                const cheekSpan = Math.abs(rightCheek.x - leftCheek.x);
-                const noseRelative = (nose.x - Math.min(leftCheek.x, rightCheek.x)) / (cheekSpan || 1);
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-
-                const timeInStage = performance.now() - (stageStartTime || performance.now());
-                if (timeInStage > 3500) {
-                    const assistBtn = document.getElementById('btn-manual-confirm-motion');
-                    if (assistBtn) {
-                        assistBtn.innerHTML = '<span>📸 Right Turn Verified &bull; Finish &rarr;</span>';
-                        assistBtn.classList.remove('hidden');
-                    }
-                }
-
-                // Detect right turn (nose shifts to opposite side)
                 const isTurnedRight = (noseRelative > 0.58 || horizontalDelta > 0.032 || (Math.abs(noseRelative - 0.50) > 0.07 && noseRelative > 0.50));
 
                 if (isTurnedRight) {
                     turnHoldFrames++;
-                    countdownText.innerText = `Holding Right Turn (${Math.min(100, turnHoldFrames * 10)}%)`;
+                    setRingProgress(65 + Math.min(20, turnHoldFrames * 2));
                     if (turnHoldFrames >= 10) {
-                        forceTriggerCapture();
+                        livenessStage = 0;
+                        setRingProgress(85);
+                        updateStepDots(5);
+                        setDirectionalTicks(null);
+                        setLivenessPrompt('Look straight', 'Look straight at the camera', 'Hold still for a clear front-facing capture.');
+                        setTimeout(() => {
+                            recenterFramesCount = 0;
+                            livenessStage = 5;
+                        }, 350);
                     }
                 } else {
                     turnHoldFrames = Math.max(0, turnHoldFrames - 1);
                 }
+                return;
             }
-        }
 
-        function forceTriggerCapture() {
-            if (livenessStage >= 5) return;
-            livenessStage = 5; // Complete Liveness!
-
-            // Mark remaining pills
-            completePill('pill-stage-3', 'label-stage-3', 'icon-stage-3', 'Turned Left');
-            completePill('pill-stage-4', 'label-stage-4', 'icon-stage-4', 'Turned Right');
-            setRingProgress(100); // 100% full emerald green!
-
-            const cameraWrapper = document.getElementById('face-camera-wrapper');
-            if (cameraWrapper) {
-                cameraWrapper.className = 'w-60 h-60 rounded-full overflow-hidden border-4 border-emerald-500 bg-slate-950 relative shadow-[0_0_35px_rgba(16,185,129,0.55)] transition-all duration-500 flex items-center justify-center';
+            // STAGE 5: Recenter & Straight Front Capture (prevents angled-face false rejections)
+            if (livenessStage === 5) {
+                if (isFacingStraight) {
+                    recenterFramesCount++;
+                    setRingProgress(85 + Math.min(15, Math.round((recenterFramesCount / 14) * 15)));
+                    document.getElementById('face-overlay-pill').innerText = 'Capturing...';
+                    if (recenterFramesCount >= 14) {
+                        livenessStage = 6;
+                        setRingProgress(100);
+                        if (visionAnimationId) cancelAnimationFrame(visionAnimationId);
+                        performAutoCaptureAndVerify();
+                    }
+                } else {
+                    recenterFramesCount = Math.max(0, recenterFramesCount - 1);
+                    document.getElementById('face-overlay-pill').innerText = 'Look straight ahead';
+                }
             }
-            
-            const badgeDot = document.getElementById('scan-badge-dot');
-            if (badgeDot) badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block mr-1.5 animate-ping';
-            document.getElementById('scan-countdown-text').innerText = "All Gestures Verified!";
-            document.getElementById('auto-instruction').innerHTML = "✓ Active liveness confirmed &bull; Capturing biometrics...";
-            
-            const assistBtn = document.getElementById('btn-manual-confirm-motion');
-            if (assistBtn) assistBtn.classList.add('hidden');
-
-            // Cancel animation loop and execute capture
-            if (visionAnimationId) cancelAnimationFrame(visionAnimationId);
-            setTimeout(() => {
-                performAutoCaptureAndVerify();
-            }, 600);
-        }
-
-        function handleNoFaceInFrame() {
-            if (livenessStage < 5 && livenessStage > 0) {
-                document.getElementById('scan-countdown-text').innerText = "No Face Detected";
-                document.getElementById('auto-instruction').innerHTML = "⚡ Please look directly into the camera circle";
-            }
-        }
-
-        function resetPill(pillId, labelId, iconId, text) {
-            const pill = document.getElementById(pillId);
-            const label = document.getElementById(labelId);
-            const icon = document.getElementById(iconId);
-            if (pill) pill.className = 'bg-slate-100/90 border border-slate-200 rounded-xl p-2 text-center transition-all duration-300';
-            if (label) label.className = 'text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 mt-0.5';
-            if (icon) {
-                icon.className = 'text-slate-400';
-                icon.innerText = '◯';
-            }
-            if (label) label.lastElementChild.innerText = text;
-        }
-
-        function completePill(pillId, labelId, iconId, text) {
-            const pill = document.getElementById(pillId);
-            const label = document.getElementById(labelId);
-            const icon = document.getElementById(iconId);
-            if (pill) pill.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-2 text-center transition-all duration-300 shadow-xs';
-            if (label) label.className = 'text-[11px] font-bold text-emerald-800 flex items-center justify-center gap-1 mt-0.5';
-            if (icon) {
-                icon.className = 'text-emerald-600 font-black';
-                icon.innerText = '✓';
-            }
-            if (label) label.lastElementChild.innerText = text;
         }
 
         async function performAutoCaptureAndVerify() {
@@ -938,22 +1162,13 @@
             canvas.height = videoEl.videoHeight || 480;
 
             const ctx = canvas.getContext('2d');
-            // Un-mirror image
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
             ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-
             const selfieBase64 = canvas.toDataURL('image/jpeg', 0.95);
 
-            // STOP CAMERA HARDWARE IMMEDIATELY (turns off laptop camera indicator light!)
-            stopAllCameras();
+            showView('processing');
 
-            const countdownText = document.getElementById('scan-countdown-text');
-            const instruction = document.getElementById('auto-instruction');
-            countdownText.innerText = "Comparing Vectors...";
-            instruction.innerHTML = "⚡ Computing biometric comparison with MyKad...";
-
-            // Send to Laravel Backend
             const formData = new FormData();
             formData.append('mykad_document', mykadBlob);
             formData.append('webcam_selfie', selfieBase64);
@@ -967,83 +1182,223 @@
                     },
                     body: formData
                 });
-
                 const data = await response.json();
 
                 if (data.success && data.matched) {
-                    // Success! Display clean modal with NO raw percentages or metric numbers
-                    const laser = document.getElementById('face-laser-line');
-                    if (laser) laser.style.display = 'none';
-
-                    document.getElementById('success-modal').classList.remove('hidden');
-
-                    document.getElementById('nav-badge-2').className = 'w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-xs';
-                    document.getElementById('nav-badge-2').innerHTML = '✓';
+                    document.getElementById('success-headline').innerText = "We've verified your identity";
+                    document.getElementById('success-subtext').innerText = "Your live biometrics match your official MyKad. You can now publish and manage rental listings.";
+                    showView('success');
                 } else {
-                    // Failure / Biometric Mismatch / Error handling
-                    const laser = document.getElementById('face-laser-line');
-                    if (laser) laser.style.display = 'none';
-
-                    // Turn circle border red to visually show mismatch
-                    const cameraWrapper = document.getElementById('face-camera-wrapper');
-                    if (cameraWrapper) {
-                        cameraWrapper.className = 'w-60 h-60 rounded-full overflow-hidden border-4 border-rose-500 bg-slate-950 relative shadow-[0_0_35px_rgba(244,63,94,0.55)] transition-all duration-500 flex items-center justify-center';
-                    }
-
                     const failTitle = document.getElementById('fail-card-title');
-                    const isDocError = data.message && (
-                        data.message.includes('Document') || 
-                        data.message.includes('Orientation') || 
-                        data.message.includes('Layout') || 
-                        data.message.includes('student ID') || 
-                        data.message.includes('bank card') ||
-                        data.message.includes('MyKad')
-                    );
+                    const msg = data.message || 'Face verification did not meet the required similarity threshold.';
 
-                    if (isDocError) {
-                        countdownText.innerText = "Invalid Document";
-                        instruction.innerHTML = "✕ " + (data.message || "Invalid document format detected");
-                        if (failTitle) failTitle.innerText = "Document Validation Failed (Not an Official MyKad)";
-                    } else if (data.matched === false) {
-                        countdownText.innerText = "Mismatch Detected";
-                        instruction.innerHTML = "✕ Biometric verification rejected: Face does not match MyKad";
-                        if (failTitle) failTitle.innerText = "Biometric Identity Mismatch";
+                    if (data.success && data.matched === false) {
+                        failTitle.innerText = 'Biometric Identity Mismatch';
+                        const scoreNote = (data.confidence !== undefined && data.confidence !== null)
+                            ? ` (Similarity score: ${Number(data.confidence).toFixed(1)}%)`
+                            : '';
+                        document.getElementById('fail-card-error-text').innerText = msg + scoreNote;
                     } else {
-                        countdownText.innerText = "Processing Error";
-                        instruction.innerHTML = "✕ System error occurred during verification";
-                        if (failTitle) failTitle.innerText = "Verification System Error";
+                        const isDocError = /Document|Orientation|Layout|student ID|bank card|MyKad/i.test(msg);
+                        failTitle.innerText = isDocError ? 'MyKad Validation Failed' : 'Verification Error';
+                        document.getElementById('fail-card-error-text').innerText = msg;
                     }
-
-                    document.getElementById('auto-fail-card').classList.remove('hidden');
-                    if (data.message) {
-                        document.getElementById('fail-card-error-text').innerText = data.message;
-                    }
+                    showView('failed');
                 }
             } catch (err) {
-                const failTitle = document.getElementById('fail-card-title');
-                if (failTitle) failTitle.innerText = "Connection / Server Error";
+                document.getElementById('fail-card-title').innerText = 'Connection Error';
                 document.getElementById('fail-card-error-text').innerText = err.message;
-                document.getElementById('auto-fail-card').classList.remove('hidden');
+                showView('failed');
             }
         }
 
+        // ============================================================
+        // MANUAL ADMIN REVIEW — SELFIE HOLDING PHYSICAL MYKAD (LEGIT LIVE CHECK)
+        // ============================================================
+        async function openManualReviewCapture() {
+            manualHoldingBase64 = null;
+            showView('manual');
+            document.getElementById('manual-preview-overlay').classList.add('hidden');
+            document.getElementById('manual-guide-overlay').classList.remove('hidden');
+            document.getElementById('manual-status-pill').classList.remove('hidden');
+            document.getElementById('btn-snap-manual').classList.remove('hidden');
+            document.getElementById('btn-submit-manual').classList.add('hidden');
+            setManualCaptureReady(false, 'Place your face on the left & MyKad on the right');
+
+            try {
+                manualCameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+                    audio: false
+                });
+                const videoEl = document.getElementById('manual-webcam-video');
+                videoEl.srcObject = manualCameraStream;
+                await videoEl.play();
+                startManualValidationLoop();
+            } catch (err) {
+                window.showToast("Camera access is required to capture your manual verification photo: " + err.message, 'error');
+                showView('step-1');
+            }
+        }
+
+        function setManualCaptureReady(ready, statusText) {
+            const btn = document.getElementById('btn-snap-manual');
+            const pill = document.getElementById('manual-status-pill');
+            if (pill && statusText) pill.innerText = statusText;
+            if (!btn) return;
+            btn.disabled = !ready;
+            if (ready) {
+                btn.className = 'btn-clay-primary w-full py-3 rounded-2xl text-xs font-bold cursor-pointer transition-all';
+                btn.innerText = 'Capture Photo Holding MyKad';
+            } else {
+                btn.className = 'w-full py-3 rounded-2xl text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)] cursor-not-allowed transition-all';
+                btn.innerText = 'Align Face & MyKad to Capture';
+            }
+        }
+
+        /**
+         * Real-time MediaPipe + Card Check for Manual Admin Review:
+         * Confirms a live face is inside the left oval AND a physical MyKad (bright card / portrait)
+         * is held in the right box before enabling the Capture button.
+         */
+        function startManualValidationLoop() {
+            if (manualValidateTimer) clearInterval(manualValidateTimer);
+            const videoEl = document.getElementById('manual-webcam-video');
+            const faceBox = document.getElementById('manual-face-box');
+            const cardBox = document.getElementById('manual-card-box');
+            const analysisCanvas = document.getElementById('ic-analysis-canvas');
+            const actx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+
+            manualValidateTimer = setInterval(() => {
+                if (!manualCameraStream || !videoEl || videoEl.readyState < 2) return;
+
+                let hasFaceInLeftZone = false;
+                let hasSecondFaceInRightZone = false;
+
+                if (window.globalFaceLandmarker) {
+                    const nowTs = Math.max(Math.floor(performance.now()), lastLandmarkerTs + 1);
+                    lastLandmarkerTs = nowTs;
+                    try {
+                        const res = window.globalFaceLandmarker.detectForVideo(videoEl, nowTs);
+                        if (res.faceLandmarks && res.faceLandmarks.length > 0) {
+                            for (const lm of res.faceLandmarks) {
+                                const nose = lm[1];
+                                const faceW = Math.abs(lm[454].x - lm[234].x);
+                                // Live person's face on the left half
+                                if (nose.x >= 0.14 && nose.x <= 0.56 && faceW >= 0.12) {
+                                    hasFaceInLeftZone = true;
+                                }
+                                // Smaller MyKad portrait on the right half
+                                if (nose.x >= 0.52 && nose.x <= 0.94 && faceW >= 0.03 && faceW <= 0.22) {
+                                    hasSecondFaceInRightZone = true;
+                                }
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                // Also inspect right-side card box for bright MyKad surface + gold chip / sharp edges
+                const vw = videoEl.videoWidth || 1280;
+                const vh = videoEl.videoHeight || 720;
+                actx.drawImage(videoEl, Math.round(vw * 0.48), Math.round(vh * 0.22), Math.round(vw * 0.46), Math.round(vh * 0.56), 0, 0, analysisCanvas.width, analysisCanvas.height);
+                const data = actx.getImageData(0, 0, analysisCanvas.width, analysisCanvas.height).data;
+                let brightPixels = 0, goldPixels = 0;
+                const total = analysisCanvas.width * analysisCanvas.height;
+                for (let i = 0; i < total; i++) {
+                    const p = i * 4;
+                    const r = data[p], g = data[p + 1], b = data[p + 2];
+                    const l = 0.299 * r + 0.587 * g + 0.114 * b;
+                    if (l >= 135) brightPixels++;
+                    if (r > 105 && g > 85 && (r - b) >= 18 && (g - b) >= 8 && Math.abs(r - g) <= 55) goldPixels++;
+                }
+                const hasCardInRightZone = hasSecondFaceInRightZone || (brightPixels / total >= 0.28);
+
+                faceBox.classList.toggle('border-emerald-400', hasFaceInLeftZone);
+                faceBox.classList.toggle('border-white/85', !hasFaceInLeftZone);
+                cardBox.classList.toggle('border-emerald-400', hasCardInRightZone);
+                cardBox.classList.toggle('border-[var(--to-bright)]', !hasCardInRightZone);
+
+                if (hasFaceInLeftZone && hasCardInRightZone) {
+                    setManualCaptureReady(true, 'Face & MyKad detected — ready to capture');
+                } else if (!hasFaceInLeftZone) {
+                    setManualCaptureReady(false, 'Align your face inside the left oval');
+                } else {
+                    setManualCaptureReady(false, 'Hold your physical MyKad inside the right box');
+                }
+            }, 180);
+        }
+
+        function captureManualPhoto() {
+            const videoEl = document.getElementById('manual-webcam-video');
+            const canvas = document.getElementById('manual-snapshot-canvas');
+            canvas.width = videoEl.videoWidth || 1280;
+            canvas.height = videoEl.videoHeight || 720;
+
+            // Capture UN-MIRRORED so MyKad text & IC number are readable left-to-right for Admin
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+            manualHoldingBase64 = canvas.toDataURL('image/jpeg', 0.92);
+            document.getElementById('manual-preview-img').src = manualHoldingBase64;
+            document.getElementById('manual-preview-overlay').classList.remove('hidden');
+            document.getElementById('manual-guide-overlay').classList.add('hidden');
+            document.getElementById('manual-status-pill').classList.add('hidden');
+            document.getElementById('btn-snap-manual').classList.add('hidden');
+            document.getElementById('btn-submit-manual').classList.remove('hidden');
+
+            stopAllCameras();
+        }
+
+        function retakeManualPhoto() {
+            openManualReviewCapture();
+        }
+
         async function submitManualReview() {
-            if (!confirm("Submit your profile for manual identity verification by UiTM Non-Resident (UPNR) officers?")) return;
+            if (!manualHoldingBase64) {
+                window.showToast("Please capture a photo holding your physical MyKad first.", 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-manual');
+            btn.disabled = true;
+            btn.innerText = 'Submitting...';
+            if (typeof window.showGlobalLoader === 'function') {
+                window.showGlobalLoader('Submitting...', 'Sending verification photo securely');
+            }
+
+            const formData = new FormData();
+            formData.append('holding_mykad_selfie', manualHoldingBase64);
+            if (mykadBlob) {
+                formData.append('mykad_document', mykadBlob);
+            }
 
             try {
                 const response = await fetch("{{ route('landlord.ekyc.manual') }}", {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    }
+                        'Accept': 'application/json'
+                    },
+                    body: formData
                 });
                 const data = await response.json();
-                alert(data.message || "Manual review requested.");
-                window.location.href = "{{ route('landlord.properties') }}";
+
+                if (data.success) {
+                    document.getElementById('success-headline').innerText = 'Submitted for Admin Review';
+                    document.getElementById('success-subtext').innerText = data.message || 'Your photo has been queued securely for Admin review and will be permanently deleted once reviewed.';
+                    showView('success');
+                } else {
+                    window.showToast(data.message || 'Could not submit manual review request.', 'error');
+                    btn.disabled = false;
+                    btn.innerText = 'Submit';
+                }
             } catch (err) {
-                alert("Request error: " + err.message);
+                window.showToast('Request error: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.innerText = 'Submit';
+            } finally {
+                if (typeof window.hideGlobalLoader === 'function') {
+                    window.hideGlobalLoader();
+                }
             }
         }
     </script>

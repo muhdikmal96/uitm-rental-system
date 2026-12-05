@@ -53,7 +53,7 @@ class Strict3NFRegressionTest extends TestCase
 
         $this->adminUser = User::factory()->create([
             'role' => 'admin',
-            'name' => 'UPNR Admin',
+            'name' => 'URHP Admin',
             'email' => 'admin@uitm.edu.my',
             'identity_verified_at' => now(),
         ]);

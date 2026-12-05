@@ -16,6 +16,9 @@ class StudentAccommodationController extends Controller
     {
         $userId = Auth::id();
 
+        // Lazily expire stale applications for this student before rendering
+        RentalApplication::expireStale(studentId: $userId);
+
         // Retrieve active tenancy record for the authenticated student
         $myTenancy = RoomTenant::with([
             'room.property.landlord',

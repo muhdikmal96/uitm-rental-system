@@ -46,7 +46,9 @@ class RoomManagementController extends Controller
             }
         }
 
-        return back()->with('success', 'Rooms generated successfully according to house specs.');
+        return back()
+            ->with('open_room_modal', $property->id)
+            ->with('success', 'Rooms generated successfully according to house specs.');
     }
 
     /**
@@ -67,7 +69,99 @@ class RoomManagementController extends Controller
             'is_private' => false,
         ]);
 
-        return back()->with('success', 'New room added successfully.');
+        return back()
+            ->with('open_room_modal', $property->id)
+            ->with('success', 'New room added successfully.');
+    }
+
+    /**
+     * Update an existing room's capacity (1 to 6) or name.
+     */
+    public function updateRoom(Request $request, PropertyRoom $room)
+    {
+        $this->authorizePropertyAccess($room->property);
+
+        $validated = $request->validate([
+            'capacity'  => 'required|integer|min:1|max:6',
+            'room_name' => 'nullable|string|max:100',
+        ]);
+
+        $activeCount = $room->activeTenants()->count();
+        if ((int) $validated['capacity'] < $activeCount) {
+            return back()
+                ->with('open_room_modal', $room->property_id)
+                ->with('error', "Capacity cannot be lower than current active occupants ({$activeCount}).");
+        }
+
+        $updateData = ['capacity' => (int) $validated['capacity']];
+        if (!empty($validated['room_name'])) {
+            $updateData['room_name'] = trim($validated['room_name']);
+        }
+
+        $room->update($updateData);
+
+        return back()
+            ->with('open_room_modal', $room->property_id)
+            ->with('success', "Room '{$room->room_name}' capacity updated to {$room->capacity} occupants.");
+    }
+
+    /**
+     * Batch update capacities for multiple rooms in a property.
+     */
+    public function updateRoomCapacities(Request $request, Property $property)
+    {
+        $this->authorizePropertyAccess($property);
+
+        $validated = $request->validate([
+            'capacities'   => 'required|array|min:1',
+            'capacities.*' => 'required|integer|min:1|max:6',
+        ]);
+
+        $rooms = $property->rooms()->withCount('activeTenants')->get()->keyBy('id');
+
+        foreach ($validated['capacities'] as $roomId => $newCap) {
+            if (!isset($rooms[$roomId])) {
+                continue;
+            }
+            $room = $rooms[$roomId];
+            if ((int) $newCap < (int) $room->active_tenants_count) {
+                return back()
+                    ->with('open_room_modal', $property->id)
+                    ->with('error', "'{$room->room_name}' capacity cannot be lower than current active occupants ({$room->active_tenants_count}).");
+            }
+        }
+
+        DB::transaction(function () use ($validated, $rooms) {
+            foreach ($validated['capacities'] as $roomId => $newCap) {
+                if (isset($rooms[$roomId]) && (int) $rooms[$roomId]->capacity !== (int) $newCap) {
+                    $rooms[$roomId]->update(['capacity' => (int) $newCap]);
+                }
+            }
+        });
+
+        return back()->with('success', 'Room capacities saved successfully.');
+    }
+
+    /**
+     * Delete an unoccupied room from property inventory.
+     */
+    public function destroyRoom(PropertyRoom $room)
+    {
+        $propertyId = $room->property_id;
+        $this->authorizePropertyAccess($room->property);
+
+        if ($room->activeTenants()->count() > 0) {
+            return back()
+                ->with('open_room_modal', $propertyId)
+                ->with('error', 'Cannot delete an occupied room. Please conclude active tenancies first.');
+        }
+
+        $roomName = $room->room_name;
+        $room->delete();
+
+        return back()
+            ->with('open_room_modal', $propertyId)
+            ->with('success', "Room '{$roomName}' deleted successfully.");
     }
 
     /**
@@ -101,7 +195,7 @@ class RoomManagementController extends Controller
                 ->first();
 
             if ($existing) {
-                return back()->with('error', 'This student is already assigned to a room in this house.');
+                return back()->with('open_room_modal', $room->property_id)->with('error', 'This student is already assigned to a room in this house.');
             }
 
             $lockedRoom = PropertyRoom::lockForUpdate()->find($room->id);
@@ -109,15 +203,15 @@ class RoomManagementController extends Controller
 
             // Enforce existing private room exclusivity and capacity
             if ($lockedRoom->is_private && $activeCount > 0) {
-                return back()->with('error', 'This private room is already occupied.');
+                return back()->with('open_room_modal', $room->property_id)->with('error', 'This private room is already occupied.');
             }
 
             if (!$isPrivate && $activeCount >= $lockedRoom->capacity) {
-                return back()->with('error', 'This room has already reached its maximum capacity.');
+                return back()->with('open_room_modal', $room->property_id)->with('error', 'This room has already reached its maximum capacity.');
             }
 
             if ($isPrivate && $activeCount > 0) {
-                return back()->with('error', 'Cannot set as private room because another student is currently occupying it.');
+                return back()->with('open_room_modal', $room->property_id)->with('error', 'Cannot set as private room because another student is currently occupying it.');
             }
 
             // Private occupant takes full room capacity shares (e.g. 2 shares)
@@ -154,7 +248,9 @@ class RoomManagementController extends Controller
                 );
             }
 
-            return back()->with('success', 'Student successfully assigned to ' . $lockedRoom->room_name . '.');
+            return back()
+                ->with('open_room_modal', $room->property_id)
+                ->with('success', 'Student successfully assigned to ' . $lockedRoom->room_name . '.');
         });
     }
 
@@ -163,6 +259,7 @@ class RoomManagementController extends Controller
      */
     public function removeTenant(RoomTenant $tenant)
     {
+        $propertyId = $tenant->property?->id;
         $this->authorizePropertyAccess($tenant->property);
 
         $room = $tenant->room;
@@ -180,6 +277,8 @@ class RoomManagementController extends Controller
             $room->update(['is_private' => false]);
         }
 
-        return back()->with('success', 'Student tenancy concluded successfully. Rent ledger records and receipts preserved.');
+        return back()
+            ->with('open_room_modal', $propertyId)
+            ->with('success', 'Student tenancy concluded successfully. Rent ledger records and receipts preserved.');
     }
 }

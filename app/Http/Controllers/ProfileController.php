@@ -27,6 +27,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $validated = $request->validated();
+        $validated['name'] = mb_strtoupper(trim($validated['name']));
 
         if ($user->google_id) {
             $validated['email'] = $user->email;

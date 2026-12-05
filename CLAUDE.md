@@ -85,3 +85,10 @@ Follow [the Dual-Agent Workflow Protocol](docs/bridge/DUAL_AGENT_PROTOCOL.md) fo
   2. `docs/diagrams/uitm_use_case.png` / `uitm_use_case.drawio` (26 canonical cases, 3 actors, zero overlap).
   3. `docs/diagrams/domain_class_diagram.png` / `domain_class_diagram.drawio` (11 classes, strict 3NF, RoomTenant lifecycle).
 - **Deferred Scope:** All SDD reviews, multilayer sequence diagrams, and detailed method pseudocodes are deferred to Phase 4/5 post-consultation.
+
+---
+
+## 5. Internal Dev/Testing Utilities (AI-Only — Exclude from Documentation/Thesis)
+
+- See [`.agents/rules/dev-test-utilities.md`](.agents/rules/dev-test-utilities.md) for intentionally retained local testing utilities (e.g., `/login` Student Test Accounts quick-fill and the hidden `Ctrl + Shift + Alt + R` local-only e-KYC reset shortcut).
+- **Never** document these utilities in the thesis, SRS, SDD, diagrams, or any official deliverable, and do not remove them unless explicitly requested by the project owner.

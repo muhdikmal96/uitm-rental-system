@@ -29,7 +29,7 @@ class SecurityAuthorizationTest extends TestCase
 
         $this->actingAs($student)->get('/landlord/properties')->assertStatus(403);
         $this->actingAs($student)->get('/admin/dashboard')->assertStatus(403);
-        $this->actingAs($student)->get('/upnr/verification')->assertStatus(403);
+        $this->actingAs($student)->get('/urhp/verification')->assertStatus(403);
     }
 
     public function test_landlord_cannot_access_admin_portal(): void
@@ -40,7 +40,7 @@ class SecurityAuthorizationTest extends TestCase
         ]);
 
         $this->actingAs($landlord)->get('/admin/dashboard')->assertStatus(403);
-        $this->actingAs($landlord)->get('/upnr/verification')->assertStatus(403);
+        $this->actingAs($landlord)->get('/urhp/verification')->assertStatus(403);
     }
 
     public function test_idor_protection_landlord_cannot_modify_another_landlords_property(): void

@@ -40,7 +40,7 @@ class RegistrationTest extends TestCase
         $pending = session('pending_landlord_registration');
         $this->assertNotNull($pending);
         $this->assertEquals('landlord@example.com', $pending['email']);
-        $this->assertEquals('En Ali bin Abu', $pending['name']);
+        $this->assertEquals('EN ALI BIN ABU', $pending['name']);
         $this->assertEquals(6, strlen($pending['verification_code']));
 
         Notification::assertSentOnDemand(LandlordVerificationOtpNotification::class, function ($notification, $channels, $notifiable) {

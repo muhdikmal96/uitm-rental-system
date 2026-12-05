@@ -1,7 +1,7 @@
 <x-guest-layout>
-    <!-- Top Icon Badge (Squircle) -->
+    <!-- Top Icon Badge -->
     <div class="flex justify-center mb-4">
-        <div class="w-12 h-12 rounded-2xl bg-purple-100/80 border border-purple-200/80 flex items-center justify-center text-purple-800 shadow-inner">
+        <div class="w-12 h-12 rounded-2xl bg-[var(--to-ice)] border border-[var(--to-border-strong)] flex items-center justify-center text-[var(--to-deepest)] shadow-inner">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
@@ -10,13 +10,13 @@
 
     <!-- Header Text -->
     <div class="text-center mb-6">
-        <h1 class="text-xl font-extrabold text-[#3b0764] tracking-tight">
+        <h1 class="text-xl font-extrabold text-[var(--to-deepest)] tracking-tight">
             Verify Your Email
         </h1>
-        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-            We've sent a 6-digit confirmation code to:
+        <p class="text-xs text-[var(--to-ink-muted)] mt-1 leading-relaxed">
+            We have sent a 6-digit confirmation code to:
         </p>
-        <span class="inline-block mt-1 font-bold text-xs text-purple-900 bg-purple-100/70 px-3 py-1 rounded-full border border-purple-200/60">
+        <span class="inline-block mt-1.5 font-bold text-xs text-[var(--to-deepest)] bg-[var(--to-ice)] px-3 py-1 rounded-full border border-[var(--to-border-strong)]">
             {{ $email }}
         </span>
     </div>
@@ -36,7 +36,7 @@
 
     <!-- 6-Box OTP Form Component -->
     <div x-data="otpForm()" x-init="init()" class="space-y-6">
-        <form id="otp-form" method="POST" action="{{ route('otp.verify') }}">
+        <form id="otp-form" method="POST" action="{{ route('otp.verify') }}" @submit="if (isSubmitting) { $event.preventDefault(); return; } isSubmitting = true;">
             @csrf
             <input type="hidden" name="email" value="{{ $email }}">
             <input type="hidden" name="code" :value="fullCode">
@@ -55,37 +55,41 @@
                         @keydown.arrow-left="focusPrev(index)"
                         @keydown.arrow-right="focusNext(index)"
                         @paste="handlePaste($event)"
-                        class="w-11 h-14 sm:w-12 sm:h-15 text-center text-2xl font-black text-[#3b0764] rounded-2xl border-2 border-slate-200 focus:border-purple-700 focus:ring-4 focus:ring-purple-700/10 bg-slate-50/70 shadow-inner transition-all select-all">
+                        class="skeuo-well w-11 h-14 sm:w-12 sm:h-15 text-center text-2xl font-extrabold text-[var(--to-deepest)] rounded-2xl border-2 border-[var(--to-border-strong)] focus:border-[var(--to-primary)] focus:ring-4 focus:ring-[var(--to-primary)]/15 select-all tabular-nums">
                 </template>
             </div>
 
             <!-- Submit Button -->
             <div>
                 <button type="submit"
-                    :disabled="fullCode.length !== 6"
-                    :class="fullCode.length === 6 ? 'bg-[#3b0764] hover:bg-[#2c054b] shadow-md hover:shadow-lg cursor-pointer' : 'bg-slate-300 cursor-not-allowed text-slate-500'"
-                    class="w-full py-3.5 px-4 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
-                    <span>Verify & Complete Registration</span> &rarr;
+                    :disabled="fullCode.length !== 6 || isSubmitting"
+                    :class="fullCode.length === 6 && !isSubmitting ? 'btn-clay-primary cursor-pointer' : 'bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)] cursor-not-allowed'"
+                    class="w-full py-3.5 px-4 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all">
+                    <svg x-show="isSubmitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" style="display: none;">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span x-text="isSubmitting ? 'Verifying...' : 'Verify & Complete Registration'"></span>
                 </button>
             </div>
         </form>
 
-        <!-- Resend Code Section with Countdown Timer -->
+        <!-- Resend Code Section -->
         <div class="text-center pt-2">
-            <p class="text-xs text-slate-500">
-                Didn't receive the email?
+            <p class="text-xs text-[var(--to-ink-muted)]">
+                Did not receive the email?
             </p>
             <div class="mt-1.5">
                 <template x-if="countdown > 0">
-                    <span class="text-xs text-slate-400 font-medium">
-                        Resend code in <b class="text-purple-800" x-text="countdown + 's'"></b>
+                    <span class="text-xs text-[var(--to-ink-muted)] font-medium tabular-nums">
+                        Resend code in <strong class="text-[var(--to-deep)]" x-text="countdown + 's'"></strong>
                     </span>
                 </template>
                 <template x-if="countdown === 0">
                     <form method="POST" action="{{ route('otp.resend') }}" class="inline">
                         @csrf
                         <input type="hidden" name="email" value="{{ $email }}">
-                        <button type="submit" class="text-xs font-bold text-[#3b0764] hover:text-[#2c054b] hover:underline transition">
+                        <button type="submit" class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-deepest)] hover:underline cursor-pointer">
                             Resend Code
                         </button>
                     </form>
@@ -93,31 +97,28 @@
             </div>
         </div>
 
-        <!-- Wrong Email / Change Email Link -->
-        <div class="pt-4 border-t border-slate-100 text-center text-xs text-slate-500 font-medium">
+        <!-- Change Email Link -->
+        <div class="pt-4 border-t border-[var(--to-border)] text-center text-xs text-[var(--to-ink-muted)] font-medium">
             Wrong email address?
-            <a href="{{ route('otp.change_email.form') }}" class="font-bold text-[#3b0764] hover:text-[#2c054b] hover:underline ml-1 inline-flex items-center gap-0.5 transition">
-                <span>Change email</span>
-                <span aria-hidden="true">&rarr;</span>
+            <a href="{{ route('otp.change_email.form') }}" class="font-bold text-[var(--to-deep)] hover:text-[var(--to-deepest)] hover:underline ml-1">
+                Change email
             </a>
         </div>
     </div>
 
-    <!-- Alpine.js 6-Box Logic Script -->
     <script>
         function otpForm() {
             return {
                 digits: ['', '', '', '', '', ''],
                 countdown: 60,
                 timer: null,
+                isSubmitting: false,
                 init() {
-                    // Auto-focus first digit box
                     this.$nextTick(() => {
                         const firstInput = document.getElementById('digit-0');
                         if (firstInput) firstInput.focus();
                     });
 
-                    // Start 60s countdown timer
                     this.timer = setInterval(() => {
                         if (this.countdown > 0) {
                             this.countdown--;
@@ -137,12 +138,16 @@
                         this.focusNext(index);
                     }
 
-                    // Auto-submit if all 6 filled
                     if (this.fullCode.length === 6) {
-                        this.$nextTick(() => {
-                            document.getElementById('otp-form').submit();
-                        });
+                        this.submitOtp();
                     }
+                },
+                submitOtp() {
+                    if (this.isSubmitting || this.fullCode.length !== 6) return;
+                    this.isSubmitting = true;
+                    this.$nextTick(() => {
+                        document.getElementById('otp-form').submit();
+                    });
                 },
                 handleBackspace(index, event) {
                     if (!this.digits[index] && index > 0) {
@@ -176,9 +181,7 @@
                     if (focusTarget) focusTarget.focus();
 
                     if (this.fullCode.length === 6) {
-                        this.$nextTick(() => {
-                            document.getElementById('otp-form').submit();
-                        });
+                        this.submitOtp();
                     }
                 }
             }

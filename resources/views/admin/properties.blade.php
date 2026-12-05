@@ -1,154 +1,206 @@
 <x-app-layout>
-    <div x-data="{ rejectModalOpen: false, rejectUrl: '', propertyTitle: '' }" class="py-8 bg-slate-50 min-h-screen">
-        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-6">
+    <div x-data="{
+            rejectModalOpen: false,
+            rejectUrl: '',
+            propertyTitle: '',
+            detailsModalOpen: false,
+            activeProp: null,
+            activeImgIdx: 0,
+            openDetails(prop) {
+                this.activeProp = prop;
+                this.activeImgIdx = 0;
+                this.detailsModalOpen = true;
+            }
+        }"
+        @keydown.escape.window="if (rejectModalOpen) { rejectModalOpen = false; } else if (detailsModalOpen) { detailsModalOpen = false; }"
+        class="py-7 sm:py-8 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Standardized Portal Header -->
-            <div
-                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
-                        <span>🛡️</span>
-                        <span class="tracking-wide uppercase">Official Management Pipeline</span>
-                        <span class="text-purple-300 font-normal">&bull; UiTM Cawangan Melaka Kampus Jasin</span>
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
-                        UPNR Accommodation Verification Portal
+            <!-- Teal Ocean Portal Header -->
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white">
+                <div class="space-y-1.5 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        Accommodation Verification Queue
                     </h1>
+                    <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
+                        Review newly submitted rental listings, inspect supporting documents, and approve or reject properties for students.
+                    </p>
                 </div>
-                <div
-                    class="text-xs bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl font-semibold flex items-center gap-2 self-start md:self-auto shadow-2xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Admin: {{ Auth::user()->name }}</span>
-                </div>
-            </div>
+            </section>
 
-            <!-- Flash Status Messages (Disappears after 3 seconds) -->
-            @if (session('success'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm">
-                    <p class="text-xs font-semibold text-emerald-800">{{ session('success') }}</p>
+            <!-- Summary KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-enter">
+                <div class="card-clay rounded-2xl p-5 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-amber-700">Awaiting Verification</span>
+                        <p class="text-3xl font-extrabold text-[var(--to-deepest)] mt-1.5">{{ $pendingProperties->count() }} <span
+                                class="text-xs font-semibold text-[var(--to-ink-muted)]">Unit(s)</span></p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-100/90 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-            @endif
-            @if (session('error'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-xl shadow-sm">
-                    <p class="text-xs font-semibold text-rose-800">{{ session('error') }}</p>
+                <div class="card-clay rounded-2xl p-5 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-700">Active Verified Properties</span>
+                        <p class="text-3xl font-extrabold text-[var(--to-deepest)] mt-1.5">{{ $verifiedProperties->count() }} <span
+                                class="text-xs font-semibold text-[var(--to-ink-muted)]">Unit(s)</span></p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100/90 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
-            @endif
-
-            <!-- Summary Statistic Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Awaiting
-                        Verification</span>
-                    <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ $pendingProperties->count() }} <span
-                            class="text-xs font-medium text-slate-400">Unit(s)</span></p>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Active Verified
-                        Properties</span>
-                    <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ $verifiedProperties->count() }} <span
-                            class="text-xs font-medium text-slate-400">Unit(s)</span></p>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                    <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">Rejected Listings</span>
-                    <p class="text-2xl font-extrabold text-rose-600 mt-1">{{ $rejectedProperties->count() }} <span
-                            class="text-xs font-medium text-slate-400">Unit(s)</span></p>
+                <div class="card-clay rounded-2xl p-5 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold text-rose-700">Rejected Listings</span>
+                        <p class="text-3xl font-extrabold text-[var(--to-deepest)] mt-1.5">{{ $rejectedProperties->count() }} <span
+                                class="text-xs font-semibold text-[var(--to-ink-muted)]">Unit(s)</span></p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-rose-100/90 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
                 </div>
             </div>
 
             <!-- Priority Section: Pending Verification Queue -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/40">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                            <span>⏳</span> Pending Ownership Validation Queue
-                        </h2>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Examine uploaded utility bills to verify legitimate
-                            ownership before making live to students</p>
+            <section class="card-clay rounded-3xl overflow-hidden animate-enter">
+                <div class="px-5 py-4 border-b border-[var(--to-border)] flex items-center justify-between bg-amber-50/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-[var(--to-deepest)]">
+                                Pending Ownership Validation Queue
+                            </h2>
+                            <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Examine uploaded utility bills to verify legitimate ownership before making live to students</p>
+                        </div>
                     </div>
                 </div>
 
                 @if ($pendingProperties->isEmpty())
-                    <div class="p-8 text-center text-slate-400 text-xs">
+                    <div class="p-10 text-center text-[var(--to-ink-muted)] text-xs">
                         <p>No listings currently awaiting review.</p>
                     </div>
                 @else
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <thead class="bg-[var(--to-well)]/70 text-[var(--to-ink-secondary)] border-b border-[var(--to-border)]">
                                 <tr>
-                                    <th class="py-3 px-4 font-bold">Property Details</th>
-                                    <th class="py-3 px-4 font-bold">Landlord Info</th>
-                                    <th class="py-3 px-4 font-bold">Rent / Info</th>
-                                    <th class="py-3 px-4 font-bold">Utility Bill Proof</th>
-                                    <th class="py-3 px-4 font-bold text-right">Verification Action</th>
+                                    <th class="py-3.5 px-5 font-bold">Property Details</th>
+                                    <th class="py-3.5 px-4 font-bold">Landlord Info</th>
+                                    <th class="py-3.5 px-4 font-bold">Rent / Info</th>
+                                    <th class="py-3.5 px-4 font-bold">Utility Bill Proof</th>
+                                    <th class="py-3.5 px-5 font-bold text-right">Verification Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tbody class="divide-y divide-[var(--to-border)]/70 text-[var(--to-ink-secondary)]">
                                 @foreach ($pendingProperties as $prop)
-                                    <tr class="hover:bg-slate-50/60 transition">
-                                        <!-- Property Details -->
-                                        <td class="py-3.5 px-4">
-                                            <p class="font-bold text-slate-800">{{ $prop->title }}</p>
-                                            <p class="text-slate-400 text-[10px]">{{ $prop->address }}</p>
+                                    @php
+                                        $rawImages = is_array($prop->property_images) && count($prop->property_images) > 0
+                                            ? $prop->property_images
+                                            : ($prop->property_image ? [$prop->property_image] : []);
+                                        $imageUrls = array_values(array_map(fn($img) => asset('storage/' . $img), $rawImages));
+                                        $propPayload = [
+                                            'id' => $prop->id,
+                                            'title' => $prop->title,
+                                            'address' => $prop->address,
+                                            'monthly_rent' => number_format($prop->monthly_rent, 2),
+                                            'distance_km' => $prop->distance_km,
+                                            'room_count' => $prop->room_count,
+                                            'furnishing' => $prop->furnishing ?? '-',
+                                            'gender_preference' => $prop->gender_preference ?? 'Any / Mixed',
+                                            'amenities' => is_array($prop->amenities) ? array_values($prop->amenities) : [],
+                                            'house_rules' => $prop->house_rules,
+                                            'deposit_amount' => $prop->deposit_amount !== null ? number_format($prop->deposit_amount, 2) : null,
+                                            'bank_name' => $prop->bank_name,
+                                            'bank_account_number' => $prop->bank_account_number,
+                                            'bank_account_holder' => $prop->bank_account_holder,
+                                            'duitnow_qr' => $prop->duitnow_qr ? asset('storage/' . $prop->duitnow_qr) : null,
+                                            'images' => $imageUrls,
+                                            'video' => $prop->property_video ? asset('storage/' . $prop->property_video) : null,
+                                            'document' => $prop->verification_document ? asset('storage/' . $prop->verification_document) : null,
+                                            'landlord_name' => $prop->landlord?->name ?? '-',
+                                            'landlord_phone' => $prop->landlord?->phone_number ?? '-',
+                                            'landlord_email' => $prop->landlord?->email ?? '-',
+                                            'approve_url' => route('admin.properties.approve', $prop->id),
+                                            'reject_url' => route('admin.properties.reject', $prop->id),
+                                            'status' => $prop->status,
+                                        ];
+                                    @endphp
+                                    <tr class="hover:bg-[var(--to-surface-tint)] transition">
+                                        <!-- Property Details (Clickable to open full landlord submission modal) -->
+                                        <td class="py-4 px-5">
+                                            <button type="button"
+                                                @click='openDetails(@json($propPayload))'
+                                                class="text-left group cursor-pointer focus:outline-none">
+                                                <p class="font-bold text-[var(--to-deepest)] group-hover:text-[var(--to-primary)] group-hover:underline text-sm inline-flex items-center gap-1.5 transition-colors">
+                                                    <span>{{ $prop->title }}</span>
+                                                    <svg class="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    </svg>
+                                                </p>
+                                                <p class="text-[var(--to-ink-muted)] text-[11px] mt-0.5">{{ $prop->address }}</p>
+                                            </button>
                                         </td>
 
-                                        <!-- Landlord Info (Clean typography without awkward button) -->
-                                        <td class="py-3.5 px-4">
-                                            <p class="font-semibold text-slate-800">{{ $prop->landlord->name }}</p>
-                                            <p class="text-slate-500 text-[10px] mt-0.5">
+                                        <!-- Landlord Info -->
+                                        <td class="py-4 px-4">
+                                            <p class="font-semibold text-[var(--to-deepest)]">{{ $prop->landlord->name }}</p>
+                                            <p class="text-[var(--to-ink-muted)] text-[11px] mt-0.5">
                                                 {{ $prop->landlord->phone_number }} &bull; {{ $prop->landlord->email }}
                                             </p>
                                         </td>
 
                                         <!-- Rent & Distance Info -->
-                                        <td class="py-3.5 px-4">
-                                            <p class="font-bold text-[#3b0764]">RM
-                                                {{ number_format($prop->monthly_rent, 0) }}/mo</p>
-                                            <p class="text-slate-400 text-[10px]">{{ $prop->room_count }} Rooms &bull;
-                                                {{ $prop->distance_km }} KM</p>
+                                        <td class="py-4 px-4 whitespace-nowrap">
+                                            <p class="font-extrabold text-[var(--to-deep)] text-sm">RM {{ number_format($prop->monthly_rent, 0) }}/mo</p>
+                                            <p class="text-[var(--to-ink-muted)] text-[11px] mt-0.5">{{ $prop->room_count }} Rooms &bull; {{ $prop->distance_km }} KM</p>
                                         </td>
 
                                         <!-- Utility Bill Document -->
-                                        <td class="py-3.5 px-4">
+                                        <td class="py-4 px-4">
                                             @if ($prop->verification_document)
                                                 <a href="{{ asset('storage/' . $prop->verification_document) }}"
                                                     target="_blank"
-                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-bold hover:bg-indigo-100 transition">
-                                                    <span>📄</span> View Document
+                                                    class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)] whitespace-nowrap">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                    <span>View Document</span>
                                                 </a>
                                             @else
-                                                <span class="text-slate-400 text-[11px]">No file attached</span>
+                                                <span class="text-[var(--to-ink-muted)] text-xs">No file attached</span>
                                             @endif
                                         </td>
 
-                                        <!-- Verification Actions (Grouped cleanly together) -->
-                                        <td class="py-3.5 px-4 text-right">
+                                        <!-- Verification Actions -->
+                                        <td class="py-4 px-5 text-right">
                                             <div class="inline-flex items-center justify-end gap-2">
                                                 <!-- Chat Action -->
                                                 <a href="{{ route('chat.start', ['receiverId' => $prop->user_id, 'type' => 'property', 'ref_id' => $prop->id]) }}"
                                                     title="Message Landlord regarding this listing"
-                                                    class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition inline-flex items-center gap-1">
-                                                    <span>💬</span> Chat
+                                                    class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deepest)] inline-flex items-center gap-1.5">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                                    </svg>
+                                                    <span>Chat</span>
                                                 </a>
 
                                                 <!-- Approve Action -->
-                                                <form action="{{ route('admin.properties.approve', $prop->id) }}"
-                                                    method="POST">
+                                                <form action="{{ route('admin.properties.approve', $prop->id) }}" method="POST">
                                                     @csrf
                                                     <button type="submit"
-                                                        class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                                                        class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                                         Approve
                                                     </button>
                                                 </form>
@@ -156,7 +208,7 @@
                                                 <!-- Reject Action -->
                                                 <button type="button"
                                                     @click="rejectModalOpen = true; rejectUrl = '{{ route('admin.properties.reject', $prop->id) }}'; propertyTitle = '{{ addslashes($prop->title) }}'"
-                                                    class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                                                    class="btn-clay-rose px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                                     Reject
                                                 </button>
                                             </div>
@@ -167,38 +219,46 @@
                         </table>
                     </div>
                 @endif
-            </div>
+            </section>
 
             <!-- Rejected Listings Archive Table -->
             @if ($rejectedProperties->isNotEmpty())
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 border-b border-slate-100 bg-rose-50/30">
-                        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                            <span>🚫</span> Rejected Listings History
+                <section class="card-clay rounded-3xl overflow-hidden animate-enter">
+                    <div class="px-5 py-4 border-b border-[var(--to-border)] bg-rose-50/40 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            </svg>
+                        </div>
+                        <h2 class="text-sm font-extrabold text-[var(--to-deepest)]">
+                            Rejected Listings History
                         </h2>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <thead class="bg-[var(--to-well)]/70 text-[var(--to-ink-secondary)] border-b border-[var(--to-border)]">
                                 <tr>
-                                    <th class="py-3 px-4 font-bold">Property</th>
-                                    <th class="py-3 px-4 font-bold">Landlord</th>
-                                    <th class="py-3 px-4 font-bold">Stated Rejection Reason</th>
-                                    <th class="py-3 px-4 font-bold text-right">Action</th>
+                                    <th class="py-3.5 px-5 font-bold">Property</th>
+                                    <th class="py-3.5 px-4 font-bold">Landlord</th>
+                                    <th class="py-3.5 px-4 font-bold">Stated Rejection Reason</th>
+                                    <th class="py-3.5 px-5 font-bold text-right">Action</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tbody class="divide-y divide-[var(--to-border)]/70 text-[var(--to-ink-secondary)]">
                                 @foreach ($rejectedProperties as $rejected)
-                                    <tr class="hover:bg-slate-50/60 transition">
-                                        <td class="py-3 px-4 font-semibold text-slate-800">{{ $rejected->title }}</td>
-                                        <td class="py-3 px-4">{{ $rejected->landlord->name }}</td>
-                                        <td class="py-3 px-4 text-rose-700 font-medium">
+                                    <tr class="hover:bg-[var(--to-surface-tint)] transition">
+                                        <td class="py-3.5 px-5 font-semibold text-[var(--to-deepest)]">{{ $rejected->title }}</td>
+                                        <td class="py-3.5 px-4">{{ $rejected->landlord->name }}</td>
+                                        <td class="py-3.5 px-4 text-rose-700 font-medium">
                                             {{ $rejected->rejection_reason ?? 'No specific reason stated.' }}
                                         </td>
-                                        <td class="py-3 px-4 text-right">
+                                        <td class="py-3.5 px-5 text-right">
                                             <a href="{{ route('chat.start', ['receiverId' => $rejected->user_id, 'type' => 'property', 'ref_id' => $rejected->id]) }}"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-[11px] font-bold hover:bg-purple-100 transition">
-                                                <span>💬</span> Message Landlord
+                                                class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)]">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                                </svg>
+                                                <span>Message Landlord</span>
                                             </a>
                                         </td>
                                     </tr>
@@ -206,46 +266,209 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
             @endif
 
         </div>
 
-        <!-- Rejection Reason Modal Popup (Alpine.js) -->
-        <div x-show="rejectModalOpen" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-            <div @click.away="rejectModalOpen = false"
-                class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 class="text-sm font-bold text-rose-700 uppercase tracking-wide flex items-center gap-1.5">
-                        <span>⚠️</span> Reject Listing Verification
-                    </h3>
-                    <button type="button" @click="rejectModalOpen = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+        <!-- Property Full Submission Details Modal (Alpine.js) -->
+        <div x-show="detailsModalOpen" x-cloak style="display: none; z-index: 60;"
+            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
+            <div @click.away="detailsModalOpen = false"
+                class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[var(--to-border)]">
+                <!-- Modal Header -->
+                <div class="px-6 py-4 border-b border-[var(--to-border)] flex items-start justify-between gap-4 bg-[var(--to-surface-tint)] shrink-0">
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wide mb-1">
+                            Landlord Submission Preview
+                        </span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-[var(--to-deepest)] truncate" x-text="activeProp?.title"></h3>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5" x-text="activeProp?.address"></p>
+                    </div>
+                    <button type="button" @click="detailsModalOpen = false" aria-label="Close property details"
+                        class="w-8 h-8 rounded-full hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer shrink-0">&times;</button>
                 </div>
 
-                <p class="text-xs text-slate-600">
-                    You are rejecting listing: <b x-text="propertyTitle" class="text-slate-800"></b>. Please state the
+                <!-- Scrollable Modal Body -->
+                <div class="p-6 overflow-y-auto space-y-5 text-xs flex-1" x-show="activeProp">
+                    <!-- Photos Gallery -->
+                    <template x-if="activeProp && activeProp.images && activeProp.images.length > 0">
+                        <div class="space-y-2.5">
+                            <div class="relative rounded-2xl overflow-hidden border border-[var(--to-border)] bg-slate-100 aspect-video max-h-64 w-full">
+                                <img :src="activeProp.images[activeImgIdx]" class="w-full h-full object-cover" alt="Property photo">
+                                <span x-show="activeImgIdx === 0"
+                                    class="absolute top-2.5 left-2.5 bg-[var(--to-deepest)] text-[var(--to-bright)] font-bold text-[10px] px-2 py-0.5 rounded-md shadow">
+                                    Cover Photo
+                                </span>
+                                <span class="absolute bottom-2.5 right-2.5 bg-black/60 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums"
+                                    x-text="(activeImgIdx + 1) + ' / ' + activeProp.images.length"></span>
+                            </div>
+                            <div x-show="activeProp.images.length > 1" class="flex gap-2 overflow-x-auto pb-1">
+                                <template x-for="(imgUrl, idx) in activeProp.images" :key="idx">
+                                    <button type="button" @click="activeImgIdx = idx"
+                                        class="w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition"
+                                        :class="activeImgIdx === idx ? 'border-[var(--to-primary)] ring-2 ring-[var(--to-bright)]/40' : 'border-[var(--to-border)] opacity-75 hover:opacity-100'">
+                                        <img :src="imgUrl" class="w-full h-full object-cover" alt="Thumbnail">
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Optional Video Walkthrough -->
+                    <template x-if="activeProp && activeProp.video">
+                        <div class="space-y-1.5">
+                            <p class="font-bold text-[var(--to-deepest)]">Video Tour Walkthrough</p>
+                            <video :src="activeProp.video" controls class="w-full max-h-56 rounded-2xl border border-[var(--to-border)] bg-black"></video>
+                        </div>
+                    </template>
+
+                    <!-- Key Specifications Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)]">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Monthly Rent</span>
+                            <strong class="text-sm font-extrabold text-[var(--to-deep)] tabular-nums" x-text="'RM ' + (activeProp?.monthly_rent || '0.00')"></strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)]">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Distance to UiTM</span>
+                            <strong class="text-sm font-extrabold text-[var(--to-deepest)] tabular-nums" x-text="(activeProp?.distance_km ?? '-') + ' KM'"></strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)]">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Bedrooms / Rooms</span>
+                            <strong class="text-sm font-extrabold text-[var(--to-deepest)] tabular-nums" x-text="(activeProp?.room_count ?? '-') + ' Room(s)'"></strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)]">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Default Deposit</span>
+                            <strong class="text-sm font-extrabold text-[var(--to-deepest)] tabular-nums" x-text="activeProp?.deposit_amount ? ('RM ' + activeProp.deposit_amount) : 'Not set'"></strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] col-span-2">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Furnishing Status</span>
+                            <strong class="text-xs font-bold text-[var(--to-deepest)]" x-text="activeProp?.furnishing"></strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] col-span-2">
+                            <span class="text-[11px] text-[var(--to-ink-muted)] block">Target Gender</span>
+                            <strong class="text-xs font-bold text-[var(--to-deepest)]" x-text="activeProp?.gender_preference"></strong>
+                        </div>
+                    </div>
+
+                    <!-- Amenities -->
+                    <div class="space-y-2">
+                        <p class="font-bold text-[var(--to-deepest)]">Amenities &amp; House Facilities</p>
+                        <template x-if="activeProp && activeProp.amenities && activeProp.amenities.length > 0">
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="(amenity, idx) in activeProp.amenities" :key="idx">
+                                    <span class="px-2.5 py-1 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] text-[11px] font-semibold" x-text="amenity"></span>
+                                </template>
+                            </div>
+                        </template>
+                        <template x-if="!activeProp || !activeProp.amenities || activeProp.amenities.length === 0">
+                            <p class="text-[var(--to-ink-muted)] italic">No amenities specified.</p>
+                        </template>
+                    </div>
+
+                    <!-- House Rules -->
+                    <div class="space-y-1.5" x-show="activeProp?.house_rules">
+                        <p class="font-bold text-[var(--to-deepest)]">House Rules &amp; Tenancy Agreement Clauses</p>
+                        <pre class="p-3.5 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] text-[11px] text-[var(--to-ink-secondary)] font-mono whitespace-pre-wrap leading-relaxed" x-text="activeProp?.house_rules"></pre>
+                    </div>
+
+                    <!-- Receiving Bank Account & Landlord Info -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] space-y-1.5">
+                            <p class="font-bold text-[var(--to-deepest)] mb-1">Receiving Bank Account</p>
+                            <p><span class="text-[var(--to-ink-muted)]">Bank / eWallet:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.bank_name || 'Not provided'"></strong></p>
+                            <p><span class="text-[var(--to-ink-muted)]">Account No:</span> <strong class="font-mono text-[var(--to-deepest)]" x-text="activeProp?.bank_account_number || 'Not provided'"></strong></p>
+                            <p><span class="text-[var(--to-ink-muted)]">Account Holder:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.bank_account_holder || 'Not provided'"></strong></p>
+                            <template x-if="activeProp?.duitnow_qr">
+                                <div class="pt-2">
+                                    <a :href="activeProp.duitnow_qr" target="_blank" class="inline-flex items-center gap-2 text-[var(--to-primary)] font-bold hover:underline">
+                                        <img :src="activeProp.duitnow_qr" alt="DuitNow QR" class="w-10 h-10 object-contain rounded-lg border border-[var(--to-border)] bg-white p-0.5">
+                                        <span>View DuitNow QR</span>
+                                    </a>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] space-y-1.5">
+                            <p class="font-bold text-[var(--to-deepest)] mb-1">Landlord &amp; Ownership Proof</p>
+                            <p><span class="text-[var(--to-ink-muted)]">Name:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_name"></strong></p>
+                            <p><span class="text-[var(--to-ink-muted)]">Phone:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_phone"></strong></p>
+                            <p><span class="text-[var(--to-ink-muted)]">Email:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_email"></strong></p>
+                            <template x-if="activeProp?.document">
+                                <div class="pt-2">
+                                    <a :href="activeProp.document" target="_blank"
+                                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--to-deep)]">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <span>Open Utility Bill Document</span>
+                                    </a>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="px-6 py-4 border-t border-[var(--to-border)] bg-[var(--to-surface-tint)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <button type="button" @click="detailsModalOpen = false"
+                        class="btn-clay-soft px-4 py-2 rounded-xl text-xs font-bold text-[var(--to-ink-secondary)] cursor-pointer">
+                        Close
+                    </button>
+                    <div class="flex items-center gap-2" x-show="activeProp && activeProp.status === 'pending'">
+                        <form :action="activeProp?.approve_url" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                Approve Listing
+                            </button>
+                        </form>
+                        <button type="button"
+                            @click="detailsModalOpen = false; rejectUrl = activeProp.reject_url; propertyTitle = activeProp.title; rejectModalOpen = true;"
+                            class="btn-clay-rose px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                            Reject Listing
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rejection Reason Modal Popup (Alpine.js) -->
+        <div x-show="rejectModalOpen" x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
+            <div @click.away="rejectModalOpen = false"
+                class="card-clay rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
+                    <h3 class="text-sm font-extrabold text-rose-700 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span>Reject Listing Verification</span>
+                    </h3>
+                    <button type="button" @click="rejectModalOpen = false"
+                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
+                </div>
+
+                <p class="text-xs text-[var(--to-ink-secondary)] leading-relaxed">
+                    You are rejecting listing: <b x-text="propertyTitle" class="text-[var(--to-deepest)]"></b>. Please state the
                     rejection reason below so the landlord knows what to rectify:
                 </p>
 
                 <form :action="rejectUrl" method="POST" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Reason for Rejection
-                            *</label>
+                        <label class="block text-xs font-bold text-[var(--to-deepest)] mb-1.5">Reason for Rejection *</label>
                         <textarea name="rejection_reason" rows="4" required
                             placeholder="e.g. Utility bill image is blurry, or the name on the TNB/Water bill does not match landlord identity."
-                            class="w-full text-xs rounded-xl border-slate-300 focus:ring-rose-500 focus:border-rose-500 p-3"></textarea>
+                            class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 p-3"></textarea>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--to-border)]">
                         <button type="button" @click="rejectModalOpen = false"
-                            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                            class="btn-clay-soft px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--to-ink-secondary)] cursor-pointer">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow transition">
+                            class="btn-clay-rose px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
                             Confirm Rejection
                         </button>
                     </div>

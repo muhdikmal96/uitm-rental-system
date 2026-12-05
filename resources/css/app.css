@@ -168,6 +168,82 @@ body {
     box-shadow: inset 0 2px 4px rgba(6, 44, 48, 0.10);
 }
 
+/* Tactile Claymorphism Semantic Buttons (Approve / Destructive) */
+.btn-clay-emerald {
+    background: linear-gradient(180deg, #10B981 0%, #059669 58%, #047857 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(4, 120, 87, 0.28);
+    box-shadow:
+        0 6px 14px -5px rgba(5, 150, 105, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -2px 0 rgba(4, 120, 87, 0.28);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-clay-emerald:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.04);
+    box-shadow:
+        0 10px 18px -6px rgba(5, 150, 105, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -2px 0 rgba(4, 120, 87, 0.30);
+}
+
+.btn-clay-emerald:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: inset 0 2px 4px rgba(4, 120, 87, 0.30);
+}
+
+.btn-clay-rose {
+    background: linear-gradient(180deg, #F43F5E 0%, #E11D48 58%, #BE123C 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(190, 18, 60, 0.28);
+    box-shadow:
+        0 6px 14px -5px rgba(225, 29, 72, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -2px 0 rgba(190, 18, 60, 0.28);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-clay-rose:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.04);
+    box-shadow:
+        0 10px 18px -6px rgba(225, 29, 72, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -2px 0 rgba(190, 18, 60, 0.30);
+}
+
+.btn-clay-rose:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: inset 0 2px 4px rgba(190, 18, 60, 0.30);
+}
+
+.btn-clay-amber {
+    background: linear-gradient(180deg, #F59E0B 0%, #D97706 58%, #B45309 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    box-shadow:
+        0 6px 14px -5px rgba(217, 119, 6, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -2px 0 rgba(180, 83, 9, 0.28);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-clay-amber:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.04);
+    box-shadow:
+        0 10px 18px -6px rgba(217, 119, 6, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -2px 0 rgba(180, 83, 9, 0.30);
+}
+
+.btn-clay-amber:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: inset 0 2px 4px rgba(180, 83, 9, 0.30);
+}
+
 /* Skeuomorphic Recessed Well (for ledgers, search strips, spec groups) */
 .skeuo-well {
     background-color: var(--to-well);
@@ -374,16 +450,509 @@ body {
         transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Frosted Deep Ocean Glass Sidebar (Glassy V24-inspired) */
+.sidebar-glass {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(46, 212, 199, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 88% 92%, rgba(15, 163, 168, 0.18) 0%, transparent 52%),
+        linear-gradient(180deg, rgba(6, 44, 48, 0.96) 0%, rgba(8, 56, 61, 0.94) 55%, rgba(6, 40, 44, 0.97) 100%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-right: 1px solid rgba(130, 236, 228, 0.18);
+    box-shadow:
+        12px 0 32px -12px rgba(6, 44, 48, 0.34),
+        inset -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-pill-active {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4FCFB 100%);
+    color: var(--to-deepest);
+    box-shadow:
+        0 8px 20px -6px rgba(0, 0, 0, 0.32),
+        0 2px 6px -1px rgba(46, 212, 199, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Gliding White Active Pill (Framer Motion layoutId-style spring slide) */
+.sidebar-sliding-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4FCFB 100%);
+    box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.34),
+        0 2px 8px -1px rgba(46, 212, 199, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    will-change: transform, width, height;
+}
+
+.sidebar-sliding-pill.pill-animated {
+    transition:
+        transform 0.34s cubic-bezier(0.22, 1.24, 0.36, 1),
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.28s ease;
+}
+
+/* Tactile Spring Hover Zoom on Sidebar Nav Items */
+.sidebar-nav-item {
+    position: relative;
+    z-index: 10;
+    transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        color 0.22s ease;
+}
+
+.sidebar-nav-item .sidebar-nav-icon {
+    transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        color 0.22s ease;
+}
+
+.sidebar-nav-item:not([data-active="true"]):hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: #FFFFFF;
+}
+
+.sidebar-nav-item[data-collapsed="false"]:not([data-active="true"]):hover {
+    transform: translateX(3px) scale(1.03);
+}
+
+.sidebar-nav-item[data-collapsed="true"]:not([data-active="true"]):hover {
+    transform: scale(1.13);
+    background-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 6px 16px -4px rgba(46, 212, 199, 0.25);
+}
+
+.sidebar-nav-item:hover .sidebar-nav-icon {
+    transform: scale(1.12);
+}
+
+.sidebar-nav-item:active {
+    transform: scale(0.97);
+}
+
+/* Custom Floating Glass Tooltip (Collapsed Rail) */
+.sidebar-floating-tooltip {
+    background: linear-gradient(135deg, rgba(6, 44, 48, 0.96) 0%, rgba(11, 88, 92, 0.95) 100%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #FFFFFF;
+    border: 1px solid rgba(130, 236, 228, 0.35);
+    box-shadow:
+        0 12px 28px -6px rgba(6, 44, 48, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    pointer-events: none;
+}
+
+.sidebar-profile-glass {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-profile-glass:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(130, 236, 228, 0.35);
+}
+
+.sidebar-toggle-btn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EAF8F6 100%);
+    color: var(--to-deepest);
+    border: 1px solid rgba(11, 107, 110, 0.25);
+    box-shadow:
+        0 6px 14px -4px rgba(6, 44, 48, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+    color: var(--to-primary);
+    transform: scale(1.08);
+    box-shadow:
+        0 8px 18px -4px rgba(15, 163, 168, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Staggered Card Entrance Animation */
+@keyframes staggerFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.stagger-item {
+    opacity: 0;
+    animation: staggerFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(min(var(--stagger-index, 0), 10) * 55ms);
+}
+
+/* Smooth Image Hover Zoom */
+.img-zoom-wrap {
+    overflow: hidden;
+}
+
+.img-zoom-wrap img {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.group:hover .img-zoom-wrap img,
+.img-zoom-wrap:hover img {
+    transform: scale(1.06);
+}
+
+/* Active Stepper Node Breathing Pulse */
+@keyframes nodeBreathing {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(15, 163, 168, 0.42);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(15, 163, 168, 0);
+    }
+}
+
+.skeuo-node-pulse {
+    animation: nodeBreathing 2.2s ease-in-out infinite;
+}
+
+/* Animated Progress Bar Fill */
+.bar-animate-fill {
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: width;
+}
+
+/* Gliding Filter Tab Pill */
+.tab-glide-pill {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    bottom: 4px;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5FCFB 100%);
+    border-radius: 0.75rem;
+    box-shadow:
+        0 4px 12px -3px rgba(6, 44, 48, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    transition:
+        transform 0.32s cubic-bezier(0.22, 1.24, 0.36, 1),
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, width;
+}
+
+/* Chat Message Bubble Spring Pop-In */
+@keyframes chatBubblePop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.chat-bubble-enter {
+    animation: chatBubblePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Subtle Ambient Floating Glow (Auth / Guest Layout) */
+@keyframes ambientDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(18px, -14px, 0) scale(1.06);
+    }
+}
+
+.ambient-float {
+    animation: ambientDrift 10s ease-in-out infinite;
+    will-change: transform;
+}
+
+.ambient-float-delayed {
+    animation: ambientDrift 13s ease-in-out -4s infinite reverse;
+    will-change: transform;
+}
+
+/* =====================================================================
+ * Mechanical Split-Flap (Flip Calendar) Countdown Timer & Progress Sheen
+ * ===================================================================== */
+@keyframes flipLeafTop {
+    0% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+    }
+    100% {
+        transform: rotateX(-90deg);
+        filter: brightness(0.84);
+    }
+}
+
+@keyframes flipLeafBottom {
+    0% {
+        transform: rotateX(90deg);
+        filter: brightness(0.84);
+    }
+    100% {
+        transform: rotateX(0deg);
+        filter: brightness(1);
+    }
+}
+
+@keyframes progressSheen {
+    0% {
+        transform: translateX(-120%) skewX(-22deg);
+    }
+    100% {
+        transform: translateX(320%) skewX(-22deg);
+    }
+}
+
+.countdown-capsule {
+    background: linear-gradient(180deg, #FFFFFF 0%, var(--to-surface-tint) 100%);
+    border: 1px solid var(--to-border-strong);
+    box-shadow:
+        0 4px 12px -4px rgba(6, 44, 48, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.countdown-capsule.is-warning {
+    background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-color: #F59E0B;
+}
+
+.countdown-capsule.is-critical {
+    background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%);
+    border-color: #F43F5E;
+}
+
+/* Split-Flap Calendar Card */
+.flip-unit {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.flip-card {
+    --flip-bg-top: #E6F7F6;
+    --flip-bg-bottom: #D4F0EE;
+    --flip-text: var(--to-deepest);
+    --flip-border: rgba(15, 163, 168, 0.28);
+    --flip-seam: rgba(6, 44, 48, 0.14);
+
+    position: relative;
+    display: inline-block;
+    width: 28px;
+    height: 24px;
+    border-radius: 6px;
+    perspective: 220px;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 24px;
+    text-align: center;
+    color: var(--flip-text);
+    box-shadow:
+        0 2px 5px -2px rgba(6, 44, 48, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    user-select: none;
+}
+
+.flip-card-accent {
+    --flip-bg-top: #12A8AD;
+    --flip-bg-bottom: #0B6B6E;
+    --flip-text: #FFFFFF;
+    --flip-border: rgba(6, 44, 48, 0.22);
+    --flip-seam: rgba(6, 44, 48, 0.32);
+}
+
+.countdown-capsule.is-warning .flip-card-accent {
+    --flip-bg-top: #F59E0B;
+    --flip-bg-bottom: #D97706;
+}
+
+.countdown-capsule.is-critical .flip-card-accent {
+    --flip-bg-top: #F43F5E;
+    --flip-bg-bottom: #E11D48;
+}
+
+.flip-half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-left: 1px solid var(--flip-border);
+    border-right: 1px solid var(--flip-border);
+}
+
+.flip-half-top {
+    top: 0;
+    border-top: 1px solid var(--flip-border);
+    border-radius: 6px 6px 0 0;
+    background: var(--flip-bg-top);
+}
+
+.flip-half-bottom {
+    bottom: 0;
+    border-bottom: 1px solid var(--flip-border);
+    border-radius: 0 0 6px 6px;
+    background: var(--flip-bg-bottom);
+}
+
+.flip-half-top > span {
+    display: block;
+    line-height: 22px;
+    transform: translateY(0);
+}
+
+.flip-half-bottom > span {
+    display: block;
+    line-height: 22px;
+    transform: translateY(-11px);
+}
+
+/* Compact split-flap variant for inline landlord rows */
+.countdown-capsule-sm .flip-unit {
+    gap: 2px;
+}
+
+.countdown-capsule-sm .flip-card {
+    width: 21px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    line-height: 18px;
+}
+
+.countdown-capsule-sm .flip-half-top {
+    border-radius: 4px 4px 0 0;
+}
+
+.countdown-capsule-sm .flip-half-bottom {
+    border-radius: 0 0 4px 4px;
+}
+
+.countdown-capsule-sm .flip-half-top > span {
+    line-height: 16px;
+}
+
+.countdown-capsule-sm .flip-half-bottom > span {
+    line-height: 16px;
+    transform: translateY(-8px);
+}
+
+.countdown-capsule-sm .flip-unit-label,
+.countdown-capsule-sm .countdown-colon {
+    font-size: 9px;
+}
+
+/* Center mechanical hinge seam */
+.flip-card::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 50%;
+    height: 1px;
+    background: var(--flip-seam);
+    z-index: 6;
+    pointer-events: none;
+}
+
+.flip-leaf-top {
+    z-index: 4;
+    transform-origin: 50% 100%;
+    transform: rotateX(0deg);
+}
+
+.flip-leaf-bottom {
+    z-index: 5;
+    transform-origin: 50% 0%;
+    transform: rotateX(90deg);
+}
+
+.flip-card.is-flipping .flip-leaf-top {
+    animation: flipLeafTop 0.24s cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+}
+
+.flip-card.is-flipping .flip-leaf-bottom {
+    animation: flipLeafBottom 0.26s cubic-bezier(0.15, 0.45, 0.28, 1) 0.22s forwards;
+}
+
+.flip-unit-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--to-ink-muted);
+    letter-spacing: 0.02em;
+}
+
+.countdown-colon {
+    font-weight: 800;
+    color: var(--to-ink-muted);
+    opacity: 0.55;
+    padding: 0 1px;
+}
+
+.skeuo-fill-live {
+    position: relative;
+    overflow: hidden;
+}
+
+.skeuo-fill-live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    animation: progressSheen 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+}
+
 /* Reduced motion accessibility fallback */
 @media (prefers-reduced-motion: reduce) {
     .animate-enter,
+    .stagger-item,
+    .skeuo-node-pulse,
+    .chat-bubble-enter,
+    .ambient-float,
+    .ambient-float-delayed,
     .global-loader-ring,
-    .global-loader-core {
+    .global-loader-core,
+    .flip-card.is-flipping .flip-leaf-top,
+    .flip-card.is-flipping .flip-leaf-bottom,
+    .skeuo-fill-live::after {
         animation: none !important;
+        opacity: 1 !important;
     }
 
     .card-clay,
     .card-clay-interactive:hover,
+    .img-zoom-wrap img,
+    .bar-animate-fill,
+    .tab-glide-pill,
+    .sidebar-sliding-pill,
+    .sidebar-nav-item,
     .btn-clay-primary,
     .btn-clay-primary:hover,
     .btn-clay-primary:active,

@@ -29,7 +29,7 @@
                             </table>
 
                             <div style="font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #ffffff; margin-top: 16px;">
-                                Non-Resident Management Unit (UPNR)
+                                Unit Residensi &amp; Hospitaliti Pelajar (URHP)
                             </div>
                             <div style="font-size: 11px; color: #e9d5ff; margin-top: 3px; font-weight: 500;">
                                 UiTM Melaka Branch Jasin Campus &bull; URHP Portal
@@ -70,7 +70,7 @@
                                 <tr>
                                     <td style="padding: 12px 14px;">
                                         <p style="font-size: 11px; line-height: 1.5; color: #92400e; margin: 0; font-weight: 500;">
-                                            🔒 <b>Security Reminder:</b> Never share this code with anyone. UiTM or UPNR administration will never ask for your verification code.
+                                            🔒 <b>Security Reminder:</b> Never share this code with anyone. UiTM or URHP administration will never ask for your verification code.
                                         </p>
                                     </td>
                                 </tr>
@@ -89,7 +89,7 @@
                                 UiTM Non-Resident Housing Portal &bull; URHP Jasin
                             </div>
                             <div style="font-size: 10px; color: #64748b; margin-top: 4px; line-height: 1.4;">
-                                Unit Pengurusan Non-Resident (UPNR)<br>
+                                Unit Residensi &amp; Hospitaliti Pelajar (URHP)<br>
                                 Universiti Teknologi MARA Cawangan Melaka Kampus Jasin<br>
                                 77300 Merlimau, Melaka, Malaysia
                             </div>

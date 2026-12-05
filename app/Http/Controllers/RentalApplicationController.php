@@ -39,12 +39,17 @@ class RentalApplicationController extends Controller
         $request->validate([
             'room_id' => ['required', Rule::exists(Room::class, 'id')],
             'check_in_date' => 'required|date|after_or_equal:today',
-            'term_months' => 'nullable|integer|in:6,12',
+            'term_months' => 'nullable|integer|in:3,4,6,12',
             'is_private' => 'nullable|boolean',
             'message' => 'nullable|string|max:500',
         ]);
 
         $room = Room::with('property')->findOrFail($request->room_id);
+        $allowedDurations = $room->property->allowed_tenancy_durations_list;
+        $requestedTerm = (int) ($request->input('term_months') ?: $allowedDurations[0]);
+        if (!in_array($requestedTerm, $allowedDurations, true)) {
+            return back()->with('error', 'Selected tenancy duration is not offered by this landlord. Allowed durations: ' . implode(', ', $allowedDurations) . ' months.');
+        }
         $studentId = Auth::id();
         $landlordId = $room->property->user_id;
 
@@ -91,14 +96,17 @@ class RentalApplicationController extends Controller
             }
         }
 
-        // Check if student already has a pending application for this room
+        // Expire any stale applications for this student before checking duplicates
+        RentalApplication::expireStale(studentId: $studentId);
+
+        // Check if student already has an active in-progress application for this room
         $existing = RentalApplication::where('room_id', $room->id)
             ->where('student_id', $studentId)
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit', 'payment_submitted'])
             ->first();
 
         if ($existing) {
-            return back()->with('error', 'You already have a pending application for this room.');
+            return back()->with('error', 'You already have an active application in progress for this room.');
         }
 
         $termMonths = (int) ($request->input('term_months') ?: 6);
@@ -114,6 +122,7 @@ class RentalApplicationController extends Controller
             'is_private' => $request->boolean('is_private'),
             'message' => $request->message,
             'status' => 'pending',
+            'expires_at' => RentalApplication::deadlineForStatus('pending'),
             'deposit_status' => 'pending',
         ]);
 
@@ -139,6 +148,13 @@ class RentalApplicationController extends Controller
 
         if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
+        }
+
+        RentalApplication::expireStale(landlordId: (int)($application->room?->property?->user_id ?? 0));
+        $application->refresh();
+
+        if (!in_array($application->status, ['pending', 'contract_offered', 'awaiting_deposit'], true)) {
+            return back()->with('error', 'Contract terms cannot be issued for an application with status: ' . $application->status . '.');
         }
 
         // Verify room vacancy before issuing contract offer (UC014 E3.1)
@@ -190,6 +206,7 @@ class RentalApplicationController extends Controller
             'contract_terms' => $terms,
             'deposit_status' => 'pending',
             'status' => 'contract_offered',
+            'expires_at' => RentalApplication::deadlineForStatus('contract_offered'),
         ]);
 
         // Dispatch in-app & email notification to student
@@ -215,6 +232,13 @@ class RentalApplicationController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        RentalApplication::expireStale(studentId: Auth::id());
+        $application->refresh();
+
+        if ($application->status === 'expired') {
+            return redirect()->route('student.accommodation')->with('error', 'This contract offer has expired and can no longer be signed.');
+        }
+
         if ($application->status !== 'contract_offered') {
             return back()->with('error', 'This agreement cannot be signed at this stage.');
         }
@@ -235,6 +259,7 @@ class RentalApplicationController extends Controller
             'student_agreed_at' => now(),
             'student_agreed_ip' => $request->ip(),
             'status' => 'awaiting_deposit',
+            'expires_at' => RentalApplication::deadlineForStatus('awaiting_deposit'),
             'deposit_status' => 'pending',
         ]);
 
@@ -248,7 +273,7 @@ class RentalApplicationController extends Controller
             }
         }
 
-        return redirect()->route('student.accommodation')->with('success', 'Tenancy Agreement signed successfully! Please transfer the security deposit to complete room reservation.');
+        return redirect()->route('student.accommodation')->with('success', 'Tenancy Agreement signed successfully! Please transfer the security deposit within 48 hours to complete room reservation.');
     }
 
     /**
@@ -260,6 +285,13 @@ class RentalApplicationController extends Controller
 
         if ($application->student_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
+        }
+
+        RentalApplication::expireStale(studentId: Auth::id());
+        $application->refresh();
+
+        if ($application->status === 'expired') {
+            return redirect()->route('student.accommodation')->with('error', 'This application has expired because the deposit deadline has passed.');
         }
 
         if (!in_array($application->status, ['awaiting_deposit', 'contract_offered'])) {
@@ -281,6 +313,7 @@ class RentalApplicationController extends Controller
             'deposit_paid_at' => now(),
             'deposit_status' => 'submitted',
             'status' => 'payment_submitted',
+            'expires_at' => null, // Never auto-expire after deposit proof has been submitted
         ]);
 
         // Dispatch in-app & email notification to landlord
@@ -305,6 +338,13 @@ class RentalApplicationController extends Controller
 
         if ((int)($application->room?->property?->user_id ?? 0) !== (int)Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
+        }
+
+        RentalApplication::expireStale(landlordId: (int)($application->room?->property?->user_id ?? 0));
+        $application->refresh();
+
+        if (in_array($application->status, ['expired', 'withdrawn', 'rejected'], true)) {
+            return back()->with('error', 'Cannot verify deposit: this application is already ' . $application->status . '.');
         }
 
         return DB::transaction(function () use ($application) {
@@ -398,6 +438,7 @@ class RentalApplicationController extends Controller
                 'deposit_status' => 'verified',
                 'deposit_verified_at' => now(),
                 'status' => 'approved',
+                'expires_at' => null,
             ]);
 
             // Auto-reject conflicting pending applications
@@ -405,7 +446,11 @@ class RentalApplicationController extends Controller
                 RentalApplication::where('room_id', $room->id)
                     ->where('id', '!=', $application->id)
                     ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])
-                    ->update(['status' => 'rejected', 'landlord_notes' => 'Room has reached maximum capacity.']);
+                    ->update([
+                        'status' => 'rejected',
+                        'expires_at' => null,
+                        'landlord_notes' => 'Room has reached maximum capacity.',
+                    ]);
             }
 
             // Notify student
@@ -432,11 +477,19 @@ class RentalApplicationController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        RentalApplication::expireStale(landlordId: (int)($application->room?->property?->user_id ?? 0));
+        $application->refresh();
+
+        if (in_array($application->status, ['expired', 'withdrawn', 'rejected'], true)) {
+            return back()->with('error', 'Cannot reject deposit: this application is already ' . $application->status . '.');
+        }
+
         $reason = $request->input('notes', 'The uploaded receipt was unreadable or funds were not received.');
 
         $application->update([
             'deposit_status' => 'rejected',
             'status' => 'awaiting_deposit',
+            'expires_at' => RentalApplication::deadlineForStatus('awaiting_deposit'),
             'landlord_notes' => $reason,
         ]);
 
@@ -448,7 +501,55 @@ class RentalApplicationController extends Controller
             }
         }
 
-        return back()->with('success', 'Deposit slip rejected. The student has been notified to re-upload valid payment proof.');
+        return back()->with('success', 'Deposit slip rejected. The student has been notified to re-upload valid payment proof within 48 hours.');
+    }
+
+    /**
+     * Student action: Withdraw an in-progress application before deposit submission.
+     */
+    public function withdraw(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property.landlord', 'student'])->findOrFail($id);
+
+        if ($application->student_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        RentalApplication::expireStale(studentId: Auth::id());
+        $application->refresh();
+
+        if ($application->status === 'expired') {
+            return redirect()->route('student.accommodation')->with('error', 'This application has already expired.');
+        }
+
+        if ($application->status === 'payment_submitted') {
+            return back()->with('error', 'You cannot withdraw after submitting a deposit receipt. Please contact the landlord via chat.');
+        }
+
+        if (!$application->isCancellableByStudent()) {
+            return back()->with('error', 'This application can no longer be withdrawn.');
+        }
+
+        $reason = $request->filled('reason')
+            ? trim((string) $request->input('reason'))
+            : 'Application withdrawn by student.';
+
+        $application->update([
+            'status' => 'withdrawn',
+            'expires_at' => null,
+            'landlord_notes' => $reason,
+        ]);
+
+        $landlord = $application->room?->property?->landlord;
+        if ($landlord) {
+            try {
+                $landlord->notify(new RoomApplicationNotification($application, 'withdrawn', $reason));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application withdrawn notify error: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('student.accommodation')->with('success', 'Your tenancy application has been withdrawn.');
     }
 
     /**
@@ -488,10 +589,18 @@ class RentalApplicationController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        RentalApplication::expireStale(landlordId: (int)($application->room?->property?->user_id ?? 0));
+        $application->refresh();
+
+        if (in_array($application->status, ['expired', 'withdrawn', 'rejected'], true)) {
+            return back()->with('error', 'Cannot decline application: it is already ' . $application->status . '.');
+        }
+
         $reason = $request->input('landlord_notes', 'Room slot is no longer available.');
 
         $application->update([
             'status' => 'rejected',
+            'expires_at' => null,
             'landlord_notes' => $reason,
         ]);
 

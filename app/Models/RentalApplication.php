@@ -9,6 +9,11 @@ class RentalApplication extends Model
 {
     use HasFactory;
 
+    public const PENDING_EXPIRY_HOURS = 72;
+    public const CONTRACT_OFFER_EXPIRY_HOURS = 48;
+    public const AWAITING_DEPOSIT_EXPIRY_HOURS = 48;
+    public const DEPOSIT_VERIFICATION_SLA_HOURS = 48;
+
     protected $fillable = [
         'room_id',
         'student_id',
@@ -28,6 +33,7 @@ class RentalApplication extends Model
         'student_agreed_ip',
         'student_signature_name',
         'status',
+        'expires_at',
         'landlord_notes',
     ];
 
@@ -40,6 +46,7 @@ class RentalApplication extends Model
         'deposit_paid_at' => 'datetime',
         'deposit_verified_at' => 'datetime',
         'student_agreed_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
     public function isPending(): bool
@@ -70,6 +77,133 @@ class RentalApplication extends Model
     public function isRejected(): bool
     {
         return $this->status === 'rejected';
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->status === 'expired';
+    }
+
+    public function isWithdrawn(): bool
+    {
+        return $this->status === 'withdrawn';
+    }
+
+    public function isCancellableByStudent(): bool
+    {
+        return in_array($this->status, ['pending', 'contract_offered', 'awaiting_deposit'], true);
+    }
+
+    public function isVerificationOverdue(): bool
+    {
+        return $this->status === 'payment_submitted'
+            && $this->deposit_paid_at !== null
+            && $this->deposit_paid_at->copy()->addHours(self::DEPOSIT_VERIFICATION_SLA_HOURS)->isPast();
+    }
+
+    public static function deadlineForStatus(string $status): ?\Carbon\Carbon
+    {
+        return match ($status) {
+            'pending' => now()->addHours(self::PENDING_EXPIRY_HOURS),
+            'contract_offered' => now()->addHours(self::CONTRACT_OFFER_EXPIRY_HOURS),
+            'awaiting_deposit' => now()->addHours(self::AWAITING_DEPOSIT_EXPIRY_HOURS),
+            default => null,
+        };
+    }
+
+    public function getExpiryLabelAttribute(): ?string
+    {
+        if (!$this->expires_at || !$this->isCancellableByStudent()) {
+            return null;
+        }
+
+        $seconds = now()->diffInSeconds($this->expires_at, false);
+        if ($seconds <= 0) {
+            return 'Expiring now';
+        }
+
+        $totalMinutes = (int) ceil($seconds / 60);
+        $days = intdiv($totalMinutes, 1440);
+        $hours = intdiv($totalMinutes % 1440, 60);
+        $minutes = $totalMinutes % 60;
+
+        if ($days > 0) {
+            return "{$days}d {$hours}h left";
+        }
+        if ($hours > 0) {
+            return "{$hours}h {$minutes}m left";
+        }
+
+        return "{$minutes}m left";
+    }
+
+    public function getIsExpiringSoonAttribute(): bool
+    {
+        if (!$this->expires_at || !$this->isCancellableByStudent()) {
+            return false;
+        }
+
+        $seconds = now()->diffInSeconds($this->expires_at, false);
+        return $seconds > 0 && $seconds <= 6 * 3600;
+    }
+
+    /**
+     * Lazily expire stale pre-deposit applications past their deadline.
+     * Note: payment_submitted applications are NEVER auto-expired to protect paid students.
+     */
+    public static function expireStale(?int $studentId = null, ?int $landlordId = null): int
+    {
+        $query = self::with(['room.property.landlord', 'student'])
+            ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now());
+
+        if ($studentId !== null) {
+            $query->where('student_id', $studentId);
+        }
+
+        if ($landlordId !== null) {
+            $query->whereHas('room.property', fn($q) => $q->where('user_id', $landlordId));
+        }
+
+        $staleApps = $query->get();
+        $expiredCount = 0;
+
+        foreach ($staleApps as $app) {
+            $reason = match ($app->status) {
+                'pending' => 'Application expired automatically: No response from the landlord within 72 hours.',
+                'contract_offered' => 'Contract offer expired automatically: Agreement was not signed within 48 hours.',
+                'awaiting_deposit' => 'Application cancelled automatically: Security deposit receipt was not submitted within 48 hours of signing.',
+                default => 'Application expired automatically due to inactivity.',
+            };
+
+            $app->update([
+                'status' => 'expired',
+                'expires_at' => null,
+                'landlord_notes' => $reason,
+            ]);
+
+            $expiredCount++;
+
+            if ($app->student) {
+                try {
+                    $app->student->notify(new \App\Notifications\RoomApplicationNotification($app, 'expired', $reason));
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Rental application expiry student notify error: ' . $e->getMessage());
+                }
+            }
+
+            $landlord = $app->room?->property?->landlord;
+            if ($landlord) {
+                try {
+                    $landlord->notify(new \App\Notifications\RoomApplicationNotification($app, 'expired', $reason));
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Rental application expiry landlord notify error: ' . $e->getMessage());
+                }
+            }
+        }
+
+        return $expiredCount;
     }
 
     /**

@@ -1,150 +1,205 @@
 <x-app-layout>
-    <div x-data="{ landlordModal: false, activeLandlord: {}, activeProps: [], suspendModal: false, suspendLandlordId: null, suspendReason: '' }" class="py-8 bg-slate-50 min-h-screen">
-        <div class="max-w-[1250px] mx-auto px-4 sm:px-6 space-y-6">
+    <style>
+        @media print {
+            .kyc-protected-zone {
+                display: none !important;
+                visibility: hidden !important;
+            }
+        }
+    </style>
 
-            <!-- Standardized Portal Header -->
-            <div
-                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
-                        <span>👥</span>
-                        <span class="tracking-wide uppercase">Authorized Property Owners</span>
-                        <span class="text-purple-300 font-normal">&bull; UiTM Cawangan Melaka Kampus Jasin</span>
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
-                        Registered Landlords Directory
+    <div x-data="{ landlordModal: false, activeLandlord: {}, activeProps: [], suspendModal: false, suspendLandlordId: null, suspendReason: '' }" class="py-7 sm:py-8 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+
+            <!-- Clean Portal Header (No redundant sidebar shortcuts) -->
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="space-y-1.5 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        Registered Landlords
                     </h1>
+                    <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
+                        Manage landlord accounts, review manual e-KYC submissions, and monitor account standing.
+                    </p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.landlord-reports.index') }}" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl font-bold shadow-sm transition">
-                        🛡️ Incident Reports (UC027)
-                    </a>
-                    <div class="text-xs bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl font-semibold self-start md:self-auto shadow-2xs">
-                        Total Landlords: {{ $landlords->total() }} Users
+                <div class="shrink-0 self-start md:self-center">
+                    <div class="text-xs bg-white/10 border border-[var(--to-aqua)]/25 px-4 py-2.5 rounded-2xl font-semibold backdrop-blur-sm">
+                        Total Landlords: <span class="font-extrabold text-[var(--to-aqua)]">{{ $landlords->total() }}</span>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Search Bar -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-                <form method="GET" action="{{ route('admin.landlords') }}"
-                    class="flex items-center gap-3 w-full sm:w-96">
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="Search landlord by name, email, or phone..."
-                        class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
-                    <button type="submit"
-                        class="px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white rounded-xl text-xs font-bold transition">
+            @if($pendingManualKycCount > 0)
+                <div class="px-4 py-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 flex items-center gap-3 text-xs text-amber-950 animate-enter">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                    <p>
+                        <strong>{{ $pendingManualKycCount }} landlord(s)</strong> awaiting manual identity verification. Click <strong>Review e-KYC</strong> in the table below to inspect.
+                    </p>
+                </div>
+            @endif
+
+            <!-- Clean Search Bar -->
+            <div class="card-clay rounded-2xl p-3.5 animate-enter">
+                <form method="GET" action="{{ route('admin.landlords') }}" class="flex flex-col sm:flex-row items-center gap-2.5 w-full">
+                    <div class="relative flex-1 w-full sm:max-w-md">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--to-ink-muted)]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                            placeholder="Search by name, email, or phone..."
+                            class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                    </div>
+                    <button type="submit" class="btn-clay-primary w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
                         Search
                     </button>
                     @if (request('search'))
-                        <a href="{{ route('admin.landlords') }}"
-                            class="text-xs text-slate-500 hover:text-slate-800 font-semibold underline">Reset</a>
+                        <a href="{{ route('admin.landlords') }}" class="btn-clay-soft px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--to-ink-secondary)]">
+                            Reset
+                        </a>
                     @endif
                 </form>
             </div>
 
-            <!-- Landlords Master Table -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Calm, High-Hierarchy Landlords Table -->
+            <section class="card-clay rounded-3xl overflow-hidden animate-enter">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <thead class="bg-[var(--to-well)]/60 text-[var(--to-ink-muted)] border-b border-[var(--to-border)] text-[11px] uppercase tracking-wider">
                             <tr>
-                                <th class="py-3.5 px-4 font-bold">Landlord Information</th>
-                                <th class="py-3.5 px-4 font-bold">Account Status</th>
-                                <th class="py-3.5 px-4 font-bold">Contact Number</th>
-                                <th class="py-3.5 px-4 font-bold">Registered Date</th>
-                                <th class="py-3.5 px-4 font-bold">Properties Portfolio</th>
-                                <th class="py-3.5 px-4 font-bold text-right">Actions</th>
+                                <th class="py-3.5 px-5 font-bold">Landlord</th>
+                                <th class="py-3.5 px-4 font-bold">Contact</th>
+                                <th class="py-3.5 px-4 font-bold">Status &amp; Identity</th>
+                                <th class="py-3.5 px-4 font-bold">Listings</th>
+                                <th class="py-3.5 px-5 font-bold text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                        <tbody class="divide-y divide-[var(--to-border)]/70 text-[var(--to-ink-secondary)]">
                             @forelse($landlords as $landlord)
                                 @php
                                     $verifiedCount = $landlord->properties->where('status', 'verified')->count();
                                     $pendingCount = $landlord->properties->where('status', 'pending')->count();
+                                    $totalProps = $landlord->properties->count();
+                                    $openReportsCount = \App\Models\LandlordReport::where('landlord_id', $landlord->id)
+                                        ->whereIn('status', ['submitted', 'under_review'])
+                                        ->count();
+                                    $isPendingManual = ($landlord->verification_status ?? '') === 'pending_manual_review';
+                                    $kycPayload = [
+                                        'id' => $landlord->id,
+                                        'name' => $landlord->name,
+                                        'email' => $landlord->email,
+                                        'phone' => $landlord->phone_number ?? 'Not Provided',
+                                        'mykad_name' => $landlord->mykad_name,
+                                        'mykad_number' => $landlord->mykad_number,
+                                        'identity_score' => $landlord->identity_score,
+                                        'has_mykad' => !empty($landlord->identity_mykad_path),
+                                    ];
                                 @endphp
-                                <tr class="hover:bg-slate-50/70 transition">
-                                    <td class="py-3.5 px-4">
+                                <tr class="hover:bg-[var(--to-surface-tint)]/70 transition-colors">
+                                    <!-- Landlord -->
+                                    <td class="py-4 px-5">
                                         <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-9 h-9 rounded-full bg-purple-100 text-purple-800 font-bold flex items-center justify-center text-xs">
+                                            <div class="w-9 h-9 rounded-xl bg-[var(--to-ice)] border border-[var(--to-border)] text-[var(--to-deepest)] font-extrabold flex items-center justify-center text-xs shrink-0">
                                                 {{ strtoupper(substr($landlord->name, 0, 2)) }}
                                             </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <p class="font-bold text-[var(--to-deepest)] text-sm leading-tight">{{ $landlord->name }}</p>
+                                                    @if($openReportsCount > 0)
+                                                        <a href="{{ route('admin.landlord-reports.index', ['landlord_id' => $landlord->id]) }}"
+                                                            class="text-[10px] font-bold text-rose-700 hover:underline whitespace-nowrap">
+                                                            &middot; {{ $openReportsCount }} report(s)
+                                                        </a>
+                                                    @endif
+                                                </div>
+                                                <p class="text-[var(--to-ink-muted)] text-[11px] truncate">{{ $landlord->email }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Contact & Joined Date (merged cleanly) -->
+                                    <td class="py-4 px-4 whitespace-nowrap">
+                                        <p class="font-semibold text-[var(--to-deepest)]">{{ $landlord->phone_number ?? 'Not Provided' }}</p>
+                                        <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5">Joined {{ $landlord->created_at->format('d M Y') }}</p>
+                                    </td>
+
+                                    <!-- Status & Identity (clean, non-cluttered) -->
+                                    <td class="py-4 px-4 whitespace-nowrap">
+                                        <div class="space-y-1">
+                                            <div class="inline-flex items-center gap-1.5 text-xs font-bold {{ $landlord->isSuspended() ? 'text-rose-700' : 'text-emerald-700' }}"
+                                                title="{{ $landlord->isSuspended() ? $landlord->suspension_reason : 'Account Active' }}">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $landlord->isSuspended() ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                                                <span>{{ $landlord->isSuspended() ? 'Suspended' : 'Active' }}</span>
+                                            </div>
                                             <div>
-                                                <p class="font-bold text-slate-800 text-sm">{{ $landlord->name }}</p>
-                                                <p class="text-slate-400 text-[11px]">{{ $landlord->email }}</p>
-                                                @php
-                                                    $openReportsCount = \App\Models\LandlordReport::where('landlord_id', $landlord->id)->whereIn('status', ['submitted', 'under_review'])->count();
-                                                @endphp
-                                                @if($openReportsCount > 0)
-                                                    <a href="{{ route('admin.landlord-reports.index', ['landlord_id' => $landlord->id]) }}" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition">
-                                                        ⚠️ {{ $openReportsCount }} Open Complaint(s)
-                                                    </a>
+                                                @if($isPendingManual)
+                                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                                        e-KYC Pending
+                                                    </span>
+                                                @elseif($landlord->is_identity_verified)
+                                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-[var(--to-ice)] text-[var(--to-deepest)]">
+                                                        e-KYC Verified
+                                                    </span>
+                                                @else
+                                                    <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">
+                                                        Unverified
+                                                    </span>
                                                 @endif
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="py-3.5 px-4 font-semibold">
-                                        @if($landlord->isSuspended())
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 border border-rose-200" title="{{ $landlord->suspension_reason }}">
-                                                &bull; Suspended
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                ✓ Active
-                                            </span>
-                                        @endif
+
+                                    <!-- Listings (clean typography, no redundant pills) -->
+                                    <td class="py-4 px-4 whitespace-nowrap">
+                                        <p class="font-bold text-[var(--to-deepest)]">{{ $verifiedCount }} <span class="font-normal text-[var(--to-ink-muted)]">verified</span></p>
+                                        <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5">
+                                            {{ $totalProps }} total{{ $pendingCount > 0 ? " · {$pendingCount} pending" : '' }}
+                                        </p>
                                     </td>
-                                    <td class="py-3.5 px-4 font-semibold text-slate-700">
-                                        {{ $landlord->phone_number ?? 'Not Provided' }}
-                                    </td>
-                                    <td class="py-3.5 px-4 text-slate-500">
-                                        {{ $landlord->created_at->format('d M Y') }}
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <div class="flex items-center gap-1.5">
-                                            <span
-                                                class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px]">
-                                                {{ $verifiedCount }} Verified
-                                            </span>
-                                            @if ($pendingCount > 0)
-                                                <span
-                                                    class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-[10px]">
-                                                    {{ $pendingCount }} Pending
-                                                </span>
+
+                                    <!-- Actions (calm visual hierarchy) -->
+                                    <td class="py-4 px-5 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            @if($isPendingManual)
+                                                <button type="button"
+                                                    onclick='openProtectedKycModal(@json($kycPayload))'
+                                                    class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer transition-colors">
+                                                    Review e-KYC
+                                                </button>
                                             @endif
-                                            <span
-                                                class="text-slate-400 text-[11px]">({{ $landlord->properties->count() }}
-                                                Total)</span>
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <div class="inline-flex items-center justify-end gap-2">
-                                            <!-- View Properties Portfolio Modal -->
+
                                             <button type="button"
                                                 @click="activeLandlord = {{ json_encode($landlord) }}; activeProps = {{ json_encode($landlord->properties) }}; landlordModal = true"
-                                                class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg font-bold text-xs transition">
-                                                Portfolio Details
+                                                class="px-3 py-1.5 rounded-lg border border-[var(--to-border-strong)] bg-white hover:bg-[var(--to-surface-tint)] text-[var(--to-deepest)] font-semibold text-xs cursor-pointer transition-colors">
+                                                Listings
                                             </button>
 
-                                            <!-- Direct Chat -->
-                                            <a href="{{ route('chat.start', $landlord->id) }}"
-                                                class="px-3 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white rounded-lg font-bold text-xs transition inline-flex items-center gap-1">
-                                                <span>💬</span> Message
+                                            <a href="{{ route('chat.start', $landlord->id) }}" title="Message landlord"
+                                                class="p-1.5 rounded-lg border border-[var(--to-border-strong)] bg-white hover:bg-[var(--to-ice)] text-[var(--to-deep)] transition-colors inline-flex items-center justify-center">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                                </svg>
                                             </a>
 
-                                            <!-- URHP Governance: Suspend / Reinstate -->
                                             @if($landlord->isSuspended())
-                                                <form method="POST" action="{{ route('admin.landlords.reinstate', $landlord->id) }}" onsubmit="return confirm('Reinstate this landlord account?');" class="inline">
+                                                <form id="reinstate-form-{{ $landlord->id }}" method="POST" action="{{ route('admin.landlords.reinstate', $landlord->id) }}" class="inline">
                                                     @csrf
                                                     <input type="hidden" name="reason" value="Administrative compliance review passed.">
-                                                    <button type="submit" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs transition">
+                                                    <button type="button"
+                                                        onclick="openConfirmDialog({
+                                                            title: 'Reinstate Landlord Account',
+                                                            message: 'Restore full portal access and visibility for {{ addslashes($landlord->name) }}?',
+                                                            confirmText: 'Reinstate Account',
+                                                            tone: 'emerald',
+                                                            onConfirm: () => document.getElementById('reinstate-form-{{ $landlord->id }}').submit()
+                                                        })"
+                                                        class="px-2.5 py-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 font-bold text-xs cursor-pointer transition-colors">
                                                         Reinstate
                                                     </button>
                                                 </form>
                                             @else
                                                 <button type="button" @click="suspendLandlordId = {{ $landlord->id }}; suspendModal = true"
-                                                    class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-xs transition">
+                                                    class="px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 font-bold text-xs cursor-pointer transition-colors">
                                                     Suspend
                                                 </button>
                                             @endif
@@ -153,7 +208,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="p-8 text-center text-slate-400">
+                                    <td colspan="5" class="p-10 text-center text-[var(--to-ink-muted)]">
                                         No registered landlords found.
                                     </td>
                                 </tr>
@@ -162,48 +217,46 @@
                     </table>
                 </div>
 
-                <div class="p-4 border-t border-slate-100">
-                    {{ $landlords->links() }}
-                </div>
-            </div>
+                @if($landlords->hasPages())
+                    <div class="p-4 border-t border-[var(--to-border)]">
+                        {{ $landlords->links() }}
+                    </div>
+                @endif
+            </section>
 
         </div>
 
         <!-- Landlord Properties Portfolio Modal -->
         <div x-show="landlordModal" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
             <div @click.away="landlordModal = false"
-                class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 class="text-sm font-bold text-[#3b0764] uppercase tracking-wider">Landlord Profile & Listings
-                    </h3>
+                class="card-clay rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
+                    <h3 class="text-sm font-extrabold text-[var(--to-deepest)]">Landlord Profile &amp; Listings</h3>
                     <button type="button" @click="landlordModal = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
                 </div>
 
-                <!-- Landlord Summary Bar -->
-                <div class="bg-purple-50 border border-purple-100 rounded-xl p-4">
-                    <h4 class="text-sm font-extrabold text-slate-800" x-text="activeLandlord.name"></h4>
-                    <p class="text-xs text-slate-600 mt-1 flex items-center gap-3">
-                        <span x-text="'📞 ' + (activeLandlord.phone_number || 'N/A')"></span>
-                        <span x-text="'✉️ ' + activeLandlord.email"></span>
-                    </p>
+                <div class="skeuo-well rounded-2xl p-4">
+                    <h4 class="text-sm font-extrabold text-[var(--to-deepest)]" x-text="activeLandlord.name"></h4>
+                    <div class="text-xs text-[var(--to-ink-secondary)] mt-1.5 flex flex-wrap items-center gap-3">
+                        <span x-text="activeLandlord.phone_number || 'N/A'"></span>
+                        <span>&middot;</span>
+                        <span x-text="activeLandlord.email"></span>
+                    </div>
                 </div>
 
-                <!-- Properties Listed -->
                 <div>
-                    <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Properties Listed Under
-                        This Owner:</h5>
+                    <h5 class="text-xs font-bold text-[var(--to-deepest)] mb-2">Properties Listed Under This Owner</h5>
                     <div class="space-y-2">
                         <template x-for="p in activeProps" :key="p.id">
-                            <div
-                                class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                            <div class="p-3.5 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-2xl flex items-center justify-between text-xs">
                                 <div>
-                                    <p class="font-bold text-slate-800" x-text="p.title"></p>
-                                    <p class="text-[11px] text-slate-400"
-                                        x-text="'RM ' + p.monthly_rent + '/mo • ' + p.room_count + ' Bedrooms'"></p>
+                                    <p class="font-bold text-[var(--to-deepest)]" x-text="p.title"></p>
+                                    <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5"
+                                        x-text="'RM ' + p.monthly_rent + '/mo · ' + p.room_count + ' Bedrooms'"></p>
                                 </div>
-                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase"
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase"
                                     :class="{
                                         'bg-emerald-100 text-emerald-800': p.status === 'verified',
                                         'bg-amber-100 text-amber-800': p.status === 'pending',
@@ -213,14 +266,14 @@
                             </div>
                         </template>
                         <template x-if="activeProps.length === 0">
-                            <p class="text-xs text-slate-400 text-center py-4">No properties listed yet.</p>
+                            <p class="text-xs text-[var(--to-ink-muted)] text-center py-4">No properties listed yet.</p>
                         </template>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <div class="pt-3 border-t border-[var(--to-border)] flex justify-end">
                     <button type="button" @click="landlordModal = false"
-                        class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
+                        class="btn-clay-soft px-5 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
                         Close
                     </button>
                 </div>
@@ -229,33 +282,30 @@
 
         <!-- Suspend Landlord Modal -->
         <div x-show="suspendModal" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
             <div @click.away="suspendModal = false"
-                class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 class="text-sm font-bold text-rose-700 uppercase tracking-wider">
-                        Suspend Landlord Account (UC012)
-                    </h3>
+                class="card-clay rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
+                    <h3 class="text-sm font-extrabold text-rose-700">Suspend Landlord Account</h3>
                     <button type="button" @click="suspendModal = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
                 </div>
-                <form :action="'/upnr/landlords/' + suspendLandlordId + '/suspend'" method="POST" class="space-y-3">
+                <form :action="'/urhp/landlords/' + suspendLandlordId + '/suspend'" method="POST" class="space-y-3.5">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Reason for Suspension *</label>
-                        <textarea name="reason" rows="3" required placeholder="Specify administrative reason (e.g. fraudulent ownership proof, student safety complaint, policy violation)..."
-                            class="w-full text-xs rounded-xl border-slate-300 focus:ring-rose-600 focus:border-rose-600"></textarea>
+                        <label class="block text-xs font-bold text-[var(--to-deepest)] mb-1.5">Reason for Suspension *</label>
+                        <textarea name="reason" rows="3" required placeholder="Specify administrative reason..."
+                            class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 p-3"></textarea>
                     </div>
-                    <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-900">
-                        <strong>Warning:</strong> Suspending this landlord immediately hides all their verified listings from the student directory and blocks account access.
+                    <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-900 leading-relaxed">
+                        <strong>Warning:</strong> Suspending this landlord immediately hides all verified listings from the student directory and blocks account access.
                     </div>
-                    <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <div class="pt-3 border-t border-[var(--to-border)] flex justify-end gap-2.5">
                         <button type="button" @click="suspendModal = false"
-                            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
+                            class="btn-clay-soft px-4 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
                             Cancel
                         </button>
-                        <button type="submit"
-                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs">
+                        <button type="submit" class="btn-clay-rose px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer">
                             Confirm Suspension
                         </button>
                     </div>
@@ -263,5 +313,271 @@
             </div>
         </div>
 
+        <!-- Protected Manual e-KYC Review Modal (Hold-to-View Watermarked Canvas) -->
+        <div id="kyc-review-modal" class="kyc-protected-zone hidden fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/80 backdrop-blur-sm p-4 select-none"
+            oncontextmenu="return false;" ondragstart="return false;">
+            <div class="card-clay rounded-3xl max-w-2xl w-full p-5 shadow-2xl space-y-3.5 max-h-[94vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-2.5">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[var(--to-deepest)]">Manual e-KYC Inspection</h3>
+                        <p class="text-[11px] text-[var(--to-ink-muted)]">Hold-to-view watermarked canvas &middot; Photos are permanently deleted after decision</p>
+                    </div>
+                    <button type="button" onclick="closeProtectedKycModal()"
+                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
+                </div>
+
+                <!-- Landlord Metadata Bar (Clean 2-Column: Name & AI/OCR Context only) -->
+                <div class="skeuo-well rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-[var(--to-ink-muted)]">Registered Name</span>
+                        <p id="kyc-meta-name" class="font-extrabold text-[var(--to-deepest)]">-</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-[var(--to-ink-muted)]">AI Score / OCR Info</span>
+                        <p id="kyc-meta-ai" class="font-semibold text-[var(--to-deep)]">-</p>
+                    </div>
+                </div>
+
+                <!-- Evidence Switcher Tabs -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="skeuo-well p-1 rounded-xl inline-flex gap-1 text-xs font-bold">
+                        <button type="button" id="kyc-tab-holding" onclick="loadProtectedEvidence('holding')"
+                            class="px-3.5 py-1.5 rounded-lg bg-white text-[var(--to-deepest)] shadow-xs cursor-pointer">
+                            Selfie Holding MyKad
+                        </button>
+                        <button type="button" id="kyc-tab-mykad" onclick="loadProtectedEvidence('mykad')"
+                            class="hidden px-3.5 py-1.5 rounded-lg text-[var(--to-ink-muted)] hover:text-[var(--to-ink)] cursor-pointer">
+                            MyKad Close-Up
+                        </button>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
+                        View-Only &middot; Watermarked
+                    </span>
+                </div>
+
+                <!-- Hold-to-Inspect Protected Canvas Container (Hidden by default!) -->
+                <div class="relative rounded-2xl overflow-hidden bg-[#062C30] border border-[var(--to-border-strong)] min-h-[250px] flex items-center justify-center">
+                    <canvas id="kyc-protected-canvas" class="max-w-full max-h-[300px] object-contain pointer-events-none select-none opacity-0 transition-opacity duration-75"></canvas>
+
+                    <div id="kyc-loading-overlay" class="absolute inset-0 bg-[#062C30]/95 flex items-center justify-center text-xs font-bold text-white z-20">
+                        Preparing watermarked evidence...
+                    </div>
+
+                    <!-- Default Privacy Curtain (Covers canvas unless Admin is actively holding the button) -->
+                    <div id="kyc-privacy-shield" class="absolute inset-0 bg-[#062C30] flex flex-col items-center justify-center p-6 text-center space-y-2 z-10">
+                        <svg class="w-9 h-9 text-[var(--to-bright)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <p class="text-sm font-extrabold text-white">Protected View Hidden</p>
+                        <p id="kyc-shield-reason" class="text-xs text-[var(--to-ice)]/80 max-w-xs">
+                            Press and hold the button below to inspect. Releasing or pressing any shortcut key hides the image immediately.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Hold-to-View Control Button -->
+                <button type="button" id="btn-hold-to-view"
+                    onpointerdown="revealProtectedCanvas()"
+                    onpointerup="hideProtectedCanvas()"
+                    onpointerleave="hideProtectedCanvas()"
+                    onpointercancel="hideProtectedCanvas()"
+                    class="w-full py-2.5 rounded-2xl bg-[var(--to-deepest)] hover:bg-[var(--to-deep)] active:scale-[0.99] text-white font-bold text-xs cursor-pointer select-none transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 text-[var(--to-bright)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span>Press &amp; Hold to Inspect Photo</span>
+                </button>
+
+                <!-- Decision Forms (Both Auto-Delete Images on Submit) -->
+                <div class="pt-2.5 border-t border-[var(--to-border)]">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                        <form id="kyc-reject-form" method="POST" action="" class="flex-1 flex items-center gap-2">
+                            @csrf
+                            <input type="text" name="reason" placeholder="Optional rejection reason..."
+                                class="flex-1 text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] px-3 py-2 text-[var(--to-deepest)]">
+                            <button type="button"
+                                onclick="openConfirmDialog({
+                                    title: 'Reject Identity Verification',
+                                    message: 'This will reject the manual e-KYC submission and permanently delete all verification photos.',
+                                    confirmText: 'Confirm Reject',
+                                    tone: 'rose',
+                                    onConfirm: () => document.getElementById('kyc-reject-form').submit()
+                                })"
+                                class="btn-clay-rose px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer whitespace-nowrap">
+                                Reject
+                            </button>
+                        </form>
+
+                        <form id="kyc-approve-form" method="POST" action="">
+                            @csrf
+                            <button type="button"
+                                onclick="openConfirmDialog({
+                                    title: 'Approve Landlord Identity',
+                                    message: 'Mark this landlord as verified, unlock listing privileges, and permanently delete the verification photos.',
+                                    confirmText: 'Confirm Approval',
+                                    tone: 'emerald',
+                                    onConfirm: () => document.getElementById('kyc-approve-form').submit()
+                                })"
+                                class="btn-clay-emerald w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer whitespace-nowrap">
+                                Approve
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
+
+    <script>
+        const ADMIN_WATERMARK_ID = @json(auth()->user()->email ?? 'ADMIN');
+        let activeKycLandlord = null;
+        let kycModalOpen = false;
+        let kycImageLoaded = false;
+
+        function openProtectedKycModal(landlord) {
+            activeKycLandlord = landlord;
+            kycModalOpen = true;
+            kycImageLoaded = false;
+
+            document.getElementById('kyc-meta-name').innerText = landlord.name || '-';
+            const scoreText = landlord.identity_score !== null && landlord.identity_score !== undefined
+                ? `AI Score: ${Number(landlord.identity_score).toFixed(1)}%`
+                : 'AI Score: N/A';
+            const ocrText = landlord.mykad_number ? ` · IC: ${landlord.mykad_number}` : '';
+            document.getElementById('kyc-meta-ai').innerText = scoreText + ocrText;
+
+            document.getElementById('kyc-approve-form').action = `/urhp/landlords/${landlord.id}/kyc-approve`;
+            document.getElementById('kyc-reject-form').action = `/urhp/landlords/${landlord.id}/kyc-reject`;
+
+            const mykadTab = document.getElementById('kyc-tab-mykad');
+            if (mykadTab) mykadTab.classList.toggle('hidden', !landlord.has_mykad);
+
+            hideProtectedCanvas('Press and hold the button below to inspect. Releasing or pressing any shortcut key hides the image immediately.');
+            document.getElementById('kyc-review-modal').classList.remove('hidden');
+
+            loadProtectedEvidence('holding');
+        }
+
+        function closeProtectedKycModal() {
+            kycModalOpen = false;
+            kycImageLoaded = false;
+            activeKycLandlord = null;
+            hideProtectedCanvas();
+            const canvas = document.getElementById('kyc-protected-canvas');
+            if (canvas) {
+                canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            }
+            document.getElementById('kyc-review-modal').classList.add('hidden');
+        }
+
+        function revealProtectedCanvas() {
+            if (!kycModalOpen || !kycImageLoaded) return;
+            document.getElementById('kyc-privacy-shield').classList.add('hidden');
+            document.getElementById('kyc-protected-canvas').classList.remove('opacity-0');
+        }
+
+        function hideProtectedCanvas(reason) {
+            const canvas = document.getElementById('kyc-protected-canvas');
+            const shield = document.getElementById('kyc-privacy-shield');
+            const text = document.getElementById('kyc-shield-reason');
+            if (canvas) canvas.classList.add('opacity-0');
+            if (shield) shield.classList.remove('hidden');
+            if (text && reason) text.innerText = reason;
+        }
+
+        async function loadProtectedEvidence(type) {
+            if (!activeKycLandlord) return;
+            kycImageLoaded = false;
+            hideProtectedCanvas('Press and hold the button below to inspect. Releasing or pressing any shortcut key hides the image immediately.');
+
+            const tabHolding = document.getElementById('kyc-tab-holding');
+            const tabMykad = document.getElementById('kyc-tab-mykad');
+            if (type === 'holding') {
+                tabHolding.className = 'px-3.5 py-1.5 rounded-lg bg-white text-[var(--to-deepest)] shadow-xs cursor-pointer';
+                if (tabMykad && !tabMykad.classList.contains('hidden')) {
+                    tabMykad.className = 'px-3.5 py-1.5 rounded-lg text-[var(--to-ink-muted)] hover:text-[var(--to-ink)] cursor-pointer';
+                }
+            } else {
+                tabHolding.className = 'px-3.5 py-1.5 rounded-lg text-[var(--to-ink-muted)] hover:text-[var(--to-ink)] cursor-pointer';
+                if (tabMykad) tabMykad.className = 'px-3.5 py-1.5 rounded-lg bg-white text-[var(--to-deepest)] shadow-xs cursor-pointer';
+            }
+
+            const loading = document.getElementById('kyc-loading-overlay');
+            loading.innerText = 'Preparing watermarked evidence...';
+            loading.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`/urhp/landlords/${activeKycLandlord.id}/kyc-evidence/${type}`, {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (!response.ok) {
+                    throw new Error('Evidence not available or already purged.');
+                }
+
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('kyc-protected-canvas');
+                    const maxW = 760;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    // Stamp traceable diagonal anti-leak watermark directly onto canvas pixels
+                    const stamp = `CONFIDENTIAL · ADMIN REVIEW ONLY · ${ADMIN_WATERMARK_ID} · ${new Date().toLocaleString()}`;
+                    ctx.save();
+                    ctx.globalAlpha = 0.28;
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.strokeStyle = '#062C30';
+                    ctx.lineWidth = 2;
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate(-Math.PI / 6);
+                    for (let y = -canvas.height; y <= canvas.height; y += 68) {
+                        ctx.strokeText(stamp, -canvas.width * 0.7, y);
+                        ctx.fillText(stamp, -canvas.width * 0.7, y);
+                    }
+                    ctx.restore();
+
+                    URL.revokeObjectURL(objectUrl);
+                    kycImageLoaded = true;
+                    loading.classList.add('hidden');
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    loading.innerText = 'Unable to render evidence image.';
+                };
+                img.src = objectUrl;
+            } catch (err) {
+                loading.innerText = err.message;
+            }
+        }
+
+        // Immediately hide canvas if ANY modifier/shortcut key is pressed (beats Win+Shift+S before it completes!)
+        window.addEventListener('keydown', (e) => {
+            if (!kycModalOpen) return;
+            const key = (e.key || '').toLowerCase();
+            if (['meta', 'os', 'shift', 'control', 'alt', 'printscreen', 'f12'].includes(key) || e.metaKey || e.ctrlKey || e.altKey) {
+                hideProtectedCanvas('Shortcut or capture key detected. Photo hidden immediately.');
+                if (key === 'printscreen' || (e.ctrlKey && ['s', 'p', 'u'].includes(key))) {
+                    e.preventDefault();
+                }
+            }
+        }, true);
+
+        window.addEventListener('blur', () => {
+            if (kycModalOpen) hideProtectedCanvas('Window focus lost. Photo hidden immediately.');
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (kycModalOpen && document.hidden) hideProtectedCanvas('Tab switched. Photo hidden immediately.');
+        });
+    </script>
 </x-app-layout>

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UiTM Rental System — Click-by-Click Demo Checklist (UC001–UC027)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #ccfbf1;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #062c30;
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .title p { margin: 2px 0 0; font-size: 12px; color: #99f6e4; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+    }
+    .progress-bar {
+      width: 160px;
+      height: 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2dd4bf;
+      transition: width 0.2s ease;
+    }
+    .progress-text { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    .container {
+      max-width: 1100px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+    }
+    .accounts-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .acct-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .acct-role { font-weight: 800; color: var(--teal-dark); margin-bottom: 4px; }
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .copy-row code {
+      font-size: 11px;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background: var(--teal-soft); border-color: var(--teal); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    .right-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      width: 220px;
+    }
+    .btn-action {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-action:hover { background: #e2e8f0; }
+    .btn-danger { color: var(--rose); border-color: #fecdd3; }
+    .btn-danger:hover { background: var(--rose-soft); }
+
+    .module-title {
+      margin: 24px 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+
+    .uc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .uc-card.done {
+      border-color: #6ee7b7;
+      background: #f0fdf4;
+    }
+    .uc-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .uc-header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .uc-main-cb {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .uc-id {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--teal-dark);
+    }
+    .uc-name { font-weight: 700; font-size: 14px; }
+    .uc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .badge-role { background: var(--blue-soft); color: #1e40af; }
+    .badge-url { background: #e2e8f0; color: #334155; font-family: monospace; }
+    .badge-aligned { background: var(--emerald-soft); color: #065f46; }
+    .badge-variance { background: var(--amber-soft); color: #92400e; }
+
+    .uc-body {
+      padding: 0 16px 14px 45px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .uc-body.collapsed { display: none; }
+    .step-list {
+      list-style: none;
+      padding: 10px 0 6px;
+      margin: 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+    .step-cb {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-item.checked label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .btn-tag {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+    }
+    .expected-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--teal);
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 6px 0 8px;
+    }
+    .align-note {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 8px;
+      color: #78350f;
+    }
+    .note-input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fff;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="title">
+        <h1>UiTM NR Rental System — Click-by-Click Demo Checklist (UC001–UC027)</h1>
+        <p>Exact buttons, menus &amp; inputs to click on the website. Auto-saved in browser.</p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">0 / 0 UCs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Demo Credentials -->
+    <div class="accounts-bar">
+      <div class="acct-card">
+        <div class="acct-role">Student Account</div>
+        <div class="copy-row"><code>2025121149@student.uitm.edu.my</code><button class="btn-mini" onclick="copyText('2025121149@student.uitm.edu.my', this)">Copy</button></div>
+        <div class="copy-row"><code>Password123!</code><button class="btn-mini" onclick="copyText('Password123!', this)">Copy</button></div>
+      </div>
+      <div class="acct-card">
+        <div class="acct-role">Landlord 1 (Verified)</div>
+        <div class="copy-row"><code>muhdikmal0425@gmail.com</code><button class="btn-mini" onclick="copyText('muhdikmal0425@gmail.com', this)">Copy</button></div>
+        <div class="copy-row"><code>Password123!</code><button class="btn-mini" onclick="copyText('Password123!', this)">Copy</button></div>
+      </div>
+      <div class="acct-card">
+        <div class="acct-role">Landlord 2 (Verified)</div>
+        <div class="copy-row"><code>ikmal1020304050@gmail.com</code><button class="btn-mini" onclick="copyText('ikmal1020304050@gmail.com', this)">Copy</button></div>
+        <div class="copy-row"><code>Password123!</code><button class="btn-mini" onclick="copyText('Password123!', this)">Copy</button></div>
+      </div>
+      <div class="acct-card">
+        <div class="acct-role">URHP Admin</div>
+        <div class="copy-row"><code>urhpjasin@gmail.com</code><button class="btn-mini" onclick="copyText('urhpjasin@gmail.com', this)">Copy</button></div>
+        <div class="copy-row"><code>Password123!</code><button class="btn-mini" onclick="copyText('Password123!', this)">Copy</button></div>
+      </div>
+    </div>
+
+    <!-- Filters & Controls -->
+    <div class="controls">
+      <div class="filters" id="roleFilters">
+        <button class="pill active" data-role="all">All</button>
+        <button class="pill" data-role="Guest">Guest / System</button>
+        <button class="pill" data-role="Student">Student</button>
+        <button class="pill" data-role="Landlord">Landlord</button>
+        <button class="pill" data-role="Admin">URHP Admin</button>
+      </div>
+      <div class="right-controls">
+        <input type="text" id="searchBox" class="search-input" placeholder="Search UC, button, route..." />
+        <button class="btn-action" onclick="toggleAll(false)">Expand All</button>
+        <button class="btn-action" onclick="toggleAll(true)">Collapse All</button>
+        <button class="btn-action" onclick="exportSummary(this)">Copy Summary</button>
+        <button class="btn-action btn-danger" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+
+    <div id="checklistRoot"></div>
+  </div>
+
+  <script>
+    const b = (txt) => `<span class="btn-tag">${txt}</span>`;
+
+    const DATA = [
+      {
+        module: "Module A: Authentication & Profile (UC001 – UC005)",
+        items: [
+          {
+            id: "UC001", name: "Register Account", roles: ["Guest", "Student", "Landlord"], url: "/login & /register",
+            status: "Aligned",
+            steps: [
+              `Go to <code>/login</code> &rarr; click ${b("Register as Landlord")} link at the bottom.`,
+              `Fill in <b>Full Name</b>, <b>Email Address</b>, <b>Phone Number</b>, <b>Password</b>, <b>Confirm Password</b> &rarr; click the submit button.`,
+              `On <code>/verify-otp</code>, check your email (or <code>storage/logs/laravel.log</code>) for the 6-digit OTP &rarr; type the 6 digits &rarr; click ${b("Verify & Complete Registration")}.`,
+              `<i>(Optional check)</i> On <code>/verify-otp</code>, wait for timer and click ${b("Resend Code")}, or click ${b("Change email")} to test changing email.`,
+              `<i>(Student Google SSO)</i> Log out &rarr; go to <code>/login</code> &rarr; click ${b("Sign in with Google")} &rarr; test with a <code>@student.uitm.edu.my</code> email (and test non-UiTM email rejection).`,
+              `<i>(Gender Fallback)</i> If Google account name has no BIN/BINTI/A/L/A/P, verify redirect to <code>/student/gender-selection</code> &rarr; pick <b>Male</b> or <b>Female</b> &rarr; submit.`
+            ],
+            expected: "Landlord lands on Landlord Dashboard (/landlord/properties); Student lands on Find Houses (/directory).",
+            note: "System also has Landlord Google SSO onboarding (/landlord/complete-profile)."
+          },
+          {
+            id: "UC002", name: "Send Verification Code", roles: ["Guest", "Landlord"], url: "/verify-otp",
+            status: "Aligned",
+            steps: [
+              `Triggered automatically when you submit Landlord registration in UC001, OR click ${b("Resend Code")} on <code>/verify-otp</code>.`,
+              `Verify a 6-digit OTP email is sent (check inbox or <code>storage/logs/laravel.log</code>).`
+            ],
+            expected: "6-digit OTP with 10-minute expiry is generated and dispatched."
+          },
+          {
+            id: "UC003", name: "View Profile", roles: ["Student", "Landlord", "Admin"], url: "/profile",
+            status: "Aligned",
+            steps: [
+              `Log in as any user (e.g. Student).`,
+              `Click your <b>Avatar / Name</b> at the bottom-left of the sidebar (or top-right menu) &rarr; click ${b("Profile")}.`,
+              `Check that Name, Email, Phone Number, Role badge, and read-only Student ID (if Student) are shown.`
+            ],
+            expected: "Profile page displays personal attributes cleanly."
+          },
+          {
+            id: "UC004", name: "Update Profile", roles: ["Student", "Landlord", "Admin"], url: "/profile",
+            status: "Aligned",
+            steps: [
+              `On <code>/profile</code>, click directly on your circular <b>Profile Avatar</b> &rarr; pick a JPEG/PNG/WebP image (&le; 5MB) &rarr; wait for toast <i>"Profile picture updated!"</i>.`,
+              `In the <b>Profile Information</b> card, edit <b>Name</b> or <b>Phone Number</b> &rarr; click ${b("Save")}.`,
+              `<i>(Negative test)</i> Try uploading a file &gt; 5MB or non-image to confirm validation error appears.`
+            ],
+            expected: "Avatar and profile info save and update immediately on screen."
+          },
+          {
+            id: "UC005", name: "Verify Landlord (e-KYC)", roles: ["Landlord", "Admin"], url: "/landlord/verification",
+            status: "Minor Variance",
+            steps: [
+              `Log in as <b>Landlord 1</b> (<code>muhdikmal0425@gmail.com</code>).`,
+              `Go to <code>/profile</code> &rarr; if already verified, click the ${b("Reset e-KYC (Testing)")} button to reset status for demo, then click the link to <code>/landlord/verification</code>.`,
+              `<b>Step 1 (MyKad):</b> Click ${b("Start Camera")} &rarr; hold MyKad/photo in frame &rarr; click ${b("Take Photo Manually")} (or click ${b("Retake")} to retry).`,
+              `<b>Step 2 (Selfie):</b> Click ${b("Next / Proceed to Step 2")} &rarr; allow webcam for live face scan.`,
+              `<i>(Alternative Fallback)</i> Click ${b("Having trouble? Manual Admin Review")} to submit for manual admin check.`,
+              `<i>(Admin Review)</i> Log in as <b>URHP Admin</b> &rarr; Sidebar &rarr; click ${b("Landlords")} &rarr; click ${b("Review e-KYC")} on that landlord &rarr; click ${b("Approve")} or ${b("Reject")}.`
+            ],
+            expected: "Landlord status becomes Verified (or Pending Manual Review) and unlocks listing privileges.",
+            note: "SRS mentions uploading MyKad image file; UI uses live webcam capture for Step 1 MyKad + Step 2 Selfie, plus Reset button for demo."
+          }
+        ]
+      },
+      {
+        module: "Module B: Property Listings & Moderation (UC006 – UC011)",
+        items: [
+          {
+            id: "UC006", name: "Create Listing", roles: ["Landlord"], url: "/landlord/properties/create",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Landlord 1</b>.`,
+              `In the left sidebar, click ${b("Register New House")}.`,
+              `Fill in <b>Property Title</b>, <b>Description</b>, <b>Address</b>, <b>Monthly Rent</b>, <b>Deposit</b>, <b>Distance to Campus</b>, <b>Furnishing</b>, <b>Gender Policy</b>, and tick <b>Amenities</b>.`,
+              `Upload <b>Proof of Ownership</b> (Utility bill / assessment tax PDF/JPEG/PNG &le; 5MB).`,
+              `Upload <b>1–10 Property Photos</b> (and optional walkthrough video &le; 25MB).`,
+              `Scroll down and click ${b("Submit Property for Verification")}.`
+            ],
+            expected: "Property created with Pending Verification status and redirects to My Listed Houses / Room Inventory."
+          },
+          {
+            id: "UC007", name: "View Listings", roles: ["Student", "Landlord", "Admin"], url: "/directory",
+            status: "Aligned",
+            steps: [
+              `<b>Student:</b> Log in as Student &rarr; Sidebar &rarr; click ${b("Find Houses")}.`,
+              `Type a keyword (e.g. <i>Taman</i>) in the search bar &rarr; click ${b("Search")}.`,
+              `Click ${b("Filter")} button &rarr; set Max Budget / Max Distance / Furnishing / Sort &rarr; apply filter. Then click ${b("Clear Filter")} to reset.`,
+              `Click any <b>Property Card</b> to open the <b>Property Details</b> modal (check photos, map directions, rooms, amenities).`,
+              `<b>Landlord:</b> Sidebar &rarr; ${b("My Listed Houses")} &rarr; click tabs (${b("Verified & Live")}, ${b("Pending")}, ${b("Needs Action")}).`,
+              `<b>Admin:</b> Sidebar &rarr; ${b("All Properties")} to view master list.`
+            ],
+            expected: "Students only see verified, non-archived properties matching their gender; live room vacancies shown."
+          },
+          {
+            id: "UC008", name: "Update Listing", roles: ["Landlord"], url: "/landlord/properties/{id}/edit",
+            status: "Aligned",
+            steps: [
+              `Log in as Landlord &rarr; Sidebar &rarr; click ${b("My Listed Houses")}.`,
+              `On any property card, click the ${b("Edit")} button.`,
+              `Change Monthly Rent, Description, Amenities, or upload new photos &rarr; click ${b("Save Changes")}.`
+            ],
+            expected: "Property listing updates and shows success confirmation."
+          },
+          {
+            id: "UC009", name: "Archive Listing (& Restore)", roles: ["Landlord", "Admin"], url: "/landlord/properties",
+            status: "Minor Variance",
+            steps: [
+              `On ${b("My Listed Houses")}, find a property with NO active tenants &rarr; click the ${b("Archive")} icon/button &rarr; confirm ${b("Archive Listing")} in the popup.`,
+              `Verify the badge changes to <b>Archived (Hidden from Search)</b> and check Student ${b("Find Houses")} to confirm it's hidden.`,
+              `Back on ${b("My Listed Houses")}, click ${b("Restore")} on that archived property &rarr; confirm ${b("Restore Listing")}.`,
+              `<i>(Negative test)</i> Try clicking ${b("Archive")} on a property that HAS active tenants &rarr; verify system blocks it.`
+            ],
+            expected: "Archive/Restore toggles visibility without deleting historical tenancy/ledger records.",
+            note: "SRS specifies archive-only; edit_property.blade.php also still has a Delete form (landlord.properties.destroy)."
+          },
+          {
+            id: "UC010", name: "Resubmit Listing", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `Ensure at least 1 property is <b>Rejected</b> by Admin (do UC011 Reject first if none).`,
+              `Log in as Landlord &rarr; ${b("My Listed Houses")} &rarr; click the ${b("Needs Action")} tab.`,
+              `Read the rejection reason &rarr; click ${b("Rectify & Resubmit")} &rarr; upload a new Proof of Ownership document &rarr; enter rectification notes &rarr; submit.`
+            ],
+            expected: "Property status returns to Pending Verification and Admin is notified."
+          },
+          {
+            id: "UC011", name: "Verify Listing", roles: ["Admin"], url: "/upnr/verification",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>URHP Admin</b> &rarr; Sidebar &rarr; click ${b("Verification Queue")}.`,
+              `Inspect the pending property details and ownership document.`,
+              `Click ${b("Approve")} to publish it live, OR click ${b("Reject")} &rarr; type a mandatory rejection reason in the modal &rarr; submit.`
+            ],
+            expected: "Approved property appears in Student Find Houses; Rejected property moves to Rejected Listings History."
+          }
+        ]
+      },
+      {
+        module: "Module C: Room Inventory Management (UC012.1 – UC012.4)",
+        items: [
+          {
+            id: "UC012.1", name: "Create Room", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `Log in as Landlord &rarr; ${b("My Listed Houses")} &rarr; open the <b>Room Inventory</b> section of a property.`,
+              `If 0 rooms exist, click ${b("Auto-Generate Rooms")}.`,
+              `Click ${b("+ Add Custom Room")} &rarr; enter <b>Room Name</b> (e.g. <i>Room B</i>) &amp; <b>Capacity (1–6)</b> &rarr; click Save.`
+            ],
+            expected: "New room appears; total property capacity & vacancy recalculate."
+          },
+          {
+            id: "UC012.2", name: "View Rooms", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In the <b>Room Inventory</b> section on ${b("My Listed Houses")}, inspect each room card.`,
+              `Check Room Name, Capacity, Active Occupants count, Available Vacancy, and assigned tenant names.`
+            ],
+            expected: "Live room occupancy and vacancy counts display accurately."
+          },
+          {
+            id: "UC012.3", name: "Assign Tenant", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In <b>Room Inventory</b> on a room with available vacancy, click ${b("Assign Tenant")}.`,
+              `Select a registered student from the dropdown &rarr; optionally tick <b>Private Room</b> (if empty) &rarr; confirm.`
+            ],
+            expected: "Student is enrolled in the room; vacancy decrements by 1 (shared) or full capacity (private)."
+          },
+          {
+            id: "UC012.4", name: "Remove Tenant (Conclude Tenancy)", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In <b>Room Inventory</b>, find an active occupant &rarr; click ${b("Checkout / Remove")}.`,
+              `In the confirmation popup, click ${b("Remove Student")}.`
+            ],
+            expected: "Tenant status becomes 'concluded', room vacancy increments, and rent ledger history is preserved."
+          }
+        ]
+      },
+      {
+        module: "Module D: Tenancy Application, Agreement & Deposit (UC013 – UC017)",
+        items: [
+          {
+            id: "UC013", name: "Apply Rental", roles: ["Student"], url: "/directory",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Student</b> &rarr; Sidebar &rarr; click ${b("Find Houses")}.`,
+              `Click a verified property card &rarr; scroll to Rooms &rarr; click ${b("Apply Room")} on an available room.`,
+              `In the modal, select <b>Tenancy Duration</b> (6 or 12 months), pick <b>Move-in Date</b>, read the continuous rent notice, type optional message &rarr; click Submit.`
+            ],
+            expected: "Application created with Pending status; Landlord receives notification."
+          },
+          {
+            id: "UC014", name: "Review Application", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Landlord</b> &rarr; ${b("My Listed Houses")} &rarr; scroll to <b>Tenancy Applications</b>.`,
+              `Find the student's Pending application &rarr; click ${b("Offer Contract / Approve")} &rarr; confirm terms in modal (or test ${b("Reject")} with reason).`
+            ],
+            expected: "Application status becomes contract_offered; Student notified to sign agreement."
+          },
+          {
+            id: "UC015", name: "Accept Agreement", roles: ["Student"], url: "/my-accommodation",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Student</b> &rarr; Sidebar &rarr; click ${b("My Accommodation")}.`,
+              `On the application card, click ${b("Review & Sign Agreement")}.`,
+              `Read the digital contract &rarr; tick the <b>Agreement Acknowledgment</b> checkbox &rarr; click ${b("Accept Tenancy Agreement")}.`
+            ],
+            expected: "Agreement signed; status becomes awaiting_deposit; Landlord notified."
+          },
+          {
+            id: "UC016", name: "Submit Deposit Receipt", roles: ["Student"], url: "/my-accommodation",
+            status: "Aligned",
+            steps: [
+              `On ${b("My Accommodation")}, click ${b("Pay / Submit Deposit")}.`,
+              `Check Landlord bank / DuitNow QR details &rarr; enter <b>Reference Number</b> &amp; <b>Payment Date</b> &rarr; upload receipt file (PDF/JPEG/PNG &le; 5MB) &rarr; click Submit.`
+            ],
+            expected: "Status becomes payment_submitted ('Verifying slip'); Landlord notified."
+          },
+          {
+            id: "UC017", name: "Verify Deposit", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Landlord</b> &rarr; ${b("My Listed Houses")} &rarr; find the application with <b>Verifying slip</b>.`,
+              `Inspect the uploaded deposit receipt &rarr; click ${b("Verify Deposit")} (or test ${b("Reject Deposit")} with reason).`
+            ],
+            expected: "Tenancy becomes Active, student is enrolled in the room, and 6 or 12 monthly rent cycles are auto-generated."
+          }
+        ]
+      },
+      {
+        module: "Module E: Active Tenancy & Rent Ledger (UC018 – UC020.4)",
+        items: [
+          {
+            id: "UC018", name: "View Accommodation", roles: ["Student"], url: "/my-accommodation",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Student</b> (with active tenancy) &rarr; Sidebar &rarr; click ${b("My Accommodation")}.`,
+              `Verify Property Address, Landlord Contact, Assigned Room, Co-tenants list, and Monthly Rent Ledger are displayed.`
+            ],
+            expected: "Active tenancy and housemate details display cleanly."
+          },
+          {
+            id: "UC019", name: "Submit Rent Receipt", roles: ["Student"], url: "/my-accommodation",
+            status: "Aligned",
+            steps: [
+              `On ${b("My Accommodation")}, scroll to the <b>Monthly Rent Ledger</b>.`,
+              `On an <b>Unpaid</b> month, enter <b>Reference Number</b>, upload transfer receipt (PDF/JPEG/PNG &le; 5MB), and click Submit.`
+            ],
+            expected: "Cycle status changes to Pending Verification; Landlord notified."
+          },
+          {
+            id: "UC020.1", name: "View Rent Ledger", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>Landlord</b> &rarr; ${b("My Listed Houses")} &rarr; open the <b>Rent Ledger</b> for an active tenant.`,
+              `Check the 6 or 12 billing cycles, Due Date, Amount Due, Status Badge (Paid / Pending / Unpaid), and Receipt link.`
+            ],
+            expected: "Full pre-generated billing schedule displays."
+          },
+          {
+            id: "UC020.2", name: "Verify Rent Receipt", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In <b>Rent Ledger</b>, find a <b>Pending</b> month &rarr; inspect the uploaded slip.`,
+              `Click ${b("Verify Payment")} (or click ${b("Reject Slip")} &rarr; enter mandatory reason &rarr; submit).`
+            ],
+            expected: "Verified cycle becomes Paid; rejected cycle resets to Unpaid with notes; Student notified."
+          },
+          {
+            id: "UC020.3", name: "Record Rent Payment (Manual)", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In <b>Rent Ledger</b>, on an <b>Unpaid</b> month, click ${b("Record Manual Payment")}.`,
+              `Enter payment notes (e.g. <i>Paid via Cash</i>) and confirm.`
+            ],
+            expected: "Cycle marked Paid with timestamp; Student notified."
+          },
+          {
+            id: "UC020.4", name: "Revert Payment Status", roles: ["Landlord"], url: "/landlord/properties",
+            status: "Aligned",
+            steps: [
+              `In <b>Rent Ledger</b>, on a <b>Paid</b> month, click ${b("Revert Status")} and confirm.`
+            ],
+            expected: "Cycle resets to Unpaid and verification timestamp is cleared."
+          }
+        ]
+      },
+      {
+        module: "Module F: Housemate Matching (UC021 – UC023)",
+        items: [
+          {
+            id: "UC021", name: "Set Lifestyle Preferences", roles: ["Student"], url: "/housemates",
+            status: "Minor Variance",
+            steps: [
+              `Log in as <b>Student</b> &rarr; Sidebar &rarr; click ${b("Find Housemates")}.`,
+              `Click ${b("Complete Your Lifestyle Profile")} (or ${b("Edit Lifestyle")}) to open the modal.`,
+              `Select options for all 8 dimensions (Sleeping, Cleanliness, Smoking, Study, AC/Fan, Guests, Cooking, Transport) &rarr; click Save.`
+            ],
+            expected: "Lifestyle profile saves and match percentages recalculate.",
+            note: "UI uses AC/Fan and Transport instead of SRS Pet Policy and Noise Tolerance."
+          },
+          {
+            id: "UC022", name: "Update Matching Priorities", roles: ["Student"], url: "/housemates",
+            status: "Minor Variance",
+            steps: [
+              `Inside the same Lifestyle modal on <code>/housemates</code>, toggle the <b>Priority</b> pills (1=Low, 2=Med, 3=High) next to each dimension.`,
+              `Click ${b("Reset to Equal Weights")} to verify all reset to 1, then set your desired weights and click Save.`
+            ],
+            expected: "Priority weights save and candidate rankings re-sort.",
+            note: "Combined in the same modal as UC021 rather than a separate tab."
+          },
+          {
+            id: "UC023", name: "View Compatible Housemates", roles: ["Student"], url: "/housemates",
+            status: "Aligned",
+            steps: [
+              `On <code>/housemates</code>, browse the ranked same-gender student cards.`,
+              `Click a card to open the side-by-side habit comparison modal &rarr; click ${b("Connect via Chat")}.`
+            ],
+            expected: "Only same-gender candidates appear, sorted descending by match %."
+          }
+        ]
+      },
+      {
+        module: "Module G: Communication & Notifications (UC024 – UC025.2)",
+        items: [
+          {
+            id: "UC024", name: "Send Message", roles: ["Student", "Landlord", "Admin"], url: "/chat",
+            status: "Aligned",
+            steps: [
+              `Click ${b("Message Landlord")} on a property, ${b("Connect via Chat")} on housemates, OR Sidebar &rarr; ${b("Messages")}.`,
+              `Type a message in the chat input box &rarr; click ${b("Send")} (also test sending empty message is blocked).`
+            ],
+            expected: "Message appears in thread with timestamp; recipient receives in-app notification."
+          },
+          {
+            id: "UC025.1", name: "View Notifications", roles: ["Student", "Landlord", "Admin"], url: "Top Header Bell",
+            status: "Aligned",
+            steps: [
+              `Click the <b>Bell Icon</b> in the top-right header.`,
+              `Click an unread notification to mark it read and jump to that page, OR click ${b("Mark all as read")}.`
+            ],
+            expected: "Unread badge count decrements or resets to 0."
+          },
+          {
+            id: "UC025.2", name: "Manage Preferences", roles: ["Student", "Landlord", "Admin"], url: "/profile/notifications",
+            status: "Aligned",
+            steps: [
+              `Go to <code>/profile</code> &rarr; click ${b("Notification Preferences")}.`,
+              `Toggle the optional email checkboxes &rarr; click ${b("Save Preferences")}.`
+            ],
+            expected: "Preferences save cleanly; mandatory in-app alerts stay active."
+          }
+        ]
+      },
+      {
+        module: "Module H: Governance & Reporting (UC026.1 – UC027)",
+        items: [
+          {
+            id: "UC026.1", name: "View Landlord Directory", roles: ["Admin"], url: "/upnr/landlords",
+            status: "Aligned",
+            steps: [
+              `Log in as <b>URHP Admin</b> &rarr; Sidebar &rarr; click ${b("Landlords")}.`,
+              `Use the search bar to search by name, email, or phone.`,
+              `Check status badge (Active/Suspended), e-KYC badge, property count, and open report links.`
+            ],
+            expected: "Matching landlord records display."
+          },
+          {
+            id: "UC026.2", name: "Suspend Landlord", roles: ["Admin"], url: "/upnr/landlords",
+            status: "Aligned",
+            steps: [
+              `On ${b("Landlords")}, find an Active landlord &rarr; click ${b("Suspend")}.`,
+              `Enter a mandatory suspension reason in the modal &rarr; click ${b("Confirm Suspension")}.`,
+              `Check Student ${b("Find Houses")} (<code>/directory</code>) to confirm their properties are hidden.`
+            ],
+            expected: "Status becomes Suspended, audit log recorded, listings hidden."
+          },
+          {
+            id: "UC026.3", name: "Activate Landlord (Reinstate)", roles: ["Admin"], url: "/upnr/landlords",
+            status: "Aligned",
+            steps: [
+              `On ${b("Landlords")}, find the Suspended landlord &rarr; click ${b("Reinstate")}.`,
+              `Enter a mandatory reinstatement reason &rarr; confirm.`
+            ],
+            expected: "Status returns to Active and verified listings appear in /directory again."
+          },
+          {
+            id: "UC027", name: "Report Landlord", roles: ["Student", "Admin"], url: "/reports/landlords/create & /upnr/landlord-reports",
+            status: "Aligned",
+            steps: [
+              `<b>Student:</b> Open a property on ${b("Find Houses")} &rarr; click ${b("Report Landlord")}.`,
+              `Verify landlord &amp; property are preselected &rarr; pick <b>Incident Category</b>, type <b>Description</b>, optionally attach evidence (&le; 5MB) &rarr; click ${b("Submit Confidential Report")}.`,
+              `Sidebar &rarr; click ${b("My Landlord Reports")} to confirm your report appears with UUID reference.`,
+              `<b>Admin:</b> Log in as Admin &rarr; Sidebar &rarr; click ${b("Landlord Reports")} &rarr; click a report &rarr; download evidence &rarr; choose status &rarr; click ${b("Save Report Decision")} (or ${b("Suspend Landlord &rarr;")}).`
+            ],
+            expected: "Report saved with Submitted status & UUID ref; Admin notified; Landlord cannot see reporter identity."
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "uitm_demo_checklist_v2";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (!state.checks) state.checks = {};
+    if (!state.notes) state.notes = {};
+    if (!state.collapsed) state.collapsed = {};
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateProgress();
+    }
+
+    function render() {
+      const root = document.getElementById("checklistRoot");
+      root.innerHTML = "";
+      DATA.forEach(group => {
+        const sec = document.createElement("div");
+        sec.className = "module-group";
+        const h = document.createElement("div");
+        h.className = "module-title";
+        h.textContent = group.module;
+        sec.appendChild(h);
+
+        group.items.forEach(uc => {
+          const card = document.createElement("div");
+          const isDone = !!state.checks["uc_" + uc.id];
+          card.className = "uc-card" + (isDone ? " done" : "");
+          card.dataset.roles = uc.roles.join(",");
+          card.dataset.search = (uc.id + " " + uc.name + " " + uc.url + " " + uc.steps.join(" ")).toLowerCase();
+
+          const isCollapsed = !!state.collapsed[uc.id];
+          const badgeClass = uc.status === "Aligned" ? "badge-aligned" : "badge-variance";
+
+          card.innerHTML = `
+            <div class="uc-header" onclick="toggleCard('${uc.id}', event)">
+              <div class="uc-header-left">
+                <input type="checkbox" class="uc-main-cb" id="uc_${uc.id}" ${isDone ? "checked" : ""}
+                  onclick="event.stopPropagation(); toggleUc('${uc.id}', this.checked)" />
+                <div>
+                  <div><span class="uc-id">${uc.id}</span> &mdash; <span class="uc-name">${uc.name}</span></div>
+                  <div class="uc-meta">
+                    ${uc.roles.map(r => `<span class="badge badge-role">${r}</span>`).join("")}
+                    <span class="badge badge-url">${uc.url}</span>
+                    <span class="badge ${badgeClass}">${uc.status}</span>
+                  </div>
+                </div>
+              </div>
+              <span style="font-size:12px;color:#64748b;font-weight:700;">${isCollapsed ? "&#9654; Show" : "&#9660; Hide"}</span>
+            </div>
+            <div class="uc-body ${isCollapsed ? "collapsed" : ""}" id="body_${uc.id}">
+              <ul class="step-list">
+                ${uc.steps.map((st, idx) => {
+                  const key = `step_${uc.id}_${idx}`;
+                  const checked = !!state.checks[key];
+                  return `
+                    <li class="step-item ${checked ? "checked" : ""}">
+                      <input type="checkbox" class="step-cb" id="${key}" ${checked ? "checked" : ""}
+                        onchange="toggleStep('${uc.id}', '${key}', this.checked)" />
+                      <label for="${key}">${idx + 1}. ${st}</label>
+                    </li>
+                  `;
+                }).join("")}
+              </ul>
+              <div class="expected-box"><strong>Expected:</strong> ${uc.expected}</div>
+              ${uc.note ? `<div class="align-note"><strong>SRS vs System Note:</strong> ${uc.note}</div>` : ""}
+              <input type="text" class="note-input" placeholder="Demo notes for ${uc.id} (auto-saved)..."
+                value="${(state.notes[uc.id] || "").replace(/"/g, "&quot;")}"
+                oninput="saveNote('${uc.id}', this.value)" />
+            </div>
+          `;
+          sec.appendChild(card);
+        });
+        root.appendChild(sec);
+      });
+      applyFilters();
+      updateProgress();
+    }
+
+    function toggleUc(ucId, checked) {
+      state.checks["uc_" + ucId] = checked;
+      saveState();
+      const card = document.getElementById("uc_" + ucId).closest(".uc-card");
+      card.classList.toggle("done", checked);
+    }
+
+    function toggleStep(ucId, key, checked) {
+      state.checks[key] = checked;
+      const li = document.getElementById(key).closest(".step-item");
+      li.classList.toggle("checked", checked);
+
+      const ucObj = DATA.flatMap(g => g.items).find(i => i.id === ucId);
+      if (ucObj) {
+        const allDone = ucObj.steps.every((_, idx) => !!state.checks[`step_${ucId}_${idx}`]);
+        state.checks["uc_" + ucId] = allDone;
+        const mainCb = document.getElementById("uc_" + ucId);
+        mainCb.checked = allDone;
+        mainCb.closest(".uc-card").classList.toggle("done", allDone);
+      }
+      saveState();
+    }
+
+    function saveNote(ucId, val) {
+      state.notes[ucId] = val;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleCard(ucId) {
+      state.collapsed[ucId] = !state.collapsed[ucId];
+      saveState();
+      render();
+    }
+
+    function toggleAll(collapse) {
+      DATA.flatMap(g => g.items).forEach(uc => { state.collapsed[uc.id] = collapse; });
+      saveState();
+      render();
+    }
+
+    function updateProgress() {
+      const allUcs = DATA.flatMap(g => g.items);
+      const done = allUcs.filter(u => !!state.checks["uc_" + u.id]).length;
+      const pct = allUcs.length ? Math.round((done / allUcs.length) * 100) : 0;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `${done} / ${allUcs.length} UCs (${pct}%)`;
+    }
+
+    let activeRole = "all";
+    document.getElementById("roleFilters").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      e.target.classList.add("active");
+      activeRole = e.target.dataset.role;
+      applyFilters();
+    });
+
+    document.getElementById("searchBox").addEventListener("input", applyFilters);
+
+    function applyFilters() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      document.querySelectorAll(".module-group").forEach(group => {
+        let visibleCount = 0;
+        group.querySelectorAll(".uc-card").forEach(card => {
+          const roleMatch = activeRole === "all" || card.dataset.roles.split(",").includes(activeRole);
+          const searchMatch = !q || card.dataset.search.includes(q);
+          const show = roleMatch && searchMatch;
+          card.classList.toggle("hidden", !show);
+          if (show) visibleCount++;
+        });
+        group.classList.toggle("hidden", visibleCount === 0);
+      });
+    }
+
+    function resetAll() {
+      if (!confirm("Reset all checkboxes and notes?")) return;
+      state = { checks: {}, notes: {}, collapsed: {} };
+      saveState();
+      render();
+    }
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = orig, 1000);
+    }
+
+    function exportSummary(btn) {
+      const lines = ["UiTM NR Rental System — Demo Verification Summary", ""];
+      DATA.flatMap(g => g.items).forEach(uc => {
+        const mark = state.checks["uc_" + uc.id] ? "[PASS]" : "[TODO]";
+        const note = state.notes[uc.id] ? ` | Note: ${state.notes[uc.id]}` : "";
+        lines.push(`${mark} ${uc.id} - ${uc.name}${note}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n"));
+      const orig = btn.textContent;
+      btn.textContent = "Copied Summary!";
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    render();
+  </script>
+</body>
+</html>

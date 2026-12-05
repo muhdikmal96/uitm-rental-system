@@ -22,6 +22,9 @@ class PropertyController extends Controller
     {
         $userId = Auth::id();
 
+        // Lazily expire stale applications for this landlord's properties before rendering
+        RentalApplication::expireStale(landlordId: $userId);
+
         // 1. Fetch properties along with rooms, room tenants, student details, rent records, and rental applications
         $properties = Property::with([
             'rooms.activeTenants.student',
@@ -32,14 +35,16 @@ class PropertyController extends Controller
             'rentalApplications.room'
         ])
             ->where('user_id', $userId)
+            ->orderByRaw('CASE WHEN archived_at IS NULL THEN 0 ELSE 1 END ASC')
             ->latest()
             ->get();
 
         $stats = [
             'total' => $properties->count(),
-            'approved' => $properties->where('status', 'verified')->count(),
-            'pending' => $properties->where('status', 'pending')->count(),
-            'rejected' => $properties->where('status', 'rejected')->count(),
+            'approved' => $properties->filter(fn($p) => $p->status === 'verified' && !$p->isArchived())->count(),
+            'pending' => $properties->filter(fn($p) => $p->status === 'pending' && !$p->isArchived())->count(),
+            'rejected' => $properties->filter(fn($p) => $p->status === 'rejected' && !$p->isArchived())->count(),
+            'archived' => $properties->filter(fn($p) => $p->isArchived())->count(),
             'total_tenants' => $properties->sum(fn($p) => $p->activeTenants->count()),
         ];
 
@@ -113,15 +118,18 @@ class PropertyController extends Controller
             'room_count' => 'required|integer|min:1',
             'gender_preference' => 'nullable|string|in:Any / Mixed,Male Only,Female Only',
             'furnishing' => 'required|string|in:Fully Furnished,Partially Furnished,Unfurnished',
+            'custom_amenities' => 'nullable|string|max:255',
             'verification_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'property_images' => 'required|array|min:1|max:10',
             'property_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             'property_video' => 'nullable|file|mimes:mp4,mov,webm|max:25600',
             'house_rules' => 'nullable|string|max:3000',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'allowed_tenancy_durations' => 'nullable|array|min:1',
+            'allowed_tenancy_durations.*' => 'integer|in:3,4,6,12',
             'bank_name' => 'nullable|string|max:100',
-            'bank_account_number' => 'nullable|string|max:50',
-            'bank_account_holder' => 'nullable|string|max:150',
+            'bank_account_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9\-\s]{6,30}$/'],
+            'bank_account_holder' => ['nullable', 'string', 'max:150', "regex:/^[A-Za-z\s@'.\-\/]+$/"],
             'duitnow_qr' => 'nullable|image|max:3072',
         ], [
             'property_images.required' => 'Please upload at least one property photo.',
@@ -154,6 +162,18 @@ class PropertyController extends Controller
             $duitnowQrPath = $request->input('existing_duitnow_qr');
         }
 
+        $amenities = $request->input('amenities', []);
+        if ($request->filled('custom_amenities')) {
+            $customItems = array_filter(array_map('trim', explode(',', $request->input('custom_amenities'))));
+            $amenities = array_values(array_unique(array_merge($amenities, $customItems)));
+        }
+
+        $allowedDurations = array_values(array_unique(array_map('intval', $request->input('allowed_tenancy_durations', [6, 12]))));
+        sort($allowedDurations);
+        if (empty($allowedDurations)) {
+            $allowedDurations = [6, 12];
+        }
+
         Property::create([
             'user_id' => Auth::id(),
             'title' => $validated['title'],
@@ -165,13 +185,14 @@ class PropertyController extends Controller
             'room_count' => $validated['room_count'],
             'gender_preference' => $request->input('gender_preference', 'Any / Mixed'),
             'furnishing' => $validated['furnishing'],
-            'amenities' => $request->input('amenities', []),
+            'amenities' => $amenities,
             'verification_document' => $docPath,
             'property_image' => $uploadedImages[0] ?? null, // First image as cover thumbnail
             'property_images' => $uploadedImages,           // Full photo gallery
             'property_video' => $videoPath,
             'house_rules' => $request->input('house_rules'),
             'deposit_amount' => $request->filled('deposit_amount') ? (float) $request->input('deposit_amount') : null,
+            'allowed_tenancy_durations' => $allowedDurations,
             'bank_name' => $request->input('bank_name'),
             'bank_account_number' => $request->input('bank_account_number'),
             'bank_account_holder' => $request->input('bank_account_holder'),
@@ -179,7 +200,7 @@ class PropertyController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->route('landlord.properties')->with('success', 'Rental house submitted successfully for UPNR verification.');
+        return redirect()->route('landlord.properties')->with('success', 'Rental house submitted successfully for URHP verification.');
     }
 
     /**
@@ -219,17 +240,32 @@ class PropertyController extends Controller
             'furnishing' => 'required|string|in:Fully Furnished,Partially Furnished,Unfurnished',
             'amenities' => 'nullable|array',
             'amenities.*' => 'string',
+            'custom_amenities' => 'nullable|string|max:255',
             'verification_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'property_images' => 'nullable|array|max:10',
             'property_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             'property_video' => 'nullable|file|mimes:mp4,mov,webm|max:25600',
             'house_rules' => 'nullable|string|max:3000',
             'deposit_amount' => 'nullable|numeric|min:0',
+            'allowed_tenancy_durations' => 'nullable|array|min:1',
+            'allowed_tenancy_durations.*' => 'integer|in:3,4,6,12',
             'bank_name' => 'nullable|string|max:100',
-            'bank_account_number' => 'nullable|string|max:50',
-            'bank_account_holder' => 'nullable|string|max:150',
+            'bank_account_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9\-\s]{6,30}$/'],
+            'bank_account_holder' => ['nullable', 'string', 'max:150', "regex:/^[A-Za-z\s@'.\-\/]+$/"],
             'duitnow_qr' => 'nullable|image|max:3072',
         ]);
+
+        $amenities = $request->input('amenities', []);
+        if ($request->filled('custom_amenities')) {
+            $customItems = array_filter(array_map('trim', explode(',', $request->input('custom_amenities'))));
+            $amenities = array_values(array_unique(array_merge($amenities, $customItems)));
+        }
+
+        $allowedDurations = array_values(array_unique(array_map('intval', $request->input('allowed_tenancy_durations', [6, 12]))));
+        sort($allowedDurations);
+        if (empty($allowedDurations)) {
+            $allowedDurations = [6, 12];
+        }
 
         $updateData = [
             'title' => $validated['title'],
@@ -241,9 +277,10 @@ class PropertyController extends Controller
             'room_count' => $validated['room_count'],
             'gender_preference' => $request->input('gender_preference', 'Any / Mixed'),
             'furnishing' => $validated['furnishing'],
-            'amenities' => $request->input('amenities', []),
+            'amenities' => $amenities,
             'house_rules' => $request->input('house_rules'),
             'deposit_amount' => $request->filled('deposit_amount') ? (float) $request->input('deposit_amount') : null,
+            'allowed_tenancy_durations' => $allowedDurations,
             'bank_name' => $request->input('bank_name'),
             'bank_account_number' => $request->input('bank_account_number'),
             'bank_account_holder' => $request->input('bank_account_holder'),
@@ -252,21 +289,44 @@ class PropertyController extends Controller
         // Handle re-upload of ownership document if provided
         if ($request->hasFile('verification_document')) {
             $updateData['verification_document'] = $request->file('verification_document')->store('verification_documents', 'public');
-            // Reset to pending for UPNR re-verification if rejected
+            // Reset to pending for URHP re-verification if rejected
             if ($property->status === 'rejected') {
                 $updateData['status'] = 'pending';
                 $updateData['rejection_reason'] = null;
             }
         }
 
-        // Handle addition or replacement of photos
+        // Handle photo reordering, removal, and new uploads
+        $newUploadedImages = [];
         if ($request->hasFile('property_images')) {
-            $uploadedImages = [];
             foreach ($request->file('property_images') as $file) {
-                $uploadedImages[] = $file->store('properties/images', 'public');
+                $newUploadedImages[] = $file->store('properties/images', 'public');
             }
-            $updateData['property_images'] = $uploadedImages;
-            $updateData['property_image'] = $uploadedImages[0] ?? null;
+        }
+
+        if ($request->filled('photo_order')) {
+            $orderList = json_decode($request->input('photo_order'), true);
+            $allowedExisting = is_array($property->property_images) && count($property->property_images) > 0
+                ? $property->property_images
+                : ($property->property_image ? [$property->property_image] : []);
+
+            if (is_array($orderList)) {
+                $finalImages = [];
+                foreach ($orderList as $item) {
+                    if (($item['type'] ?? '') === 'existing' && in_array($item['path'] ?? '', $allowedExisting, true)) {
+                        $finalImages[] = $item['path'];
+                    } elseif (($item['type'] ?? '') === 'new' && isset($newUploadedImages[$item['index'] ?? -1])) {
+                        $finalImages[] = $newUploadedImages[$item['index']];
+                    }
+                }
+                if (count($finalImages) > 0) {
+                    $updateData['property_images'] = array_slice($finalImages, 0, 10);
+                    $updateData['property_image'] = $updateData['property_images'][0];
+                }
+            }
+        } elseif (count($newUploadedImages) > 0) {
+            $updateData['property_images'] = $newUploadedImages;
+            $updateData['property_image'] = $newUploadedImages[0];
         }
 
         // Handle new video tour
@@ -368,11 +428,12 @@ class PropertyController extends Controller
             $query->forStudentGender($studentGender);
         }
 
-        // Filter by search keyword (title or address)
+        // Filter by search keyword (case-insensitive across PostgreSQL & MySQL)
         if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                    ->orWhere('address', 'like', '%' . $request->search . '%');
+            $searchPattern = '%' . mb_strtolower(trim($request->search)) . '%';
+            $query->where(function ($q) use ($searchPattern) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$searchPattern])
+                    ->orWhereRaw('LOWER(address) LIKE ?', [$searchPattern]);
             });
         }
 
@@ -418,12 +479,12 @@ class PropertyController extends Controller
     }
 
     /**
-     * Display pending and verified properties for UPNR Admin verification.
+     * Display pending and verified properties for URHP Admin verification.
      */
     public function adminIndex()
     {
         if (Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action. UPNR Admin access only.');
+            abort(403, 'Unauthorized action. URHP Admin access only.');
         }
 
         $pendingProperties = Property::with('landlord')->where('status', 'pending')->latest()->get();
@@ -499,11 +560,11 @@ class PropertyController extends Controller
             ]);
         }
 
-        $noticeBody = "⚠️ [UPNR Verification Notice]\n"
+        $noticeBody = "⚠️ [URHP Verification Notice]\n"
             . "Listing: {$property->title}\n"
             . "Status: REJECTED\n"
             . "Reason: {$request->rejection_reason}\n\n"
-            . "Please re-upload a clear utility bill / proof of ownership or contact UPNR for further clarification.";
+            . "Please re-upload a clear utility bill / proof of ownership or contact URHP for further clarification.";
 
         Message::create([
             'conversation_id' => $conversation->id,
@@ -532,10 +593,13 @@ class PropertyController extends Controller
         }
 
         if ($request->filled('search')) {
-            $searchTerm = $request->search;
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('title', 'like', "%{$searchTerm}%")
-                    ->orWhere('address', 'like', "%{$searchTerm}%");
+            $searchPattern = '%' . mb_strtolower(trim($request->search)) . '%';
+            $query->where(function ($q) use ($searchPattern) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$searchPattern])
+                    ->orWhereRaw('LOWER(address) LIKE ?', [$searchPattern])
+                    ->orWhereHas('landlord', function ($lq) use ($searchPattern) {
+                        $lq->whereRaw('LOWER(name) LIKE ?', [$searchPattern]);
+                    });
             });
         }
 
@@ -556,17 +620,20 @@ class PropertyController extends Controller
         $query = User::where('role', 'landlord')->with('properties')->latest();
 
         if ($request->filled('search')) {
-            $searchTerm = $request->search;
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'like', "%{$searchTerm}%")
-                    ->orWhere('email', 'like', "%{$searchTerm}%")
-                    ->orWhere('phone_number', 'like', "%{$searchTerm}%");
+            $searchPattern = '%' . mb_strtolower(trim($request->search)) . '%';
+            $query->where(function ($q) use ($searchPattern) {
+                $q->whereRaw('LOWER(name) LIKE ?', [$searchPattern])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$searchPattern])
+                    ->orWhereRaw('LOWER(phone_number) LIKE ?', [$searchPattern]);
             });
         }
 
         $landlords = $query->paginate(10)->withQueryString();
+        $pendingManualKycCount = User::where('role', 'landlord')
+            ->where('verification_status', 'pending_manual_review')
+            ->count();
 
-        return view('admin.landlords', compact('landlords'));
+        return view('admin.landlords', compact('landlords', 'pendingManualKycCount'));
     }
 
     /**
@@ -680,6 +747,6 @@ class PropertyController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->back()->with('success', "Listing '{$property->title}' has been re-submitted with new proof of ownership and is now back in the UPNR verification queue.");
+        return redirect()->back()->with('success', "Listing '{$property->title}' has been re-submitted with new proof of ownership and is now back in the URHP verification queue.");
     }
 }

@@ -52,15 +52,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Portal Header -->
-            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-                <div class="space-y-2 min-w-0">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[var(--to-aqua)]/25 text-xs font-semibold text-[var(--to-ice)]">
-                        <svg class="w-3.5 h-3.5 text-[var(--to-bright)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                        </svg>
-                        <span>Student Accommodation Finder</span>
-                        <span class="text-[var(--to-aqua)]/80">Session 2026/2027</span>
-                    </div>
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white">
+                <div class="space-y-1.5 min-w-0">
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white [overflow-wrap:break-word]">
                         Verified House Rental Directory
                     </h1>
@@ -68,45 +61,7 @@
                         Browse URHP-verified off-campus accommodations near UiTM Melaka Jasin Campus, compare room vacancies, and apply directly.
                     </p>
                 </div>
-
-                <div class="flex items-center gap-2.5 self-start md:self-center shrink-0">
-                    <div class="text-xs bg-white/10 border border-[var(--to-aqua)]/25 px-3.5 py-2.5 rounded-2xl font-semibold flex items-center gap-2.5 max-w-full">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ !empty($studentGender) ? 'bg-[var(--to-bright)]' : 'bg-amber-400' }}"></span>
-                        <span class="inline-block truncate max-w-[200px] whitespace-nowrap font-bold text-white" title="Student: {{ Auth::user()?->name ?? 'Enrolled Student' }}">
-                            {{ \Illuminate\Support\Str::words(Auth::user()?->name ?? 'Enrolled Student', 3, '...') }}
-                        </span>
-                        @if (!empty($studentGender))
-                            <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--to-bright)]/20 text-[var(--to-ice)] border border-[var(--to-bright)]/35">
-                                {{ ucfirst($studentGender) }}
-                            </span>
-                        @endif
-                    </div>
-                </div>
             </section>
-
-            <!-- Flash Status Alert (Disappears after 3 seconds) -->
-            @if (session('success'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="flash-alert bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 p-4 rounded-2xl shadow-sm">
-                    <p class="text-xs font-semibold text-emerald-900">{{ session('success') }}</p>
-                </div>
-            @endif
-            @if (session('error'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="flash-alert bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 p-4 rounded-2xl shadow-sm">
-                    <p class="text-xs font-semibold text-rose-900">{{ session('error') }}</p>
-                </div>
-            @endif
 
             <!-- Active Tenancy Restriction Banner for Current Residents -->
             @if ($activeTenancy)
@@ -212,7 +167,8 @@
                             $isLocked = $property->isLockedByTenants();
                         @endphp
 
-                        <article class="card-clay card-clay-interactive overflow-hidden flex flex-col justify-between min-w-0">
+                        <article class="stagger-item card-clay card-clay-interactive overflow-hidden flex flex-col justify-between min-w-0"
+                            style="--stagger-index: {{ $loop->index }};">
 
                             <!-- Top Clickable Card: Opens Detailed Showcase Modal -->
                             <div class="cursor-pointer group"
@@ -237,15 +193,16 @@
                                      landlord_name: {{ json_encode($property->landlord->name ?? 'Verified Landlord') }},
                                      landlord_phone: {{ json_encode($property->landlord->phone_number ?? '-') }},
                                      landlord_id: {{ $property->user_id }},
+                                     allowed_durations: {{ json_encode($property->allowed_tenancy_durations_list) }},
                                      room_list: {{ json_encode($property->rooms) }}
                                  }; activeImageIndex = 0; detailsModalOpen = true">
 
                                 <!-- Property Image Header -->
-                                <div class="relative h-48 bg-[var(--to-well)] flex items-center justify-center border-b border-[var(--to-border)] overflow-hidden">
+                                <div class="img-zoom-wrap relative h-48 bg-[var(--to-well)] flex items-center justify-center border-b border-[var(--to-border)]">
                                     @if ($property->property_image)
                                         <img src="{{ asset('storage/' . $property->property_image) }}"
                                             alt="{{ $property->title }}"
-                                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                            class="w-full h-full object-cover">
                                     @else
                                         <div class="text-center p-4">
                                             <svg class="w-10 h-10 text-[var(--to-border-strong)] mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -509,7 +466,7 @@
                                         Calculating road route to UiTM Jasin...
                                     </span>
                                 </div>
-                                <a :href="(activeProp.latitude && activeProp.longitude) ? ('https://www.google.com/maps/dir/?api=1&origin=2.2227,102.4514&destination=' + activeProp.latitude + ',' + activeProp.longitude + '&travelmode=driving') : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(activeProp.address || 'UiTM Kampus Jasin'))"
+                                <a :href="(activeProp.latitude && activeProp.longitude) ? ('https://www.google.com/maps/dir/?api=1&origin=2.2227,102.4514&destination=' + activeProp.latitude + ',' + activeProp.longitude + '&travelmode=driving') : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(activeProp.address || 'UiTM Melaka Jasin Campus'))"
                                     target="_blank" rel="noopener noreferrer"
                                     class="btn-clay-primary text-xs font-semibold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -524,7 +481,7 @@
                                 <div id="modalPropertyMap" class="w-full h-full"></div>
                                 <div class="absolute bottom-2 left-2 bg-[#062C30]/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow pointer-events-none z-10 flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-[var(--to-bright)]"></span>
-                                    <span>Destination: UiTM Cawangan Melaka Kampus Jasin</span>
+                                    <span>Destination: UiTM Melaka Jasin Campus</span>
                                 </div>
                             </div>
                         </div>
@@ -659,7 +616,7 @@
                                                     </button>
                                                 @else
                                                     <button type="button"
-                                                        @click="selectedRoom = room; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
+                                                        @click="selectedRoom = room; appCheckIn = ''; appTermMonths = (activeProp.allowed_durations && activeProp.allowed_durations.length) ? activeProp.allowed_durations[0] : 6; applyModalOpen = true"
                                                         class="btn-clay-primary px-3.5 py-1.5 text-[11px] font-bold rounded-xl shrink-0 cursor-pointer">
                                                         Apply Room
                                                     </button>
@@ -702,7 +659,7 @@
         <!-- Filter Modal (Alpine.js) -->
         <div x-show="filterOpen" x-cloak style="display: none;"
             class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
-            <div @click.away="filterOpen = false" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-5">
+            <div @click.away="filterOpen = false" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-5 max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
                     <h3 class="text-base font-extrabold text-[var(--to-ink)]">Filter Properties</h3>
                     <button type="button" @click="filterOpen = false" aria-label="Close filter modal"
@@ -772,7 +729,7 @@
         <div x-show="applyModalOpen" x-cloak style="display: none;"
             class="fixed inset-0 z-[60] flex items-center justify-center bg-[#062C30]/65 backdrop-blur-xs p-4"
             @click.self="applyModalOpen = false">
-            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4 max-h-[90vh] overflow-y-auto">
 
                 <!-- Modal Header with Back Arrow Navigation -->
                 <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
@@ -836,7 +793,7 @@
                 </div>
 
                 <form action="{{ route('rental.applications.store') }}" method="POST"
-                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Start date cannot be in the past.'); }"
+                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); window.showToast('Start date cannot be in the past.', 'warning'); }"
                     class="space-y-3.5 text-xs">
                     @csrf
                     <input type="hidden" name="room_id" :value="selectedRoom ? selectedRoom.id : ''">
@@ -855,8 +812,9 @@
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Tenancy Duration *</label>
                             <select name="term_months" x-model="appTermMonths" @change="onCheckInChange()"
                                 class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                <option value="6">6 Months (1 Semester)</option>
-                                <option value="12">12 Months (1 Academic Year)</option>
+                                <template x-for="m in (activeProp.allowed_durations && activeProp.allowed_durations.length ? activeProp.allowed_durations : [6, 12])" :key="m">
+                                    <option :value="m" x-text="m === 3 ? '3 Months (Short / Mid-Sem)' : (m === 4 ? '4 Months (1 Short Sem)' : (m === 6 ? '6 Months (1 Semester)' : (m === 12 ? '12 Months (1 Academic Year)' : m + ' Months')))"></option>
+                                </template>
                             </select>
                         </div>
                     </div>
@@ -937,7 +895,7 @@
         function renderModalFallbackCard(mapContainer, badge, propertyLat, propertyLng, title) {
             const directDist = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
             if (badge) {
-                badge.innerText = `~${directDist} KM to UiTM Kampus Jasin`;
+                badge.innerText = `~${directDist} KM to UiTM Melaka Jasin Campus`;
             }
 
             if (!mapContainer) return;
@@ -951,7 +909,7 @@
                     </div>
                     <div>
                         <h4 class="text-xs font-bold text-[#062C30]">${title || 'Pinned Property Location'}</h4>
-                        <p class="text-[11px] text-[#4C7175] mt-0.5">Coordinates: ${propertyLat.toFixed(4)}, ${propertyLng.toFixed(4)} (~${directDist} KM from UiTM Kampus Jasin)</p>
+                        <p class="text-[11px] text-[#4C7175] mt-0.5">Coordinates: ${propertyLat.toFixed(4)}, ${propertyLng.toFixed(4)} (~${directDist} KM from UiTM Melaka Jasin Campus)</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                         <a href="https://www.google.com/maps/dir/?api=1&origin=${propertyLat},${propertyLng}&destination=${uitmJasinCoords.lat},${uitmJasinCoords.lng}"
@@ -1029,14 +987,14 @@
                     modalUitmMarker = new google.maps.Marker({
                         position: uitmJasinCoords,
                         map: modalMap,
-                        title: 'UiTM Cawangan Melaka Kampus Jasin',
+                        title: 'UiTM Melaka Jasin Campus',
                         icon: {
                             url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
                         }
                     });
 
                     const uitmInfo = new google.maps.InfoWindow({
-                        content: '<div style="font-weight: 800; font-size: 11px; padding: 2px; color: #062C30;">UiTM Cawangan Melaka Kampus Jasin</div>'
+                        content: '<div style="font-weight: 800; font-size: 11px; padding: 2px; color: #062C30;">UiTM Melaka Jasin Campus</div>'
                     });
                     modalUitmMarker.addListener('click', () => uitmInfo.open(modalMap, modalUitmMarker));
 

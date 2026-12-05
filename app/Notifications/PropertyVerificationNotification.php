@@ -53,7 +53,7 @@ class PropertyVerificationNotification extends Notification
             return (new MailMessage)
                 ->subject("Property Listing Approved: {$title}")
                 ->greeting("Hello {$notifiable->name},")
-                ->line("Great news! Your property listing **{$title}** has been officially verified by UiTM UPNR Administration.")
+                ->line("Great news! Your property listing **{$title}** has been officially verified by UiTM URHP Administration.")
                 ->line("Your listing is now live and visible to all registered UiTM students.")
                 ->action('View My Properties', route('landlord.properties'))
                 ->line('Thank you for providing quality accommodation for UiTM students.');
@@ -62,7 +62,7 @@ class PropertyVerificationNotification extends Notification
         return (new MailMessage)
             ->subject("Action Required: Property Listing Not Approved - {$title}")
             ->greeting("Hello {$notifiable->name},")
-            ->line("Your property listing **{$title}** was reviewed by UiTM UPNR Administration and requires revisions.")
+            ->line("Your property listing **{$title}** was reviewed by UiTM URHP Administration and requires revisions.")
             ->line("**Reason stated:** " . ($this->rejectionReason ?: 'Documentation did not meet verification criteria.'))
             ->line("Please re-upload clear proof of ownership (e.g. utility bill) to re-enter the verification queue.")
             ->action('Manage Listing', route('landlord.properties'))

@@ -25,7 +25,7 @@ class DashboardController extends Controller
             return redirect()->route('properties.directory');
         }
 
-        // UPNR Admin Analytical Aggregates
+        // URHP Admin Analytical Aggregates
         $pendingCount = Property::where('status', 'pending')->count();
         $verifiedCount = Property::where('status', 'verified')->count();
         $rejectedCount = Property::where('status', 'rejected')->count();
@@ -46,6 +46,10 @@ class DashboardController extends Controller
             ->take(4)
             ->get();
 
+        $pendingManualKyc = User::where('role', 'landlord')
+            ->where('verification_status', 'pending_manual_review')
+            ->count();
+
         return view('admin.dashboard', compact(
             'pendingCount',
             'verifiedCount',
@@ -53,7 +57,8 @@ class DashboardController extends Controller
             'landlordCount',
             'studentCount',
             'recentPending',
-            'recentLandlords'
+            'recentLandlords',
+            'pendingManualKyc'
         ));
     }
 }

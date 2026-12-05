@@ -23,8 +23,31 @@ Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
-    return redirect()->route('login');
-});
+
+    $verifiedQuery = \App\Models\Property::query()
+        ->where('status', 'verified')
+        ->whereNull('archived_at')
+        ->whereHas('landlord', fn ($q) => $q->where('status', 'active'));
+
+    $verifiedPropertiesCount = (clone $verifiedQuery)->count();
+    $verifiedLandlordsCount = \App\Models\User::where('role', 'landlord')
+        ->where('status', 'active')
+        ->count();
+    $studentCount = \App\Models\User::where('role', 'student')->count();
+
+    $featuredProperties = (clone $verifiedQuery)
+        ->with(['rooms.tenants'])
+        ->latest()
+        ->take(3)
+        ->get();
+
+    return view('welcome', compact(
+        'verifiedPropertiesCount',
+        'verifiedLandlordsCount',
+        'studentCount',
+        'featuredProperties'
+    ));
+})->name('home');
 
 Route::get('/directory', [PropertyController::class, 'directory'])->name('properties.directory');
 Route::get('/student/directory', [PropertyController::class, 'directory'])->name('student.directory');
@@ -46,6 +69,7 @@ Route::middleware(['auth'])->group(function () {
     // In-App Chat Routes
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/start/{receiverId}', [ChatController::class, 'startOrOpen'])->name('chat.start');
+    Route::get('/chat/{conversationId}/poll', [ChatController::class, 'poll'])->name('chat.poll');
     Route::get('/chat/{conversationId}', [ChatController::class, 'index'])->name('chat.show');
     Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])->name('chat.send');
 });
@@ -58,6 +82,7 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
     Route::post('/rental-applications', [RentalApplicationController::class, 'store'])->name('rental.applications.store');
     Route::post('/rental-applications/{id}/sign-agreement', [RentalApplicationController::class, 'signAgreement'])->name('rental.applications.sign');
     Route::post('/rental-applications/{id}/submit-deposit', [RentalApplicationController::class, 'submitDeposit'])->name('rental.applications.submit_deposit');
+    Route::post('/rental-applications/{id}/withdraw', [RentalApplicationController::class, 'withdraw'])->name('rental.applications.withdraw');
 
     // Monthly Rent Ledger Slip Submission (Option B)
     Route::post('/rent-ledger/submit-slip', [\App\Http\Controllers\RentLedgerController::class, 'submitSlip'])->name('rent.ledger.submit_slip');
@@ -96,6 +121,9 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     // Room & Tenant Management (Protected against IDOR)
     Route::post('/properties/{property}/rooms/auto-generate', [RoomManagementController::class, 'autoGenerateRooms'])->name('rooms.auto_generate');
     Route::post('/properties/{property}/rooms', [RoomManagementController::class, 'storeRoom'])->name('rooms.store');
+    Route::patch('/properties/{property}/rooms/capacities', [RoomManagementController::class, 'updateRoomCapacities'])->name('rooms.update_capacities');
+    Route::patch('/rooms/{room}', [RoomManagementController::class, 'updateRoom'])->name('rooms.update');
+    Route::delete('/rooms/{room}', [RoomManagementController::class, 'destroyRoom'])->name('rooms.destroy');
     Route::post('/rooms/{room}/assign', [RoomManagementController::class, 'assignTenant'])->name('rooms.assign_tenant');
     Route::delete('/tenants/{tenant}', [RoomManagementController::class, 'removeTenant'])->name('rooms.remove_tenant');
 
@@ -118,21 +146,26 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/rental-applications/{id}/contract', [RentalApplicationController::class, 'viewContract'])->name('rental.applications.contract');
 });
 
-// 5. Admin / UPNR Governance Routes
+// 5. Admin / URHP Governance Routes
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
-    Route::get('/upnr/verification', [PropertyController::class, 'adminIndex'])->name('admin.properties');
-    Route::post('/upnr/properties/{id}/approve', [PropertyController::class, 'approve'])->name('admin.properties.approve');
-    Route::post('/upnr/properties/{id}/reject', [PropertyController::class, 'reject'])->name('admin.properties.reject');
-    Route::get('/upnr/all-properties', [PropertyController::class, 'adminAllProperties'])->name('admin.properties.all');
-    Route::get('/upnr/landlords', [PropertyController::class, 'adminLandlords'])->name('admin.landlords');
-    Route::post('/upnr/landlords/{id}/suspend', [PropertyController::class, 'adminSuspendLandlord'])->name('admin.landlords.suspend');
-    Route::post('/upnr/landlords/{id}/reinstate', [PropertyController::class, 'adminReinstateLandlord'])->name('admin.landlords.reinstate');
+    Route::get('/urhp/verification', [PropertyController::class, 'adminIndex'])->name('admin.properties');
+    Route::post('/urhp/properties/{id}/approve', [PropertyController::class, 'approve'])->name('admin.properties.approve');
+    Route::post('/urhp/properties/{id}/reject', [PropertyController::class, 'reject'])->name('admin.properties.reject');
+    Route::get('/urhp/all-properties', [PropertyController::class, 'adminAllProperties'])->name('admin.properties.all');
+    Route::get('/urhp/landlords', [PropertyController::class, 'adminLandlords'])->name('admin.landlords');
+    Route::post('/urhp/landlords/{id}/suspend', [PropertyController::class, 'adminSuspendLandlord'])->name('admin.landlords.suspend');
+    Route::post('/urhp/landlords/{id}/reinstate', [PropertyController::class, 'adminReinstateLandlord'])->name('admin.landlords.reinstate');
+
+    // Manual e-KYC Verification Review (Protected Evidence Stream & Auto-Purge)
+    Route::get('/urhp/landlords/{landlord}/kyc-evidence/{type}', [IdentityVerificationController::class, 'adminEvidence'])->name('admin.landlords.kyc_evidence');
+    Route::post('/urhp/landlords/{landlord}/kyc-approve', [IdentityVerificationController::class, 'adminApproveManual'])->name('admin.landlords.kyc_approve');
+    Route::post('/urhp/landlords/{landlord}/kyc-reject', [IdentityVerificationController::class, 'adminRejectManual'])->name('admin.landlords.kyc_reject');
 
     // Landlord Incident Reports Moderation (UC012.1 / UC027)
-    Route::get('/upnr/landlord-reports', [\App\Http\Controllers\LandlordReportController::class, 'adminIndex'])->name('admin.landlord-reports.index');
-    Route::get('/upnr/landlord-reports/{report}', [\App\Http\Controllers\LandlordReportController::class, 'adminShow'])->name('admin.landlord-reports.show');
-    Route::patch('/upnr/landlord-reports/{report}/status', [\App\Http\Controllers\LandlordReportController::class, 'updateStatus'])->name('admin.landlord-reports.status');
+    Route::get('/urhp/landlord-reports', [\App\Http\Controllers\LandlordReportController::class, 'adminIndex'])->name('admin.landlord-reports.index');
+    Route::get('/urhp/landlord-reports/{report}', [\App\Http\Controllers\LandlordReportController::class, 'adminShow'])->name('admin.landlord-reports.show');
+    Route::patch('/urhp/landlord-reports/{report}/status', [\App\Http\Controllers\LandlordReportController::class, 'updateStatus'])->name('admin.landlord-reports.status');
 });
 
 require __DIR__ . '/auth.php';

@@ -229,7 +229,7 @@ class LandlordReportController extends Controller
             $query->where('landlord_id', $request->landlord_id);
         }
 
-        $reports = $query->orderBy('submitted_at', 'desc')->paginate(20);
+        $reports = $query->orderBy('submitted_at', 'desc')->paginate(20)->withQueryString();
 
         return view('admin.landlord_reports.index', compact('reports'));
     }

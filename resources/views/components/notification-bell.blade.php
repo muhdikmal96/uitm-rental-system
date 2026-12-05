@@ -24,8 +24,8 @@
                 // Visually mark items as read
                 document.querySelectorAll('.notification-unread-dot').forEach(el => el.remove());
                 document.querySelectorAll('.notification-item-unread').forEach(el => {
-                    el.classList.remove('bg-purple-50/60', 'hover:bg-purple-50');
-                    el.classList.add('bg-white', 'hover:bg-slate-50');
+                    el.classList.remove('bg-[var(--to-ice)]/45', 'hover:bg-[var(--to-ice)]/70');
+                    el.classList.add('bg-white', 'hover:bg-[var(--to-surface-tint)]');
                 });
             }
         } catch (e) {
@@ -42,14 +42,14 @@ class="relative"
     <!-- Bell Trigger Button -->
     <button @click="open = !open"
         type="button"
-        class="relative p-2 text-slate-500 hover:text-[#3b0764] hover:bg-slate-100 rounded-xl transition focus:outline-none"
+        class="relative p-2 text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)] hover:bg-[var(--to-ice)]/60 rounded-xl transition focus:outline-none cursor-pointer"
         title="Notifications">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
 
-        <!-- Red Unread Counter Badge -->
+        <!-- Unread Counter Badge -->
         <span x-show="unreadCount > 0"
             x-cloak
             class="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-white bg-rose-500 rounded-full ring-2 ring-white shadow-sm"
@@ -67,16 +67,16 @@ class="relative"
         x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-        class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden divide-y divide-slate-100"
+        class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-[var(--to-border-strong)] z-50 overflow-hidden divide-y divide-[var(--to-border)]"
         style="display: none;">
 
         <!-- Header -->
-        <div class="px-4 py-3 bg-slate-50/80 flex items-center justify-between">
+        <div class="px-4 py-3 bg-[var(--to-surface-tint)] flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <span class="text-xs font-black uppercase tracking-wider text-slate-800">Notifications</span>
+                <span class="text-xs font-black uppercase tracking-wider text-[var(--to-deepest)]">Notifications</span>
                 <span x-show="unreadCount > 0"
                     x-cloak
-                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-[#3b0764] border border-purple-200">
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
                     <span x-text="unreadCount"></span> new
                 </span>
             </div>
@@ -85,14 +85,14 @@ class="relative"
             <button @click="markAllRead()"
                 type="button"
                 :disabled="markingAll || unreadCount === 0"
-                class="text-[11px] font-semibold text-purple-700 hover:text-purple-900 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                class="text-[11px] font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                 <span x-show="!markingAll">Mark all as read</span>
                 <span x-show="markingAll" x-cloak>Updating...</span>
             </button>
         </div>
 
         <!-- Notification List -->
-        <div class="max-h-80 sm:max-h-96 overflow-y-auto divide-y divide-slate-100">
+        <div class="max-h-80 sm:max-h-96 overflow-y-auto divide-y divide-[var(--to-border)]/70">
             @forelse ($notifications as $notification)
                 @php
                     $isUnread = $notification->unread();
@@ -105,19 +105,19 @@ class="relative"
                 <form method="POST" action="{{ route('notifications.markAsRead', $notification->id) }}" class="m-0 p-0">
                     @csrf
                     <button type="submit"
-                        class="w-full text-left p-3.5 transition flex items-start gap-3 {{ $isUnread ? 'notification-item-unread bg-purple-50/50 hover:bg-purple-100/40' : 'bg-white hover:bg-slate-50' }}">
-                        
+                        class="w-full text-left p-3.5 transition flex items-start gap-3 cursor-pointer {{ $isUnread ? 'notification-item-unread bg-[var(--to-ice)]/45 hover:bg-[var(--to-ice)]/70' : 'bg-white hover:bg-[var(--to-surface-tint)]' }}">
+
                         <!-- Icon Badge -->
                         <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center
-                            {{ $type === 'chat_message' ? 'bg-indigo-100 text-indigo-700' : '' }}
+                            {{ $type === 'chat_message' ? 'bg-sky-100 text-sky-700' : '' }}
                             {{ $type === 'property_verification' && ($data['status'] ?? '') === 'verified' ? 'bg-emerald-100 text-emerald-700' : '' }}
                             {{ $type === 'property_verification' && ($data['status'] ?? '') === 'rejected' ? 'bg-amber-100 text-amber-800' : '' }}
                             {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'approved' ? 'bg-emerald-100 text-emerald-700' : '' }}
                             {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'rejected' ? 'bg-rose-100 text-rose-700' : '' }}
-                            {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'new_application' ? 'bg-purple-100 text-[#3b0764]' : '' }}
-                            {{ $type === 'housemate_request' ? 'bg-violet-100 text-violet-700' : '' }}
-                            {{ !in_array($type, ['chat_message', 'property_verification', 'room_application', 'housemate_request']) ? 'bg-slate-100 text-slate-700' : '' }}">
-                            
+                            {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'new_application' ? 'bg-[var(--to-ice)] text-[var(--to-deep)]' : '' }}
+                            {{ $type === 'housemate_request' ? 'bg-teal-100 text-teal-800' : '' }}
+                            {{ !in_array($type, ['chat_message', 'property_verification', 'room_application', 'housemate_request']) ? 'bg-[var(--to-well)] text-[var(--to-ink-secondary)]' : '' }}">
+
                             @if ($type === 'chat_message')
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -156,17 +156,17 @@ class="relative"
                         <!-- Content Details -->
                         <div class="flex-1 min-w-0 pr-1">
                             <div class="flex items-center justify-between gap-1">
-                                <p class="text-xs font-bold text-slate-800 truncate">
+                                <p class="text-xs font-bold text-[var(--to-deepest)] truncate">
                                     {{ $data['title'] ?? 'Notification' }}
                                 </p>
                                 @if ($isUnread)
-                                    <span class="notification-unread-dot w-2 h-2 rounded-full bg-purple-600 flex-shrink-0"></span>
+                                    <span class="notification-unread-dot w-2 h-2 rounded-full bg-[var(--to-primary)] flex-shrink-0"></span>
                                 @endif
                             </div>
-                            <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-snug">
+                            <p class="text-[11px] text-[var(--to-ink-secondary)] line-clamp-2 mt-0.5 leading-snug">
                                 {{ $data['message'] ?? '' }}
                             </p>
-                            <span class="text-[10px] text-slate-400 font-medium block mt-1">
+                            <span class="text-[10px] text-[var(--to-ink-muted)] font-medium block mt-1">
                                 {{ $notification->created_at->diffForHumans() }}
                             </span>
                         </div>
@@ -175,22 +175,22 @@ class="relative"
             @empty
                 <!-- Empty State -->
                 <div class="py-10 px-4 text-center">
-                    <div class="w-12 h-12 rounded-full bg-purple-50 text-[#3b0764] flex items-center justify-center mx-auto mb-2">
+                    <div class="w-12 h-12 rounded-2xl bg-[var(--to-ice)] border border-[var(--to-border-strong)] text-[var(--to-deep)] flex items-center justify-center mx-auto mb-2.5 shadow-inner">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
                     </div>
-                    <p class="text-xs font-bold text-slate-800">You're all caught up!</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">No notifications at the moment.</p>
+                    <p class="text-xs font-bold text-[var(--to-deepest)]">You're all caught up!</p>
+                    <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5">No notifications at the moment.</p>
                 </div>
             @endforelse
         </div>
 
         <!-- Footer -->
-        <div class="px-4 py-2.5 bg-slate-50 flex items-center justify-between">
+        <div class="px-4 py-2.5 bg-[var(--to-surface-tint)] flex items-center justify-between">
             <a href="{{ route('notifications.preferences') }}"
-                class="text-[11px] font-bold text-[#3b0764] hover:text-purple-900 transition flex items-center gap-1.5">
+                class="text-[11px] font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] transition flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -199,7 +199,7 @@ class="relative"
                 </svg>
                 <span>Email Preferences</span>
             </a>
-            <span class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">UiTM NR Portal</span>
+            <span class="text-[10px] text-[var(--to-ink-muted)] font-semibold tracking-wider uppercase">UiTM NR Portal</span>
         </div>
     </div>
 </div>

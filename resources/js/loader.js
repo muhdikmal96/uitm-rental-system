@@ -45,25 +45,21 @@ export function showLoader(title = 'Loading...', subtitle = 'Please wait a momen
 
     loaderElement.classList.add('active');
 
-    // Progress bar simulation
+    // Progress bar simulation (stays active dynamically until next page loads or hideLoader() is called)
     if (loaderBar) {
         clearInterval(loaderTimer);
         loaderProgress = 20;
         loaderBar.style.width = '20%';
 
         loaderTimer = setInterval(() => {
-            if (loaderProgress < 85) {
-                loaderProgress += Math.random() * 12;
-                loaderBar.style.width = `${Math.min(loaderProgress, 85)}%`;
+            if (loaderProgress < 90) {
+                loaderProgress += (90 - loaderProgress) * 0.08;
+                loaderBar.style.width = `${Math.min(loaderProgress, 90)}%`;
             }
-        }, 200);
+        }, 250);
     }
 
-    // Safety timeout to prevent permanent lock if navigation is aborted
     clearTimeout(safetyTimer);
-    safetyTimer = setTimeout(() => {
-        hideLoader();
-    }, 10000);
 }
 
 export function hideLoader() {
@@ -103,6 +99,7 @@ if (typeof document !== 'undefined') {
 
         // 1. Intercept internal navigation link clicks
         document.addEventListener('click', (e) => {
+            if (e.defaultPrevented) return;
             const link = e.target.closest('a');
             if (!link) return;
 
@@ -130,6 +127,7 @@ if (typeof document !== 'undefined') {
 
         // 2. Intercept form submit buttons for inline button spinner & full blur feedback
         document.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
             const form = e.target;
             if (form.hasAttribute('data-no-loader')) return;
 

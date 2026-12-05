@@ -83,15 +83,11 @@ def validate_mykad_document(ic_img, ic_path, detector):
                 "holder_name": None
             }
 
-        # On official Malaysian MyKad, the primary photo is located on the RIGHT half of the card (cx >= 0.45)
-        # Student cards (e.g. UiTM RHB MySiswa) locate the photo on the LEFT side (cx ~ 0.25)
-        if cx < 0.42:
-            return {
-                "valid": False,
-                "error": "Invalid Document Layout: The photo on an official Malaysian MyKad must be positioned on the right side of the card. The uploaded document does not match the standard MyKad format.",
-                "ic_number": None,
-                "holder_name": None
-            }
+        # Dual-Generation MyKad Auto-Classifier (Layout-Aware):
+        # Classic MyKad places primary portrait on the RIGHT half (cx >= 0.50);
+        # New-Generation 2026 MyKad places primary portrait on the LEFT half (cx < 0.50).
+        # Student/bank cards are strictly disqualified by Layer 3 RapidOCR semantic & 12-digit IC checks.
+        mykad_version = "classic_mykad" if cx >= 0.50 else "new_mykad_2026"
 
         # Layer 3: OCR Semantic Analysis via RapidOCR
         from rapidocr_onnxruntime import RapidOCR
@@ -182,6 +178,7 @@ def validate_mykad_document(ic_img, ic_path, detector):
             "error": None,
             "ic_number": ic_match,
             "holder_name": holder_name,
+            "mykad_version": mykad_version,
             "primary_face": primary_face
         }
     except Exception as e:
@@ -193,7 +190,18 @@ def validate_mykad_document(ic_img, ic_path, detector):
             "holder_name": None
         }
 
-def verify(ic_path, selfie_path, models_dir="storage/app/ai_models", threshold_cosine=0.363):
+def enhance_webcam_mykad(image):
+    """Apply mild CLAHE contrast normalization and gentle unsharp mask to improve webcam-captured MyKad clarity."""
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+    l_ch, a_ch, b_ch = cv2.split(lab)
+    clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
+    l_enhanced = clahe.apply(l_ch)
+    merged = cv2.cvtColor(cv2.merge((l_enhanced, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
+    blurred = cv2.GaussianBlur(merged, (0, 0), 1.2)
+    return cv2.addWeighted(merged, 1.25, blurred, -0.25, 0)
+
+
+def verify(ic_path, selfie_path, models_dir="storage/app/ai_models", threshold_cosine=0.275):
     yunet_path = os.path.join(models_dir, "face_detection_yunet.onnx")
     sface_path = os.path.join(models_dir, "face_recognition_sface.onnx")
 
@@ -261,23 +269,35 @@ def verify(ic_path, selfie_path, models_dir="storage/app/ai_models", threshold_c
             "error": "No clear face detected in live selfie. Please look directly at the webcam."
         }
 
-    # Align faces and extract 128-d feature embeddings
+    # Align faces and extract 128-d feature embeddings with Test-Time Augmentation (TTA)
+    # Improves robustness for webcam-captured MyKad photos with multi-year age gaps
     ic_aligned = recognizer.alignCrop(ic_img, ic_face)
-    ic_feature = recognizer.feature(ic_aligned)
+    ic_feature_raw = recognizer.feature(ic_aligned)
+
+    ic_enhanced = enhance_webcam_mykad(ic_img)
+    ic_aligned_enh = recognizer.alignCrop(ic_enhanced, ic_face)
+    ic_feature_enh = recognizer.feature(ic_aligned_enh)
 
     selfie_aligned = recognizer.alignCrop(selfie_img, selfie_face)
     selfie_feature = recognizer.feature(selfie_aligned)
+    selfie_feature_flip = recognizer.feature(cv2.flip(selfie_aligned, 1))
 
-    # Calculate Cosine similarity and L2 (Euclidean) distance
-    # For SFace: higher cosine similarity = closer match (threshold ~0.363)
-    # L2 distance: lower distance = closer match (threshold ~1.128)
-    cosine_score = float(recognizer.match(ic_feature, selfie_feature, cv2.FaceRecognizerSF_FR_COSINE))
-    l2_distance = float(recognizer.match(ic_feature, selfie_feature, cv2.FaceRecognizerSF_FR_NORM_L2))
+    # Evaluate cosine similarity across raw/enhanced MyKad & normal/flipped selfie embeddings
+    cosine_candidates = [
+        float(recognizer.match(ic_feature_raw, selfie_feature, cv2.FaceRecognizerSF_FR_COSINE)),
+        float(recognizer.match(ic_feature_raw, selfie_feature_flip, cv2.FaceRecognizerSF_FR_COSINE)),
+        float(recognizer.match(ic_feature_enh, selfie_feature, cv2.FaceRecognizerSF_FR_COSINE)),
+        float(recognizer.match(ic_feature_enh, selfie_feature_flip, cv2.FaceRecognizerSF_FR_COSINE)),
+    ]
+    cosine_score = max(cosine_candidates)
+    l2_distance = min(
+        float(recognizer.match(ic_feature_raw, selfie_feature, cv2.FaceRecognizerSF_FR_NORM_L2)),
+        float(recognizer.match(ic_feature_enh, selfie_feature, cv2.FaceRecognizerSF_FR_NORM_L2)),
+    )
 
     is_matched = cosine_score >= threshold_cosine
 
     # Normalize confidence percentage between 0% and 100%
-    # SFace cosine typically ranges from -0.1 to 0.8
     confidence_pct = max(0.0, min(100.0, ((cosine_score - 0.1) / (0.8 - 0.1)) * 100))
 
     return {
@@ -290,6 +310,7 @@ def verify(ic_path, selfie_path, models_dir="storage/app/ai_models", threshold_c
         "laplacian_variance": round(selfie_variance, 1),
         "mykad_number": doc_validation.get("ic_number"),
         "mykad_name": doc_validation.get("holder_name"),
+        "mykad_version": doc_validation.get("mykad_version"),
         "message": "Face identity verified successfully." if is_matched else "Biometric verification failed: The live webcam face does not match the photo on the MyKad document. Please ensure you are scanning your own valid physical MyKad."
     }
 
@@ -298,7 +319,7 @@ def main():
     parser.add_argument("--ic", required=True, help="Path to MyKad image file")
     parser.add_argument("--selfie", required=True, help="Path to live webcam selfie image file")
     parser.add_argument("--models", default="storage/app/ai_models", help="Directory where ONNX models reside")
-    parser.add_argument("--threshold", type=float, default=0.363, help="Cosine similarity threshold")
+    parser.add_argument("--threshold", type=float, default=0.275, help="Cosine similarity threshold")
 
     args = parser.parse_args()
     result = verify(args.ic, args.selfie, args.models, args.threshold)

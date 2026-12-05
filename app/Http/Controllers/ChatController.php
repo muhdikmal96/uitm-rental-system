@@ -207,18 +207,31 @@ class ChatController extends Controller
         $recipient = User::find($recipientId);
 
         if (!$recipient || strtolower($recipient->status ?? '') !== 'active') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot send message: Recipient account is inactive.',
+                ], 422);
+            }
             return back()->withInput()->withErrors([
                 'body' => 'Cannot send message: Recipient account is inactive.',
             ]);
         }
 
+        $createdMessages = [];
+
         // 1. If floating inquiry context was attached, send it as the reference card message first
         if ($request->filled('inquiry_context')) {
-            Message::create([
+            $ctxMsg = Message::create([
                 'conversation_id' => $conversation->id,
                 'user_id' => $userId,
                 'body' => $request->inquiry_context,
             ]);
+            $createdMessages[] = [
+                'id' => $ctxMsg->id,
+                'body' => $ctxMsg->body,
+                'time' => $ctxMsg->created_at->format('d M, H:i'),
+            ];
         }
 
         // 2. Send the actual user message right below it
@@ -227,24 +240,81 @@ class ChatController extends Controller
             'user_id' => $userId,
             'body' => $request->body,
         ]);
+        $createdMessages[] = [
+            'id' => $sentMessage->id,
+            'body' => $sentMessage->body,
+            'time' => $sentMessage->created_at->format('d M, H:i'),
+        ];
 
         $conversation->touch();
 
-        // 3. Dispatch in-app and email notification to recipient
+        // 3. Dispatch in-app and email notification AFTER HTTP response so chat feels instant
+        $senderUser = Auth::user();
+        $inquiryContext = $request->filled('inquiry_context') ? $request->inquiry_context : null;
         if ($recipient) {
-            try {
-                $isHousemateInquiry = $request->filled('inquiry_context') && str_contains($request->inquiry_context, 'Housemate');
-                if ($isHousemateInquiry) {
-                    $recipient->notify(new HousemateRequestNotification(Auth::user(), $request->inquiry_context, $conversation->id));
-                } else {
-                    $recipient->notify(new NewMessageReceivedNotification(Auth::user(), $sentMessage, $conversation));
+            defer(function () use ($recipient, $senderUser, $sentMessage, $conversation, $inquiryContext) {
+                try {
+                    $isHousemateInquiry = $inquiryContext && str_contains($inquiryContext, 'Housemate');
+                    if ($isHousemateInquiry) {
+                        $recipient->notify(new HousemateRequestNotification($senderUser, $inquiryContext, $conversation->id));
+                    } else {
+                        $recipient->notify(new NewMessageReceivedNotification($senderUser, $sentMessage, $conversation));
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Chat notification dispatch failed (e.g. SMTP/network offline): ' . $e->getMessage());
                 }
-            } catch (\Throwable $e) {
-                Log::warning('Chat notification dispatch failed (e.g. SMTP/network offline): ' . $e->getMessage());
-            }
+            });
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'messages' => $createdMessages,
+            ]);
         }
 
         // Redirect back cleanly without floating params
         return redirect()->route('chat.show', $conversation->id);
+    }
+
+    /**
+     * Poll latest message read receipts and incoming messages for live chat status.
+     */
+    public function poll(Request $request, $conversationId)
+    {
+        $userId = Auth::id();
+        $conversation = Conversation::where('id', $conversationId)
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
+            })->firstOrFail();
+
+        // Mark any newly arrived partner messages as read while user is viewing chat
+        Message::where('conversation_id', $conversation->id)
+            ->where('user_id', '!=', $userId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        $afterId = (int) $request->query('after_id', 0);
+
+        $newIncoming = Message::where('conversation_id', $conversation->id)
+            ->where('user_id', '!=', $userId)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
+            ->get()
+            ->map(fn($m) => [
+                'id' => $m->id,
+                'body' => $m->body,
+                'time' => $m->created_at->format('d M, H:i'),
+            ]);
+
+        $readIds = Message::where('conversation_id', $conversation->id)
+            ->where('user_id', $userId)
+            ->where('is_read', true)
+            ->pluck('id');
+
+        return response()->json([
+            'new_incoming' => $newIncoming,
+            'read_ids' => $readIds,
+        ]);
     }
 }

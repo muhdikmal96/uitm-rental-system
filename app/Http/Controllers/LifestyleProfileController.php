@@ -21,9 +21,9 @@ class LifestyleProfileController extends Controller
         $verifiedProperties = Property::with(['rooms.tenants.student', 'landlord'])->where('status', 'verified')->get();
 
         // Check if user currently occupies an active room tenancy
-        $myTenancy = $user->roomTenant?->load(['room.property.landlord', 'room.tenants.student']);
+        $myTenancy = $user->roomTenant?->load(['room.property.landlord', 'room.activeTenants.student']);
         $myActiveRoom = $myTenancy?->room;
-        $myVacancies = $myActiveRoom ? max(0, $myActiveRoom->capacity - $myActiveRoom->tenants->count()) : 0;
+        $myVacancies = $myActiveRoom ? max(0, $myActiveRoom->capacity - $myActiveRoom->activeTenants->count()) : 0;
         $isHost = ($myActiveRoom && !$myActiveRoom->is_private && $myVacancies > 0);
         $isFull = ($myActiveRoom && ($myActiveRoom->is_private || $myVacancies === 0));
 
@@ -67,7 +67,16 @@ class LifestyleProfileController extends Controller
                 ->whereHas('user.roomTenant.room', function ($q) {
                     $q->where('is_private', false);
                 })
-                ->get();
+                ->get()
+                ->filter(function ($c) {
+                    $room = $c->user?->roomTenant?->room;
+                    if (!$room || $room->is_private) {
+                        return false;
+                    }
+                    $activeCount = $room->activeTenants()->count();
+                    return ($room->capacity - $activeCount) > 0;
+                })
+                ->values();
 
             if ($rawCandidates->isNotEmpty()) {
                 $candidates = $this->calculateCompatibilityScores($rawCandidates, $myProfile);
@@ -126,6 +135,7 @@ class LifestyleProfileController extends Controller
                             'landlord_name' => $prop->landlord?->name ?? 'Verified Landlord',
                             'landlord_phone' => $prop->landlord?->phone_number ?? '-',
                             'landlord_id' => $prop->user_id,
+                            'allowed_durations' => $prop->allowed_tenancy_durations_list,
                             'room_list' => $roomList,
                             'candidate_name' => $c->user->name,
                             'candidate_user_id' => $c->user_id,

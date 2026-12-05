@@ -6,7 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'NR Accommodation Portal') }} — UiTM Jasin</title>
+    @php
+        $guestTitle = match (true) {
+            request()->routeIs('login') => 'Sign In',
+            request()->routeIs('register') => 'Register',
+            request()->routeIs('password.request') => 'Forgot Password',
+            request()->routeIs('password.reset') => 'Reset Password',
+            request()->routeIs('otp.*') => 'Verify Email',
+            request()->routeIs('student.gender*') => 'Confirm Gender',
+            default => null,
+        };
+        $brandName = config('app.name');
+        $brandName = (!$brandName || $brandName === 'Laravel') ? 'UiTM NR Housing' : $brandName;
+    @endphp
+    <title>{{ $guestTitle ? $guestTitle . ' — ' : '' }}{{ $brandName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-uitm.png') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,34 +30,43 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans text-slate-800 antialiased min-h-screen bg-slate-100 relative overflow-x-hidden selection:bg-purple-700 selection:text-white">
+<body class="font-sans text-[var(--to-ink)] antialiased min-h-screen bg-[var(--to-canvas)] relative selection:bg-[var(--to-primary)] selection:text-white">
 
-    <!-- Fixed Viewport Background Gradient & Ambient UiTM Glow Orbs (Never cuts off on scroll) -->
-    <div class="fixed inset-0 bg-gradient-to-br from-slate-100 via-purple-50/50 to-indigo-100/60 -z-10 pointer-events-none">
-        <div class="absolute -top-40 -left-40 w-[460px] h-[460px] bg-purple-400/20 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 -right-40 w-[460px] h-[460px] bg-indigo-400/20 rounded-full blur-3xl"></div>
+    <!-- Fixed Teal Ocean Atmospheric Background with Subtle Ambient Glow -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
+        style="background: linear-gradient(180deg, #D9FAF6 0%, #EEF8F7 50%, #E2F4F2 100%);">
+        <div class="ambient-float absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-55"
+            style="background: radial-gradient(circle, rgba(130, 236, 228, 0.72) 0%, rgba(46, 212, 199, 0.18) 55%, transparent 75%);"></div>
+        <div class="ambient-float-delayed absolute -bottom-28 -right-24 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-45"
+            style="background: radial-gradient(circle, rgba(15, 163, 168, 0.42) 0%, rgba(11, 107, 110, 0.12) 55%, transparent 75%);"></div>
     </div>
 
-    <!-- Centered Content Wrapper with Natural Top/Bottom Scroll Margin -->
-    <div class="min-h-screen flex flex-col justify-center items-center py-12 px-4 sm:px-6 relative z-10">
-        
+    <!-- Centered Content Wrapper -->
+    <div class="min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 relative z-10">
+
         <!-- Brand Crest Header -->
-        <div class="mb-5 text-center">
-            <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5 group">
-                <img src="{{ asset('images/uitm-logo.png') }}" alt="UiTM Logo" class="h-11 object-contain drop-shadow-xs transition group-hover:scale-105">
+        <div class="mb-6 text-center">
+            <a href="{{ url('/') }}" class="inline-flex flex-col items-center gap-2.5 group">
+                <img src="{{ asset('images/uitm-logo.png') }}" alt="UiTM Logo"
+                    class="h-16 sm:h-20 w-auto object-contain transition-transform duration-200 group-hover:scale-105">
+                <span class="text-xs font-extrabold text-[var(--to-deepest)] tracking-tight">
+                    NR Accommodation Portal
+                </span>
             </a>
         </div>
 
-        <!-- Glassmorphic Central Card Container -->
+        <!-- Tactile Clay Central Card Container -->
         <div class="w-full max-w-[440px]">
-            <div class="bg-white/90 backdrop-blur-xl border border-white/80 shadow-2xl shadow-purple-950/10 rounded-3xl p-6 sm:p-8 transition-all">
+            <div class="card-clay animate-enter p-6 sm:p-8">
                 {{ $slot }}
             </div>
 
             <!-- Footer Copyright & Info -->
-            <div class="text-center mt-6 text-[11px] text-slate-400 font-medium">
-                Non-Resident &amp; Housing Placement Unit (URHP) &bull; UiTM Melaka Jasin Campus
+            <div class="text-center mt-6 text-xs text-[var(--to-ink-muted)] font-medium">
+                Unit Residensi &amp; Hospitaliti Pelajar (URHP) &mdash; UiTM Melaka Jasin Campus
             </div>
+
+            @stack('after-footer')
         </div>
 
     </div>

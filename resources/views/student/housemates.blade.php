@@ -54,19 +54,13 @@
     }"
         @keydown.escape.window="if(applyModalOpen) { applyModalOpen = false; } else if(detailsModalOpen) { detailsModalOpen = false; } else if(modalOpen) { modalOpen = false; }"
         @keydown.arrow-right.window="if(detailsModalOpen) next()" @keydown.arrow-left.window="if(detailsModalOpen) prev()"
-        class="py-8 bg-slate-50 min-h-screen">
-        <div class="max-w-[1250px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        class="py-7 sm:py-8 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Portal Header -->
-            <div
-                class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 border border-white/10 rounded-2xl shadow-md p-6 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold backdrop-blur-sm border border-white/10 mb-2">
-                        <span>👥</span>
-                        <span class="tracking-wide uppercase">{{ !empty($isFull) ? 'Room Quota Filled' : (!empty($isHost) ? 'Room Vacancy Available' : 'Housemate Matching Portal') }}</span>
-                        <span class="text-purple-300 font-normal">&bull; UiTM Kampus Jasin</span>
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+            <!-- Teal Ocean Portal Header -->
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="space-y-1.5 min-w-0">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white [overflow-wrap:break-word]">
                         @if (!empty($isFull))
                             Room Full Capacity
                         @elseif (!empty($isHost))
@@ -75,65 +69,48 @@
                             Find Compatible Housemates
                         @endif
                     </h1>
+                    <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
+                        @if (!empty($isFull))
+                            Your assigned room is currently at full capacity. You can still update your lifestyle preferences anytime.
+                        @elseif (!empty($isHost))
+                            Browse compatible students to fill the remaining vacancy in your assigned room.
+                        @else
+                            Match with compatible UiTM students based on study habits, cleanliness, sleep schedule, and lifestyle preferences.
+                        @endif
+                    </p>
                 </div>
 
-                <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="flex items-center gap-2.5 flex-wrap shrink-0">
                     <button type="button" @click="modalOpen = true"
-                        class="px-4 py-2.5 bg-white hover:bg-purple-50 text-[#3b0764] text-xs font-bold rounded-xl shadow-sm transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                        <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="btn-clay-soft px-4 py-2.5 text-xs font-bold rounded-xl inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                        <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                         </svg>
                         <span>{{ $myProfile ? 'My Habits & Preferences' : 'Set Up Preferences' }}</span>
                     </button>
                 </div>
-            </div>
-
-            <!-- Flash Status Alert (Disappears after 3 seconds) -->
-            @if (session('success'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-xl shadow-sm">
-                    <p class="text-xs font-semibold text-emerald-800">{{ session('success') }}</p>
-                </div>
-            @endif
-            @if (session('error'))
-                <div x-data="{ show: true }"
-                    x-show="show"
-                    x-transition:leave="transition ease-in duration-300 transform"
-                    x-transition:leave-start="opacity-100 scale-100"
-                    x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-xl shadow-sm">
-                    <p class="text-xs font-semibold text-rose-800">{{ session('error') }}</p>
-                </div>
-            @endif
+            </section>
 
             <!-- Setup Reminder if Profile not configured yet -->
             @if (!$myProfile)
-                <div
-                    class="bg-purple-50 border border-purple-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0">
+                <div class="animate-enter bg-[var(--to-ice)]/75 border border-[var(--to-border-strong)] border-l-4 border-l-[var(--to-primary)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-white text-[var(--to-deep)] border border-[var(--to-border)] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
-                        <div>
-                            <h3 class="text-xs font-bold text-purple-950">Complete Your Lifestyle Profile</h3>
-                            <p class="text-xs text-purple-800 mt-0.5">
+                        <div class="min-w-0">
+                            <h2 class="text-xs font-extrabold text-[var(--to-deepest)]">Complete Your Lifestyle Profile</h2>
+                            <p class="text-xs text-[var(--to-ink-secondary)] mt-0.5">
                                 Answer a few quick questions about your living habits to find compatible roommates.
                             </p>
                         </div>
                     </div>
                     <button type="button" @click="modalOpen = true"
-                        class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-xl shadow-sm transition whitespace-nowrap self-start sm:self-center cursor-pointer">
+                        class="btn-clay-primary px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap self-start sm:self-center cursor-pointer">
                         Set Up Now
                     </button>
                 </div>
@@ -141,35 +118,33 @@
 
             <!-- Candidate Matching Cards Grid -->
             @if (!empty($isFull))
-                <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm space-y-4">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto shadow-xs">
+                <div class="card-clay p-10 text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl bg-[var(--to-ice)] text-[var(--to-deep)] border border-[var(--to-border-strong)] flex items-center justify-center mx-auto">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                     <div class="max-w-md mx-auto space-y-1">
-                        <h3 class="text-sm font-extrabold text-slate-900">Your Room is Fully Occupied</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">
+                        <h2 class="text-base font-extrabold text-[var(--to-ink)]">Your Room is Fully Occupied</h2>
+                        <p class="text-xs text-[var(--to-ink-muted)] leading-relaxed">
                             All {{ $myActiveRoom?->capacity ?? 2 }} slots in {{ $myActiveRoom?->room_name ?? 'your room' }} at {{ $myActiveRoom?->property?->title ?? 'your residence' }} are actively filled ({{ $myActiveRoom?->tenants->count() ?? 2 }}/{{ $myActiveRoom?->capacity ?? 2 }} occupants). You do not have any vacant slots to fill.
                         </p>
                     </div>
                     <a href="{{ route('student.accommodation') }}"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        class="btn-clay-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl">
                         <span>View My Accommodation</span>
-                        <span aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
             @elseif ($candidates->isEmpty())
-                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
-                    <div
-                        class="w-12 h-12 rounded-full bg-purple-50 text-[#3b0764] flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                <div class="card-clay p-12 text-center space-y-3">
+                    <div class="w-14 h-14 rounded-2xl bg-[var(--to-ice)] text-[var(--to-deep)] border border-[var(--to-border-strong)] flex items-center justify-center mx-auto">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
                                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-800">No housemate profiles found yet</h3>
-                    <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+                    <h2 class="text-base font-extrabold text-[var(--to-ink)]">No housemate profiles found yet</h2>
+                    <p class="text-xs text-[var(--to-ink-muted)] max-w-md mx-auto">
                         @if (!empty($isHost))
                             No other students are currently looking for shared accommodation matching your criteria. Check back soon.
                         @else
@@ -181,97 +156,102 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     @foreach ($candidates as $candidate)
                         @php $isHighlighted = (request('highlight') == $candidate->user_id); @endphp
-                        <div id="candidate-{{ $candidate->user_id }}"
-                            class="bg-white rounded-2xl border p-5 sm:p-6 shadow-sm hover:border-purple-300 hover:shadow-md transition flex flex-col justify-between space-y-4 {{ $isHighlighted ? 'border-purple-600 ring-4 ring-purple-600/20 shadow-lg' : 'border-slate-200/90' }}">
+                        <article id="candidate-{{ $candidate->user_id }}"
+                            style="--stagger-index: {{ $loop->index }};"
+                            class="stagger-item card-clay card-clay-interactive p-5 sm:p-6 flex flex-col justify-between space-y-4 min-w-0 {{ $isHighlighted ? 'ring-4 ring-[var(--to-primary)]/30 border-[var(--to-primary)]' : '' }}">
 
                             <!-- Candidate Header -->
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    @if($candidate->user->avatar)
-                                        <img src="{{ $candidate->user->avatar }}" alt="{{ $candidate->user->name }}"
-                                            class="w-12 h-12 rounded-xl object-cover flex-shrink-0 shadow-sm border border-slate-200">
-                                    @else
-                                        <div
-                                            class="w-12 h-12 rounded-xl bg-purple-700 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
-                                            {{ strtoupper(substr($candidate->user->name, 0, 2)) }}
-                                        </div>
-                                    @endif
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <h3 class="text-sm font-extrabold text-slate-900 truncate">{{ $candidate->user->name }}</h3>
-                                            @if($isHighlighted)
-                                                <span class="text-[9px] font-black bg-purple-700 text-white px-2 py-0.5 rounded-md uppercase tracking-wider flex-shrink-0">
-                                                    ★ Selected From Chat
+                            <div class="space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        @if($candidate->user->avatar)
+                                            <img src="{{ $candidate->user->avatar }}" alt="{{ $candidate->user->name }}"
+                                                class="w-12 h-12 rounded-xl object-cover shrink-0 shadow-xs border border-[var(--to-border)]">
+                                        @else
+                                            <div class="w-12 h-12 rounded-xl bg-[var(--to-deep)] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                                                {{ strtoupper(substr($candidate->user->name, 0, 2)) }}
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <h3 class="text-sm font-extrabold text-[var(--to-ink)] truncate">{{ $candidate->user->name }}</h3>
+                                                @if($isHighlighted)
+                                                    <span class="text-[10px] font-bold bg-[var(--to-deepest)] text-[var(--to-bright)] px-2 py-0.5 rounded-md shrink-0">
+                                                        Selected From Chat
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                                <span class="text-[11px] font-bold bg-[var(--to-well)] text-[var(--to-ink)] px-2 py-0.5 rounded-md">
+                                                    {{ $candidate->course_code }}
                                                 </span>
-                                            @endif
+                                                <span class="text-[11px] font-bold bg-[var(--to-ice)] text-[var(--to-deepest)] px-2 py-0.5 rounded-md">
+                                                    Part {{ $candidate->part_number }}
+                                                </span>
+                                                <span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                                    <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                    Student
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                            <span
-                                                class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                                                {{ $candidate->course_code }}
-                                            </span>
-                                            <span
-                                                class="text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded">
-                                                Part {{ $candidate->part_number }}
-                                            </span>
-                                            <span
-                                                class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded flex items-center gap-1">
-                                                <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                                </svg>
-                                                Student
-                                            </span>
-                                        </div>
+                                    </div>
+
+                                    <!-- Compatibility Pill -->
+                                    <div class="shrink-0">
+                                        <span class="px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums
+                                            {{ $candidate->compatibility_score >= 80 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : '' }}
+                                            {{ $candidate->compatibility_score >= 60 && $candidate->compatibility_score < 80 ? 'bg-[var(--to-ice)] text-[var(--to-deepest)] border-[var(--to-border-strong)]' : '' }}
+                                            {{ $candidate->compatibility_score < 60 ? 'bg-amber-50 text-amber-800 border-amber-200' : '' }}"
+                                            data-count-up="{{ $candidate->compatibility_score }}" data-suffix="% Match">
+                                            {{ $candidate->compatibility_score }}% Match
+                                        </span>
                                     </div>
                                 </div>
 
-                                <!-- Compatibility Pill -->
-                                <div class="flex-shrink-0">
-                                    <span
-                                        class="px-3 py-1 rounded-full text-xs font-black tracking-wide border
-                                        {{ $candidate->compatibility_score >= 80 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : '' }}
-                                        {{ $candidate->compatibility_score >= 60 && $candidate->compatibility_score < 80 ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : '' }}
-                                        {{ $candidate->compatibility_score < 60 ? 'bg-amber-50 text-amber-700 border-amber-200' : '' }}">
-                                        {{ $candidate->compatibility_score }}% Match
-                                    </span>
+                                <!-- Animated Compatibility Meter -->
+                                <div class="skeuo-track h-1.5 rounded-full w-full overflow-hidden">
+                                    <div class="bar-animate-fill h-full rounded-full {{ $candidate->compatibility_score >= 80 ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : ($candidate->compatibility_score >= 60 ? 'skeuo-fill' : 'bg-gradient-to-r from-amber-500 to-amber-400') }}"
+                                        data-animate-width="{{ $candidate->compatibility_score }}%"
+                                        style="width: 0%;"></div>
                                 </div>
                             </div>
 
                             <!-- Accommodation & Room Info -->
                             @if (!empty($candidate->is_searcher))
-                                <div class="p-3.5 bg-gradient-to-r from-purple-50/80 to-indigo-50/80 border border-purple-200/90 rounded-xl flex items-center justify-between gap-3 text-xs">
+                                <div class="skeuo-well p-3.5 rounded-2xl flex items-center justify-between gap-3 text-xs">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0 shadow-2xs">
+                                        <div class="w-8 h-8 rounded-lg bg-white text-[var(--to-deep)] border border-[var(--to-border)] flex items-center justify-center shrink-0">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                             </svg>
                                         </div>
                                         <div class="min-w-0">
-                                            <span class="font-extrabold text-purple-950 block truncate">Looking for Accommodation</span>
-                                            <span class="text-[11px] text-purple-800/80 block truncate">Seeking a shared room slot near UiTM campus</span>
+                                            <span class="font-extrabold text-[var(--to-deepest)] block truncate">Looking for Accommodation</span>
+                                            <span class="text-[11px] text-[var(--to-ink-muted)] block truncate">Seeking a shared room slot near UiTM campus</span>
                                         </div>
                                     </div>
-                                    <span class="px-2.5 py-1 bg-white border border-purple-200 text-purple-900 text-[10px] font-black rounded-lg shadow-2xs whitespace-nowrap">
+                                    <span class="px-2.5 py-1 bg-white border border-[var(--to-border-strong)] text-[var(--to-deepest)] text-[11px] font-bold rounded-lg whitespace-nowrap">
                                         Active Searcher
                                     </span>
                                 </div>
                             @else
-                                <div
-                                    class="p-3.5 bg-slate-50 border border-slate-150 rounded-xl space-y-2.5 text-xs text-slate-600">
+                                <div class="skeuo-well p-3.5 rounded-2xl space-y-2.5 text-xs text-[var(--to-ink-secondary)]">
                                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                         <div class="flex items-center gap-2.5 min-w-0">
-                                            <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0">
+                                            <div class="w-8 h-8 rounded-lg bg-white text-[var(--to-deep)] border border-[var(--to-border)] flex items-center justify-center shrink-0">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                                 </svg>
                                             </div>
                                             <div class="min-w-0">
-                                                <span class="font-extrabold text-slate-800 block truncate">
+                                                <span class="font-extrabold text-[var(--to-ink)] block truncate">
                                                     {{ $candidate->property_payload['title'] ?? 'Verified Accommodation' }}
                                                 </span>
                                                 @if(!empty($candidate->property_payload['distance']))
-                                                    <span class="text-[11px] text-slate-500 block">
+                                                    <span class="text-[11px] text-[var(--to-ink-muted)] block tabular-nums">
                                                         {{ $candidate->property_payload['distance'] }} KM from UiTM Campus
                                                     </span>
                                                 @endif
@@ -281,36 +261,35 @@
                                         @if(!empty($candidate->property_payload))
                                             <button type="button"
                                                 @click="openHouseDetails({{ json_encode($candidate->property_payload) }})"
-                                                class="px-3 py-1.5 bg-white border border-purple-200 hover:border-purple-400 hover:bg-purple-50 text-purple-800 rounded-lg text-xs font-bold shadow-2xs transition whitespace-nowrap self-start sm:self-center flex items-center gap-1.5 cursor-pointer">
+                                                class="btn-clay-soft px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap self-start sm:self-center flex items-center gap-1.5 cursor-pointer">
                                                 <span>View House</span>
-                                                <span aria-hidden="true">&rarr;</span>
+                                                <svg class="w-3.5 h-3.5 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                                                </svg>
                                             </button>
                                         @endif
                                     </div>
 
                                     <!-- Current Room Information for this Student Candidate -->
-                                    <div class="pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="pt-2.5 border-t border-[var(--to-border)] flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Occupied Room:</span>
+                                            <span class="text-[11px] font-semibold text-[var(--to-ink-muted)]">Occupied Room:</span>
                                             @if($candidate->current_room)
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                                    <svg class="w-3 h-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                                                    </svg>
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
                                                     {{ $candidate->current_room->room_name }}
                                                 </span>
-                                                <span class="text-[10px] font-semibold text-slate-500">
+                                                <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] tabular-nums">
                                                     ({{ $candidate->current_room->tenants->count() }}/{{ $candidate->current_room->capacity }}
                                                     @php $vacant = max(0, $candidate->current_room->capacity - $candidate->current_room->tenants->count()); @endphp
                                                     @if($vacant > 0)
-                                                        &bull; <span class="text-emerald-600 font-bold">{{ $vacant }} slot{{ $vacant > 1 ? 's' : '' }} left</span>
+                                                        <span class="text-[var(--to-deep)] font-bold">{{ $vacant }} slot{{ $vacant > 1 ? 's' : '' }} left</span>
                                                     @else
-                                                        &bull; <span class="text-amber-600 font-bold">Full</span>
+                                                        <span class="text-amber-700 font-bold">Full</span>
                                                     @endif
                                                     )
                                                 </span>
                                             @else
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-white text-[var(--to-ink-muted)] border border-[var(--to-border)]">
                                                     Open to any room
                                                 </span>
                                             @endif
@@ -323,11 +302,8 @@
                                             @if($roomData)
                                                 <button type="button"
                                                     @click="activeProp = {{ json_encode($candidate->property_payload) }}; selectedRoom = {{ json_encode($roomData) }}; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
-                                                    class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1 cursor-pointer">
+                                                    class="btn-clay-primary text-[11px] font-bold px-3 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer">
                                                     <span>Apply This Room</span>
-                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                                                    </svg>
                                                 </button>
                                             @endif
                                         @endif
@@ -336,10 +312,10 @@
                             @endif
 
                             <!-- Living Habits Breakdown -->
-                            <div class="space-y-2 pt-1 border-t border-slate-100">
+                            <div class="space-y-2.5 pt-1 border-t border-[var(--to-border)]/70">
                                 <div class="flex items-center justify-between text-xs">
-                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <span class="text-xs font-bold text-[var(--to-ink)] flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                         Living Habits
@@ -347,22 +323,22 @@
                                     @php
                                         $matchCount = collect($candidate->match_details)->filter(fn($d) => ($d['status'] ?? '') === 'Match')->count();
                                     @endphp
-                                    <span class="text-[11px] text-slate-400">
-                                        <span class="font-bold text-emerald-600">{{ $matchCount }}/8</span> habits in common
+                                    <span class="text-[11px] text-[var(--to-ink-muted)] tabular-nums">
+                                        <span class="font-bold text-[var(--to-deep)]">{{ $matchCount }}/8</span> habits in common
                                     </span>
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     @php
                                         $habitConfigs = [
-                                            'sleeping' => ['icon' => '🌙', 'name' => 'Sleep'],
-                                            'cleanliness' => ['icon' => '✨', 'name' => 'Cleanliness'],
-                                            'smoking' => ['icon' => '🚭', 'name' => 'Smoking'],
-                                            'study' => ['icon' => '📚', 'name' => 'Study'],
-                                            'ac' => ['icon' => '❄️', 'name' => 'Air-Cond'],
-                                            'guest' => ['icon' => '👥', 'name' => 'Guests'],
-                                            'cooking' => ['icon' => '🍳', 'name' => 'Cooking'],
-                                            'transport' => ['icon' => '🛵', 'name' => 'Commute'],
+                                            'sleeping' => ['name' => 'Sleep', 'icon' => 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z'],
+                                            'cleanliness' => ['name' => 'Cleanliness', 'icon' => 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'],
+                                            'smoking' => ['name' => 'Smoking', 'icon' => 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636'],
+                                            'study' => ['name' => 'Study', 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
+                                            'ac' => ['name' => 'Air-Cond', 'icon' => 'M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18m-18 0l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3'],
+                                            'guest' => ['name' => 'Guests', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
+                                            'cooking' => ['name' => 'Cooking', 'icon' => 'M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z'],
+                                            'transport' => ['name' => 'Commute', 'icon' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4'],
                                         ];
                                     @endphp
 
@@ -371,18 +347,22 @@
                                             $item = $candidate->match_details[$key] ?? null;
                                             $isMatch = ($item['status'] ?? '') === 'Match';
                                         @endphp
-                                        <div class="flex items-center gap-2 p-2 rounded-xl border text-xs transition {{ $isMatch ? 'bg-emerald-50/60 border-emerald-200/80 text-emerald-950' : 'bg-slate-50 border-slate-200/70 text-slate-700' }}">
-                                            <span class="text-sm select-none">{{ $meta['icon'] }}</span>
+                                        <div class="flex items-center gap-2 p-2.5 rounded-xl border text-xs {{ $isMatch ? 'bg-[var(--to-ice)]/65 border-[var(--to-border-strong)] text-[var(--to-deepest)]' : 'bg-[var(--to-surface-tint)] border-[var(--to-border)] text-[var(--to-ink-secondary)]' }}">
+                                            <svg class="w-4 h-4 shrink-0 {{ $isMatch ? 'text-[var(--to-deep)]' : 'text-[var(--to-ink-muted)]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $meta['icon'] }}" />
+                                            </svg>
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex items-center justify-between">
-                                                    <span class="text-[10px] font-semibold {{ $isMatch ? 'text-emerald-700' : 'text-slate-400' }} block truncate">
+                                                    <span class="text-[10px] font-semibold {{ $isMatch ? 'text-[var(--to-deep)]' : 'text-[var(--to-ink-muted)]' }} block truncate">
                                                         {{ $meta['name'] }}
                                                     </span>
                                                     @if($isMatch)
-                                                        <span class="text-[10px] font-bold text-emerald-600 flex items-center ml-1">✓</span>
+                                                        <svg class="w-3.5 h-3.5 text-[var(--to-deep)] shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                                        </svg>
                                                     @endif
                                                 </div>
-                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-emerald-900' : 'text-slate-700' }}" title="{{ $item['label'] ?? '' }}">
+                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink)]' }}" title="{{ $item['label'] ?? '' }}">
                                                     {{ $item['label'] ?? '-' }}
                                                 </p>
                                             </div>
@@ -394,56 +374,56 @@
                             <!-- Connect via Chat Button -->
                             <div class="pt-1">
                                 <a href="{{ route('chat.start', ['receiverId' => $candidate->user_id, 'type' => 'housemate', 'ref_id' => $candidate->id]) }}"
-                                    class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold shadow-sm transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="btn-clay-dark w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold">
+                                    <svg class="w-4 h-4 text-[var(--to-aqua)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                     </svg>
-                                    <span>{{ !empty($isHost) ? 'Chat & Invite to Room →' : 'Chat with ' . explode(' ', $candidate->user->name)[0] }}</span>
+                                    <span>{{ !empty($isHost) ? 'Chat & Invite to Room' : 'Chat with ' . explode(' ', $candidate->user->name)[0] }}</span>
                                 </a>
                             </div>
 
-                        </div>
+                        </article>
                     @endforeach
                 </div>
             @endif
 
         </div>
 
-        <!-- House Details Modal Popup (Modern 2-Column Spacious Experience) -->
+        <!-- House Details Modal Popup (2-Column Spacious Experience) -->
         <div x-show="detailsModalOpen" x-cloak style="display: none;"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-3 sm:p-5"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/70 backdrop-blur-md p-3 sm:p-5"
             @click.self="detailsModalOpen = false">
-            <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl overflow-hidden border border-slate-200/80 flex flex-col max-h-[92vh]">
+            <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl overflow-hidden border border-[var(--to-border)] flex flex-col max-h-[92vh]">
 
                 <!-- Modal Sticky Header Bar -->
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white z-10 flex-shrink-0">
-                    <div class="space-y-0.5">
+                <div class="px-6 py-4 border-b border-[var(--to-border)] flex items-center justify-between bg-[var(--to-surface-tint)] z-10 shrink-0 gap-4">
+                    <div class="space-y-1 min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                                <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            <span class="inline-flex items-center gap-1 bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                                <svg class="w-3 h-3 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
-                                UPNR Verified Accommodation
+                                URHP Verified Accommodation
                             </span>
                         </div>
-                        <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight" x-text="activeProp.title"></h3>
-                        <p class="text-xs text-slate-500 flex items-center gap-1 truncate max-w-xl">
-                            <svg class="w-3.5 h-3.5 text-purple-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <h3 class="text-base sm:text-lg font-extrabold text-[var(--to-ink)] tracking-tight truncate" x-text="activeProp.title"></h3>
+                        <p class="text-xs text-[var(--to-ink-muted)] flex items-center gap-1.5 truncate max-w-xl">
+                            <svg class="w-3.5 h-3.5 text-[var(--to-primary)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             <span x-text="activeProp.address"></span>
                         </p>
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 shrink-0">
                         <div class="hidden sm:block text-right">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Monthly Rent</span>
-                            <span class="text-lg font-black text-[#3b0764]">RM <span x-text="activeProp.rent"></span></span>
+                            <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Monthly Rent</span>
+                            <span class="text-lg font-extrabold text-[var(--to-deepest)] tabular-nums">RM <span x-text="activeProp.rent"></span></span>
                         </div>
-                        <button type="button" @click="detailsModalOpen = false"
-                            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition font-bold text-base cursor-pointer">
+                        <button type="button" @click="detailsModalOpen = false" aria-label="Close house details"
+                            class="btn-clay-soft w-9 h-9 rounded-full flex items-center justify-center font-bold text-base cursor-pointer">
                             &times;
                         </button>
                     </div>
@@ -453,51 +433,45 @@
                 <div class="p-6 overflow-y-auto space-y-6 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 flex-1">
 
                     <!-- Left Column: Media & Map (7 cols) -->
-                    <div class="lg:col-span-7 space-y-5">
+                    <div class="lg:col-span-7 space-y-5 min-w-0">
 
                         <!-- Main Photo Gallery Slider -->
                         <div class="space-y-2.5">
-                            <div class="aspect-[16/10] bg-slate-100 rounded-2xl overflow-hidden relative border border-slate-200/80 shadow-inner group flex items-center justify-center">
-
-                                <!-- Active Main Image -->
+                            <div class="aspect-[16/10] bg-[var(--to-well)] rounded-2xl overflow-hidden relative border border-[var(--to-border)] shadow-inner group flex items-center justify-center">
                                 <template x-if="activeProp.images && activeProp.images.length > 0">
                                     <img :src="activeProp.images[activeImageIndex]" :alt="activeProp.title"
                                         class="w-full h-full object-cover transition-opacity duration-300">
                                 </template>
 
-                                <!-- Empty State -->
                                 <template x-if="!activeProp.images || activeProp.images.length === 0">
-                                    <div class="text-center p-6 text-slate-400">
-                                        <svg class="w-12 h-12 mx-auto text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <div class="text-center p-6 text-[var(--to-ink-muted)]">
+                                        <svg class="w-12 h-12 mx-auto text-[var(--to-border-strong)] mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
                                         <p class="text-xs font-semibold">No listing photos uploaded</p>
                                     </div>
                                 </template>
 
-                                <!-- Navigation Arrow: Previous (Left) -->
                                 <button type="button" x-show="activeProp.images && activeProp.images.length > 1"
-                                    @click.stop="prev()"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 z-20 cursor-pointer">
+                                    @click.stop="prev()" aria-label="Previous photo"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[var(--to-deepest)] flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-105 z-20 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                                     </svg>
                                 </button>
 
-                                <!-- Navigation Arrow: Next (Right) -->
                                 <button type="button" x-show="activeProp.images && activeProp.images.length > 1"
-                                    @click.stop="next()"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 z-20 cursor-pointer">
+                                    @click.stop="next()" aria-label="Next photo"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[var(--to-deepest)] flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-105 z-20 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
                                     </svg>
                                 </button>
 
-                                <!-- Modern Glassmorphic Counter Badge -->
                                 <template x-if="activeProp.images && activeProp.images.length > 1">
-                                    <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md z-20 flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    <div class="absolute bottom-3 right-3 bg-[#062C30]/85 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md z-20 flex items-center gap-1.5 tabular-nums">
+                                        <svg class="w-3.5 h-3.5 text-[var(--to-aqua)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
                                         <span x-text="'Photo ' + (activeImageIndex + 1) + ' of ' + activeProp.images.length"></span>
                                     </div>
@@ -506,59 +480,58 @@
 
                             <!-- Clickable Thumbnails Row -->
                             <template x-if="activeProp.images && activeProp.images.length > 1">
-                                <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                                <div class="flex items-center gap-2 overflow-x-auto pb-1">
                                     <template x-for="(imgUrl, idx) in activeProp.images" :key="idx">
                                         <button type="button" @click="activeImageIndex = idx"
-                                            :class="activeImageIndex === idx ? 'ring-2 ring-purple-600 opacity-100 scale-102 shadow-sm' : 'opacity-60 hover:opacity-100'"
-                                            class="w-16 h-12 rounded-xl overflow-hidden border border-slate-200 flex-shrink-0 transition-all cursor-pointer">
-                                            <img :src="imgUrl" class="w-full h-full object-cover">
+                                            :class="activeImageIndex === idx ? 'ring-2 ring-[var(--to-primary)] opacity-100 shadow-sm' : 'opacity-65 hover:opacity-100'"
+                                            class="w-16 h-12 rounded-xl overflow-hidden border border-[var(--to-border)] shrink-0 transition-opacity cursor-pointer">
+                                            <img :src="imgUrl" class="w-full h-full object-cover" alt="Property thumbnail">
                                         </button>
                                     </template>
                                 </div>
                             </template>
                         </div>
 
-                        <!-- Video Tour Section (If Available) -->
+                        <!-- Video Tour Section -->
                         <template x-if="activeProp.video">
-                            <div class="space-y-1.5 p-3 bg-slate-50 border border-slate-200/80 rounded-2xl">
-                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wide">
-                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="skeuo-well space-y-2 p-3.5 rounded-2xl">
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-[var(--to-ink)]">
+                                    <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     <span>Video Walkthrough / Tour</span>
                                 </div>
-                                <div class="rounded-xl overflow-hidden border border-slate-200 bg-black">
+                                <div class="rounded-xl overflow-hidden border border-[var(--to-border)] bg-black">
                                     <video :src="activeProp.video" controls class="w-full max-h-52 object-contain"></video>
                                 </div>
                             </div>
                         </template>
 
                         <!-- Pinned Location & Campus Commute Route Map -->
-                        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                        <div class="skeuo-well rounded-2xl p-4 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div>
-                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Location & Campus Commute</span>
-                                    <span id="modalRouteDistanceBadge" class="text-xs font-bold text-[#3b0764] mt-0.5 inline-block">
+                                    <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Location &amp; Campus Commute</span>
+                                    <span id="modalRouteDistanceBadge" class="text-xs font-bold text-[var(--to-deepest)] mt-0.5 inline-block tabular-nums">
                                         Calculating road route to UiTM Jasin...
                                     </span>
                                 </div>
-                                <a :href="(activeProp.latitude && activeProp.longitude) ? ('https://www.google.com/maps/dir/?api=1&origin=2.2227,102.4514&destination=' + activeProp.latitude + ',' + activeProp.longitude + '&travelmode=driving') : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(activeProp.address || 'UiTM Kampus Jasin'))"
+                                <a :href="(activeProp.latitude && activeProp.longitude) ? ('https://www.google.com/maps/dir/?api=1&origin=2.2227,102.4514&destination=' + activeProp.latitude + ',' + activeProp.longitude + '&travelmode=driving') : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(activeProp.address || 'UiTM Melaka Jasin Campus'))"
                                     target="_blank" rel="noopener noreferrer"
-                                    class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition whitespace-nowrap self-start sm:self-auto cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-blue-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    class="btn-clay-primary text-xs font-semibold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                     </svg>
-                                    <span>Open in Google Maps &nearr;</span>
+                                    <span>Open in Google Maps</span>
                                 </a>
                             </div>
 
-                            <!-- Map Canvas Container -->
-                            <div class="relative w-full h-48 sm:h-56 rounded-xl border border-slate-200 overflow-hidden shadow-inner bg-slate-100">
+                            <div class="relative w-full h-48 sm:h-56 rounded-xl border border-[var(--to-border)] overflow-hidden shadow-inner bg-white">
                                 <div id="modalPropertyMap" class="w-full h-full"></div>
-                                <div class="absolute bottom-2 left-2 bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-1 rounded-md shadow pointer-events-none z-10 flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                                    <span>Destination: UiTM Cawangan Melaka Kampus Jasin</span>
+                                <div class="absolute bottom-2 left-2 bg-[#062C30]/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow pointer-events-none z-10 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-[var(--to-bright)]"></span>
+                                    <span>Destination: UiTM Melaka Jasin Campus</span>
                                 </div>
                             </div>
                         </div>
@@ -566,40 +539,39 @@
                     </div>
 
                     <!-- Right Column: Specs, Rooms & Actions (5 cols) -->
-                    <div class="lg:col-span-5 space-y-4 flex flex-col justify-between">
+                    <div class="lg:col-span-5 space-y-4 flex flex-col justify-between min-w-0">
 
                         <div class="space-y-4">
-                            <!-- Quick Price & Financial Card -->
-                            <div class="bg-gradient-to-br from-purple-50/80 via-indigo-50/40 to-slate-50 border border-purple-100 rounded-2xl p-4 space-y-3 shadow-xs">
-                                <div class="flex items-baseline justify-between">
+                            <!-- Quick Price & Financial Summary -->
+                            <div class="skeuo-well rounded-2xl p-4 space-y-3">
+                                <div class="flex items-baseline justify-between gap-2">
                                     <div>
-                                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Whole Unit Rental</span>
-                                        <div class="flex items-baseline gap-1 mt-0.5">
-                                            <span class="text-2xl font-black text-[#3b0764]">RM <span x-text="activeProp.rent"></span></span>
-                                            <span class="text-xs font-semibold text-slate-500">/ month</span>
+                                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Whole Unit Rental</span>
+                                        <div class="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                                            <span class="text-2xl font-extrabold text-[var(--to-deepest)]">RM <span x-text="activeProp.rent"></span></span>
+                                            <span class="text-xs font-medium text-[var(--to-ink-muted)]">/ month</span>
                                         </div>
                                     </div>
                                     <div class="text-right">
-                                        <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Est. Share</span>
-                                        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-md mt-0.5 inline-block">
+                                        <span class="text-[11px] font-semibold text-[var(--to-deep)] block">Est. Share</span>
+                                        <span class="text-xs font-extrabold text-[var(--to-deepest)] bg-[var(--to-ice)] border border-[var(--to-border-strong)] px-2.5 py-0.5 rounded-lg mt-0.5 inline-block tabular-nums">
                                             ~RM <span x-text="activeProp.est_share || Math.round((parseInt(activeProp.rent ? activeProp.rent.replace(/,/g, '') : 1000) || 1000) / ((parseInt(activeProp.rooms_count) || 3) * 2))"></span> / pax
                                         </span>
                                     </div>
                                 </div>
 
-                                <!-- 3 Key Highlights Grid -->
-                                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-purple-100/70 text-center">
-                                    <div class="p-2 bg-white/80 rounded-xl border border-purple-100/50 shadow-2xs">
-                                        <span class="text-[10px] text-slate-400 font-semibold block uppercase">Campus</span>
-                                        <p class="font-bold text-slate-800 text-xs mt-0.5"><span x-text="activeProp.distance"></span> KM</p>
+                                <div class="grid grid-cols-3 divide-x divide-[var(--to-border)] pt-2.5 border-t border-[var(--to-border)] text-center">
+                                    <div class="px-1.5">
+                                        <span class="text-[11px] text-[var(--to-ink-muted)] font-medium block">Campus</span>
+                                        <p class="font-bold text-[var(--to-ink)] text-xs mt-0.5 tabular-nums"><span x-text="activeProp.distance"></span> KM</p>
                                     </div>
-                                    <div class="p-2 bg-white/80 rounded-xl border border-purple-100/50 shadow-2xs">
-                                        <span class="text-[10px] text-slate-400 font-semibold block uppercase">Bedrooms</span>
-                                        <p class="font-bold text-slate-800 text-xs mt-0.5"><span x-text="activeProp.rooms_count"></span> Rooms</p>
+                                    <div class="px-1.5">
+                                        <span class="text-[11px] text-[var(--to-ink-muted)] font-medium block">Bedrooms</span>
+                                        <p class="font-bold text-[var(--to-ink)] text-xs mt-0.5 tabular-nums"><span x-text="activeProp.rooms_count"></span> Rooms</p>
                                     </div>
-                                    <div class="p-2 bg-white/80 rounded-xl border border-purple-100/50 shadow-2xs">
-                                        <span class="text-[10px] text-slate-400 font-semibold block uppercase">Furnishing</span>
-                                        <p class="font-bold text-slate-800 text-xs mt-0.5 truncate" x-text="activeProp.furnishing"></p>
+                                    <div class="px-1.5">
+                                        <span class="text-[11px] text-[var(--to-ink-muted)] font-medium block">Furnishing</span>
+                                        <p class="font-bold text-[var(--to-ink)] text-xs mt-0.5 truncate" x-text="activeProp.furnishing"></p>
                                     </div>
                                 </div>
                             </div>
@@ -608,49 +580,47 @@
                             <div class="space-y-2.5">
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-1.5">
-                                        <svg class="w-4 h-4 text-[#3b0764]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                        <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                         </svg>
-                                        <h4 class="text-xs font-black uppercase tracking-wider text-slate-800">Available Rooms</h4>
+                                        <h4 class="text-xs font-extrabold text-[var(--to-ink)]">Available Rooms</h4>
                                     </div>
-                                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Instant Application</span>
+                                    <span class="text-[11px] text-[var(--to-ink-muted)] font-medium">Instant Application</span>
                                 </div>
 
-                                <!-- Empty State for Rooms -->
                                 <template x-if="!activeProp.room_list || activeProp.room_list.length === 0">
-                                    <div class="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-center">
-                                        <p class="text-xs text-slate-500 font-medium">
+                                    <div class="p-4 bg-[var(--to-surface-tint)] border border-dashed border-[var(--to-border-strong)] rounded-2xl text-center">
+                                        <p class="text-xs text-[var(--to-ink-muted)] font-medium">
                                             Individual room slots are not yet configured. Please chat with the landlord for room inquiries.
                                         </p>
                                     </div>
                                 </template>
 
-                                <!-- Populated Rooms List -->
                                 <template x-if="activeProp.room_list && activeProp.room_list.length > 0">
-                                    <div class="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-thin">
+                                    <div class="space-y-2 max-h-56 overflow-y-auto pr-0.5">
                                         <template x-for="room in activeProp.room_list" :key="room.id">
-                                            <div class="p-3 bg-white border border-slate-200 hover:border-purple-200 rounded-2xl flex items-center justify-between gap-3 shadow-2xs transition">
+                                            <div class="p-3 bg-white border border-[var(--to-border)] hover:border-[var(--to-primary)] rounded-2xl flex items-center justify-between gap-3 transition-colors">
                                                 <div class="space-y-0.5 min-w-0">
-                                                    <div class="flex items-center gap-1.5">
-                                                        <p class="font-extrabold text-slate-800 text-xs truncate" x-text="room.room_name"></p>
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <p class="font-extrabold text-[var(--to-ink)] text-xs truncate" x-text="room.room_name"></p>
                                                         <template x-if="room.is_candidate_room">
-                                                            <span class="bg-purple-100 text-[#3b0764] text-[9px] font-black px-1.5 py-0.5 rounded-full border border-purple-200">
+                                                            <span class="bg-[var(--to-ice)] text-[var(--to-deepest)] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[var(--to-border-strong)]">
                                                                 Occupied by <span x-text="activeProp.candidate_name"></span>
                                                             </span>
                                                         </template>
                                                     </div>
-                                                    <p class="text-[10px] text-slate-400 flex items-center gap-1">
+                                                    <p class="text-[11px] text-[var(--to-ink-muted)] flex items-center gap-1 tabular-nums">
                                                         <span>Capacity:</span>
-                                                        <strong class="text-slate-700" x-text="(room.tenants ? room.tenants.length : 0) + ' / ' + room.capacity + ' Occupants'"></strong>
+                                                        <strong class="text-[var(--to-ink)]" x-text="(room.tenants ? room.tenants.length : 0) + ' / ' + room.capacity + ' Occupants'"></strong>
                                                         <template x-if="room.vacancies_count > 0">
-                                                            <span class="text-emerald-700 font-bold ml-1" x-text="'(' + room.vacancies_count + ' left)'"></span>
+                                                            <span class="text-[var(--to-deep)] font-bold ml-1" x-text="'(' + room.vacancies_count + ' left)'"></span>
                                                         </template>
                                                     </p>
                                                 </div>
 
                                                 <button type="button"
                                                     @click="selectedRoom = room; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
-                                                    class="px-3.5 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-[11px] font-bold rounded-xl shadow-xs transition flex-shrink-0 cursor-pointer">
+                                                    class="btn-clay-primary px-3.5 py-1.5 text-[11px] font-bold rounded-xl shrink-0 cursor-pointer">
                                                     Apply Room
                                                 </button>
                                             </div>
@@ -661,25 +631,25 @@
                         </div>
 
                         <!-- Sticky Action Footer: Chat with Housemate & Landlord -->
-                        <div class="pt-3 border-t border-slate-100 space-y-2">
+                        <div class="pt-3 border-t border-[var(--to-border)] space-y-2">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <a :href="'{{ url('chat/start') }}/' + activeProp.candidate_user_id + '?type=housemate&ref_id=' + (activeProp.id || '')"
-                                    class="w-full py-2.5 px-3 bg-[#3b0764] hover:bg-[#2e0550] text-white text-xs font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="btn-clay-dark w-full py-2.5 px-3 text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <svg class="w-4 h-4 text-[var(--to-aqua)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                     </svg>
                                     <span class="truncate">Chat with <span x-text="activeProp.candidate_name || 'Housemate'"></span></span>
                                 </a>
 
                                 <a :href="'{{ url('chat/start') }}/' + activeProp.landlord_id + '?type=property&ref_id=' + activeProp.id"
-                                    class="w-full py-2.5 px-3 bg-white border border-purple-200 hover:border-purple-400 text-[#3b0764] hover:bg-purple-50 text-xs font-bold rounded-2xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <svg class="w-4 h-4 text-[#3b0764] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="btn-clay-soft w-full py-2.5 px-3 text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <svg class="w-4 h-4 text-[var(--to-deep)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>
                                     <span>Chat Landlord</span>
                                 </a>
                             </div>
-                            <p class="text-[10px] text-center text-slate-400">
+                            <p class="text-[11px] text-center text-[var(--to-ink-muted)]">
                                 Connect directly with verified student housemate or unit landlord
                             </p>
                         </div>
@@ -693,114 +663,111 @@
 
         <!-- Room Tenancy Application Modal -->
         <div x-show="applyModalOpen" x-cloak style="display: none;"
-            class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+            class="fixed inset-0 z-[60] flex items-center justify-center bg-[#062C30]/65 backdrop-blur-xs p-4"
             @click.self="applyModalOpen = false">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                
-                <!-- Modal Header with Back Arrow Navigation -->
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <button type="button" 
-                            @click.stop="applyModalOpen = false"
-                            class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-[#3b0764] hover:bg-purple-100/70 rounded-full transition cursor-pointer"
-                            title="Back">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4 max-h-[90vh] overflow-y-auto">
+
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" @click.stop="applyModalOpen = false"
+                            class="btn-clay-soft w-8 h-8 flex items-center justify-center rounded-full cursor-pointer"
+                            title="Back" aria-label="Back">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </button>
-                        <span class="text-[10px] font-bold uppercase text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                        <span class="text-xs font-bold text-[var(--to-deepest)] bg-[var(--to-ice)] px-2.5 py-1 rounded-lg border border-[var(--to-border-strong)]">
                             Room Tenancy Application
                         </span>
                     </div>
-                    <button type="button" 
-                        @click.stop="applyModalOpen = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                    <button type="button" @click.stop="applyModalOpen = false" aria-label="Close application modal"
+                        class="btn-clay-soft w-8 h-8 rounded-full flex items-center justify-center text-base font-bold cursor-pointer"
                         title="Close">&times;</button>
                 </div>
 
                 <!-- House & Selected Room Context Summary -->
-                <div class="p-3.5 bg-gradient-to-r from-purple-50/80 to-slate-50 border border-purple-100 rounded-xl space-y-1.5">
+                <div class="skeuo-well p-4 rounded-2xl space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <h4 class="font-extrabold text-slate-900 text-xs truncate" x-text="activeProp.title || 'Verified Accommodation'"></h4>
-                            <p class="text-[11px] text-slate-500 truncate" x-text="activeProp.address || 'UiTM Off-Campus'"></p>
+                            <h4 class="font-extrabold text-[var(--to-ink)] text-xs truncate" x-text="activeProp.title || 'Verified Accommodation'"></h4>
+                            <p class="text-[11px] text-[var(--to-ink-muted)] truncate" x-text="activeProp.address || 'UiTM Off-Campus'"></p>
                         </div>
-                        <span class="text-[11px] font-black text-[#3b0764] bg-white px-2.5 py-1 rounded-lg border border-purple-200 shadow-2xs whitespace-nowrap"
+                        <span class="text-[11px] font-bold text-[var(--to-deepest)] bg-white px-2.5 py-1 rounded-lg border border-[var(--to-border)] whitespace-nowrap"
                             x-text="selectedRoom ? selectedRoom.room_name : 'Selected Room'"></span>
                     </div>
-                    <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-purple-100/80 text-slate-600">
+                    <div class="flex items-center justify-between text-[11px] pt-2 border-t border-[var(--to-border)] text-[var(--to-ink-secondary)]">
                         <span class="flex items-center gap-1">
-                            <span class="text-slate-400">Landlord:</span>
-                            <strong class="text-slate-800" x-text="activeProp.landlord_name || 'Verified Landlord'"></strong>
+                            <span class="text-[var(--to-ink-muted)]">Landlord:</span>
+                            <strong class="text-[var(--to-ink)]" x-text="activeProp.landlord_name || 'Verified Landlord'"></strong>
                         </span>
-                        <span class="flex items-center gap-1">
-                            <span class="text-slate-400">Monthly Rent:</span>
-                            <strong class="text-[#3b0764] font-black" x-text="'RM ' + (activeProp.rent || activeProp.price || 0) + ' / mo'"></strong>
+                        <span class="flex items-center gap-1 tabular-nums">
+                            <span class="text-[var(--to-ink-muted)]">Monthly Rent:</span>
+                            <strong class="text-[var(--to-deepest)] font-extrabold" x-text="'RM ' + (activeProp.rent || activeProp.price || 0) + ' / mo'"></strong>
                         </span>
                     </div>
                 </div>
 
                 <form action="{{ route('rental.applications.store') }}" method="POST"
-                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); alert('Start date cannot be in the past.'); }"
+                    @submit="if(appCheckIn && appCheckIn < todayDate) { $event.preventDefault(); window.showToast('Start date cannot be in the past.', 'warning'); }"
                     class="space-y-3.5 text-xs">
                     @csrf
                     <input type="hidden" name="room_id" :value="selectedRoom ? selectedRoom.id : ''">
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Start Date *</label>
-                            <input type="date" name="check_in_date" required 
+                            <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Tenancy Start Date *</label>
+                            <input type="date" name="check_in_date" required
                                 :min="todayDate"
                                 x-model="appCheckIn"
                                 @change="onCheckInChange()"
                                 @input="onCheckInChange()"
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
+                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Tenancy Duration *</label>
+                            <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Tenancy Duration *</label>
                             <select name="term_months" x-model="appTermMonths" @change="onCheckInChange()"
-                                class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600">
-                                <option value="6">6 Months (1 Semester)</option>
-                                <option value="12">12 Months (1 Academic Year)</option>
+                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                <template x-for="m in (activeProp.allowed_durations && activeProp.allowed_durations.length ? activeProp.allowed_durations : [6, 12])" :key="m">
+                                    <option :value="m" x-text="m === 3 ? '3 Months (Short / Mid-Sem)' : (m === 4 ? '4 Months (1 Short Sem)' : (m === 6 ? '6 Months (1 Semester)' : (m === 12 ? '12 Months (1 Academic Year)' : m + ' Months')))"></option>
+                                </template>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Computed Lease Schedule & Continuous Holiday Rent Policy -->
-                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-slate-500 font-medium">Computed Lease End Date:</span>
-                            <strong class="text-purple-950 font-bold" x-text="computedEndDate"></strong>
+                    <div class="skeuo-well p-3.5 rounded-xl space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-[var(--to-ink-muted)] font-medium">Computed Lease End Date:</span>
+                            <strong class="text-[var(--to-deepest)] font-bold tabular-nums" x-text="computedEndDate"></strong>
                         </div>
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-slate-500 font-medium">Monthly Billing Schedule:</span>
-                            <span class="font-bold text-slate-700" x-text="appTermMonths + ' monthly payments'"></span>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-[var(--to-ink-muted)] font-medium">Monthly Billing Schedule:</span>
+                            <span class="font-bold text-[var(--to-ink)] tabular-nums" x-text="appTermMonths + ' monthly payments'"></span>
                         </div>
-                        <div class="pt-1.5 border-t border-slate-200/60 text-[10px] text-amber-900 bg-amber-50/80 p-2 rounded-lg border border-amber-200">
+                        <div class="pt-2 mt-1 text-[11px] text-amber-950 bg-amber-50 p-2.5 rounded-lg border border-amber-200 leading-relaxed">
                             <strong>Continuous Rent Policy:</strong> Rent is payable every month throughout the agreed tenancy, including semester breaks and holidays, even when you are away.
                         </div>
                     </div>
 
-                    <div class="p-3 bg-purple-50/50 border border-purple-200 rounded-xl">
-                        <label class="flex items-center gap-2 cursor-pointer">
+                    <div class="p-3 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-xl">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
                             <input type="checkbox" name="is_private" value="1"
-                                class="rounded border-slate-300 text-purple-600 focus:ring-purple-500">
+                                class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
                             <div>
-                                <span class="font-bold text-slate-800 block">Conquer Private Room</span>
-                                <span class="text-[10px] text-slate-500 block">Take the entire room individually (pays double share).</span>
+                                <span class="font-bold text-[var(--to-ink)] block">Conquer Private Room</span>
+                                <span class="text-[11px] text-[var(--to-ink-muted)] block">Take the entire room individually (pays double share).</span>
                             </div>
                         </label>
                     </div>
 
                     <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Message to Landlord (Optional)</label>
+                        <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Message to Landlord (Optional)</label>
                         <textarea name="message" rows="2" placeholder="Introduce yourself (e.g., semester, faculty, habits)..."
-                            class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600"></textarea>
+                            class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]"></textarea>
                     </div>
 
-                    <div class="flex items-center justify-end pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-end pt-3 border-t border-[var(--to-border)]">
                         <button type="submit"
-                            class="px-6 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white font-bold rounded-xl shadow transition cursor-pointer text-xs">
+                            class="btn-clay-primary px-6 py-2.5 font-bold rounded-xl cursor-pointer text-xs">
                             Submit Application
                         </button>
                     </div>
@@ -809,20 +776,20 @@
         </div>
 
         <!-- Lifestyle Preference Modal -->
-        <div x-show="modalOpen" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div x-show="modalOpen" x-cloak style="display: none;"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
             <div @click.away="modalOpen = false"
-                class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+                class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-[var(--to-border)] space-y-5 max-h-[90vh] overflow-y-auto">
 
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3.5">
                     <div>
-                        <h3 class="text-sm font-black text-[#3b0764] uppercase tracking-wide">
-                            My Living Habits & Preferences
+                        <h3 class="text-base font-extrabold text-[var(--to-deepest)]">
+                            My Living Habits &amp; Preferences
                         </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Tell potential housemates about your daily lifestyle and habits.</p>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Tell potential housemates about your daily lifestyle and habits.</p>
                     </div>
-                    <button type="button" @click="modalOpen = false"
-                        class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+                    <button type="button" @click="modalOpen = false" aria-label="Close preferences modal"
+                        class="btn-clay-soft w-8 h-8 rounded-full flex items-center justify-center text-base font-bold cursor-pointer">&times;</button>
                 </div>
 
                 <form method="POST" action="{{ route('housemates.store') }}" class="space-y-5 text-xs">
@@ -830,416 +797,162 @@
 
                     <!-- Section A: Student Academic Profile -->
                     <div>
-                        <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-2.5">
+                        <h4 class="text-xs font-extrabold text-[var(--to-ink-secondary)] mb-3">
                             Your Academic Profile
                         </h4>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                            <!-- Institutional Gender Field -->
                             <div>
-                                <label class="block font-bold text-slate-700 uppercase mb-1">Gender *</label>
+                                <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Gender *</label>
                                 <input type="text"
                                     value="{{ ucfirst(Auth::user()->gender ?? $myProfile?->gender ?? 'Male') }}"
                                     readonly
-                                    class="w-full text-xs rounded-xl border-slate-300 bg-slate-50 text-slate-700 font-medium cursor-not-allowed py-2.5 px-3">
+                                    class="skeuo-well w-full text-xs rounded-xl text-[var(--to-ink-muted)] font-semibold cursor-not-allowed py-2.5 px-3">
                                 <input type="hidden" name="gender"
                                     value="{{ strtolower(Auth::user()->gender ?? $myProfile?->gender ?? 'male') }}">
                             </div>
 
-                            <!-- Course Code -->
                             <div>
-                                <label class="block font-bold text-slate-700 uppercase mb-1">Course Code *</label>
+                                <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Course Code *</label>
                                 <input type="text" name="course_code" required
                                     value="{{ old('course_code', $myProfile?->course_code ?? 'CS266') }}"
                                     placeholder="e.g. CS266, CDCS240"
-                                    class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 py-2.5 px-3">
+                                    class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] py-2.5 px-3">
                             </div>
 
-                            <!-- Current Part / Semester -->
                             <div>
-                                <label class="block font-bold text-slate-700 uppercase mb-1">Current Part / Semester *</label>
+                                <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Current Part / Semester *</label>
                                 <input type="number" name="part_number" min="1" max="10" required
                                     value="{{ old('part_number', $myProfile?->part_number ?? 5) }}"
-                                    class="w-full text-xs rounded-xl border-slate-300 focus:ring-purple-600 focus:border-purple-600 py-2.5 px-3">
+                                    class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] py-2.5 px-3">
                             </div>
 
-                            <!-- Hidden default fallbacks for profile integrity -->
                             <input type="hidden" name="roommates_needed" value="{{ $myProfile?->roommates_needed ?? 1 }}">
                             <input type="hidden" name="target_unit" value="{{ $myProfile?->target_unit ?? '' }}">
                         </div>
                     </div>
 
-                    <hr class="border-slate-100">
+                    <hr class="border-[var(--to-border)]">
 
                     <!-- Section B: Living Habits & Preferences -->
+                    @php
+                        $habitQuestions = [
+                            [
+                                'num' => '1', 'title' => 'Sleeping Routine / Rest Schedule',
+                                'weight_name' => 'weight_sleeping', 'weight_val' => old('weight_sleeping', $myProfile?->weight_sleeping ?? 2),
+                                'field_name' => 'sleeping_routine', 'field_val' => old('sleeping_routine', $myProfile?->sleeping_routine ?? 'early_bird'),
+                                'opt1' => ['val' => 'early_bird', 'label' => 'Early Bird (Before 12 AM)'],
+                                'opt2' => ['val' => 'night_owl', 'label' => 'Night Owl (After 12 AM)'],
+                            ],
+                            [
+                                'num' => '2', 'title' => 'Cleanliness Tolerance & Shared Spaces',
+                                'weight_name' => 'weight_cleanliness', 'weight_val' => old('weight_cleanliness', $myProfile?->weight_cleanliness ?? 2),
+                                'field_name' => 'cleanliness_level', 'field_val' => old('cleanliness_level', $myProfile?->cleanliness_level ?? 'strict'),
+                                'opt1' => ['val' => 'strict', 'label' => 'Strict (Organised & Daily Clean)'],
+                                'opt2' => ['val' => 'moderate', 'label' => 'Moderate (Relaxed Schedule)'],
+                            ],
+                            [
+                                'num' => '3', 'title' => 'Smoking or Vaping Habits',
+                                'weight_name' => 'weight_smoking', 'weight_val' => old('weight_smoking', $myProfile?->weight_smoking ?? 2),
+                                'field_name' => 'smoking_vaping', 'field_val' => old('smoking_vaping', $myProfile?->smoking_vaping ?? 'strictly_no'),
+                                'opt1' => ['val' => 'strictly_no', 'label' => 'Strictly Non-Smoker'],
+                                'opt2' => ['val' => 'yes', 'label' => 'Smoker / Vaper'],
+                            ],
+                            [
+                                'num' => '4', 'title' => 'Study Environment & Noise Tolerance',
+                                'weight_name' => 'weight_study', 'weight_val' => old('weight_study', $myProfile?->weight_study ?? 2),
+                                'field_name' => 'study_environment', 'field_val' => old('study_environment', $myProfile?->study_environment ?? 'silent'),
+                                'opt1' => ['val' => 'silent', 'label' => 'Silent / Strict Focus'],
+                                'opt2' => ['val' => 'moderate', 'label' => 'Ambient / Music OK'],
+                            ],
+                            [
+                                'num' => '5', 'title' => 'Air Conditioner & TNB Bill Sharing',
+                                'weight_name' => 'weight_ac', 'weight_val' => old('weight_ac', $myProfile?->weight_ac ?? 2),
+                                'field_name' => 'ac_usage', 'field_val' => old('ac_usage', $myProfile?->ac_usage ?? 'fan_minimal'),
+                                'opt1' => ['val' => 'aircond_shared', 'label' => 'Air-Cond (Split High Bill)'],
+                                'opt2' => ['val' => 'fan_minimal', 'label' => 'Fan Only (Energy Saver)'],
+                            ],
+                            [
+                                'num' => '6', 'title' => 'Room Guest Policy Preference',
+                                'weight_name' => 'weight_guest', 'weight_val' => old('weight_guest', $myProfile?->weight_guest ?? 2),
+                                'field_name' => 'guest_policy', 'field_val' => old('guest_policy', $myProfile?->guest_policy ?? 'same_gender'),
+                                'opt1' => ['val' => 'same_gender', 'label' => 'Same-Gender Guests Allowed'],
+                                'opt2' => ['val' => 'no_guests', 'label' => 'No Guests Policy'],
+                            ],
+                            [
+                                'num' => '7', 'title' => 'Cooking & Kitchen Sharing',
+                                'weight_name' => 'weight_cooking', 'weight_val' => old('weight_cooking', $myProfile?->weight_cooking ?? 2),
+                                'field_name' => 'cooking_habit', 'field_val' => old('cooking_habit', $myProfile?->cooking_habit ?? 'light_dining_out'),
+                                'opt1' => ['val' => 'frequent', 'label' => 'Cooks Regularly (Shared Kitchen)'],
+                                'opt2' => ['val' => 'light_dining_out', 'label' => 'Light / Dines Outside'],
+                            ],
+                            [
+                                'num' => '8', 'title' => 'Daily Campus Transportation',
+                                'weight_name' => 'weight_transport', 'weight_val' => old('weight_transport', $myProfile?->weight_transport ?? 2),
+                                'field_name' => 'transport_mode', 'field_val' => old('transport_mode', $myProfile?->transport_mode ?? 'own_transport'),
+                                'opt1' => ['val' => 'own_transport', 'label' => 'Own Vehicle (Car / Motorbike)'],
+                                'opt2' => ['val' => 'need_carpool', 'label' => 'Needs Carpooling / Tumpang'],
+                            ],
+                        ];
+                    @endphp
+
                     <div class="space-y-4">
-                        <div class="border-b border-slate-100 pb-2">
-                            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-400">
-                                Living Habits & Preferences
+                        <div class="border-b border-[var(--to-border)] pb-2">
+                            <h4 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">
+                                Living Habits &amp; Preferences
                             </h4>
-                            <p class="text-[11px] text-slate-500 mt-0.5">
+                            <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5">
                                 Set your habits and select importance (Low, Medium, High) to help find compatible roommates.
                             </p>
                         </div>
 
-                        <!-- 1. Sleeping Routine -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">1. Sleeping Routine / Rest Schedule</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_sleeping" value="1" class="peer sr-only"
-                                                {{ old('weight_sleeping', $myProfile?->weight_sleeping ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_sleeping" value="2" class="peer sr-only"
-                                                {{ old('weight_sleeping', $myProfile?->weight_sleeping ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_sleeping" value="3" class="peer sr-only"
-                                                {{ old('weight_sleeping', $myProfile?->weight_sleeping ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
+                        @foreach ($habitQuestions as $q)
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <label class="font-bold text-[var(--to-ink)] text-xs sm:text-sm">{{ $q['num'] }}. {{ $q['title'] }}</label>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] hidden sm:inline">Priority:</span>
+                                        <div class="skeuo-well inline-flex items-center p-0.5 rounded-lg">
+                                            @foreach ([1 => 'Low', 2 => 'Med', 3 => 'High'] as $wVal => $wLabel)
+                                                <label class="cursor-pointer">
+                                                    <input type="radio" name="{{ $q['weight_name'] }}" value="{{ $wVal }}" class="peer sr-only"
+                                                        {{ $q['weight_val'] == $wVal ? 'checked' : '' }}>
+                                                    <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-[var(--to-ink-muted)] transition-colors peer-checked:bg-[var(--to-deep)] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-[var(--to-ink)]">{{ $wLabel }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="sleeping_routine" value="early_bird" required
-                                        {{ old('sleeping_routine', $myProfile?->sleeping_routine ?? 'early_bird') === 'early_bird' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Early Bird (Before 12 AM)</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="sleeping_routine" value="night_owl"
-                                        {{ old('sleeping_routine', $myProfile?->sleeping_routine) === 'night_owl' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Night Owl (After 12 AM)</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 2. Cleanliness -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">2. Cleanliness Tolerance & Shared Spaces</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cleanliness" value="1" class="peer sr-only"
-                                                {{ old('weight_cleanliness', $myProfile?->weight_cleanliness ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cleanliness" value="2" class="peer sr-only"
-                                                {{ old('weight_cleanliness', $myProfile?->weight_cleanliness ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cleanliness" value="3" class="peer sr-only"
-                                                {{ old('weight_cleanliness', $myProfile?->weight_cleanliness ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] hover:border-[var(--to-primary)] cursor-pointer transition-colors">
+                                        <input type="radio" name="{{ $q['field_name'] }}" value="{{ $q['opt1']['val'] }}" required
+                                            {{ $q['field_val'] === $q['opt1']['val'] ? 'checked' : '' }}
+                                            class="text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
+                                        <span class="font-medium text-[var(--to-ink)]">{{ $q['opt1']['label'] }}</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] hover:border-[var(--to-primary)] cursor-pointer transition-colors">
+                                        <input type="radio" name="{{ $q['field_name'] }}" value="{{ $q['opt2']['val'] }}"
+                                            {{ $q['field_val'] === $q['opt2']['val'] ? 'checked' : '' }}
+                                            class="text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
+                                        <span class="font-medium text-[var(--to-ink)]">{{ $q['opt2']['label'] }}</span>
+                                    </label>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="cleanliness_level" value="strict" required
-                                        {{ old('cleanliness_level', $myProfile?->cleanliness_level ?? 'strict') === 'strict' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Strict (Organised & Daily Clean)</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="cleanliness_level" value="moderate"
-                                        {{ old('cleanliness_level', $myProfile?->cleanliness_level) === 'moderate' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Moderate (Relaxed Schedule)</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 3. Smoking/Vaping -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">3. Smoking or Vaping Habits</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_smoking" value="1" class="peer sr-only"
-                                                {{ old('weight_smoking', $myProfile?->weight_smoking ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_smoking" value="2" class="peer sr-only"
-                                                {{ old('weight_smoking', $myProfile?->weight_smoking ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_smoking" value="3" class="peer sr-only"
-                                                {{ old('weight_smoking', $myProfile?->weight_smoking ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="smoking_vaping" value="strictly_no" required
-                                        {{ old('smoking_vaping', $myProfile?->smoking_vaping ?? 'strictly_no') === 'strictly_no' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Strictly Non-Smoker</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="smoking_vaping" value="yes"
-                                        {{ old('smoking_vaping', $myProfile?->smoking_vaping) === 'yes' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Smoker / Vaper</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 4. Study Environment -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">4. Study Environment & Noise Tolerance</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_study" value="1" class="peer sr-only"
-                                                {{ old('weight_study', $myProfile?->weight_study ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_study" value="2" class="peer sr-only"
-                                                {{ old('weight_study', $myProfile?->weight_study ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_study" value="3" class="peer sr-only"
-                                                {{ old('weight_study', $myProfile?->weight_study ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="study_environment" value="silent" required
-                                        {{ old('study_environment', $myProfile?->study_environment ?? 'silent') === 'silent' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Silent / Strict Focus</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="study_environment" value="moderate"
-                                        {{ old('study_environment', $myProfile?->study_environment) === 'moderate' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Ambient / Music OK</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 5. Air-Cond / Electricity -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">5. Air Conditioner & TNB Bill Sharing</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_ac" value="1" class="peer sr-only"
-                                                {{ old('weight_ac', $myProfile?->weight_ac ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_ac" value="2" class="peer sr-only"
-                                                {{ old('weight_ac', $myProfile?->weight_ac ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_ac" value="3" class="peer sr-only"
-                                                {{ old('weight_ac', $myProfile?->weight_ac ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="ac_usage" value="aircond_shared" required
-                                        {{ old('ac_usage', $myProfile?->ac_usage ?? 'fan_minimal') === 'aircond_shared' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Air-Cond (Split High Bill)</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="ac_usage" value="fan_minimal"
-                                        {{ old('ac_usage', $myProfile?->ac_usage ?? 'fan_minimal') === 'fan_minimal' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Fan Only (Energy Saver)</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 6. Guest Policy -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">6. Room Guest Policy Preference</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_guest" value="1" class="peer sr-only"
-                                                {{ old('weight_guest', $myProfile?->weight_guest ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_guest" value="2" class="peer sr-only"
-                                                {{ old('weight_guest', $myProfile?->weight_guest ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_guest" value="3" class="peer sr-only"
-                                                {{ old('weight_guest', $myProfile?->weight_guest ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="guest_policy" value="same_gender" required
-                                        {{ old('guest_policy', $myProfile?->guest_policy ?? 'same_gender') === 'same_gender' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Same-Gender Guests Allowed</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="guest_policy" value="no_guests"
-                                        {{ old('guest_policy', $myProfile?->guest_policy) === 'no_guests' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">No Guests Policy</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 7. Cooking Habits -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">7. Cooking & Kitchen Sharing</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cooking" value="1" class="peer sr-only"
-                                                {{ old('weight_cooking', $myProfile?->weight_cooking ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cooking" value="2" class="peer sr-only"
-                                                {{ old('weight_cooking', $myProfile?->weight_cooking ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_cooking" value="3" class="peer sr-only"
-                                                {{ old('weight_cooking', $myProfile?->weight_cooking ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="cooking_habit" value="frequent" required
-                                        {{ old('cooking_habit', $myProfile?->cooking_habit ?? 'light_dining_out') === 'frequent' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Cooks Regularly (Shared Kitchen)</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="cooking_habit" value="light_dining_out"
-                                        {{ old('cooking_habit', $myProfile?->cooking_habit ?? 'light_dining_out') === 'light_dining_out' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Light / Dines Outside</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- 8. Transportation -->
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label class="font-bold text-slate-800 text-xs sm:text-sm">8. Daily Campus Transportation</label>
-                                <div class="flex items-center gap-1.5 flex-shrink-0">
-                                    <span class="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Priority:</span>
-                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/90 shadow-2xs">
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_transport" value="1" class="peer sr-only"
-                                                {{ old('weight_transport', $myProfile?->weight_transport ?? 2) == 1 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Low</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_transport" value="2" class="peer sr-only"
-                                                {{ old('weight_transport', $myProfile?->weight_transport ?? 2) == 2 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">Med</span>
-                                        </label>
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="weight_transport" value="3" class="peer sr-only"
-                                                {{ old('weight_transport', $myProfile?->weight_transport ?? 2) == 3 ? 'checked' : '' }}>
-                                            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-slate-500 transition-all peer-checked:bg-[#581c87] peer-checked:text-white peer-checked:shadow-xs inline-block select-none hover:text-slate-800">High</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="transport_mode" value="own_transport" required
-                                        {{ old('transport_mode', $myProfile?->transport_mode ?? 'own_transport') === 'own_transport' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Own Vehicle (Car / Motorbike)</span>
-                                </label>
-                                <label
-                                    class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 hover:border-purple-300 cursor-pointer transition">
-                                    <input type="radio" name="transport_mode" value="need_carpool"
-                                        {{ old('transport_mode', $myProfile?->transport_mode) === 'need_carpool' ? 'checked' : '' }}
-                                        class="text-purple-600 focus:ring-purple-500">
-                                    <span class="font-medium text-slate-700">Needs Carpooling / Tumpang</span>
-                                </label>
-                            </div>
-                        </div>
-
+                        @endforeach
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[var(--to-border)]">
                         <button type="button"
                             @click="$el.closest('form').querySelectorAll('input[name^=weight_][value=\'1\']').forEach(r => r.checked = true)"
-                            class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-[#3b0764] border border-purple-200 rounded-xl font-bold text-xs transition cursor-pointer">
+                            class="btn-clay-soft px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer">
                             Reset to Equal Weights
                         </button>
                         <div class="flex items-center gap-2">
                             <button type="button" @click="modalOpen = false"
-                                class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer">
+                                class="btn-clay-soft px-4 py-2.5 rounded-xl font-bold cursor-pointer">
                                 Cancel
                             </button>
                             <button type="submit"
-                                class="px-5 py-2.5 bg-[#3b0764] hover:bg-[#2e0550] text-white rounded-xl font-bold shadow-sm transition cursor-pointer">
+                                class="btn-clay-primary px-5 py-2.5 rounded-xl font-bold cursor-pointer">
                                 Save Preferences
                             </button>
                         </div>
@@ -1273,26 +986,26 @@
         function renderModalFallbackCard(mapContainer, badge, propertyLat, propertyLng, title) {
             const directDist = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
             if (badge) {
-                badge.innerText = `~${directDist} KM to UiTM Kampus Jasin`;
+                badge.innerText = `~${directDist} KM to UiTM Melaka Jasin Campus`;
             }
 
             if (!mapContainer) return;
             mapContainer.innerHTML = `
-                <div class="h-full w-full bg-gradient-to-br from-slate-50 to-purple-50 p-4 flex flex-col justify-center items-center text-center space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold shadow-sm">
-                        <svg class="w-6 h-6 text-[#3b0764]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="h-full w-full bg-[#EEF8F7] p-4 flex flex-col justify-center items-center text-center space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#D9FAF6] text-[#0B6B6E] border border-[#C5E4E0] flex items-center justify-center font-bold shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold text-slate-800">${title || 'Pinned Property Location'}</h4>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Coordinates: ${propertyLat.toFixed(4)}, ${propertyLng.toFixed(4)} &bull; ~${directDist} KM from UiTM Kampus Jasin</p>
+                        <h4 class="text-xs font-bold text-[#062C30]">${title || 'Pinned Property Location'}</h4>
+                        <p class="text-[11px] text-[#4C7175] mt-0.5">Coordinates: ${propertyLat.toFixed(4)}, ${propertyLng.toFixed(4)} (~${directDist} KM from UiTM Melaka Jasin Campus)</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                         <a href="https://www.google.com/maps/dir/?api=1&origin=${propertyLat},${propertyLng}&destination=${uitmJasinCoords.lat},${uitmJasinCoords.lng}"
                            target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#3b0764] hover:bg-[#2e0550] text-white text-[11px] font-bold rounded-lg shadow-sm transition">
+                           class="btn-clay-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
@@ -1300,7 +1013,7 @@
                         </a>
                         <a href="https://waze.com/ul?ll=${propertyLat},${propertyLng}&navigate=yes"
                            target="_blank" rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold rounded-lg shadow-sm transition">
+                           class="btn-clay-dark inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                             </svg>
@@ -1355,9 +1068,9 @@
                         map: modalMap,
                         suppressMarkers: true,
                         polylineOptions: {
-                            strokeColor: '#7e22ce',
+                            strokeColor: '#0B6B6E',
                             strokeWeight: 4.5,
-                            strokeOpacity: 0.85
+                            strokeOpacity: 0.9
                         }
                     });
 
@@ -1365,14 +1078,14 @@
                     modalUitmMarker = new google.maps.Marker({
                         position: uitmJasinCoords,
                         map: modalMap,
-                        title: 'UiTM Cawangan Melaka Kampus Jasin',
+                        title: 'UiTM Melaka Jasin Campus',
                         icon: {
-                            url: 'https://maps.google.com/mapfiles/ms/icons/purple-dot.png'
+                            url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
                         }
                     });
 
                     const uitmInfo = new google.maps.InfoWindow({
-                        content: '<div style="font-weight: 800; font-size: 11px; padding: 2px;">UiTM Cawangan Melaka Kampus Jasin</div>'
+                        content: '<div style="font-weight: 800; font-size: 11px; padding: 2px; color: #062C30;">UiTM Melaka Jasin Campus</div>'
                     });
                     modalUitmMarker.addListener('click', () => uitmInfo.open(modalMap, modalUitmMarker));
 
@@ -1392,7 +1105,6 @@
                     modalMap.setCenter(propCoords);
                 }
 
-                // Calculate driving route from property to UiTM Jasin
                 modalDirectionsService.route({
                     origin: propCoords,
                     destination: uitmJasinCoords,
@@ -1405,13 +1117,11 @@
                             badge.innerText = `${(leg.distance.value / 1000).toFixed(1)} KM to UiTM Jasin (${leg.duration.text})`;
                         }
 
-                        // Auto fit bounds to show both property and campus
                         const bounds = new google.maps.LatLngBounds();
                         bounds.extend(propCoords);
                         bounds.extend(uitmJasinCoords);
                         modalMap.fitBounds(bounds, { top: 35, bottom: 35, left: 35, right: 35 });
                     } else {
-                        // Straight line distance fallback
                         const straightKm = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
                         if (badge) {
                             badge.innerText = `~${straightKm} KM to UiTM Jasin (Direct)`;

@@ -312,7 +312,7 @@
                                                 </div>
                                             </div>
                                             @if ($app->deposit_receipt)
-                                                <a href="{{ media_url($app->deposit_receipt) }}" target="_blank"
+                                                <a href="{{ route('rental.applications.deposit_receipt', $app->id) }}" target="_blank"
                                                     class="btn-clay-soft px-3.5 py-2 text-emerald-900 rounded-xl font-bold text-xs whitespace-nowrap self-start sm:self-center">
                                                     View Receipt Slip
                                                 </a>
@@ -647,7 +647,7 @@
                                 </a>
 
                                 @if ($property->verification_document)
-                                    <a href="{{ media_url($property->verification_document) }}"
+                                    <a href="{{ route('properties.verification_document', $property->id) }}"
                                         target="_blank"
                                         class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl">
                                         <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

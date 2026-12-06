@@ -152,8 +152,8 @@ class PropertyController extends Controller
             'property_images.max' => 'You can upload a maximum of 10 property photos.',
         ]);
 
-        // Upload Ownership Document
-        $docPath = $request->file('verification_document')->store('verification_documents', 'public');
+        // Upload Ownership Document to private storage
+        $docPath = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
 
         // Upload Multiple Property Photos
         $uploadedImages = [];
@@ -311,7 +311,7 @@ class PropertyController extends Controller
 
         // Handle re-upload of ownership document if provided
         if ($request->hasFile('verification_document')) {
-            $updateData['verification_document'] = $request->file('verification_document')->store('verification_documents', 'public');
+            $updateData['verification_document'] = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
             // Reset to pending for URHP re-verification if rejected
             if ($property->status === 'rejected') {
                 $updateData['status'] = 'pending';
@@ -777,11 +777,9 @@ class PropertyController extends Controller
             'verification_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
-        if ($property->verification_document && Storage::disk('public')->exists($property->verification_document)) {
-            Storage::disk('public')->delete($property->verification_document);
-        }
+        delete_private_or_legacy_file($property->verification_document);
 
-        $docPath = $request->file('verification_document')->store('verification_documents', 'public');
+        $docPath = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
 
         $property->update([
             'verification_document' => $docPath,
@@ -789,5 +787,24 @@ class PropertyController extends Controller
         ]);
 
         return redirect()->back()->with('success', "Listing '{$property->title}' has been re-submitted with new proof of ownership and is now back in the URHP verification queue.");
+    }
+
+    /**
+     * Authenticated, ownership-verified streaming of a property's verification/ownership document.
+     */
+    public function viewVerificationDocument($id): \Symfony\Component\HttpFoundation\Response
+    {
+        $property = Property::findOrFail($id);
+        $user = Auth::user();
+
+        $isAdmin = strtolower($user->role ?? '') === 'admin';
+        $isOwner = (int) $property->user_id === (int) $user->id;
+        $isActiveTenant = $property->activeTenants()->where('user_id', $user->id)->exists();
+
+        if (!$isAdmin && !$isOwner && !$isActiveTenant) {
+            abort(403, 'Unauthorized access to property verification document.');
+        }
+
+        return stream_private_or_legacy_file($property->verification_document);
     }
 }

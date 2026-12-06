@@ -306,4 +306,123 @@ class SecurityHardeningTest extends TestCase
         $response = $this->get(route('properties.directory'));
         $response->assertOk();
     }
+
+    public function test_sensitive_documents_require_authentication_and_ownership(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $landlordA = User::factory()->create(['role' => 'landlord']);
+        $landlordB = User::factory()->create(['role' => 'landlord']);
+        $studentA = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
+        $studentB = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
+
+        Storage::disk('local')->put('private/verification_documents/owner_bill.pdf', 'pdf-bytes');
+        Storage::disk('local')->put('private/deposits/receipts/dep_slip.pdf', 'dep-bytes');
+        Storage::disk('public')->put('rent_receipts/legacy_rent.pdf', 'rent-bytes');
+
+        $property = Property::create([
+            'user_id' => $landlordA->id,
+            'title' => 'Taman Jasin Jaya',
+            'address' => 'No 12 Jalan Jaya',
+            'monthly_rent' => 1000,
+            'distance_km' => 1.2,
+            'room_count' => 2,
+            'furnishing' => 'Fully Furnished',
+            'verification_document' => 'private/verification_documents/owner_bill.pdf',
+            'status' => 'verified',
+        ]);
+
+        $room = Room::create([
+            'property_id' => $property->id,
+            'room_name' => 'Master Room',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+
+        $application = RentalApplication::create([
+            'room_id' => $room->id,
+            'student_id' => $studentA->id,
+            'check_in_date' => now()->addDays(3)->toDateString(),
+            'check_out_date' => now()->addMonths(6)->toDateString(),
+            'term_months' => 6,
+            'status' => 'payment_submitted',
+            'deposit_status' => 'submitted',
+            'deposit_receipt' => 'private/deposits/receipts/dep_slip.pdf',
+        ]);
+
+        $roomTenant = \App\Models\RoomTenant::create([
+            'property_room_id' => $room->id,
+            'user_id' => $studentA->id,
+            'share_count' => 1,
+            'status' => 'active',
+        ]);
+
+        $rentRecord = \App\Models\MonthlyRentRecord::create([
+            'room_tenant_id' => $roomTenant->id,
+            'billing_month' => '2026-12',
+            'amount' => 250.00,
+            'status' => 'pending',
+            'receipt_slip' => 'rent_receipts/legacy_rent.pdf',
+        ]);
+
+        // 1. Unauthenticated requests redirect to login
+        $this->get(route('properties.verification_document', $property->id))->assertRedirect(route('login'));
+        $this->get(route('rental.applications.deposit_receipt', $application->id))->assertRedirect(route('login'));
+        $this->get(route('rent.ledger.receipt', $rentRecord->id))->assertRedirect(route('login'));
+
+        // 2. Unauthorized users get 403
+        $this->actingAs($landlordB)->get(route('properties.verification_document', $property->id))->assertForbidden();
+        $this->actingAs($studentB)->get(route('properties.verification_document', $property->id))->assertForbidden();
+        $this->actingAs($studentB)->get(route('rental.applications.deposit_receipt', $application->id))->assertForbidden();
+        $this->actingAs($landlordB)->get(route('rental.applications.deposit_receipt', $application->id))->assertForbidden();
+        $this->actingAs($studentB)->get(route('rent.ledger.receipt', $rentRecord->id))->assertForbidden();
+        $this->actingAs($landlordB)->get(route('rent.ledger.receipt', $rentRecord->id))->assertForbidden();
+
+        // 3. Authorized owners (student owner, landlord owner, admin) and active tenant can access with no-store headers
+        foreach ([$landlordA, $studentA, $admin] as $authorizedUser) {
+            $docResp = $this->actingAs($authorizedUser)->get(route('properties.verification_document', $property->id));
+            $docResp->assertOk();
+            $docResp->assertHeader('X-Content-Type-Options', 'nosniff');
+            $this->assertStringContainsString('no-store', (string) $docResp->headers->get('Cache-Control'));
+
+            $rentResp = $this->actingAs($authorizedUser)->get(route('rent.ledger.receipt', $rentRecord->id));
+            $rentResp->assertOk();
+            $rentResp->assertHeader('X-Content-Type-Options', 'nosniff');
+            $this->assertStringContainsString('no-store', (string) $rentResp->headers->get('Cache-Control'));
+        }
+
+        foreach ([$studentA, $landlordA, $admin] as $authorizedUser) {
+            $depResp = $this->actingAs($authorizedUser)->get(route('rental.applications.deposit_receipt', $application->id));
+            $depResp->assertOk();
+            $depResp->assertHeader('X-Content-Type-Options', 'nosniff');
+            $this->assertStringContainsString('no-store', (string) $depResp->headers->get('Cache-Control'));
+        }
+    }
+
+    public function test_confirm_password_enforces_rate_limiting(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('CorrectPass1!'),
+        ]);
+
+        for ($i = 0; $i < 6; $i++) {
+            $this->actingAs($user)->post('/confirm-password', [
+                'password' => 'WrongPass1!',
+            ])->assertSessionHasErrors('password');
+        }
+
+        $this->actingAs($user)->post('/confirm-password', [
+            'password' => 'WrongPass1!',
+        ])->assertStatus(429);
+    }
+
+    public function test_csp_report_only_header_is_attached(): void
+    {
+        $response = $this->get('/');
+        $csp = (string) $response->headers->get('Content-Security-Policy-Report-Only');
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'self'", $csp);
+    }
 }

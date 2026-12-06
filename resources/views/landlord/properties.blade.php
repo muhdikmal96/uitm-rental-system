@@ -163,7 +163,8 @@
                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                 deposit: {{ json_encode(number_format($app->deposit_amount, 2)) }},
-                                                receipt: {{ json_encode($app->deposit_receipt ? media_url($app->deposit_receipt) : '') }},
+                                                receipt: {{ json_encode($app->deposit_receipt ? route('rental.applications.deposit_receipt', $app->id) : '') }},
+                                                receipt_is_image: {{ json_encode($app->deposit_receipt ? in_array(strtolower(pathinfo($app->deposit_receipt, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp']) : false) }},
                                                 paid_at: {{ json_encode($app->deposit_paid_at ? $app->deposit_paid_at->format('d M Y, h:i A') : 'Recently') }}
                                             })"
                                             class="btn-clay-primary px-4 py-1.5 font-bold text-xs rounded-xl cursor-pointer">
@@ -445,7 +446,7 @@
                                     <div class="p-3">
                                         <span class="block text-[11px] text-[var(--to-ink-muted)] font-semibold">Ownership Document</span>
                                         @if ($property->verification_document)
-                                            <a href="{{ media_url($property->verification_document) }}" target="_blank"
+                                            <a href="{{ route('properties.verification_document', $property->id) }}" target="_blank"
                                                 class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline inline-flex items-center mt-0.5">
                                                 View Submitted Bill
                                             </a>
@@ -868,7 +869,8 @@
                                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                                 deposit: '{{ number_format($app->deposit_amount, 2) }}',
-                                                                receipt: '{{ $app->deposit_receipt ? media_url($app->deposit_receipt) : '' }}',
+                                                                receipt: {{ json_encode($app->deposit_receipt ? route('rental.applications.deposit_receipt', $app->id) : '') }},
+                                                                receipt_is_image: {{ json_encode($app->deposit_receipt ? in_array(strtolower(pathinfo($app->deposit_receipt, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp']) : false) }},
                                                                 paid_at: '{{ $app->deposit_paid_at ? $app->deposit_paid_at->format('d M Y, h:i A') : 'Recently' }}'
                                                             })"
                                                             class="btn-clay-primary px-3 py-1 text-[11px] font-bold rounded-lg cursor-pointer">
@@ -1173,8 +1175,8 @@
                                                         <span class="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold rounded-lg">
                                                             Pending Verification
                                                         </span>
-                                                        @if ($rec->receipt_path)
-                                                            <a href="{{ media_url($rec->receipt_path) }}" target="_blank"
+                                                        @if ($rec->receipt_slip || $rec->receipt_path)
+                                                            <a href="{{ route('rent.ledger.receipt', $rec->id) }}" target="_blank"
                                                                 class="text-xs font-bold text-[var(--to-deep)] hover:underline">
                                                                 View Slip
                                                             </a>
@@ -1437,6 +1439,7 @@
                 roomName: '',
                 depositAmount: '',
                 receiptUrl: '',
+                receiptIsImage: false,
                 paidAt: '',
                 rejectNotes: 'Transfer receipt was unreadable or funds were not received.',
                 showConfirmModal: false,
@@ -1454,6 +1457,7 @@
                 roomName = $event.detail.room;
                 depositAmount = $event.detail.deposit;
                 receiptUrl = $event.detail.receipt;
+                receiptIsImage = Boolean($event.detail.receipt_is_image);
                 paidAt = $event.detail.paid_at;
             "
             @keydown.escape.window="if (!submitting) { if (showConfirmModal) showConfirmModal = false; else if (showRejectModal) showRejectModal = false; else open = false; }"
@@ -1489,13 +1493,13 @@
                     <div>
                         <span class="text-xs font-bold text-[var(--to-ink)] block mb-1.5">Bank Transfer Receipt Slip</span>
                         <div class="skeuo-well border-dashed border-[var(--to-border-strong)] rounded-2xl p-3 text-center">
-                            <template x-if="receiptUrl && (receiptUrl.endsWith('.jpg') || receiptUrl.endsWith('.jpeg') || receiptUrl.endsWith('.png'))">
+                            <template x-if="receiptUrl && receiptIsImage">
                                 <a :href="receiptUrl" target="_blank" class="block group">
                                     <img :src="receiptUrl" alt="Deposit Receipt" class="max-h-60 mx-auto rounded-lg shadow-sm object-contain group-hover:opacity-90 transition-opacity">
                                     <span class="text-xs text-[var(--to-deep)] font-bold mt-2 block hover:underline">Click to view full image in new tab</span>
                                 </a>
                             </template>
-                            <template x-if="receiptUrl && !receiptUrl.endsWith('.jpg') && !receiptUrl.endsWith('.jpeg') && !receiptUrl.endsWith('.png')">
+                            <template x-if="receiptUrl && !receiptIsImage">
                                 <div class="py-6 space-y-2">
                                     <svg class="w-10 h-10 mx-auto text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />

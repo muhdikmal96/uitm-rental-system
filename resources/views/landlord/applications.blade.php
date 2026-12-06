@@ -130,7 +130,7 @@
                                                     student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                     room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                     deposit: {{ json_encode(number_format($app->deposit_amount, 2)) }},
-                                                    receipt: {{ json_encode($app->deposit_receipt ? media_url($app->deposit_receipt) : '') }},
+                                                    receipt: {{ json_encode($app->deposit_receipt ? route('rental.applications.deposit_receipt', $app->id) : '') }},
                                                     paid_at: {{ json_encode($app->deposit_paid_at ? $app->deposit_paid_at->format('d M Y, h:i A') : 'Recently') }}
                                                 })"
                                                 class="btn-clay-primary px-4 py-1.5 font-bold text-xs rounded-xl cursor-pointer">

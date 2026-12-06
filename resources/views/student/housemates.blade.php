@@ -983,6 +983,15 @@
             return (R * c * 1.15).toFixed(1);
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function renderModalFallbackCard(mapContainer, badge, propertyLat, propertyLng, title) {
             const directDist = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
             if (badge) {
@@ -990,6 +999,7 @@
             }
 
             if (!mapContainer) return;
+            const safeTitle = escapeHtml(title || 'Pinned Property Location');
             mapContainer.innerHTML = `
                 <div class="h-full w-full bg-[#EEF8F7] p-4 flex flex-col justify-center items-center text-center space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-[#D9FAF6] text-[#0B6B6E] border border-[#C5E4E0] flex items-center justify-center font-bold shadow-xs">
@@ -999,7 +1009,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold text-[#062C30]">${title || 'Pinned Property Location'}</h4>
+                        <h4 class="text-xs font-bold text-[#062C30]">${safeTitle}</h4>
                         <p class="text-[11px] text-[#4C7175] mt-0.5">Coordinates: ${propertyLat.toFixed(4)}, ${propertyLng.toFixed(4)} (~${directDist} KM from UiTM Melaka Jasin Campus)</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">

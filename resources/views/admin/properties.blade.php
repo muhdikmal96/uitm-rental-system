@@ -127,7 +127,7 @@
                                             'duitnow_qr' => $prop->duitnow_qr ? media_url($prop->duitnow_qr) : null,
                                             'images' => $imageUrls,
                                             'video' => $prop->property_video ? media_url($prop->property_video) : null,
-                                            'document' => $prop->verification_document ? media_url($prop->verification_document) : null,
+                                            'document' => $prop->verification_document ? route('properties.verification_document', $prop->id) : null,
                                             'landlord_name' => $prop->landlord?->name ?? '-',
                                             'landlord_phone' => $prop->landlord?->phone_number ?? '-',
                                             'landlord_email' => $prop->landlord?->email ?? '-',
@@ -170,7 +170,7 @@
                                         <!-- Utility Bill Document -->
                                         <td class="py-4 px-4">
                                             @if ($prop->verification_document)
-                                                <a href="{{ media_url($prop->verification_document) }}"
+                                                <a href="{{ route('properties.verification_document', $prop->id) }}"
                                                     target="_blank"
                                                     class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)] whitespace-nowrap">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

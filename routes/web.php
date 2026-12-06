@@ -151,6 +151,9 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
 // Shared Authenticated Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/rental-applications/{id}/contract', [RentalApplicationController::class, 'viewContract'])->name('rental.applications.contract');
+    Route::get('/rental-applications/{id}/deposit-receipt', [RentalApplicationController::class, 'viewDepositReceipt'])->name('rental.applications.deposit_receipt');
+    Route::get('/rent-ledger/{id}/receipt', [\App\Http\Controllers\RentLedgerController::class, 'viewReceipt'])->name('rent.ledger.receipt');
+    Route::get('/properties/{id}/verification-document', [PropertyController::class, 'viewVerificationDocument'])->name('properties.verification_document');
 });
 
 // 5. Admin / URHP Governance Routes

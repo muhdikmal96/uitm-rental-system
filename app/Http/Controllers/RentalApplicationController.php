@@ -307,7 +307,7 @@ class RentalApplicationController extends Controller
             'deposit_receipt.max' => 'The receipt file size must not exceed 5MB.',
         ]);
 
-        $receiptPath = $request->file('deposit_receipt')->store('deposits/receipts', 'public');
+        $receiptPath = $request->file('deposit_receipt')->store('private/deposits/receipts', private_storage_disk());
 
         $application->update([
             'deposit_receipt' => $receiptPath,
@@ -569,6 +569,25 @@ class RentalApplicationController extends Controller
         $terms = $application->contract_terms ?: $application->generateDefaultContract();
 
         return view('rental.contract', compact('application', 'terms'));
+    }
+
+    /**
+     * Authenticated, ownership-verified streaming of a rental deposit receipt.
+     */
+    public function viewDepositReceipt($id): \Symfony\Component\HttpFoundation\Response
+    {
+        $application = RentalApplication::with('room.property')->findOrFail($id);
+        $user = Auth::user();
+
+        $isAdmin = strtolower($user->role ?? '') === 'admin';
+        $isStudentOwner = (int) $application->student_id === (int) $user->id;
+        $isPropertyLandlord = (int) ($application->room?->property?->user_id ?? 0) === (int) $user->id;
+
+        if (!$isAdmin && !$isStudentOwner && !$isPropertyLandlord) {
+            abort(403, 'Unauthorized access to deposit receipt.');
+        }
+
+        return stream_private_or_legacy_file($application->deposit_receipt);
     }
 
     /**

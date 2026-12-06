@@ -54,7 +54,7 @@ class RentLedgerController extends Controller
             return back()->with('error', "Billing cycle {$record->formatted_month} is already verified and marked as PAID. Verified payments cannot be overwritten.");
         }
 
-        $receiptPath = $request->file('receipt_slip')->store('rent_receipts', 'public');
+        $receiptPath = $request->file('receipt_slip')->store('private/rent_receipts', private_storage_disk());
 
         $record->update([
             'status' => 'pending',
@@ -219,5 +219,24 @@ class RentLedgerController extends Controller
         }
 
         return back()->with('info', "Payment slip rejected and student has been notified.");
+    }
+
+    /**
+     * Authenticated, ownership-verified streaming of a monthly rent receipt slip.
+     */
+    public function viewReceipt(int $id): \Symfony\Component\HttpFoundation\Response
+    {
+        $record = MonthlyRentRecord::with('roomTenant.room.property')->findOrFail($id);
+        $user = Auth::user();
+
+        $isAdmin = strtolower($user->role ?? '') === 'admin';
+        $isStudentOwner = (int) ($record->roomTenant?->user_id ?? 0) === (int) $user->id;
+        $isPropertyLandlord = (int) ($record->roomTenant?->room?->property?->user_id ?? 0) === (int) $user->id;
+
+        if (!$isAdmin && !$isStudentOwner && !$isPropertyLandlord) {
+            abort(403, 'Unauthorized access to rent receipt slip.');
+        }
+
+        return stream_private_or_legacy_file($record->receipt_slip);
     }
 }

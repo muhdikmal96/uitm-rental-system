@@ -300,4 +300,10 @@ class SecurityHardeningTest extends TestCase
             ->post(route('landlord.properties.archive', $property->id))
             ->assertForbidden();
     }
+
+    public function test_guest_can_open_public_directory_without_null_user_error(): void
+    {
+        $response = $this->get(route('properties.directory'));
+        $response->assertOk();
+    }
 }

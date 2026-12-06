@@ -1,12 +1,13 @@
 @php
     $activeNavKey = '';
-    if (Auth::user()->role === 'admin') {
+    $navRole = Auth::user()?->role;
+    if ($navRole === 'admin') {
         if (request()->routeIs('admin.dashboard')) $activeNavKey = 'admin.dashboard';
         elseif (request()->routeIs('admin.properties')) $activeNavKey = 'admin.properties';
         elseif (request()->routeIs('admin.properties.all')) $activeNavKey = 'admin.properties.all';
         elseif (request()->routeIs('admin.landlords')) $activeNavKey = 'admin.landlords';
         elseif (request()->routeIs('admin.landlord-reports*')) $activeNavKey = 'admin.landlord-reports';
-    } elseif (Auth::user()->role === 'landlord') {
+    } elseif ($navRole === 'landlord') {
         if (request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard')) $activeNavKey = 'landlord.properties';
         elseif (request()->routeIs('landlord.properties.create')) $activeNavKey = 'landlord.properties.create';
     } else {
@@ -167,7 +168,7 @@
                     Workspace
                 </p>
 
-                @if (Auth::user()->role === 'admin')
+                @if ($navRole === 'admin')
                     @php
                         $adminLinks = [
                             ['key' => 'admin.dashboard', 'route' => 'admin.dashboard', 'label' => 'Overview', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
@@ -199,7 +200,7 @@
                             <span x-show="!sidebarCollapsed" class="truncate">{{ __($item['label']) }}</span>
                         </a>
                     @endforeach
-                @elseif (Auth::user()->role === 'landlord')
+                @elseif ($navRole === 'landlord')
                     @php
                         $landlordLinks = [
                             ['key' => 'landlord.properties', 'route' => 'landlord.properties', 'label' => 'My Listed Houses', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
@@ -287,7 +288,7 @@
                     <span x-show="!sidebarCollapsed" class="truncate">{{ __('Messages') }}</span>
                 </a>
 
-                @if (Auth::user()->role === 'student')
+                @if ($navRole === 'student')
                     <a href="{{ route('landlord-reports.index') }}"
                         data-no-loader
                         data-nav-key="landlord-reports.index"
@@ -314,31 +315,42 @@
 
         <!-- Sidebar Bottom Frosted Profile Card -->
         <div class="p-3 border-t border-white/10">
-            <a href="{{ route('profile.edit') }}"
-                @mouseenter="showTooltip('{{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})', $el)"
-                @mouseleave="hideTooltip()"
-                :class="sidebarCollapsed ? 'justify-center p-2 hover:scale-105' : 'p-2.5'"
-                class="sidebar-profile-glass flex items-center gap-3 rounded-2xl">
-                @if (Auth::user()->avatar)
-                    <img src="{{ Auth::user()->avatar }}" alt="{{ Auth::user()->name }}"
-                        class="w-9 h-9 rounded-full object-cover shrink-0 border-2 border-[var(--to-aqua)]/45 shadow-xs">
-                @else
-                    <span class="w-9 h-9 rounded-full bg-[var(--to-primary)] text-white shrink-0 flex items-center justify-center text-xs font-extrabold border border-white/25 shadow-xs">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </span>
-                @endif
-                <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
-                    <p class="text-xs font-bold text-white truncate">
-                        {{ strtoupper(\Illuminate\Support\Str::words(Auth::user()->name, 2, '...')) }}
-                    </p>
-                    <p class="text-[11px] text-[var(--to-aqua)]/85 capitalize truncate">
-                        {{ Auth::user()->role }} account
-                    </p>
-                </div>
-                <svg x-show="!sidebarCollapsed" class="w-4 h-4 text-[var(--to-aqua)]/70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-            </a>
+            @auth
+                <a href="{{ route('profile.edit') }}"
+                    @mouseenter="showTooltip('{{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})', $el)"
+                    @mouseleave="hideTooltip()"
+                    :class="sidebarCollapsed ? 'justify-center p-2 hover:scale-105' : 'p-2.5'"
+                    class="sidebar-profile-glass flex items-center gap-3 rounded-2xl">
+                    @if (Auth::user()->avatar)
+                        <img src="{{ Auth::user()->avatar }}" alt="{{ Auth::user()->name }}"
+                            class="w-9 h-9 rounded-full object-cover shrink-0 border-2 border-[var(--to-aqua)]/45 shadow-xs">
+                    @else
+                        <span class="w-9 h-9 rounded-full bg-[var(--to-primary)] text-white shrink-0 flex items-center justify-center text-xs font-extrabold border border-white/25 shadow-xs">
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        </span>
+                    @endif
+                    <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-white truncate">
+                            {{ strtoupper(\Illuminate\Support\Str::words(Auth::user()->name, 2, '...')) }}
+                        </p>
+                        <p class="text-[11px] text-[var(--to-aqua)]/85 capitalize truncate">
+                            {{ Auth::user()->role }} account
+                        </p>
+                    </div>
+                    <svg x-show="!sidebarCollapsed" class="w-4 h-4 text-[var(--to-aqua)]/70 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            @else
+                <a href="{{ route('login') }}"
+                    :class="sidebarCollapsed ? 'justify-center p-2 hover:scale-105' : 'p-2.5'"
+                    class="sidebar-profile-glass flex items-center justify-center gap-2 rounded-2xl text-xs font-bold text-white">
+                    <span x-show="!sidebarCollapsed">{{ __('Sign In') }}</span>
+                    <svg x-show="sidebarCollapsed" class="w-5 h-5 text-[var(--to-aqua)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                </a>
+            @endauth
         </div>
     </aside>
 
@@ -407,78 +419,84 @@
 
             <!-- Right: Notification Bell, Role Pill & Profile Dropdown -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <!-- Universal Notification Bell -->
-                @include('components.notification-bell')
+                @auth
+                    <!-- Universal Notification Bell -->
+                    @include('components.notification-bell')
 
-                <!-- Role Pill -->
-                <span class="hidden sm:inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg capitalize border
-                    {{ Auth::user()->role === 'admin' ? 'bg-[var(--to-deepest)] text-[var(--to-aqua)] border-[var(--to-deep)]' : '' }}
-                    {{ Auth::user()->role === 'landlord' ? 'bg-amber-50 text-amber-900 border-amber-200' : '' }}
-                    {{ Auth::user()->role === 'student' ? 'bg-[var(--to-ice)] text-[var(--to-deepest)] border-[var(--to-border-strong)]' : '' }}">
-                    {{ Auth::user()->role }}
-                </span>
+                    <!-- Role Pill -->
+                    <span class="hidden sm:inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-lg capitalize border
+                        {{ Auth::user()->role === 'admin' ? 'bg-[var(--to-deepest)] text-[var(--to-aqua)] border-[var(--to-deep)]' : '' }}
+                        {{ Auth::user()->role === 'landlord' ? 'bg-amber-50 text-amber-900 border-amber-200' : '' }}
+                        {{ Auth::user()->role === 'student' ? 'bg-[var(--to-ice)] text-[var(--to-deepest)] border-[var(--to-border-strong)]' : '' }}">
+                        {{ Auth::user()->role }}
+                    </span>
 
-                <x-dropdown align="right" width="64">
-                    <x-slot name="trigger">
-                        <button
-                            class="btn-clay-soft inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer"
-                            title="{{ Auth::user()->name }}">
-                            @if (Auth::user()->avatar)
-                                <img id="nav-user-avatar" src="{{ Auth::user()->avatar }}" alt="{{ Auth::user()->name }}"
-                                    class="w-6 h-6 rounded-full object-cover shrink-0 border border-[var(--to-border)]">
-                            @else
-                                <span id="nav-user-avatar"
-                                    class="w-6 h-6 rounded-full bg-[var(--to-deep)] text-white shrink-0 flex items-center justify-center text-[11px] font-bold">
-                                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    <x-dropdown align="right" width="64">
+                        <x-slot name="trigger">
+                            <button
+                                class="btn-clay-soft inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer"
+                                title="{{ Auth::user()->name }}">
+                                @if (Auth::user()->avatar)
+                                    <img id="nav-user-avatar" src="{{ Auth::user()->avatar }}" alt="{{ Auth::user()->name }}"
+                                        class="w-6 h-6 rounded-full object-cover shrink-0 border border-[var(--to-border)]">
+                                @else
+                                    <span id="nav-user-avatar"
+                                        class="w-6 h-6 rounded-full bg-[var(--to-deep)] text-white shrink-0 flex items-center justify-center text-[11px] font-bold">
+                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                    </span>
+                                @endif
+                                <span class="hidden sm:inline-block truncate max-w-[160px] whitespace-nowrap text-left align-middle text-[var(--to-ink)]">
+                                    {{ strtoupper(\Illuminate\Support\Str::words(Auth::user()->name, 3, '...')) }}
                                 </span>
-                            @endif
-                            <span class="hidden sm:inline-block truncate max-w-[160px] whitespace-nowrap text-left align-middle text-[var(--to-ink)]">
-                                {{ strtoupper(\Illuminate\Support\Str::words(Auth::user()->name, 3, '...')) }}
-                            </span>
-                            <svg class="fill-current h-3.5 w-3.5 text-[var(--to-ink-muted)] shrink-0" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
-                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                    </x-slot>
+                                <svg class="fill-current h-3.5 w-3.5 text-[var(--to-ink-muted)] shrink-0" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </x-slot>
 
-                    <x-slot name="content">
-                        <!-- User Identity Summary Header -->
-                        <div class="px-4 py-3 border-b border-[var(--to-border)] bg-[var(--to-surface-tint)]">
-                            <p class="text-[11px] font-semibold text-[var(--to-ink-muted)]">Signed in as</p>
-                            <p class="text-xs font-bold text-[var(--to-ink)] truncate mt-0.5" title="{{ strtoupper(Auth::user()->name) }}">
-                                {{ strtoupper(Auth::user()->name) }}
-                            </p>
-                            <p class="text-[11px] text-[var(--to-ink-muted)] truncate mt-0.5">
-                                {{ Auth::user()->email }}
-                            </p>
-                        </div>
+                        <x-slot name="content">
+                            <!-- User Identity Summary Header -->
+                            <div class="px-4 py-3 border-b border-[var(--to-border)] bg-[var(--to-surface-tint)]">
+                                <p class="text-[11px] font-semibold text-[var(--to-ink-muted)]">Signed in as</p>
+                                <p class="text-xs font-bold text-[var(--to-ink)] truncate mt-0.5" title="{{ strtoupper(Auth::user()->name) }}">
+                                    {{ strtoupper(Auth::user()->name) }}
+                                </p>
+                                <p class="text-[11px] text-[var(--to-ink-muted)] truncate mt-0.5">
+                                    {{ Auth::user()->email }}
+                                </p>
+                            </div>
 
-                        <div class="py-1">
-                            <x-dropdown-link :href="route('profile.edit')" class="text-xs text-[var(--to-ink)]">
-                                {{ __('My Profile') }}
-                            </x-dropdown-link>
-                            @if (Auth::user()->role === 'student')
-                                <x-dropdown-link :href="route('landlord-reports.index')" class="text-xs text-[var(--to-ink)]">
-                                    {{ __('My Landlord Reports') }}
+                            <div class="py-1">
+                                <x-dropdown-link :href="route('profile.edit')" class="text-xs text-[var(--to-ink)]">
+                                    {{ __('My Profile') }}
                                 </x-dropdown-link>
-                            @endif
-                            <x-dropdown-link :href="route('notifications.preferences')" class="text-xs flex items-center justify-between text-[var(--to-ink)]">
-                                <span>{{ __('Notification Settings') }}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--to-ice)] text-[var(--to-deep)]">Email</span>
-                            </x-dropdown-link>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault(); if (typeof window.showGlobalLoader === 'function') { window.showGlobalLoader('Signing out...', ''); } this.closest('form').submit();"
-                                    class="text-xs text-rose-700 font-semibold hover:bg-rose-50">
-                                    {{ __('Log Out') }}
+                                @if (Auth::user()->role === 'student')
+                                    <x-dropdown-link :href="route('landlord-reports.index')" class="text-xs text-[var(--to-ink)]">
+                                        {{ __('My Landlord Reports') }}
+                                    </x-dropdown-link>
+                                @endif
+                                <x-dropdown-link :href="route('notifications.preferences')" class="text-xs flex items-center justify-between text-[var(--to-ink)]">
+                                    <span>{{ __('Notification Settings') }}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--to-ice)] text-[var(--to-deep)]">Email</span>
                                 </x-dropdown-link>
-                            </form>
-                        </div>
-                    </x-slot>
-                </x-dropdown>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <x-dropdown-link :href="route('logout')"
+                                        onclick="event.preventDefault(); if (typeof window.showGlobalLoader === 'function') { window.showGlobalLoader('Signing out...', ''); } this.closest('form').submit();"
+                                        class="text-xs text-rose-700 font-semibold hover:bg-rose-50">
+                                        {{ __('Log Out') }}
+                                    </x-dropdown-link>
+                                </form>
+                            </div>
+                        </x-slot>
+                    </x-dropdown>
+                @else
+                    <a href="{{ route('login') }}" class="btn-clay-soft inline-flex items-center px-3.5 py-1.5 text-xs font-semibold rounded-xl">
+                        {{ __('Sign In') }}
+                    </a>
+                @endauth
             </div>
         </div>
     </header>
@@ -524,7 +542,7 @@
             </div>
 
             <nav class="flex-1 overflow-y-auto px-3.5 py-5 space-y-1.5">
-                @if (Auth::user()->role === 'admin')
+                @if ($navRole === 'admin')
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Overview') }}
                     </a>
@@ -540,7 +558,7 @@
                     <a href="{{ route('admin.landlord-reports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlord-reports*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Landlord Reports') }}
                     </a>
-                @elseif (Auth::user()->role === 'landlord')
+                @elseif ($navRole === 'landlord')
                     <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('My Listed Houses') }}
                     </a>

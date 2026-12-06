@@ -232,7 +232,7 @@ class RoomManagementController extends Controller
             $roomSharePrice = $capacitySum > 0
                 ? round(($property->monthly_rent ?? 0) / $capacitySum, 2)
                 : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2), 2);
-            $monthlyAmount = (int) round($shareCount * $roomSharePrice);
+            $monthlyAmount = round($shareCount * $roomSharePrice, 2);
             $leaseStart = now()->startOfMonth();
 
             for ($i = 0; $i < 6; $i++) {

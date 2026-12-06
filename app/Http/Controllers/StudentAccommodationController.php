@@ -39,27 +39,27 @@ class StudentAccommodationController extends Controller
             $myRoom = $myTenancy->room;
             $property = $myRoom->property;
 
-            // Calculate total shares across all rooms in this property
-            $totalPropertyShares = 0;
+            // Collect housemates from active tenants across all rooms in this property
             foreach ($property->rooms as $room) {
                 foreach ($room->activeTenants as $tenant) {
-                    $totalPropertyShares += $tenant->share_count;
                     if ($tenant->user_id !== $userId) {
                         $housemates->push($tenant);
                     }
                 }
             }
 
-            // Calculate dynamic rental amounts
-            $rentPerShare = $totalPropertyShares > 0
-                ? round($property->monthly_rent / $totalPropertyShares)
-                : $property->monthly_rent;
+            // Use total property room capacity as the share divisor (matching MonthlyRentRecord generation)
+            $capacitySum = (int) $property->rooms->sum('capacity');
+            $totalSharesPool = $capacitySum > 0
+                ? $capacitySum
+                : max(1, (int) (($property->room_count ?? 1) * 2));
 
-            $myMonthlyRent = $myTenancy->share_count * $rentPerShare;
+            $rentPerShare = round(($property->monthly_rent ?? 0) / $totalSharesPool, 2);
+            $myMonthlyRent = round($myTenancy->share_count * $rentPerShare, 2);
 
             $financials = [
                 'total_house_rent' => $property->monthly_rent,
-                'total_shares' => $totalPropertyShares,
+                'total_shares' => $totalSharesPool,
                 'rent_per_share' => $rentPerShare,
                 'my_shares' => $myTenancy->share_count,
                 'my_monthly_rent' => $myMonthlyRent,

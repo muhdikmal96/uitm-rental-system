@@ -46,11 +46,21 @@ body {
     outline-offset: 2px;
 }
 
-/* Suppress native browser <select> arrow globally so @tailwindcss/forms chevron never doubles */
+/* Suppress native browser <select> arrow globally so only @tailwindcss/forms right chevron renders */
 select:not([multiple]):not([size]) {
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
     appearance: none !important;
+}
+
+select:not([multiple]):not([size])::-ms-expand {
+    display: none;
+}
+
+@supports selector(::picker-icon) {
+    select:not([multiple]):not([size])::picker-icon {
+        display: none;
+    }
 }
 
 /* ==========================================================================

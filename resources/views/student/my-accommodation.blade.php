@@ -414,25 +414,28 @@
                                         </p>
                                     </div>
                                     <div>
-                                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Total Shares Pool</span>
+                                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Total Capacity Pool</span>
                                         <p class="text-base font-extrabold text-[var(--to-ink)] mt-0.5 tabular-nums">
-                                            {{ $financials['total_shares'] }} Shares
+                                            {{ $financials['total_shares'] }} {{ Str::plural('Share', $financials['total_shares']) }}
                                         </p>
                                     </div>
                                     <div>
                                         <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Rate Per Share</span>
                                         <p class="text-base font-bold text-[var(--to-ink)] mt-0.5 tabular-nums">
-                                            ~RM {{ number_format($financials['rent_per_share'], 0) }}
+                                            RM {{ number_format($financials['rent_per_share'], 2) }}
                                         </p>
                                     </div>
                                     <div>
                                         <span class="text-[11px] font-bold text-[var(--to-deep)] block">My Monthly Rent</span>
                                         <p class="text-base font-extrabold text-[var(--to-deep)] mt-0.5 tabular-nums">
-                                            RM {{ number_format($financials['my_monthly_rent'], 0) }}
+                                            RM {{ number_format($financials['my_monthly_rent'], 2) }}
                                             <span class="text-[11px] font-medium text-[var(--to-ink-muted)]">({{ $financials['my_shares'] }} {{ Str::plural('Share', $financials['my_shares']) }})</span>
                                         </p>
                                     </div>
                                 </div>
+                                <p class="text-[11px] text-[var(--to-ink-muted)] px-1">
+                                    Share formula: Total House Rent (RM {{ number_format($financials['total_house_rent'], 2) }}) &divide; Total Property Capacity ({{ $financials['total_shares'] }} {{ Str::plural('slot', $financials['total_shares']) }}) = RM {{ number_format($financials['rent_per_share'], 2) }} per share.
+                                </p>
 
                                 <!-- Rent Status & Billing Schedule (UC019 Submit Rent Receipt) -->
                                 <div x-data="{

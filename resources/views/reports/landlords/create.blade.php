@@ -95,7 +95,7 @@
                     <div>
                         <label for="category" class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Incident Category <span class="text-rose-600">*</span></label>
                         <select name="category" id="category" required
-                            class="skeuo-well w-full rounded-xl text-sm text-[var(--to-ink)] focus:border-[var(--to-primary)] focus:ring-[var(--to-primary)]">
+                            class="skeuo-well w-full appearance-none rounded-xl text-sm text-[var(--to-ink)] focus:border-[var(--to-primary)] focus:ring-[var(--to-primary)]">
                             <option value="">-- Select Incident Category --</option>
                             @foreach($categories as $value => $label)
                                 <option value="{{ $value }}" {{ old('category') === $value ? 'selected' : '' }}>{{ $label }}</option>

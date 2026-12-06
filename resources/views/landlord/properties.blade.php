@@ -283,7 +283,7 @@
 
             <!-- Management Controls: Search, Filter Tabs, and View Toggles -->
             <div class="card-clay p-4 sm:p-5">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
 
                     <!-- Filter Tabs with Gliding Active Pill -->
                     <div x-data="{
@@ -306,7 +306,7 @@
                             }
                         }"
                         x-ref="tabWrap"
-                        class="skeuo-well relative inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl max-w-full">
+                        class="skeuo-well relative inline-flex flex-nowrap items-center gap-1 p-1 rounded-2xl max-w-full overflow-x-auto no-scrollbar">
                         <div x-show="tabReady" x-cloak
                             class="tab-glide-pill"
                             :style="`transform: translateX(${tabLeft}px); width: ${tabWidth}px;`"
@@ -314,36 +314,36 @@
 
                         <button type="button" data-filter-tab="all" @click="activeFilter = 'all'"
                             :class="activeFilter === 'all' ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)]'"
-                            class="relative z-10 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                            class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums">
                             All Properties <span class="ml-1 opacity-75">({{ $properties->count() }})</span>
                         </button>
                         <button type="button" data-filter-tab="verified" @click="activeFilter = 'verified'"
                             :class="activeFilter === 'verified' ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)]'"
-                            class="relative z-10 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                            class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums">
                             Verified &amp; Live <span class="ml-1 font-extrabold">({{ $stats['approved'] ?? 0 }})</span>
                         </button>
                         <button type="button" data-filter-tab="pending" @click="activeFilter = 'pending'"
                             :class="activeFilter === 'pending' ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)]'"
-                            class="relative z-10 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                            class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums">
                             Pending Approval <span class="ml-1 font-extrabold">({{ $stats['pending'] ?? 0 }})</span>
                         </button>
                         @if(($stats['rejected'] ?? 0) > 0)
                             <button type="button" data-filter-tab="rejected" @click="activeFilter = 'rejected'"
                                 :class="activeFilter === 'rejected' ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)]'"
-                                class="relative z-10 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                                class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums">
                                 Needs Action <span class="ml-1 font-extrabold">({{ $stats['rejected'] }})</span>
                             </button>
                         @endif
                         <button type="button" data-filter-tab="archived" @click="activeFilter = 'archived'"
                             :class="activeFilter === 'archived' ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)]'"
-                            class="relative z-10 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums">
+                            class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums">
                             Archived <span class="ml-1 font-extrabold">({{ $stats['archived'] ?? 0 }})</span>
                         </button>
                     </div>
 
                     <!-- Search & View Toggle -->
-                    <div class="flex items-center gap-3 w-full md:w-auto">
-                        <div class="relative flex-1 md:w-80">
+                    <div class="flex items-center gap-3 w-full lg:w-auto">
+                        <div class="relative flex-1 lg:w-64 xl:w-72">
                             <svg class="w-4 h-4 text-[var(--to-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
@@ -413,7 +413,7 @@
 
                                     @if ($property->activeTenants->count() > 0)
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--to-deepest)] text-[var(--to-bright)] tabular-nums">
-                                            {{ $property->activeTenants->count() }} Students Staying
+                                            {{ $property->activeTenants->count() }} {{ Str::plural('Student', $property->activeTenants->count()) }} Staying
                                         </span>
                                     @endif
                                 </div>
@@ -493,7 +493,7 @@
                                 <button type="button"
                                     @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'rooms' })"
                                     class="btn-clay-dark px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 text-[var(--to-bright)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                     </svg>

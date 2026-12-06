@@ -691,8 +691,8 @@
                         </div>
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Sort By</label>
-                            <select name="sort" class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                <option value="">Default (Latest Verified Listings)</option>
+                            <select name="sort" class="skeuo-well w-full appearance-none truncate text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                <option value="">Latest Verified</option>
                                 <option value="nearest" {{ request('sort') == 'nearest' ? 'selected' : '' }}>Nearest to Campus (Distance)</option>
                                 <option value="lowest_price" {{ request('sort') == 'lowest_price' ? 'selected' : '' }}>Lowest Room Price First</option>
                                 <option value="most_vacancies" {{ request('sort') == 'most_vacancies' ? 'selected' : '' }}>Most Vacancies Available</option>
@@ -702,21 +702,21 @@
 
                     <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--to-border)]">
                         <a href="{{ route('properties.directory') }}"
-                            class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold transition-colors flex items-center gap-1.5 text-xs">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="px-2.5 sm:px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold transition-colors flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
                             <span>Reset Filters</span>
                         </a>
 
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                             <button type="button" @click="filterOpen = false"
-                                class="btn-clay-soft px-4 py-2 rounded-xl font-bold cursor-pointer">
+                                class="btn-clay-soft px-3 sm:px-4 py-2 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap">
                                 Cancel
                             </button>
                             <button type="submit"
-                                class="btn-clay-primary px-5 py-2 rounded-xl font-bold cursor-pointer">
+                                class="btn-clay-primary px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap">
                                 Apply Filter
                             </button>
                         </div>

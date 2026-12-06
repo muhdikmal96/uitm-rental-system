@@ -29,7 +29,7 @@
                             <h2 class="text-base font-extrabold text-[var(--to-ink)]">
                                 My Tenancy Applications &amp; Contracts
                             </h2>
-                            <span class="bg-[var(--to-ice)] text-[var(--to-deepest)] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[var(--to-border-strong)] tabular-nums">
+                            <span class="bg-[var(--to-ice)] text-[var(--to-deepest)] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[var(--to-border-strong)] tabular-nums whitespace-nowrap shrink-0">
                                 {{ $myApplications->count() }} Application{{ $myApplications->count() > 1 ? 's' : '' }}
                             </span>
                         </div>
@@ -429,7 +429,7 @@
                                         <span class="text-[11px] font-bold text-[var(--to-deep)] block">My Monthly Rent</span>
                                         <p class="text-base font-extrabold text-[var(--to-deep)] mt-0.5 tabular-nums">
                                             RM {{ number_format($financials['my_monthly_rent'], 2) }}
-                                            <span class="text-[11px] font-medium text-[var(--to-ink-muted)]">({{ $financials['my_shares'] }} {{ Str::plural('Share', $financials['my_shares']) }})</span>
+                                            <span class="text-[11px] font-medium text-[var(--to-ink-muted)] whitespace-nowrap">({{ $financials['my_shares'] }} {{ Str::plural('Share', $financials['my_shares']) }})</span>
                                         </p>
                                     </div>
                                 </div>

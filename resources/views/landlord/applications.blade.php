@@ -3,10 +3,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Hero Header -->
-            <section class="hero-ocean-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="relative z-10">
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="hero-badge-pill">Landlord Portal</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white border border-white/25">Landlord Portal</span>
                         <span class="text-xs text-[var(--to-aqua)] font-medium">Tenancy Review Queue</span>
                     </div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Rental Applications</h1>

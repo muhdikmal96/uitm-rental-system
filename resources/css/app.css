@@ -46,6 +46,13 @@ body {
     outline-offset: 2px;
 }
 
+/* Suppress native browser <select> arrow globally so @tailwindcss/forms chevron never doubles */
+select:not([multiple]):not([size]) {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+}
+
 /* ==========================================================================
    Teal Ocean Surface System: Claymorphism + Tasteful Skeuomorphism
    ========================================================================== */

@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 class PostgresBooleanBindingTest extends TestCase
 {
-    public function test_pgsql_resolver_binds_booleans_as_literal_strings_when_emulate_prepares_is_enabled(): void
+    public function test_pgsql_prepare_and_bind_pipeline_preserves_booleans_as_literal_strings(): void
     {
         $resolver = Connection::getResolver('pgsql');
         $this->assertNotNull($resolver);
@@ -24,6 +24,10 @@ class PostgresBooleanBindingTest extends TestCase
         ]);
 
         $this->assertInstanceOf(PostgresConnection::class, $connection);
+
+        $prepared = $connection->prepareBindings([false, true, 0, 1, 'hello']);
+
+        $this->assertSame(['false', 'true', 0, 1, 'hello'], $prepared);
 
         $bound = [];
         $statement = new class($bound) extends PDOStatement {
@@ -41,13 +45,14 @@ class PostgresBooleanBindingTest extends TestCase
             }
         };
 
-        $connection->bindValues($statement, [false, true, 42, 'hello']);
+        $connection->bindValues($statement, $prepared);
 
         $this->assertSame([
             [1, 'false', PDO::PARAM_STR],
             [2, 'true', PDO::PARAM_STR],
-            [3, 42, PDO::PARAM_INT],
-            [4, 'hello', PDO::PARAM_STR],
+            [3, 0, PDO::PARAM_INT],
+            [4, 1, PDO::PARAM_INT],
+            [5, 'hello', PDO::PARAM_STR],
         ], $bound);
     }
 }

@@ -92,8 +92,8 @@ class LifestyleProfileController extends Controller
                     // Build rich property payload for Alpine modal matching directory details
                     if ($prop) {
                         $allImages = !empty($prop->property_images)
-                            ? array_map(fn($img) => asset('storage/' . $img), (array) $prop->property_images)
-                            : ($prop->property_image ? [asset('storage/' . $prop->property_image)] : []);
+                            ? array_map(fn($img) => media_url($img), (array) $prop->property_images)
+                            : ($prop->property_image ? [media_url($prop->property_image)] : []);
 
                         $capacitySum = $prop->rooms->sum('capacity') ?: ($prop->room_count * 2);
                         $effectiveGender = $prop->effective_gender_preference ?? $prop->gender_preference ?? 'Any / Mixed';
@@ -131,7 +131,7 @@ class LifestyleProfileController extends Controller
                             'furnishing' => $prop->furnishing,
                             'amenities' => $prop->amenities ?? [],
                             'images' => $allImages,
-                            'video' => $prop->property_video ? asset('storage/' . $prop->property_video) : '',
+                            'video' => $prop->property_video ? media_url($prop->property_video) : '',
                             'landlord_name' => $prop->landlord?->name ?? 'Verified Landlord',
                             'landlord_phone' => $prop->landlord?->phone_number ?? '-',
                             'landlord_id' => $prop->user_id,

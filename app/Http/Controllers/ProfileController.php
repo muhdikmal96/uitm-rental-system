@@ -57,7 +57,7 @@ class ProfileController extends Controller
 
         $file = $request->file('avatar');
         $path = $file->store('avatars', 'public');
-        $avatarUrl = asset('storage/' . $path);
+        $avatarUrl = media_url($path);
 
         $user = $request->user();
         $user->avatar = $avatarUrl;

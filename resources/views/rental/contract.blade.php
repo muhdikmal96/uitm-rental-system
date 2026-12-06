@@ -184,7 +184,7 @@
                         </span>
 
                         @if ($application->deposit_receipt)
-                            <a href="{{ asset('storage/' . $application->deposit_receipt) }}" target="_blank"
+                            <a href="{{ media_url($application->deposit_receipt) }}" target="_blank"
                                 class="text-[var(--to-deep)] hover:text-[var(--to-primary)] font-bold hover:underline inline-flex items-center gap-1 print:hidden">
                                 <span>View Verified Receipt Slip</span>
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -39,7 +39,7 @@
                         @foreach ($myApplications as $app)
                             @php
                                 $prop = $app->room?->property;
-                                $thumb = $prop?->property_image ? asset('storage/' . $prop->property_image) : null;
+                                $thumb = $prop?->property_image ? media_url($prop->property_image) : null;
                                 $stepIndex = match ($app->status) {
                                     'pending' => 1,
                                     'contract_offered' => 2,
@@ -284,7 +284,7 @@
                                                 </p>
                                             </div>
                                             <button type="button"
-                                                onclick="triggerDepositModal('{{ route('rental.applications.submit_deposit', $app->id) }}', '{{ number_format($app->deposit_amount, 2) }}', {{ json_encode($prop?->bank_name ?? 'Contact Landlord') }}, {{ json_encode($prop?->bank_account_number ?? '-') }}, {{ json_encode($prop?->bank_account_holder ?? ($prop?->landlord?->name ?? '-')) }}, {{ json_encode($prop?->duitnow_qr ? asset('storage/' . $prop->duitnow_qr) : '') }})"
+                                                onclick="triggerDepositModal('{{ route('rental.applications.submit_deposit', $app->id) }}', '{{ number_format($app->deposit_amount, 2) }}', {{ json_encode($prop?->bank_name ?? 'Contact Landlord') }}, {{ json_encode($prop?->bank_account_number ?? '-') }}, {{ json_encode($prop?->bank_account_holder ?? ($prop?->landlord?->name ?? '-')) }}, {{ json_encode($prop?->duitnow_qr ? media_url($prop->duitnow_qr) : '') }})"
                                                 class="btn-clay-primary px-5 py-2.5 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -312,7 +312,7 @@
                                                 </div>
                                             </div>
                                             @if ($app->deposit_receipt)
-                                                <a href="{{ asset('storage/' . $app->deposit_receipt) }}" target="_blank"
+                                                <a href="{{ media_url($app->deposit_receipt) }}" target="_blank"
                                                     class="btn-clay-soft px-3.5 py-2 text-emerald-900 rounded-xl font-bold text-xs whitespace-nowrap self-start sm:self-center">
                                                     View Receipt Slip
                                                 </a>
@@ -525,7 +525,7 @@
                                                 <p><span class="text-[var(--to-ink-muted)]">Account Holder:</span> <strong class="text-[var(--to-ink)]">{{ $property->bank_account_holder ?? ($property->landlord->name ?? '-') }}</strong></p>
                                                 @if ($property->duitnow_qr)
                                                     <div class="pt-2">
-                                                        <img src="{{ asset('storage/' . $property->duitnow_qr) }}" alt="DuitNow QR" class="w-32 h-32 object-contain mx-auto rounded-xl border border-[var(--to-border)] bg-white p-1">
+                                                        <img src="{{ media_url($property->duitnow_qr) }}" alt="DuitNow QR" class="w-32 h-32 object-contain mx-auto rounded-xl border border-[var(--to-border)] bg-white p-1">
                                                     </div>
                                                 @endif
                                             </div>
@@ -644,7 +644,7 @@
                                 </a>
 
                                 @if ($property->verification_document)
-                                    <a href="{{ asset('storage/' . $property->verification_document) }}"
+                                    <a href="{{ media_url($property->verification_document) }}"
                                         target="_blank"
                                         class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl">
                                         <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

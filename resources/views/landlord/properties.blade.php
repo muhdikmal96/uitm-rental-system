@@ -163,7 +163,7 @@
                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                 deposit: {{ json_encode(number_format($app->deposit_amount, 2)) }},
-                                                receipt: {{ json_encode($app->deposit_receipt ? asset('storage/' . $app->deposit_receipt) : '') }},
+                                                receipt: {{ json_encode($app->deposit_receipt ? media_url($app->deposit_receipt) : '') }},
                                                 paid_at: {{ json_encode($app->deposit_paid_at ? $app->deposit_paid_at->format('d M Y, h:i A') : 'Recently') }}
                                             })"
                                             class="btn-clay-primary px-4 py-1.5 font-bold text-xs rounded-xl cursor-pointer">
@@ -182,7 +182,7 @@
                                                 bank_name: {{ json_encode($app->room?->property?->bank_name ?? '') }},
                                                 bank_account: {{ json_encode($app->room?->property?->bank_account_number ?? '') }},
                                                 bank_holder: {{ json_encode($app->room?->property?->bank_account_holder ?: strtoupper(Auth::user()->name)) }},
-                                                duitnow_qr: {{ json_encode($app->room?->property?->duitnow_qr ? asset('storage/' . $app->room->property->duitnow_qr) : '') }}
+                                                duitnow_qr: {{ json_encode($app->room?->property?->duitnow_qr ? media_url($app->room->property->duitnow_qr) : '') }}
                                             })"
                                             class="btn-clay-dark px-4 py-1.5 font-bold text-xs rounded-xl cursor-pointer">
                                             {{ $app->status === 'pending' ? 'Issue Contract' : 'Update Terms' }}
@@ -445,7 +445,7 @@
                                     <div class="p-3">
                                         <span class="block text-[11px] text-[var(--to-ink-muted)] font-semibold">Ownership Document</span>
                                         @if ($property->verification_document)
-                                            <a href="{{ asset('storage/' . $property->verification_document) }}" target="_blank"
+                                            <a href="{{ media_url($property->verification_document) }}" target="_blank"
                                                 class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline inline-flex items-center mt-0.5">
                                                 View Submitted Bill
                                             </a>
@@ -460,8 +460,8 @@
                             <div :class="viewMode === 'grid' ? 'flex flex-wrap items-center gap-2 pt-4 border-t border-[var(--to-border)]' : 'flex flex-wrap lg:flex-col xl:flex-row items-center gap-2 pt-4 lg:pt-0 lg:border-l lg:border-[var(--to-border)] lg:pl-6 shrink-0'">
                                 @php
                                     $gallery = !empty($property->property_images)
-                                        ? array_map(fn($img) => asset('storage/' . $img), (array) $property->property_images)
-                                        : ($property->property_image ? [asset('storage/' . $property->property_image)] : []);
+                                        ? array_map(fn($img) => media_url($img), (array) $property->property_images)
+                                        : ($property->property_image ? [media_url($property->property_image)] : []);
                                 @endphp
 
                                 @if (count($gallery) > 0)
@@ -477,7 +477,7 @@
                                 @endif
 
                                 @if ($property->property_video)
-                                    <a href="{{ asset('storage/' . $property->property_video) }}" target="_blank"
+                                    <a href="{{ media_url($property->property_video) }}" target="_blank"
                                         class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                                         <svg class="w-3.5 h-3.5 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -868,7 +868,7 @@
                                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                                 deposit: '{{ number_format($app->deposit_amount, 2) }}',
-                                                                receipt: '{{ $app->deposit_receipt ? asset('storage/' . $app->deposit_receipt) : '' }}',
+                                                                receipt: '{{ $app->deposit_receipt ? media_url($app->deposit_receipt) : '' }}',
                                                                 paid_at: '{{ $app->deposit_paid_at ? $app->deposit_paid_at->format('d M Y, h:i A') : 'Recently' }}'
                                                             })"
                                                             class="btn-clay-primary px-3 py-1 text-[11px] font-bold rounded-lg cursor-pointer">
@@ -887,7 +887,7 @@
                                                                 bank_name: {{ json_encode($property->bank_name ?: '') }},
                                                                 bank_account: {{ json_encode($property->bank_account_number ?: '') }},
                                                                 bank_holder: {{ json_encode($property->bank_account_holder ?: strtoupper(Auth::user()->name)) }},
-                                                                duitnow_qr: {{ json_encode($property->duitnow_qr ? asset('storage/' . $property->duitnow_qr) : '') }}
+                                                                duitnow_qr: {{ json_encode($property->duitnow_qr ? media_url($property->duitnow_qr) : '') }}
                                                             })"
                                                             class="btn-clay-dark px-3 py-1 text-[11px] font-bold rounded-lg cursor-pointer">
                                                             {{ $app->status === 'pending' ? 'Issue Contract' : 'Contract Terms' }}
@@ -1174,7 +1174,7 @@
                                                             Pending Verification
                                                         </span>
                                                         @if ($rec->receipt_path)
-                                                            <a href="{{ asset('storage/' . $rec->receipt_path) }}" target="_blank"
+                                                            <a href="{{ media_url($rec->receipt_path) }}" target="_blank"
                                                                 class="text-xs font-bold text-[var(--to-deep)] hover:underline">
                                                                 View Slip
                                                             </a>

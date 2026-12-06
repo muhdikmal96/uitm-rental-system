@@ -156,8 +156,9 @@ class PropertyController extends Controller
         // Upload or reuse DuitNow QR
         $duitnowQrPath = null;
         if ($request->hasFile('duitnow_qr')) {
-            $duitnowQrPath = $request->file('duitnow_qr')->store('properties/qr', 'public');
-            \App\Services\ImageService::autoCropQrCode(storage_path('app/public/' . $duitnowQrPath));
+            $qrFile = $request->file('duitnow_qr');
+            \App\Services\ImageService::autoCropQrCode($qrFile->getRealPath());
+            $duitnowQrPath = $qrFile->store('properties/qr', 'public');
         } elseif ($request->filled('existing_duitnow_qr')) {
             $candidateQr = (string) $request->input('existing_duitnow_qr');
             $ownsQr = Property::where('user_id', Auth::id())
@@ -342,8 +343,9 @@ class PropertyController extends Controller
 
         // Handle DuitNow QR
         if ($request->hasFile('duitnow_qr')) {
-            $updateData['duitnow_qr'] = $request->file('duitnow_qr')->store('properties/qr', 'public');
-            \App\Services\ImageService::autoCropQrCode(storage_path('app/public/' . $updateData['duitnow_qr']));
+            $qrFile = $request->file('duitnow_qr');
+            \App\Services\ImageService::autoCropQrCode($qrFile->getRealPath());
+            $updateData['duitnow_qr'] = $qrFile->store('properties/qr', 'public');
         }
 
         $property->update($updateData);

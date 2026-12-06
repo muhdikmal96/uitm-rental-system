@@ -182,8 +182,9 @@ class RentalApplicationController extends Controller
             if ($request->filled('bank_account_holder')) $propUpdates['bank_account_holder'] = $request->bank_account_holder;
             if ($request->filled('house_rules')) $propUpdates['house_rules'] = $request->house_rules;
             if ($request->hasFile('duitnow_qr')) {
-                $propUpdates['duitnow_qr'] = $request->file('duitnow_qr')->store('properties/qr', 'public');
-                \App\Services\ImageService::autoCropQrCode(storage_path('app/public/' . $propUpdates['duitnow_qr']));
+                $qrFile = $request->file('duitnow_qr');
+                \App\Services\ImageService::autoCropQrCode($qrFile->getRealPath());
+                $propUpdates['duitnow_qr'] = $qrFile->store('properties/qr', 'public');
             }
             if (!empty($propUpdates)) {
                 $property->update($propUpdates);

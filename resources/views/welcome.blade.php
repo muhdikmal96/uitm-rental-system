@@ -535,7 +535,7 @@
                                 <div class="lp-beam-card__inner p-5 space-y-4">
                                     <div class="relative h-52 rounded-2xl overflow-hidden" style="background: #062C30;">
                                         @if ($heroProp && $heroProp->property_image)
-                                            <img src="{{ asset('storage/' . $heroProp->property_image) }}"
+                                            <img src="{{ media_url($heroProp->property_image) }}"
                                                 alt="{{ $heroProp->title }}"
                                                 class="w-full h-full object-cover">
                                         @elseif (file_exists(public_path('images/landing-hero.jpg')))
@@ -794,7 +794,7 @@
                                 data-reveal data-reveal-delay="{{ $index + 1 }}">
                                 <div class="relative h-52 overflow-hidden" style="background: #062C30;">
                                     @if ($prop->property_image)
-                                        <img src="{{ asset('storage/' . $prop->property_image) }}"
+                                        <img src="{{ media_url($prop->property_image) }}"
                                             alt="{{ $prop->title }}"
                                             loading="lazy"
                                             class="lp-media-zoom w-full h-full object-cover">

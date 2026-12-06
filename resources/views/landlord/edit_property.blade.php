@@ -271,7 +271,7 @@
                         $initialPhotoPayload = array_values(array_map(fn($p) => [
                             'type' => 'existing',
                             'path' => $p,
-                            'url' => asset('storage/' . $p),
+                            'url' => media_url($p),
                         ], $existingImages));
                     @endphp
                     <div class="border-b border-[var(--to-border)] pb-5 space-y-4">
@@ -342,7 +342,7 @@
                             <label class="block text-xs font-bold text-[var(--to-ink)]">Replace Ownership / Utility Bill</label>
                             @if ($property->verification_document)
                                 <div>
-                                    <a href="{{ asset('storage/' . $property->verification_document) }}" target="_blank"
+                                    <a href="{{ media_url($property->verification_document) }}" target="_blank"
                                         class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -488,7 +488,7 @@
                                     <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">DuitNow QR Code (Optional Screenshot / Image)</label>
                                     @if ($property->duitnow_qr)
                                         <div class="mb-2 flex items-center gap-3">
-                                            <img src="{{ asset('storage/' . $property->duitnow_qr) }}" alt="Current QR" class="w-16 h-16 object-contain border border-[var(--to-border-strong)] rounded-lg p-1 bg-white">
+                                            <img src="{{ media_url($property->duitnow_qr) }}" alt="Current QR" class="w-16 h-16 object-contain border border-[var(--to-border-strong)] rounded-lg p-1 bg-white">
                                             <span class="text-xs text-[var(--to-deep)] font-bold">Current DuitNow QR active</span>
                                         </div>
                                     @endif

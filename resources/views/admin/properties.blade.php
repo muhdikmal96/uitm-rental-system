@@ -108,7 +108,7 @@
                                         $rawImages = is_array($prop->property_images) && count($prop->property_images) > 0
                                             ? $prop->property_images
                                             : ($prop->property_image ? [$prop->property_image] : []);
-                                        $imageUrls = array_values(array_map(fn($img) => asset('storage/' . $img), $rawImages));
+                                        $imageUrls = array_values(array_map(fn($img) => media_url($img), $rawImages));
                                         $propPayload = [
                                             'id' => $prop->id,
                                             'title' => $prop->title,
@@ -124,10 +124,10 @@
                                             'bank_name' => $prop->bank_name,
                                             'bank_account_number' => $prop->bank_account_number,
                                             'bank_account_holder' => $prop->bank_account_holder,
-                                            'duitnow_qr' => $prop->duitnow_qr ? asset('storage/' . $prop->duitnow_qr) : null,
+                                            'duitnow_qr' => $prop->duitnow_qr ? media_url($prop->duitnow_qr) : null,
                                             'images' => $imageUrls,
-                                            'video' => $prop->property_video ? asset('storage/' . $prop->property_video) : null,
-                                            'document' => $prop->verification_document ? asset('storage/' . $prop->verification_document) : null,
+                                            'video' => $prop->property_video ? media_url($prop->property_video) : null,
+                                            'document' => $prop->verification_document ? media_url($prop->verification_document) : null,
                                             'landlord_name' => $prop->landlord?->name ?? '-',
                                             'landlord_phone' => $prop->landlord?->phone_number ?? '-',
                                             'landlord_email' => $prop->landlord?->email ?? '-',
@@ -170,7 +170,7 @@
                                         <!-- Utility Bill Document -->
                                         <td class="py-4 px-4">
                                             @if ($prop->verification_document)
-                                                <a href="{{ asset('storage/' . $prop->verification_document) }}"
+                                                <a href="{{ media_url($prop->verification_document) }}"
                                                     target="_blank"
                                                     class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)] whitespace-nowrap">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

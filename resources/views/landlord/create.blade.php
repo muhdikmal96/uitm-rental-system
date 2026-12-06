@@ -514,7 +514,7 @@
                             @if ($savedBankDetails?->duitnow_qr)
                                 <div class="p-3 bg-white border border-[var(--to-border-strong)] rounded-xl flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ asset('storage/' . $savedBankDetails->duitnow_qr) }}" alt="Saved QR" class="w-12 h-12 object-contain border border-[var(--to-border)] rounded-lg p-0.5 bg-white">
+                                        <img src="{{ media_url($savedBankDetails->duitnow_qr) }}" alt="Saved QR" class="w-12 h-12 object-contain border border-[var(--to-border)] rounded-lg p-0.5 bg-white">
                                         <div>
                                             <span class="text-xs font-bold text-emerald-800 block">Saved DuitNow QR Available</span>
                                             <span class="text-[11px] text-[var(--to-ink-muted)]">Auto-saved from: {{ $savedBankDetails->title }}</span>

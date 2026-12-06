@@ -156,9 +156,9 @@
                     @foreach ($properties as $property)
                         @php
                             $allImages = !empty($property->property_images)
-                                ? array_map(fn($img) => asset('storage/' . $img), (array) $property->property_images)
+                                ? array_map(fn($img) => media_url($img), (array) $property->property_images)
                                 : ($property->property_image
-                                    ? [asset('storage/' . $property->property_image)]
+                                    ? [media_url($property->property_image)]
                                     : []);
                             $capacitySum = $property->rooms->sum('capacity') ?: ($property->room_count * 2);
                             $estPerPax = $capacitySum > 0 ? round($property->monthly_rent / $capacitySum) : $property->monthly_rent;
@@ -189,7 +189,7 @@
                                      furnishing: {{ json_encode($property->furnishing) }},
                                      amenities: {{ json_encode($property->amenities ?? []) }},
                                      images: {{ json_encode($allImages) }},
-                                     video: '{{ $property->property_video ? asset('storage/' . $property->property_video) : '' }}',
+                                     video: '{{ $property->property_video ? media_url($property->property_video) : '' }}',
                                      landlord_name: {{ json_encode($property->landlord->name ?? 'Verified Landlord') }},
                                      landlord_phone: {{ json_encode($property->landlord->phone_number ?? '-') }},
                                      landlord_id: {{ $property->user_id }},
@@ -200,7 +200,7 @@
                                 <!-- Property Image Header -->
                                 <div class="img-zoom-wrap relative h-48 bg-[var(--to-well)] flex items-center justify-center border-b border-[var(--to-border)]">
                                     @if ($property->property_image)
-                                        <img src="{{ asset('storage/' . $property->property_image) }}"
+                                        <img src="{{ media_url($property->property_image) }}"
                                             alt="{{ $property->title }}"
                                             class="w-full h-full object-cover">
                                     @else

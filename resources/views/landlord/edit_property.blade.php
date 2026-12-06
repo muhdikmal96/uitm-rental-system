@@ -499,16 +499,19 @@
                         </div>
                     </div>
 
+                    @php
+                        $hasHistoricalRecords = $property->allTenants()->exists() || $property->rentalApplications()->exists();
+                    @endphp
                     <!-- Form Action Buttons -->
                     <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--to-border)]">
-                        <!-- Delete Listing Button -->
+                        <!-- Delete / Archive Listing Button -->
                         <button type="button"
-                            onclick="window.openConfirmDialog({ title: 'Delete Property Listing', message: 'Are you sure you want to delete this listing? Active tenants must be removed first.', confirmText: 'Delete Listing', tone: 'rose', onConfirm: () => document.getElementById('delete-property-form').submit() })"
+                            onclick="window.openConfirmDialog({ title: '{{ $hasHistoricalRecords ? 'Archive Property Listing' : 'Delete Property Listing' }}', message: '{{ $hasHistoricalRecords ? 'This property has historical tenancies or applications and will be safely archived (hidden from public search) instead of deleted.' : 'Are you sure you want to permanently delete this disposable listing? This action cannot be undone.' }}', confirmText: '{{ $hasHistoricalRecords ? 'Archive Listing' : 'Delete Listing' }}', tone: 'rose', onConfirm: () => document.getElementById('delete-property-form').submit() })"
                             class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-colors cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
-                            <span>Delete Listing</span>
+                            <span>{{ $hasHistoricalRecords ? 'Archive Listing' : 'Delete Listing' }}</span>
                         </button>
 
                         <div class="flex items-center gap-2.5">
@@ -763,7 +766,7 @@
             document.getElementById('inputLat').value = lat.toFixed(7);
             document.getElementById('inputLng').value = lng.toFixed(7);
 
-            if (!directionsService) {
+            if (!directionsService || sessionStorage.getItem('uitm_directions_denied') === '1') {
                 const estDistance = calculateHaversineDistanceKm(lat, lng, uitmJasin.lat, uitmJasin.lng);
                 document.getElementById('distanceKmInput').value = estDistance;
                 return;
@@ -780,6 +783,9 @@
                     const kmVal = (route.distance.value / 1000).toFixed(1);
                     document.getElementById('distanceKmInput').value = kmVal;
                 } else {
+                    if (status === 'REQUEST_DENIED') {
+                        sessionStorage.setItem('uitm_directions_denied', '1');
+                    }
                     const estDistance = calculateHaversineDistanceKm(lat, lng, uitmJasin.lat, uitmJasin.lng);
                     document.getElementById('distanceKmInput').value = estDistance;
                 }

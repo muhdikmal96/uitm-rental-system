@@ -108,7 +108,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-[var(--to-deepest)] mb-1.5">Investigation Status</label>
-                                <select name="status" class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-white text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                                <select name="status" class="w-full appearance-none text-xs rounded-xl border border-[var(--to-border-strong)] bg-white text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
                                     <option value="submitted" {{ $report->status === 'submitted' ? 'selected' : '' }}>Submitted (Pending Review)</option>
                                     <option value="under_review" {{ $report->status === 'under_review' ? 'selected' : '' }}>Under Review</option>
                                     <option value="resolved" {{ $report->status === 'resolved' ? 'selected' : '' }}>Resolved</option>
@@ -117,7 +117,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-[var(--to-deepest)] mb-1.5">Resolution Outcome Action</label>
-                                <select name="resolution_action" class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-white text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                                <select name="resolution_action" class="w-full appearance-none text-xs rounded-xl border border-[var(--to-border-strong)] bg-white text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
                                     <option value="">-- Select Action Outcome --</option>
                                     <option value="no_action" {{ $report->resolution_action === 'no_action' ? 'selected' : '' }}>No Action Required</option>
                                     <option value="warning_issued" {{ $report->resolution_action === 'warning_issued' ? 'selected' : '' }}>Formal Warning Issued</option>

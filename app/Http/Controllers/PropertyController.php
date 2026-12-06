@@ -80,6 +80,22 @@ class PropertyController extends Controller
     }
 
     /**
+     * Display all incoming and historical rental applications for the authenticated landlord.
+     */
+    public function applications()
+    {
+        $userId = Auth::id();
+        RentalApplication::expireStale(landlordId: $userId);
+
+        $applications = RentalApplication::with(['student', 'room.property'])
+            ->whereHas('room.property', fn($q) => $q->where('user_id', $userId))
+            ->latest()
+            ->get();
+
+        return view('landlord.applications', compact('applications'));
+    }
+
+    /**
      * Show the form for registering a new rental property.
      */
     public function create()
@@ -397,12 +413,29 @@ class PropertyController extends Controller
     }
 
     /**
-     * Delete/Archive property route (Reversible archival replacing destructive deletion per UC008).
+     * Delete disposable property listing permanently if it has no tenancies or applications,
+     * otherwise safely archive it to preserve historical records.
      */
     public function destroy($id)
     {
-        // Safe archival instead of destructive cascade deletion
-        return $this->archive($id);
+        $property = Property::findOrFail($id);
+
+        if (Auth::user()->role !== 'admin' && (int) $property->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action: You do not have ownership permission to delete this property listing.');
+        }
+
+        $hasHistory = $property->allTenants()->exists() || $property->rentalApplications()->exists();
+
+        if ($hasHistory) {
+            return $this->archive($id);
+        }
+
+        $title = $property->title;
+        $property->rooms()->delete();
+        $property->delete();
+
+        return redirect()->route('landlord.properties')
+            ->with('success', "Property '{$title}' has been permanently deleted.");
     }
 
     /**

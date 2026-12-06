@@ -19,12 +19,6 @@
                 </div>
             </section>
 
-            @if(session('success'))
-                <div class="flash-alert p-4 bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 rounded-2xl text-xs font-semibold text-emerald-900 shadow-xs">
-                    {{ session('success') }}
-                </div>
-            @endif
-
             <!-- Reports Table -->
             <section class="card-clay animate-enter animate-enter-delay-1 overflow-hidden">
                 @if($reports->isEmpty())

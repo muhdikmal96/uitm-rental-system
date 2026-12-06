@@ -110,6 +110,7 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::post('/landlord/verification/reset-test', [IdentityVerificationController::class, 'resetForTesting'])->name('landlord.ekyc.reset_test');
 
     Route::get('/landlord/properties', [PropertyController::class, 'index'])->name('landlord.properties');
+    Route::get('/landlord/applications', [PropertyController::class, 'applications'])->name('landlord.applications');
     Route::get('/landlord/dashboard', [PropertyController::class, 'index'])->name('landlord.dashboard');
     Route::get('/landlord/properties/create', [PropertyController::class, 'create'])->name('landlord.properties.create');
     Route::post('/landlord/properties', [PropertyController::class, 'store'])->name('landlord.properties.store');

@@ -53,7 +53,14 @@ class LandlordReportController extends Controller
                 ->count()
             : 0;
 
-        return view('reports.landlords.create', compact('landlord', 'property', 'categories', 'existingOpenReportsCount'));
+        $landlords = $landlord
+            ? collect()
+            : User::where('role', 'landlord')
+                ->where('status', 'active')
+                ->orderBy('name')
+                ->get(['id', 'name', 'email']);
+
+        return view('reports.landlords.create', compact('landlord', 'landlords', 'property', 'categories', 'existingOpenReportsCount'));
     }
 
     /**

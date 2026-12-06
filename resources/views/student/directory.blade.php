@@ -673,16 +673,16 @@
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Max Room Budget (RM / Pax)</label>
                             <input type="number" name="max_budget" value="{{ request('max_budget') }}" placeholder="e.g. 200"
-                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                         </div>
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Max Distance (KM)</label>
                             <input type="number" step="0.5" name="max_distance" value="{{ request('max_distance') }}" placeholder="e.g. 3.0"
-                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                         </div>
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Furnishing Status</label>
-                            <select name="furnishing" class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                            <select name="furnishing" class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 <option value="">All Furnishing Types</option>
                                 <option value="Fully Furnished" {{ request('furnishing') == 'Fully Furnished' ? 'selected' : '' }}>Fully Furnished</option>
                                 <option value="Partially Furnished" {{ request('furnishing') == 'Partially Furnished' ? 'selected' : '' }}>Partially Furnished</option>
@@ -691,7 +691,7 @@
                         </div>
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Sort By</label>
-                            <select name="sort" class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                            <select name="sort" class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 <option value="">Default (Latest Verified Listings)</option>
                                 <option value="nearest" {{ request('sort') == 'nearest' ? 'selected' : '' }}>Nearest to Campus (Distance)</option>
                                 <option value="lowest_price" {{ request('sort') == 'lowest_price' ? 'selected' : '' }}>Lowest Room Price First</option>
@@ -806,12 +806,12 @@
                                 x-model="appCheckIn"
                                 @change="onCheckInChange()"
                                 @input="onCheckInChange()"
-                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                         </div>
                         <div>
                             <label class="block font-semibold text-[var(--to-ink)] mb-1.5">Tenancy Duration *</label>
                             <select name="term_months" x-model="appTermMonths" @change="onCheckInChange()"
-                                class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                class="skeuo-well w-full appearance-none text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                 <template x-for="m in (activeProp.allowed_durations && activeProp.allowed_durations.length ? activeProp.allowed_durations : [6, 12])" :key="m">
                                     <option :value="m" x-text="m === 3 ? '3 Months (Short / Mid-Sem)' : (m === 4 ? '4 Months (1 Short Sem)' : (m === 6 ? '6 Months (1 Semester)' : (m === 12 ? '12 Months (1 Academic Year)' : m + ' Months')))"></option>
                                 </template>
@@ -1014,34 +1014,44 @@
                     modalMap.setCenter(propCoords);
                 }
 
-                // Calculate driving route from property to UiTM Jasin
-                modalDirectionsService.route({
-                    origin: propCoords,
-                    destination: uitmJasinCoords,
-                    travelMode: google.maps.TravelMode.DRIVING
-                }, function(result, status) {
-                    if (status === google.maps.DirectionsStatus.OK) {
-                        modalDirectionsRenderer.setDirections(result);
-                        const leg = result.routes[0]?.legs[0];
-                        if (leg && badge) {
-                            badge.innerText = `${(leg.distance.value / 1000).toFixed(1)} KM to UiTM Jasin (${leg.duration.text})`;
-                        }
-
-                        // Auto fit bounds to show both property and campus
-                        const bounds = new google.maps.LatLngBounds();
-                        bounds.extend(propCoords);
-                        bounds.extend(uitmJasinCoords);
-                        modalMap.fitBounds(bounds, { top: 35, bottom: 35, left: 35, right: 35 });
-                    } else {
-                        // Straight line distance fallback
-                        const straightKm = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
-                        if (badge) {
-                            badge.innerText = `~${straightKm} KM to UiTM Jasin (Direct)`;
-                        }
-                        modalMap.setCenter(propCoords);
-                        modalMap.setZoom(15);
+                // Calculate driving route from property to UiTM Jasin (or straight-line fallback)
+                const applyDirectFallback = () => {
+                    const straightKm = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
+                    if (badge) {
+                        badge.innerText = `~${straightKm} KM to UiTM Jasin (Direct)`;
                     }
-                });
+                    modalMap.setCenter(propCoords);
+                    modalMap.setZoom(15);
+                };
+
+                if (!modalDirectionsService || sessionStorage.getItem('uitm_directions_denied') === '1') {
+                    applyDirectFallback();
+                } else {
+                    modalDirectionsService.route({
+                        origin: propCoords,
+                        destination: uitmJasinCoords,
+                        travelMode: google.maps.TravelMode.DRIVING
+                    }, function(result, status) {
+                        if (status === google.maps.DirectionsStatus.OK) {
+                            modalDirectionsRenderer.setDirections(result);
+                            const leg = result.routes[0]?.legs[0];
+                            if (leg && badge) {
+                                badge.innerText = `${(leg.distance.value / 1000).toFixed(1)} KM to UiTM Jasin (${leg.duration.text})`;
+                            }
+
+                            // Auto fit bounds to show both property and campus
+                            const bounds = new google.maps.LatLngBounds();
+                            bounds.extend(propCoords);
+                            bounds.extend(uitmJasinCoords);
+                            modalMap.fitBounds(bounds, { top: 35, bottom: 35, left: 35, right: 35 });
+                        } else {
+                            if (status === 'REQUEST_DENIED') {
+                                sessionStorage.setItem('uitm_directions_denied', '1');
+                            }
+                            applyDirectFallback();
+                        }
+                    });
+                }
 
                 setTimeout(() => {
                     if (modalMap) {

@@ -1105,31 +1105,42 @@
                     modalMap.setCenter(propCoords);
                 }
 
-                modalDirectionsService.route({
-                    origin: propCoords,
-                    destination: uitmJasinCoords,
-                    travelMode: google.maps.TravelMode.DRIVING
-                }, function(result, status) {
-                    if (status === google.maps.DirectionsStatus.OK) {
-                        modalDirectionsRenderer.setDirections(result);
-                        const leg = result.routes[0]?.legs[0];
-                        if (leg && badge) {
-                            badge.innerText = `${(leg.distance.value / 1000).toFixed(1)} KM to UiTM Jasin (${leg.duration.text})`;
-                        }
-
-                        const bounds = new google.maps.LatLngBounds();
-                        bounds.extend(propCoords);
-                        bounds.extend(uitmJasinCoords);
-                        modalMap.fitBounds(bounds, { top: 35, bottom: 35, left: 35, right: 35 });
-                    } else {
-                        const straightKm = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
-                        if (badge) {
-                            badge.innerText = `~${straightKm} KM to UiTM Jasin (Direct)`;
-                        }
-                        modalMap.setCenter(propCoords);
-                        modalMap.setZoom(15);
+                const applyDirectFallback = () => {
+                    const straightKm = calculateHaversineKm(propertyLat, propertyLng, uitmJasinCoords.lat, uitmJasinCoords.lng);
+                    if (badge) {
+                        badge.innerText = `~${straightKm} KM to UiTM Jasin (Direct)`;
                     }
-                });
+                    modalMap.setCenter(propCoords);
+                    modalMap.setZoom(15);
+                };
+
+                if (!modalDirectionsService || sessionStorage.getItem('uitm_directions_denied') === '1') {
+                    applyDirectFallback();
+                } else {
+                    modalDirectionsService.route({
+                        origin: propCoords,
+                        destination: uitmJasinCoords,
+                        travelMode: google.maps.TravelMode.DRIVING
+                    }, function(result, status) {
+                        if (status === google.maps.DirectionsStatus.OK) {
+                            modalDirectionsRenderer.setDirections(result);
+                            const leg = result.routes[0]?.legs[0];
+                            if (leg && badge) {
+                                badge.innerText = `${(leg.distance.value / 1000).toFixed(1)} KM to UiTM Jasin (${leg.duration.text})`;
+                            }
+
+                            const bounds = new google.maps.LatLngBounds();
+                            bounds.extend(propCoords);
+                            bounds.extend(uitmJasinCoords);
+                            modalMap.fitBounds(bounds, { top: 35, bottom: 35, left: 35, right: 35 });
+                        } else {
+                            if (status === 'REQUEST_DENIED') {
+                                sessionStorage.setItem('uitm_directions_denied', '1');
+                            }
+                            applyDirectFallback();
+                        }
+                    });
+                }
 
                 setTimeout(() => {
                     if (modalMap) {

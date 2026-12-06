@@ -30,7 +30,13 @@
 
                 <div class="flex items-center gap-2">
                     <span id="header-step-pill" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
-                        {{ ($user->verification_status ?? '') === 'pending_manual_review' ? 'Pending Admin Review' : 'Step 1 of 2 · MyKad' }}
+                        @if ($user->isIdentityVerified())
+                            e-KYC Verified
+                        @elseif (($user->verification_status ?? '') === 'pending_manual_review')
+                            Pending Admin Review
+                        @else
+                            Step 1 of 2 &middot; MyKad
+                        @endif
                     </span>
                 </div>
             </div>
@@ -42,7 +48,33 @@
                 </div>
             @endif
 
-            @if(($user->verification_status ?? '') === 'pending_manual_review')
+            @if ($user->isIdentityVerified())
+                <!-- Already Verified Status Card -->
+                <div class="card-clay p-7 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div class="space-y-1.5">
+                        <span class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            e-KYC Verified &middot; Publishing Unlocked
+                        </span>
+                        <h1 class="text-xl font-extrabold text-[var(--to-ink)]">Identity Verification Complete</h1>
+                        <p class="text-xs text-[var(--to-ink-muted)] leading-relaxed max-w-sm mx-auto">
+                            Your MyKad and biometric identity verification has been approved. You can register and publish rental properties immediately.
+                        </p>
+                    </div>
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                        <a href="{{ route('landlord.properties') }}" class="btn-clay-primary inline-block w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-bold">
+                            My Listed Houses
+                        </a>
+                        <a href="{{ route('profile.edit') }}" class="btn-clay-soft inline-block w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-bold">
+                            Back to Profile
+                        </a>
+                    </div>
+                </div>
+            @elseif (($user->verification_status ?? '') === 'pending_manual_review')
                 <!-- Pending Manual Review Banner -->
                 <div class="card-clay p-7 text-center space-y-4">
                     <div class="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-200 text-amber-700 flex items-center justify-center mx-auto">
@@ -68,7 +100,7 @@
             @endif
 
             <!-- MAIN FOCUSED VERIFICATION CARD -->
-            <div id="ekyc-main-card" class="card-clay p-6 sm:p-8 relative {{ ($user->verification_status ?? '') === 'pending_manual_review' ? 'hidden' : '' }}">
+            <div id="ekyc-main-card" class="card-clay p-6 sm:p-8 relative {{ ($user->isIdentityVerified() || ($user->verification_status ?? '') === 'pending_manual_review') ? 'hidden' : '' }}">
 
                 <!-- ======================================================== -->
                 <!-- VIEW 1: LIVE CAMERA MYKAD CAPTURE (NO FILE UPLOAD)       -->

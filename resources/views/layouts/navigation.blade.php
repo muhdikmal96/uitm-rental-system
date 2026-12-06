@@ -9,6 +9,7 @@
         elseif (request()->routeIs('admin.landlord-reports*')) $activeNavKey = 'admin.landlord-reports';
     } elseif ($navRole === 'landlord') {
         if (request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard')) $activeNavKey = 'landlord.properties';
+        elseif (request()->routeIs('landlord.applications')) $activeNavKey = 'landlord.applications';
         elseif (request()->routeIs('landlord.properties.create')) $activeNavKey = 'landlord.properties.create';
     } else {
         if (request()->routeIs('properties.directory')) $activeNavKey = 'properties.directory';
@@ -204,6 +205,7 @@
                     @php
                         $landlordLinks = [
                             ['key' => 'landlord.properties', 'route' => 'landlord.properties', 'label' => 'My Listed Houses', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                            ['key' => 'landlord.applications', 'route' => 'landlord.applications', 'label' => 'Rental Applications', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
                             ['key' => 'landlord.properties.create', 'route' => 'landlord.properties.create', 'label' => 'Register New House', 'icon' => 'M12 4v16m8-8H4'],
                         ];
                     @endphp
@@ -390,6 +392,8 @@
                             My Accommodation
                         @elseif (request()->routeIs('housemates*'))
                             Find Housemates
+                        @elseif (request()->routeIs('landlord.applications'))
+                            Rental Applications
                         @elseif (request()->routeIs('landlord.properties.create'))
                             Register New House
                         @elseif (request()->routeIs('landlord.*'))
@@ -561,6 +565,9 @@
                 @elseif ($navRole === 'landlord')
                     <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('My Listed Houses') }}
+                    </a>
+                    <a href="{{ route('landlord.applications') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.applications') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                        {{ __('Rental Applications') }}
                     </a>
                     <a href="{{ route('landlord.properties.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties.create') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Register New House') }}

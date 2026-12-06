@@ -136,7 +136,8 @@
         </p>
     </div>
 
-    @push('after-footer')
+    @if(app()->environment('local'))
+        @push('after-footer')
         <!-- Development Phase: Subtle Collapsible Student Test Accounts Quick-Fill -->
         <div x-data="{ openTestAccounts: false }" class="mt-4 text-center">
             <button type="button" @click="openTestAccounts = !openTestAccounts"
@@ -185,6 +186,7 @@
             </div>
         </div>
     @endpush
+    @endif
 
     <script>
         function fillStudent(email, password) {

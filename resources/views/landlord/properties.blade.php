@@ -306,7 +306,7 @@
                             }
                         }"
                         x-ref="tabWrap"
-                        class="skeuo-well relative inline-flex items-center gap-1 p-1 rounded-2xl overflow-x-auto max-w-full">
+                        class="skeuo-well relative inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl max-w-full">
                         <div x-show="tabReady" x-cloak
                             class="tab-glide-pill"
                             :style="`transform: translateX(${tabLeft}px); width: ${tabWidth}px;`"

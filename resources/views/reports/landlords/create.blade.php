@@ -41,12 +41,6 @@
 
             <!-- Report Submission Form -->
             <section class="card-clay animate-enter animate-enter-delay-1 p-6 sm:p-7 space-y-5">
-                @if (session('error'))
-                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 text-xs font-semibold text-rose-800">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
                 <form action="{{ route('landlord-reports.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                     @csrf
 
@@ -63,8 +57,15 @@
                             </div>
                             <input type="hidden" name="landlord_id" value="{{ $landlord->id }}">
                         @else
-                            <input type="number" name="landlord_id" value="{{ old('landlord_id') }}" required placeholder="Enter Landlord User ID"
-                                class="skeuo-well w-full rounded-xl text-sm text-[var(--to-ink)] focus:border-[var(--to-primary)] focus:ring-[var(--to-primary)]">
+                            <select name="landlord_id" required
+                                class="skeuo-well w-full appearance-none rounded-xl text-sm text-[var(--to-ink)] focus:border-[var(--to-primary)] focus:ring-[var(--to-primary)]">
+                                <option value="">-- Select Target Landlord --</option>
+                                @foreach($landlords as $item)
+                                    <option value="{{ $item->id }}" {{ (string) old('landlord_id') === (string) $item->id ? 'selected' : '' }}>
+                                        {{ $item->name }} &mdash; {{ $item->email }}
+                                    </option>
+                                @endforeach
+                            </select>
                         @endif
                         @error('landlord_id')
                             <p class="mt-1.5 text-xs font-semibold text-rose-700">{{ $message }}</p>

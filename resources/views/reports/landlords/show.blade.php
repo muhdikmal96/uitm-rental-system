@@ -11,12 +11,6 @@
                 <span class="text-[var(--to-ink)] font-bold">Report Details</span>
             </nav>
 
-            @if(session('success'))
-                <div class="flash-alert p-4 bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 rounded-2xl text-xs font-semibold text-emerald-900 shadow-xs">
-                    {{ session('success') }}
-                </div>
-            @endif
-
             <!-- Main Status Card -->
             <section class="card-clay animate-enter p-6 sm:p-7 space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[var(--to-border)]">
@@ -78,7 +72,7 @@
                                         <span class="font-semibold text-[var(--to-ink)] truncate">{{ $file->original_name }}</span>
                                         <span class="text-xs text-[var(--to-ink-muted)] shrink-0 tabular-nums">({{ number_format($file->size_bytes / 1024, 1) }} KB)</span>
                                     </div>
-                                    <a href="{{ route('landlord-reports.evidence.download', $file) }}" class="btn-clay-soft px-3 py-1.5 text-xs font-bold rounded-lg shrink-0">
+                                    <a href="{{ route('landlord-reports.evidence.download', $file) }}" download data-no-loader class="btn-clay-soft px-3 py-1.5 text-xs font-bold rounded-lg shrink-0">
                                         Download
                                     </a>
                                 </div>

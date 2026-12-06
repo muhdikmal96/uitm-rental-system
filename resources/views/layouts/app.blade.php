@@ -12,6 +12,7 @@
                 request()->routeIs('student.accommodation*') => 'My Accommodation',
                 request()->routeIs('landlord.properties.create') => 'Register Property',
                 request()->routeIs('landlord.properties.edit') => 'Edit Property',
+                request()->routeIs('landlord.applications') => 'Rental Applications',
                 request()->routeIs('landlord.properties*') => 'My Properties',
                 request()->routeIs('landlord.ekyc*') => 'Identity Verification',
                 request()->routeIs('admin.dashboard') => 'Admin Dashboard',
@@ -85,7 +86,7 @@
 
             <!-- Main Content Column (Offset for Desktop Sidebar) -->
             <div :class="sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'"
-                class="transition-[padding] duration-300 ease-out flex flex-col min-h-[calc(100vh-4rem)] print:pl-0">
+                class="w-full min-w-0 lg:transition-[padding] lg:duration-300 lg:ease-out flex flex-col min-h-[calc(100vh-4rem)] print:pl-0">
                 <!-- Optional Page Heading Slot -->
                 @isset($header)
                     <header class="bg-white/90 border-b border-[var(--to-border)] print:hidden">
@@ -96,7 +97,7 @@
                 @endisset
 
                 <!-- Page Content -->
-                <main class="flex-1">
+                <main class="flex-1 w-full min-w-0 overflow-x-clip">
                     {{ $slot }}
                 </main>
             </div>

@@ -23,7 +23,7 @@
             <div class="card-clay rounded-2xl p-4 animate-enter">
                 <form method="GET" action="{{ route('admin.landlord-reports.index') }}" class="flex flex-col sm:flex-row flex-wrap items-center gap-3 w-full">
                     <div class="flex-1 w-full min-w-[200px]">
-                        <select name="status" class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                        <select name="status" class="w-full appearance-none text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
                             <option value="">All Statuses</option>
                             <option value="submitted" {{ request('status') === 'submitted' ? 'selected' : '' }}>Submitted (Pending Review)</option>
                             <option value="under_review" {{ request('status') === 'under_review' ? 'selected' : '' }}>Under Review</option>
@@ -32,7 +32,7 @@
                         </select>
                     </div>
                     <div class="flex-1 w-full min-w-[200px]">
-                        <select name="category" class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                        <select name="category" class="w-full appearance-none text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
                             <option value="">All Categories</option>
                             <option value="fraud_misrepresentation" {{ request('category') === 'fraud_misrepresentation' ? 'selected' : '' }}>Fraud or Misrepresentation</option>
                             <option value="safety_concern" {{ request('category') === 'safety_concern' ? 'selected' : '' }}>Safety Concern</option>

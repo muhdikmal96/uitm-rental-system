@@ -35,7 +35,7 @@
                     </div>
 
                     <select name="status"
-                        class="w-full sm:w-52 text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
+                        class="w-full sm:w-52 appearance-none text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] py-2.5 focus:ring-2 focus:ring-[var(--to-primary)]/20 focus:border-[var(--to-primary)]">
                         <option value="">All Statuses</option>
                         <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>Verified Only</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending Review Only</option>

@@ -290,7 +290,10 @@
                             </span>
                         </div>
 
-                        <input type="file" name="property_images[]" id="actualFileInput" multiple accept="image/*" class="hidden" required>
+                        <input type="file" name="property_images[]" id="actualFileInput" multiple accept="image/*" class="hidden">
+                        <p id="property-images-client-error" class="hidden text-xs font-bold text-rose-600 mt-1">
+                            Please upload at least 1 property photo.
+                        </p>
 
                         <div class="flex flex-wrap items-center gap-2.5">
                             <label for="tempFileInput"
@@ -805,7 +808,7 @@
             document.getElementById('inputLat').value = lat.toFixed(7);
             document.getElementById('inputLng').value = lng.toFixed(7);
 
-            if (!directionsService) {
+            if (!directionsService || sessionStorage.getItem('uitm_directions_denied') === '1') {
                 const estDistance = calculateHaversineDistanceKm(lat, lng, uitmJasin.lat, uitmJasin.lng);
                 document.getElementById('distanceKmInput').value = estDistance;
                 return;
@@ -822,6 +825,9 @@
                     const kmVal = (route.distance.value / 1000).toFixed(1);
                     document.getElementById('distanceKmInput').value = kmVal;
                 } else {
+                    if (status === 'REQUEST_DENIED') {
+                        sessionStorage.setItem('uitm_directions_denied', '1');
+                    }
                     const estDistance = calculateHaversineDistanceKm(lat, lng, uitmJasin.lat, uitmJasin.lng);
                     document.getElementById('distanceKmInput').value = estDistance;
                 }
@@ -923,6 +929,29 @@
             }, 300);
         }
 
-        document.addEventListener('DOMContentLoaded', initLandlordGoogleMap);
+        document.addEventListener('DOMContentLoaded', () => {
+            initLandlordGoogleMap();
+
+            const actualInput = document.getElementById('actualFileInput');
+            const tempInput = document.getElementById('tempFileInput');
+            const photoError = document.getElementById('property-images-client-error');
+            const form = actualInput?.closest('form');
+
+            tempInput?.addEventListener('change', () => {
+                if (actualInput && actualInput.files.length > 0 && photoError) {
+                    photoError.classList.add('hidden');
+                }
+            });
+
+            form?.addEventListener('submit', (e) => {
+                if (actualInput && (!actualInput.files || actualInput.files.length === 0)) {
+                    e.preventDefault();
+                    if (photoError) {
+                        photoError.classList.remove('hidden');
+                        photoError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
     </script>
 </x-app-layout>

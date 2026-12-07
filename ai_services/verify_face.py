@@ -19,15 +19,40 @@ def calculate_laplacian_variance(image):
     return float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
 def detect_face(detector, image):
-    """Detect the principal face and landmarks using OpenCV YuNet."""
+    """Detect the principal face and landmarks using OpenCV YuNet.
+
+    Caps large images to 1024px and pads bottom/right to multiples of 32 so
+    OpenCV 4.6.0 DNN Eltwise layers never fail shape assertions on arbitrary
+    mobile/webcam dimensions.
+    """
     h, w, _ = image.shape
-    detector.setInputSize((w, h))
-    _, faces = detector.detect(image)
+    scale = min(1.0, 1024.0 / float(max(h, w)))
+    if scale < 1.0:
+        scaled_w = max(1, int(round(w * scale)))
+        scaled_h = max(1, int(round(h * scale)))
+        work_img = cv2.resize(image, (scaled_w, scaled_h), interpolation=cv2.INTER_AREA)
+    else:
+        scaled_w, scaled_h = w, h
+        work_img = image
+
+    padded_w = ((scaled_w + 31) // 32) * 32
+    padded_h = ((scaled_h + 31) // 32) * 32
+    if padded_w != scaled_w or padded_h != scaled_h:
+        work_img = cv2.copyMakeBorder(
+            work_img, 0, padded_h - scaled_h, 0, padded_w - scaled_w,
+            cv2.BORDER_CONSTANT, value=(0, 0, 0)
+        )
+
+    detector.setInputSize((padded_w, padded_h))
+    _, faces = detector.detect(work_img)
     if faces is None or len(faces) == 0:
         return None
-    # Pick the face with highest confidence (faces[:, -1])
-    best_idx = np.argmax(faces[:, -1])
-    return faces[best_idx]
+
+    # Pick the face with highest confidence (faces[:, -1]) and map coordinates back to original image
+    best_face = faces[np.argmax(faces[:, -1])].copy()
+    if scale < 1.0:
+        best_face[:14] = best_face[:14] / scale
+    return best_face
 
 def validate_mykad_document(ic_img, ic_path, detector):
     """

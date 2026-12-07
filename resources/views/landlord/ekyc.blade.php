@@ -357,7 +357,7 @@
                     </div>
 
                     <!-- Live Camera Frame with Real-Time Validated Dual Guide (Face + Card) -->
-                    <div id="manual-viewport-container" class="relative w-full h-[62vh] min-h-[380px] sm:h-80 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
+                    <div id="manual-viewport-container" class="relative w-full h-[68vh] min-h-[440px] sm:h-96 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
                         <!-- Mirrored preview for front camera comfort; captured UN-MIRRORED on canvas so MyKad text is readable -->
                         <video id="manual-webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover transform -scale-x-100"></video>
                         <canvas id="manual-snapshot-canvas" class="hidden"></canvas>
@@ -371,19 +371,19 @@
                             <span>Switch Camera</span>
                         </button>
 
-                        <!-- Visual Guide Overlay (responsive for mobile & desktop) -->
-                        <div id="manual-guide-overlay" class="absolute inset-0 pointer-events-none flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 px-3 pb-10 pt-10 sm:pt-3 z-10">
+                        <!-- Visual Guide Overlay (larger realistic face oval + card slot) -->
+                        <div id="manual-guide-overlay" class="absolute inset-0 pointer-events-none flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 px-4 pb-11 pt-11 sm:pt-4 z-10">
                             <div class="flex flex-col items-center gap-1">
                                 <span id="manual-face-badge" class="text-[10px] font-bold text-white bg-black/70 px-2.5 py-0.5 rounded-full">
                                     Your Face
                                 </span>
-                                <div id="manual-face-box" class="w-32 h-40 sm:w-32 sm:h-44 rounded-[48%] border-2 border-dashed border-white/85 transition-colors duration-200"></div>
+                                <div id="manual-face-box" class="w-44 h-56 sm:w-44 sm:h-56 rounded-[48%] border-2 border-dashed border-white/85 transition-colors duration-200"></div>
                             </div>
                             <div class="flex flex-col items-center gap-1">
                                 <span id="manual-card-badge" class="text-[10px] font-bold text-[var(--to-bright)] bg-black/75 px-2.5 py-0.5 rounded-full">
                                     Physical MyKad
                                 </span>
-                                <div id="manual-card-box" class="w-52 h-32 sm:w-44 sm:h-28 rounded-xl border-2 border-dashed border-[var(--to-bright)] transition-colors duration-200"></div>
+                                <div id="manual-card-box" class="w-56 h-34 sm:w-48 sm:h-30 rounded-xl border-2 border-dashed border-[var(--to-bright)] transition-colors duration-200"></div>
                             </div>
                         </div>
 
@@ -1146,10 +1146,10 @@
                 return;
             }
 
-            // STAGE 3: Turn Left (time-based 450ms hold so 60Hz/120Hz mobile & 30Hz laptop behave identically)
+            // STAGE 3: Turn Left (raw video is un-mirrored, so turning user's LEFT moves nose.x RIGHT > 0.50)
             if (livenessStage === 3) {
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-                const isTurnedLeft = (noseRelative < 0.40 || horizontalDelta < -0.050);
+                const isTurnedLeft = (noseRelative > 0.60 || horizontalDelta > 0.050);
 
                 if (isTurnedLeft) {
                     if (!turnHoldStartTime) turnHoldStartTime = performance.now();
@@ -1172,10 +1172,10 @@
                 return;
             }
 
-            // STAGE 4: Turn Right (time-based 450ms hold)
+            // STAGE 4: Turn Right (raw video is un-mirrored, so turning user's RIGHT moves nose.x LEFT < 0.50)
             if (livenessStage === 4) {
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-                const isTurnedRight = (noseRelative > 0.60 || horizontalDelta > 0.050);
+                const isTurnedRight = (noseRelative < 0.40 || horizontalDelta < -0.050);
 
                 if (isTurnedRight) {
                     if (!turnHoldStartTime) turnHoldStartTime = performance.now();
@@ -1340,8 +1340,9 @@
             manualValidateTimer = setInterval(() => {
                 if (!manualCameraStream || !videoEl || videoEl.readyState < 2) return;
 
-                let hasFaceInLeftZone = false;
-                let hasSecondFaceInRightZone = false;
+                let hasFaceInZone = false;
+                let hasSecondFaceInCardZone = false;
+                const isMobileStacked = window.innerWidth < 640;
 
                 if (window.globalFaceLandmarker) {
                     const nowTs = Math.max(Math.floor(performance.now()), lastLandmarkerTs + 1);
@@ -1352,46 +1353,56 @@
                             for (const lm of res.faceLandmarks) {
                                 const nose = lm[1];
                                 const faceW = Math.abs(lm[454].x - lm[234].x);
-                                // Live person's face on the left half
-                                if (nose.x >= 0.14 && nose.x <= 0.56 && faceW >= 0.12) {
-                                    hasFaceInLeftZone = true;
-                                }
-                                // Smaller MyKad portrait on the right half
-                                if (nose.x >= 0.52 && nose.x <= 0.94 && faceW >= 0.03 && faceW <= 0.22) {
-                                    hasSecondFaceInRightZone = true;
+                                // Live person's face (top/center on mobile stacked, or left half on desktop)
+                                if (isMobileStacked) {
+                                    if (nose.y <= 0.65 && faceW >= 0.14) {
+                                        hasFaceInZone = true;
+                                    }
+                                    if (nose.y >= 0.48 && faceW >= 0.03 && faceW <= 0.24) {
+                                        hasSecondFaceInCardZone = true;
+                                    }
+                                } else {
+                                    if (nose.x >= 0.14 && nose.x <= 0.62 && faceW >= 0.12) {
+                                        hasFaceInZone = true;
+                                    }
+                                    if (nose.x >= 0.48 && nose.x <= 0.94 && faceW >= 0.03 && faceW <= 0.22) {
+                                        hasSecondFaceInCardZone = true;
+                                    }
                                 }
                             }
                         }
                     } catch (e) {}
                 }
 
-                // Also inspect right-side card box for bright MyKad surface + gold chip / sharp edges
+                // Also inspect card box (bottom half on mobile stacked, right half on desktop)
                 const vw = videoEl.videoWidth || 1280;
                 const vh = videoEl.videoHeight || 720;
-                actx.drawImage(videoEl, Math.round(vw * 0.48), Math.round(vh * 0.22), Math.round(vw * 0.46), Math.round(vh * 0.56), 0, 0, analysisCanvas.width, analysisCanvas.height);
+                const sx = isMobileStacked ? Math.round(vw * 0.18) : Math.round(vw * 0.48);
+                const sy = isMobileStacked ? Math.round(vh * 0.50) : Math.round(vh * 0.22);
+                const sw = isMobileStacked ? Math.round(vw * 0.64) : Math.round(vw * 0.46);
+                const sh = isMobileStacked ? Math.round(vh * 0.42) : Math.round(vh * 0.56);
+                actx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, analysisCanvas.width, analysisCanvas.height);
                 const data = actx.getImageData(0, 0, analysisCanvas.width, analysisCanvas.height).data;
-                let brightPixels = 0, goldPixels = 0;
+                let brightPixels = 0;
                 const total = analysisCanvas.width * analysisCanvas.height;
                 for (let i = 0; i < total; i++) {
                     const p = i * 4;
-                    const r = data[p], g = data[p + 1], b = data[p + 2];
-                    const l = 0.299 * r + 0.587 * g + 0.114 * b;
-                    if (l >= 135) brightPixels++;
-                    if (r > 105 && g > 85 && (r - b) >= 18 && (g - b) >= 8 && Math.abs(r - g) <= 55) goldPixels++;
+                    const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+                    if (l >= 120) brightPixels++;
                 }
-                const hasCardInRightZone = hasSecondFaceInRightZone || (brightPixels / total >= 0.28);
+                const hasCardInZone = hasSecondFaceInCardZone || (brightPixels / total >= 0.24);
 
-                faceBox.classList.toggle('border-emerald-400', hasFaceInLeftZone);
-                faceBox.classList.toggle('border-white/85', !hasFaceInLeftZone);
-                cardBox.classList.toggle('border-emerald-400', hasCardInRightZone);
-                cardBox.classList.toggle('border-[var(--to-bright)]', !hasCardInRightZone);
+                faceBox.classList.toggle('border-emerald-400', hasFaceInZone);
+                faceBox.classList.toggle('border-white/85', !hasFaceInZone);
+                cardBox.classList.toggle('border-emerald-400', hasCardInZone);
+                cardBox.classList.toggle('border-[var(--to-bright)]', !hasCardInZone);
 
-                if (hasFaceInLeftZone && hasCardInRightZone) {
+                if (hasFaceInZone && hasCardInZone) {
                     setManualCaptureReady(true, 'Face & MyKad detected — ready to capture');
-                } else if (!hasFaceInLeftZone) {
-                    setManualCaptureReady(false, 'Align your face inside the left oval');
+                } else if (!hasFaceInZone) {
+                    setManualCaptureReady(false, isMobileStacked ? 'Align your face inside the top oval' : 'Align your face inside the left oval');
                 } else {
-                    setManualCaptureReady(false, 'Hold your physical MyKad inside the right box');
+                    setManualCaptureReady(false, isMobileStacked ? 'Hold your physical MyKad inside the bottom box' : 'Hold your physical MyKad inside the right box');
                 }
             }, 180);
         }

@@ -26,7 +26,7 @@ php artisan view:cache || true
 if [ "${QUEUE_CONNECTION:-sync}" = "database" ]; then
     (
         while true; do
-            php artisan queue:work database --sleep=3 --tries=3 --max-time=3600 --memory=128 || true
+            php artisan queue:work database --sleep=5 --tries=3 --max-time=3600 --memory=64 || true
             sleep 2
         done
     ) &

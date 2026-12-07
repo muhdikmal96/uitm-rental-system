@@ -807,4 +807,224 @@ class PropertyController extends Controller
 
         return stream_private_or_legacy_file($property->verification_document);
     }
+
+    /**
+     * Admin view: Official printable A4 URHP Monthly Governance Report.
+     */
+    public function adminGovernanceReport(Request $request)
+    {
+        if (strtolower(Auth::user()->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $isAllTime = $request->query('scope') === 'all' || $request->query('month') === 'all';
+        $rawMonth = (string) $request->query('month', '');
+        $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth)
+            ? $rawMonth
+            : now('Asia/Kuala_Lumpur')->format('Y-m');
+
+        if ($isAllTime) {
+            $periodLabel = 'All Time (Cumulative)';
+            $verifiedPropertiesCount = Property::where('status', 'verified')->whereNull('archived_at')->count();
+            $pendingPropertiesCount = Property::where('status', 'pending')->count();
+            $activeLandlordsCount = User::where('role', 'landlord')->where('status', 'active')->count();
+            $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')->count();
+            $incidentReportsCount = \App\Models\LandlordReport::count();
+
+            $properties = Property::with('landlord')->withCount('activeTenants')->orderByDesc('created_at')->get();
+            $reports = \App\Models\LandlordReport::with(['landlord', 'property'])->orderByDesc('submitted_at')->get();
+        } else {
+            $startDate = \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth, 'Asia/Kuala_Lumpur')->startOfMonth();
+            $endDate = $startDate->copy()->endOfMonth();
+            $periodLabel = $startDate->format('F Y');
+
+            $verifiedPropertiesCount = Property::where('status', 'verified')
+                ->whereNull('archived_at')
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->count();
+            $pendingPropertiesCount = Property::where('status', 'pending')
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->count();
+            $activeLandlordsCount = User::where('role', 'landlord')
+                ->where('status', 'active')
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->count();
+            $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->count();
+            $incidentReportsCount = \App\Models\LandlordReport::whereBetween('submitted_at', [$startDate, $endDate])
+                ->count();
+
+            $properties = Property::with('landlord')
+                ->withCount('activeTenants')
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->orderByDesc('created_at')
+                ->get();
+            $reports = \App\Models\LandlordReport::with(['landlord', 'property'])
+                ->whereBetween('submitted_at', [$startDate, $endDate])
+                ->orderByDesc('submitted_at')
+                ->get();
+        }
+
+        return view('admin.governance-report', compact(
+            'isAllTime',
+            'selectedMonth',
+            'periodLabel',
+            'verifiedPropertiesCount',
+            'pendingPropertiesCount',
+            'activeLandlordsCount',
+            'activeTenanciesCount',
+            'incidentReportsCount',
+            'properties',
+            'reports'
+        ));
+    }
+
+    /**
+     * Admin action: Download a styled native Excel (.xlsx) URHP governance report for the selected month.
+     */
+    public function adminExportExcel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        if (strtolower(Auth::user()->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $rawMonth = (string) $request->query('month', '');
+        $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth)
+            ? $rawMonth
+            : now('Asia/Kuala_Lumpur')->format('Y-m');
+
+        $startDate = \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth, 'Asia/Kuala_Lumpur')->startOfMonth();
+        $endDate = $startDate->copy()->endOfMonth();
+        $periodLabel = $startDate->format('F Y');
+
+        $metrics = [
+            'Verified Active Properties' => Property::where('status', 'verified')->whereNull('archived_at')->whereBetween('created_at', [$startDate, $endDate])->count(),
+            'Pending Verification Properties' => Property::where('status', 'pending')->whereBetween('created_at', [$startDate, $endDate])->count(),
+            'Rejected Properties' => Property::where('status', 'rejected')->whereBetween('created_at', [$startDate, $endDate])->count(),
+            'Active Landlords' => User::where('role', 'landlord')->where('status', 'active')->whereBetween('created_at', [$startDate, $endDate])->count(),
+            'Active Student Tenancies' => \App\Models\RoomTenant::where('status', 'active')->whereBetween('created_at', [$startDate, $endDate])->count(),
+            'Landlord Incident Reports' => \App\Models\LandlordReport::whereBetween('submitted_at', [$startDate, $endDate])->count(),
+        ];
+
+        $properties = Property::with('landlord')
+            ->withCount('activeTenants')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->orderByDesc('created_at')
+            ->get();
+
+        $reports = \App\Models\LandlordReport::with(['landlord', 'property'])
+            ->whereBetween('submitted_at', [$startDate, $endDate])
+            ->orderByDesc('submitted_at')
+            ->get();
+
+        $exporter = new \App\Services\GovernanceExcelExporter();
+        $filePath = $exporter->build($periodLabel, $metrics, $properties, $reports);
+        $downloadName = "urhp-governance-report-{$selectedMonth}.xlsx";
+
+        return response()->download($filePath, $downloadName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Admin action: Stream a formula-safe CSV governance summary report for URHP/HEP.
+     */
+    public function adminExportCsv(): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        if (strtolower(Auth::user()->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $sanitizeCell = static function ($value): string {
+            $str = (string) ($value ?? '');
+            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'" . $str;
+            }
+            return $str;
+        };
+
+        $verifiedCount = Property::where('status', 'verified')->whereNull('archived_at')->count();
+        $pendingCount = Property::where('status', 'pending')->count();
+        $rejectedCount = Property::where('status', 'rejected')->count();
+        $activeLandlordsCount = User::where('role', 'landlord')->where('status', 'active')->count();
+        $suspendedLandlordsCount = User::where('role', 'landlord')->where('status', 'suspended')->count();
+        $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')->count();
+        $openReportsCount = \App\Models\LandlordReport::whereIn('status', ['submitted', 'under_review'])->count();
+        $closedReportsCount = \App\Models\LandlordReport::whereIn('status', ['resolved', 'dismissed'])->count();
+
+        $properties = Property::with('landlord')->withCount(['activeTenants'])->orderBy('id')->get();
+        $reports = \App\Models\LandlordReport::with(['landlord', 'property'])->orderByDesc('submitted_at')->get();
+
+        $filename = 'urhp-governance-report-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use (
+            $sanitizeCell,
+            $verifiedCount,
+            $pendingCount,
+            $rejectedCount,
+            $activeLandlordsCount,
+            $suspendedLandlordsCount,
+            $activeTenanciesCount,
+            $openReportsCount,
+            $closedReportsCount,
+            $properties,
+            $reports
+        ) {
+            $out = fopen('php://output', 'w');
+            // UTF-8 BOM for clean Excel rendering
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, ['URHP Governance Summary Report', 'Generated At', now()->toDateTimeString()]);
+            fputcsv($out, []);
+            fputcsv($out, ['Metric', 'Count']);
+            fputcsv($out, ['Verified Active Properties', $verifiedCount]);
+            fputcsv($out, ['Pending Verification Properties', $pendingCount]);
+            fputcsv($out, ['Rejected Properties', $rejectedCount]);
+            fputcsv($out, ['Active Landlords', $activeLandlordsCount]);
+            fputcsv($out, ['Suspended Landlords', $suspendedLandlordsCount]);
+            fputcsv($out, ['Active Student Tenancies', $activeTenanciesCount]);
+            fputcsv($out, ['Open Incident Reports', $openReportsCount]);
+            fputcsv($out, ['Resolved / Dismissed Incident Reports', $closedReportsCount]);
+
+            fputcsv($out, []);
+            fputcsv($out, ['--- Properties Breakdown ---']);
+            fputcsv($out, ['Property ID', 'Title', 'Address', 'Monthly Rent (RM)', 'Status', 'Archived', 'Landlord Name', 'Landlord Status', 'Active Tenants']);
+            foreach ($properties as $prop) {
+                fputcsv($out, [
+                    $prop->id,
+                    $sanitizeCell($prop->title),
+                    $sanitizeCell($prop->address),
+                    number_format((float) $prop->monthly_rent, 2, '.', ''),
+                    $sanitizeCell($prop->status),
+                    $prop->archived_at ? 'Yes' : 'No',
+                    $sanitizeCell($prop->landlord?->name ?? 'Unknown'),
+                    $sanitizeCell($prop->landlord?->status ?? 'Unknown'),
+                    $prop->active_tenants_count,
+                ]);
+            }
+
+            fputcsv($out, []);
+            fputcsv($out, ['--- Landlord Incident Reports ---']);
+            fputcsv($out, ['Reference', 'Category', 'Status', 'Landlord Name', 'Property Title', 'Submitted At']);
+            foreach ($reports as $rep) {
+                fputcsv($out, [
+                    $sanitizeCell($rep->reference),
+                    $sanitizeCell($rep->category),
+                    $sanitizeCell($rep->status),
+                    $sanitizeCell($rep->landlord?->name ?? 'Unknown'),
+                    $sanitizeCell($rep->property?->title ?? 'N/A'),
+                    $rep->submitted_at ? $rep->submitted_at->toDateTimeString() : '',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 }

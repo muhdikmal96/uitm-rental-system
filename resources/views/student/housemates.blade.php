@@ -278,16 +278,19 @@
                                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[var(--to-deepest)] border border-[var(--to-border-strong)]">
                                                     {{ $candidate->current_room->room_name }}
                                                 </span>
-                                                <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] tabular-nums">
-                                                    ({{ $candidate->current_room->tenants->count() }}/{{ $candidate->current_room->capacity }}
-                                                    @php $vacant = max(0, $candidate->current_room->capacity - $candidate->current_room->tenants->count()); @endphp
-                                                    @if($vacant > 0)
-                                                        <span class="text-[var(--to-deep)] font-bold">{{ $vacant }} slot{{ $vacant > 1 ? 's' : '' }} left</span>
-                                                    @else
-                                                        <span class="text-amber-700 font-bold">Full</span>
-                                                    @endif
-                                                    )
-                                                </span>
+                                                @php
+                                                    $occupied = $candidate->current_room->activeTenants->count();
+                                                    $vacant = max(0, $candidate->current_room->capacity - $occupied);
+                                                @endphp
+                                                @if($vacant > 0)
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums whitespace-nowrap">
+                                                        {{ $vacant }} of {{ $candidate->current_room->capacity }} {{ \Illuminate\Support\Str::plural('slot', $vacant) }} left
+                                                    </span>
+                                                @else
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                                        Room Full
+                                                    </span>
+                                                @endif
                                             @else
                                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-white text-[var(--to-ink-muted)] border border-[var(--to-border)]">
                                                     Open to any room
@@ -322,9 +325,13 @@
                                     </span>
                                     @php
                                         $matchCount = collect($candidate->match_details)->filter(fn($d) => ($d['status'] ?? '') === 'Match')->count();
+                                        $partialCount = collect($candidate->match_details)->filter(fn($d) => ($d['status'] ?? '') === 'Partial')->count();
                                     @endphp
                                     <span class="text-[11px] text-[var(--to-ink-muted)] tabular-nums">
-                                        <span class="font-bold text-[var(--to-deep)]">{{ $matchCount }}/8</span> habits in common
+                                        <span class="font-bold text-[var(--to-deep)]">{{ $matchCount }}/8</span> exact
+                                        @if($partialCount > 0)
+                                            <span class="mx-1">&middot;</span><span class="font-bold text-amber-700">{{ $partialCount }} partial</span>
+                                        @endif
                                     </span>
                                 </div>
 
@@ -345,24 +352,41 @@
                                     @foreach ($habitConfigs as $key => $meta)
                                         @php
                                             $item = $candidate->match_details[$key] ?? null;
-                                            $isMatch = ($item['status'] ?? '') === 'Match';
+                                            $status = $item['status'] ?? 'Conflict';
+                                            $isMatch = $status === 'Match';
+                                            $isPartial = $status === 'Partial';
+                                            $tileClasses = $isMatch
+                                                ? 'bg-[var(--to-ice)]/65 border-[var(--to-border-strong)] text-[var(--to-deepest)]'
+                                                : ($isPartial
+                                                    ? 'bg-amber-50/80 border-amber-200/90 text-amber-950'
+                                                    : 'bg-[var(--to-surface-tint)] border-[var(--to-border)] text-[var(--to-ink-secondary)]');
+                                            $iconColor = $isMatch
+                                                ? 'text-[var(--to-deep)]'
+                                                : ($isPartial ? 'text-amber-600' : 'text-[var(--to-ink-muted)]');
+                                            $labelColor = $isMatch
+                                                ? 'text-[var(--to-deep)]'
+                                                : ($isPartial ? 'text-amber-700' : 'text-[var(--to-ink-muted)]');
                                         @endphp
-                                        <div class="flex items-center gap-2 p-2.5 rounded-xl border text-xs {{ $isMatch ? 'bg-[var(--to-ice)]/65 border-[var(--to-border-strong)] text-[var(--to-deepest)]' : 'bg-[var(--to-surface-tint)] border-[var(--to-border)] text-[var(--to-ink-secondary)]' }}">
-                                            <svg class="w-4 h-4 shrink-0 {{ $isMatch ? 'text-[var(--to-deep)]' : 'text-[var(--to-ink-muted)]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div class="flex items-center gap-2 p-2.5 rounded-xl border text-xs {{ $tileClasses }}">
+                                            <svg class="w-4 h-4 shrink-0 {{ $iconColor }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $meta['icon'] }}" />
                                             </svg>
                                             <div class="min-w-0 flex-1">
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-[10px] font-semibold {{ $isMatch ? 'text-[var(--to-deep)]' : 'text-[var(--to-ink-muted)]' }} block truncate">
+                                                <div class="flex items-center justify-between gap-1">
+                                                    <span class="text-[10px] font-semibold {{ $labelColor }} block truncate">
                                                         {{ $meta['name'] }}
                                                     </span>
                                                     @if($isMatch)
-                                                        <svg class="w-3.5 h-3.5 text-[var(--to-deep)] shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <svg class="w-3.5 h-3.5 text-[var(--to-deep)] shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label="Exact Match">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                                         </svg>
+                                                    @elseif($isPartial)
+                                                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0 leading-none">
+                                                            Partial
+                                                        </span>
                                                     @endif
                                                 </div>
-                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-[var(--to-deepest)]' : 'text-[var(--to-ink)]' }}" title="{{ $item['label'] ?? '' }}">
+                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-[var(--to-deepest)]' : ($isPartial ? 'text-amber-950' : 'text-[var(--to-ink)]') }}" title="{{ $item['label'] ?? '' }}">
                                                     {{ $item['label'] ?? '-' }}
                                                 </p>
                                             </div>

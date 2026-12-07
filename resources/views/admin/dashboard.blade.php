@@ -13,7 +13,7 @@
                     </p>
                 </div>
 
-                <div class="shrink-0 flex items-center gap-3 self-start md:self-center">
+                <div class="shrink-0 flex items-center gap-3 self-start md:self-center print:hidden">
                     <a href="{{ route('admin.properties') }}"
                         class="btn-clay-primary inline-flex items-center gap-2.5 px-5 py-2.5 font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">
                         <span>Review Pending Queue</span>
@@ -122,9 +122,18 @@
 
             <!-- Administrative Quick Links -->
             <section class="card-clay rounded-3xl p-5 animate-enter">
-                <span class="text-xs font-bold text-[var(--to-ink-muted)] block mb-3">
-                    Administrative Quick Links
-                </span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                    <span class="text-xs font-bold text-[var(--to-ink-muted)]">
+                        Administrative Quick Links
+                    </span>
+                    <a href="{{ route('admin.export.csv') }}" download data-no-loader
+                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--to-deep)] hover:text-[var(--to-deepest)] transition-colors whitespace-nowrap print:hidden">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Export Report (CSV)</span>
+                    </a>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <a href="{{ route('admin.properties') }}"
                         class="card-clay-interactive p-4 rounded-2xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] hover:border-[var(--to-primary)] flex items-center gap-3">
@@ -297,4 +306,26 @@
 
         </div>
     </div>
+
+    <style>
+        @media print {
+            nav, aside, header, .print\:hidden {
+                display: none !important;
+            }
+            body, .min-h-screen {
+                background: #ffffff !important;
+            }
+            .hero-ocean {
+                background: #062C30 !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .card-clay {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+        }
+    </style>
 </x-app-layout>

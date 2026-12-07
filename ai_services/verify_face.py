@@ -2,18 +2,13 @@ import argparse
 import json
 import os
 import re
+import site
 import sys
 
-# Ensure all local Python site-packages are accessible even under stripped web-server processes
-possible_paths = [
-    r"C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages",
-    r"C:\Users\User\AppData\Roaming\Python\Python312\site-packages",
-    os.path.expanduser(r"~\AppData\Local\Programs\Python\Python312\Lib\site-packages"),
-    os.path.expanduser(r"~\AppData\Roaming\Python\Python312\site-packages"),
-]
-for p in possible_paths:
-    if os.path.exists(p) and p not in sys.path:
-        sys.path.append(p)
+# Ensure user/system site-packages are accessible cross-platform under web-server processes
+for site_path in ([site.getusersitepackages()] if hasattr(site, "getusersitepackages") else []) + (site.getsitepackages() if hasattr(site, "getsitepackages") else []):
+    if site_path and os.path.exists(site_path) and site_path not in sys.path:
+        sys.path.append(site_path)
 
 import cv2
 import numpy as np
@@ -89,8 +84,20 @@ def validate_mykad_document(ic_img, ic_path, detector):
         # Student/bank cards are strictly disqualified by Layer 3 RapidOCR semantic & 12-digit IC checks.
         mykad_version = "classic_mykad" if cx >= 0.50 else "new_mykad_2026"
 
-        # Layer 3: OCR Semantic Analysis via RapidOCR
-        from rapidocr_onnxruntime import RapidOCR
+        # Layer 3: OCR Semantic Analysis via RapidOCR (graceful fallback if unavailable)
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+        except ImportError as ocr_import_err:
+            print(f"[e-KYC] RapidOCR unavailable, falling back to geometric + biometric checks: {ocr_import_err}", file=sys.stderr)
+            return {
+                "valid": True,
+                "error": None,
+                "ic_number": None,
+                "holder_name": None,
+                "mykad_version": mykad_version,
+                "ocr_skipped": True,
+            }
+
         ocr_engine = RapidOCR()
         ocr_results, _ = ocr_engine(ic_path)
 

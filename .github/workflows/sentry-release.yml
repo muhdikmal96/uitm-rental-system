@@ -1,0 +1,27 @@
+name: Sentry Release & Deploy Tracking
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  sentry-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Sentry release and associate commits
+        uses: getsentry/action-release@v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: uitm-rental-system
+          SENTRY_PROJECT: uitm-rental-system
+        with:
+          environment: production
+          version: ${{ github.sha }}
+          set_commits: auto
+          finalize: true

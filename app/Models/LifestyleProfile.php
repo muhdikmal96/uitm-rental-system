@@ -71,7 +71,8 @@ class LifestyleProfile extends Model
     }
 
     /**
-     * Calculate 8-dimension weighted lifestyle compatibility percentage (0 - 100) with another profile.
+     * Calculate symmetric 8-dimension weighted lifestyle compatibility percentage (0 - 100) with another profile.
+     * Averages directional weighted scores (A -> B and B -> A) with ordinal partial-credit similarity.
      */
     public function calculateMatchWith(?LifestyleProfile $other): ?int
     {
@@ -79,36 +80,71 @@ class LifestyleProfile extends Model
             return null;
         }
 
+        $scoreAtoB = $this->directionalCompatibilityWith($other);
+        $scoreBtoA = $other->directionalCompatibilityWith($this);
+
+        return (int) round((($scoreAtoB + $scoreBtoA) / 2) * 100);
+    }
+
+    /**
+     * Compute directional weighted compatibility (0.0 - 1.0) from $this to $other.
+     */
+    protected function directionalCompatibilityWith(LifestyleProfile $other): float
+    {
         $priorities = [
-            'sleeping'    => (int) ($this->weight_sleeping ?? 2),
-            'cleanliness' => (int) ($this->weight_cleanliness ?? 2),
-            'smoking'     => (int) ($this->weight_smoking ?? 2),
-            'study'       => (int) ($this->weight_study ?? 2),
-            'ac'          => (int) ($this->weight_ac ?? 2),
-            'guest'       => (int) ($this->weight_guest ?? 2),
-            'cooking'     => (int) ($this->weight_cooking ?? 2),
-            'transport'   => (int) ($this->weight_transport ?? 2),
+            'sleeping'    => max(1, (int) ($this->weight_sleeping ?? 2)),
+            'cleanliness' => max(1, (int) ($this->weight_cleanliness ?? 2)),
+            'smoking'     => max(1, (int) ($this->weight_smoking ?? 2)),
+            'study'       => max(1, (int) ($this->weight_study ?? 2)),
+            'ac'          => max(1, (int) ($this->weight_ac ?? 2)),
+            'guest'       => max(1, (int) ($this->weight_guest ?? 2)),
+            'cooking'     => max(1, (int) ($this->weight_cooking ?? 2)),
+            'transport'   => max(1, (int) ($this->weight_transport ?? 2)),
         ];
 
         $totalPriority = array_sum($priorities) ?: 16;
-        $score = 0;
 
-        $matches = [
-            'sleeping'    => ($this->sleeping_routine === $other->sleeping_routine) ? 1 : 0,
-            'cleanliness' => ($this->cleanliness_level === $other->cleanliness_level) ? 1 : 0,
-            'smoking'     => ($this->smoking_vaping === $other->smoking_vaping) ? 1 : 0,
-            'study'       => ($this->study_environment === $other->study_environment) ? 1 : 0,
-            'ac'          => ($this->ac_usage === $other->ac_usage) ? 1 : 0,
-            'guest'       => ($this->guest_policy === $other->guest_policy) ? 1 : 0,
-            'cooking'     => ($this->cooking_habit === $other->cooking_habit) ? 1 : 0,
-            'transport'   => ($this->transport_mode === 'own_transport' || $other->transport_mode === 'own_transport') ? 1 : 0,
+        $similarities = [
+            'sleeping'    => self::ordinalSimilarity($this->sleeping_routine, $other->sleeping_routine, ['early_bird', 'flexible', 'night_owl']),
+            'cleanliness' => self::ordinalSimilarity($this->cleanliness_level, $other->cleanliness_level, ['strict', 'moderate', 'relaxed']),
+            'smoking'     => self::ordinalSimilarity($this->smoking_vaping, $other->smoking_vaping, ['strictly_no', 'occasional', 'yes']),
+            'study'       => self::ordinalSimilarity($this->study_environment, $other->study_environment, ['silent', 'moderate', 'group']),
+            'ac'          => self::ordinalSimilarity($this->ac_usage, $other->ac_usage, ['fan_minimal', 'moderate', 'aircond_shared']),
+            'guest'       => self::ordinalSimilarity($this->guest_policy, $other->guest_policy, ['no_guests', 'same_gender', 'open']),
+            'cooking'     => self::ordinalSimilarity($this->cooking_habit, $other->cooking_habit, ['light_dining_out', 'moderate', 'frequent']),
+            'transport'   => ($this->transport_mode === 'own_transport' || $other->transport_mode === 'own_transport')
+                ? 1.0
+                : 0.0,
         ];
 
+        $score = 0.0;
         foreach ($priorities as $key => $weight) {
-            $normalizedWeight = $weight / $totalPriority;
-            $score += ($normalizedWeight * $matches[$key]);
+            $score += ($weight / $totalPriority) * $similarities[$key];
         }
 
-        return (int) round($score * 100);
+        return $score;
+    }
+
+    /**
+     * Ordinal similarity on a 3-point scale: exact match = 1.0, adjacent = 0.5, opposite = 0.0.
+     */
+    protected static function ordinalSimilarity(?string $a, ?string $b, array $scale): float
+    {
+        if (empty($a) || empty($b)) {
+            return 0.0;
+        }
+
+        if ($a === $b) {
+            return 1.0;
+        }
+
+        $posA = array_search($a, $scale, true);
+        $posB = array_search($b, $scale, true);
+
+        if ($posA !== false && $posB !== false && abs($posA - $posB) === 1) {
+            return 0.5;
+        }
+
+        return 0.0;
     }
 }

@@ -22,6 +22,16 @@ php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
 
+# Start lightweight background queue worker if database queue is enabled
+if [ "${QUEUE_CONNECTION:-sync}" = "database" ]; then
+    (
+        while true; do
+            php artisan queue:work database --sleep=3 --tries=3 --max-time=3600 --memory=128 || true
+            sleep 2
+        done
+    ) &
+fi
+
 # Start PHP-FPM in background and Nginx in foreground
 php-fpm -D
 exec nginx -g "daemon off;"

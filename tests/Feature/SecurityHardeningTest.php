@@ -425,4 +425,72 @@ class SecurityHardeningTest extends TestCase
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringContainsString("frame-ancestors 'self'", $csp);
     }
+
+    public function test_admin_csv_export_enforces_role_and_neutralizes_formulas(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
+        $landlord = User::factory()->create(['role' => 'landlord', 'name' => 'Test Landlord']);
+
+        Property::create([
+            'user_id' => $landlord->id,
+            'title' => '=CMD("calc")',
+            'address' => '+123 Jalan Test',
+            'monthly_rent' => 800,
+            'distance_km' => 1.0,
+            'room_count' => 2,
+            'furnishing' => 'Fully Furnished',
+            'status' => 'verified',
+        ]);
+
+        $this->get(route('admin.export.csv'))->assertRedirect(route('login'));
+        $this->actingAs($student)->get(route('admin.export.csv'))->assertForbidden();
+        $this->actingAs($landlord)->get(route('admin.export.csv'))->assertForbidden();
+
+        $response = $this->actingAs($admin)->get(route('admin.export.csv'));
+        $response->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
+        $content = $response->streamedContent();
+        $this->assertStringContainsString("'=CMD(", $content);
+        $this->assertStringContainsString("'+123 Jalan Test", $content);
+    }
+
+    public function test_admin_governance_report_enforces_role_and_supports_month_filter(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'URHP Admin']);
+        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
+        $landlord = User::factory()->create(['role' => 'landlord']);
+
+        Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Taman Jasin Report Unit',
+            'address' => 'No 1 Jalan Jasin',
+            'monthly_rent' => 950,
+            'distance_km' => 1.5,
+            'room_count' => 3,
+            'furnishing' => 'Fully Furnished',
+            'status' => 'verified',
+        ]);
+
+        $this->get(route('admin.reports'))->assertRedirect(route('login'));
+        $this->actingAs($student)->get(route('admin.reports'))->assertForbidden();
+        $this->actingAs($landlord)->get(route('admin.reports'))->assertForbidden();
+
+        $currentMonth = now('Asia/Kuala_Lumpur')->format('Y-m');
+        $response = $this->actingAs($admin)->get(route('admin.reports', ['month' => $currentMonth]));
+        $response->assertOk();
+        $response->assertSee('URHP Monthly Governance Report');
+        $response->assertSee('Taman Jasin Report Unit');
+        $response->assertSee('no physical signature is required');
+
+        $allTimeResponse = $this->actingAs($admin)->get(route('admin.reports', ['scope' => 'all']));
+        $allTimeResponse->assertOk();
+        $allTimeResponse->assertSee('All Time (Cumulative)');
+
+        // Styled XLSX export enforces admin role and returns valid spreadsheet
+        $this->actingAs($student)->get(route('admin.export.excel'))->assertForbidden();
+        $xlsxResp = $this->actingAs($admin)->get(route('admin.export.excel', ['month' => $currentMonth]));
+        $xlsxResp->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $xlsxResp->headers->get('Content-Type'));
+    }
 }

@@ -48,6 +48,10 @@ return [
 
     'admin_email' => env('ADMIN_EMAIL', 'urhpjasin@gmail.com'),
 
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
     'ai' => [
         'python_binary' => env('PYTHON_BINARY', 'py -3.12'),
         'verify_script' => base_path('ai_services/verify_face.py'),

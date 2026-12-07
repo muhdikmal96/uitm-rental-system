@@ -206,4 +206,71 @@ class HousemateMatchingTest extends TestCase
         $this->assertNotNull($candidateB);
         $this->assertEquals(100, $candidateB->compatibility_score);
     }
+
+    public function test_ordinal_partial_credit_and_symmetric_compatibility_scoring(): void
+    {
+        $userA = User::factory()->create(['role' => 'student', 'gender' => 'Male', 'email' => 'sym_a@student.uitm.edu.my']);
+        $userB = User::factory()->create(['role' => 'student', 'gender' => 'Male', 'email' => 'sym_b@student.uitm.edu.my']);
+
+        $profileA = LifestyleProfile::create([
+            'user_id' => $userA->id,
+            'gender' => 'male',
+            'course_code' => 'CS266',
+            'part_number' => 5,
+            'sleeping_routine' => 'early_bird',
+            'cleanliness_level' => 'strict',      // adjacent to 'moderate' -> 0.5
+            'smoking_vaping' => 'strictly_no',    // opposite to 'yes' -> 0.0
+            'guest_policy' => 'no_guests',        // adjacent to 'same_gender' -> 0.5
+            'study_environment' => 'silent',      // adjacent to 'moderate' -> 0.5
+            'transport_mode' => 'need_carpool',   // both need_carpool -> 0.5
+            'cooking_habit' => 'light_dining_out',// opposite to 'frequent' -> 0.0
+            'ac_usage' => 'fan_minimal',          // opposite to 'aircond_shared' -> 0.0
+            'weight_sleeping' => 3,
+            'weight_cleanliness' => 3,
+            'weight_smoking' => 2,
+            'weight_study' => 1,
+            'weight_ac' => 1,
+            'weight_guest' => 2,
+            'weight_cooking' => 1,
+            'weight_transport' => 1,
+        ]);
+
+        $profileB = LifestyleProfile::create([
+            'user_id' => $userB->id,
+            'gender' => 'male',
+            'course_code' => 'CS266',
+            'part_number' => 5,
+            'sleeping_routine' => 'night_owl',
+            'cleanliness_level' => 'moderate',
+            'smoking_vaping' => 'yes',
+            'guest_policy' => 'same_gender',
+            'study_environment' => 'moderate',
+            'transport_mode' => 'need_carpool',
+            'cooking_habit' => 'frequent',
+            'ac_usage' => 'aircond_shared',
+            'weight_sleeping' => 1,
+            'weight_cleanliness' => 1,
+            'weight_smoking' => 3,
+            'weight_study' => 3,
+            'weight_ac' => 3,
+            'weight_guest' => 1,
+            'weight_cooking' => 2,
+            'weight_transport' => 2,
+        ]);
+
+        $scoreAB = $profileA->calculateMatchWith($profileB);
+        $scoreBA = $profileB->calculateMatchWith($profileA);
+
+        $this->assertNotNull($scoreAB);
+        $this->assertGreaterThan(0, $scoreAB);
+        $this->assertLessThan(100, $scoreAB);
+        $this->assertSame($scoreAB, $scoreBA);
+
+        // Two students both needing carpool must not get 100% (transport = 0.0)
+        $this->assertLessThan(100, $profileA->calculateMatchWith($profileA));
+
+        // Profile with own_transport self-matches at 100%
+        $profileA->update(['transport_mode' => 'own_transport']);
+        $this->assertSame(100, $profileA->calculateMatchWith($profileA));
+    }
 }

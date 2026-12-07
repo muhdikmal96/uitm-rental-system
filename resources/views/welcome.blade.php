@@ -385,8 +385,10 @@
         scrolled: false,
         activeSection: 'hero',
         activeRole: 'students',
-        mobileMenu: false
+        mobileMenu: false,
+        pdpaModal: false
     }"
+    @keydown.escape.window="pdpaModal = false"
     @scroll.window.passive="scrolled = window.scrollY > 20">
 
     <!-- Smooth Page Exit Curtain -->
@@ -1019,12 +1021,87 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-6 text-xs font-semibold lp-text-secondary">
+            <div class="flex flex-wrap items-center gap-6 text-xs font-semibold lp-text-secondary">
                 <a href="{{ route('login') }}" data-page-transition class="hover:text-[#2ED4C7] transition-colors">Sign In</a>
                 <a href="{{ route('register') }}" data-page-transition class="hover:text-[#2ED4C7] transition-colors">Landlord Registration</a>
+                <button type="button" @click="pdpaModal = true" class="hover:text-[#2ED4C7] transition-colors cursor-pointer">
+                    Privacy &amp; PDPA 2010 Notice
+                </button>
             </div>
         </div>
     </footer>
+
+    <!-- Privacy & PDPA 2010 (Act 709) Notice Modal -->
+    <div x-show="pdpaModal" x-cloak style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#031518]/80 backdrop-blur-sm p-4 overflow-y-auto"
+        role="dialog" aria-modal="true" aria-labelledby="pdpa-modal-title">
+        <div @click.away="pdpaModal = false"
+            class="card-clay bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#C5E4E0] space-y-5 max-h-[90vh] overflow-y-auto text-[#062C30]">
+            <div class="flex items-start justify-between gap-4 border-b border-[#D7EAE7] pb-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D9FAF6] text-[#0B6B6E] border border-[#C5E4E0]">
+                        Personal Data Protection Act 2010 (Act 709)
+                    </span>
+                    <h2 id="pdpa-modal-title" class="text-lg sm:text-xl font-extrabold text-[#062C30] mt-2">
+                        Privacy &amp; PDPA 2010 Notice
+                    </h2>
+                    <p class="text-xs text-[#4C7175] mt-0.5">
+                        Unit Residensi &amp; Hospitaliti Pelajar (URHP) — UiTM Cawangan Melaka Kampus Jasin
+                    </p>
+                </div>
+                <button type="button" @click="pdpaModal = false" aria-label="Close PDPA Notice"
+                    class="w-8 h-8 rounded-xl bg-[#EEF8F7] hover:bg-[#D9FAF6] text-[#0B6B6E] flex items-center justify-center font-bold cursor-pointer shrink-0">
+                    &times;
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm text-[#24484D] leading-relaxed">
+                <div class="p-4 rounded-2xl bg-[#F4FBFB] border border-[#D7EAE7] space-y-1.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-[#0B6B6E]">1. Data Collected</h3>
+                    <p>
+                        We collect only personal data necessary for off-campus housing governance: UiTM student identity and institutional email,
+                        housemate lifestyle preferences, landlord MyKad and live biometric selfie (for e-KYC verification), property ownership/utility
+                        documents, security deposit and monthly rent payment receipts, and confidential incident report evidence.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F4FBFB] border border-[#D7EAE7] space-y-1.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-[#0B6B6E]">2. Purpose of Processing</h3>
+                    <p>
+                        Your data is processed strictly for student accommodation verification, single-gender institutional compliance,
+                        housemate compatibility matching, digital tenancy administration, and URHP UiTM Jasin regulatory governance.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F4FBFB] border border-[#D7EAE7] space-y-1.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-[#0B6B6E]">3. Security &amp; Privacy Safeguards</h3>
+                    <p>
+                        All traffic is protected via HTTPS encryption, strict role-based access control (RBAC), and authenticated private file streaming
+                        with <code class="px-1 py-0.5 rounded bg-white border border-[#D7EAE7] text-[11px]">Cache-Control: no-store</code> and
+                        <code class="px-1 py-0.5 rounded bg-white border border-[#D7EAE7] text-[11px]">X-Content-Type-Options: nosniff</code>.
+                        Biometric e-KYC uses client-side MediaPipe active liveness verification, and manual e-KYC evidence images are automatically
+                        purged from storage immediately upon URHP review completion.
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#F4FBFB] border border-[#D7EAE7] space-y-1.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-[#0B6B6E]">4. User Rights &amp; Contact</h3>
+                    <p>
+                        Under the Personal Data Protection Act 2010 (Act 709), you have the right to access and update your profile data via your
+                        account settings, or contact Unit Residensi &amp; Hospitaliti Pelajar (URHP), UiTM Cawangan Melaka Kampus Jasin regarding any
+                        data privacy or correction inquiries.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#D7EAE7] flex justify-end">
+                <button type="button" @click="pdpaModal = false"
+                    class="px-5 py-2.5 rounded-xl bg-[#0B6B6E] hover:bg-[#062C30] text-white text-xs font-bold transition-colors cursor-pointer">
+                    I Understand
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 60fps Motion Engine: Living Constellation Canvas, Section Transitions, Spotlight & Tilt -->
     <script>

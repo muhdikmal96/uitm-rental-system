@@ -25,6 +25,8 @@ Homestead.yaml
 Thumbs.db
 *.tmp
 ~$*
+__pycache__/
+*.pyc
 /docs/bridge/*
 !/docs/bridge/DUAL_AGENT_PROTOCOL.md
 

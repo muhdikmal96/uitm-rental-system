@@ -48,7 +48,8 @@ class RentalApplicationController extends Controller
         $allowedDurations = $room->property->allowed_tenancy_durations_list;
         $requestedTerm = (int) ($request->input('term_months') ?: $allowedDurations[0]);
         if (!in_array($requestedTerm, $allowedDurations, true)) {
-            return back()->with('error', 'Selected tenancy duration is not offered by this landlord. Allowed durations: ' . implode(', ', $allowedDurations) . ' months.');
+            $msg = 'Selected tenancy duration is not offered by this landlord. Allowed durations: ' . implode(', ', $allowedDurations) . ' months.';
+            return back()->withInput()->withErrors(['term_months' => $msg])->with('error', $msg);
         }
         $studentId = Auth::id();
         $landlordId = $room->property->user_id;
@@ -109,7 +110,7 @@ class RentalApplicationController extends Controller
             return back()->with('error', 'You already have an active application in progress for this room.');
         }
 
-        $termMonths = (int) ($request->input('term_months') ?: 6);
+        $termMonths = $requestedTerm;
         $startDate = \Carbon\Carbon::parse($request->check_in_date);
         $endDate = $startDate->copy()->addMonthsNoOverflow($termMonths)->subDay();
 

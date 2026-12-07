@@ -4,12 +4,16 @@ namespace App\Notifications;
 
 use App\Models\MonthlyRentRecord;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class RentPaymentNotification extends Notification
+class RentPaymentNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public int $tries = 3;
+    public int $backoff = 10;
 
     public MonthlyRentRecord $record;
     public string $type; // 'slip_submitted', 'payment_verified', 'payment_rejected'

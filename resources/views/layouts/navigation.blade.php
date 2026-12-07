@@ -7,6 +7,7 @@
         elseif (request()->routeIs('admin.properties.all')) $activeNavKey = 'admin.properties.all';
         elseif (request()->routeIs('admin.landlords')) $activeNavKey = 'admin.landlords';
         elseif (request()->routeIs('admin.landlord-reports*')) $activeNavKey = 'admin.landlord-reports';
+        elseif (request()->routeIs('admin.reports*')) $activeNavKey = 'admin.reports';
     } elseif ($navRole === 'landlord') {
         if (request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard')) $activeNavKey = 'landlord.properties';
         elseif (request()->routeIs('landlord.applications')) $activeNavKey = 'landlord.applications';
@@ -177,6 +178,7 @@
                             ['key' => 'admin.properties.all', 'route' => 'admin.properties.all', 'label' => 'All Properties', 'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
                             ['key' => 'admin.landlords', 'route' => 'admin.landlords', 'label' => 'Landlords', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
                             ['key' => 'admin.landlord-reports', 'route' => 'admin.landlord-reports.index', 'label' => 'Landlord Reports', 'icon' => 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'],
+                            ['key' => 'admin.reports', 'route' => 'admin.reports', 'label' => 'Governance Reports', 'icon' => 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
                         ];
                     @endphp
                     @foreach ($adminLinks as $item)
@@ -408,6 +410,8 @@
                             Landlords Directory
                         @elseif (request()->routeIs('admin.landlord-reports*'))
                             Incident Reports
+                        @elseif (request()->routeIs('admin.reports*'))
+                            Governance Reports
                         @elseif (request()->routeIs('chat*'))
                             Messages
                         @elseif (request()->routeIs('landlord-reports*'))
@@ -561,6 +565,9 @@
                     </a>
                     <a href="{{ route('admin.landlord-reports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.landlord-reports*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Landlord Reports') }}
+                    </a>
+                    <a href="{{ route('admin.reports') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('admin.reports*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
+                        {{ __('Governance Reports') }}
                     </a>
                 @elseif ($navRole === 'landlord')
                     <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">

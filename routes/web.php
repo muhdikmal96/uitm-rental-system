@@ -176,6 +176,30 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/urhp/landlord-reports', [\App\Http\Controllers\LandlordReportController::class, 'adminIndex'])->name('admin.landlord-reports.index');
     Route::get('/urhp/landlord-reports/{report}', [\App\Http\Controllers\LandlordReportController::class, 'adminShow'])->name('admin.landlord-reports.show');
     Route::patch('/urhp/landlord-reports/{report}/status', [\App\Http\Controllers\LandlordReportController::class, 'updateStatus'])->name('admin.landlord-reports.status');
+
+    // URHP Governance Reports (Printable A4, Styled Excel & CSV)
+    Route::get('/urhp/reports', [PropertyController::class, 'adminGovernanceReport'])->name('admin.reports');
+    Route::get('/urhp/export-excel', [PropertyController::class, 'adminExportExcel'])->name('admin.export.excel');
+    Route::get('/urhp/export-report', [PropertyController::class, 'adminExportCsv'])->name('admin.export.csv');
 });
+
+// Secret-Protected Cron Webhook for Render / External Schedulers
+Route::post('/cron/rent-reminders', function (\Illuminate\Http\Request $request) {
+    $secret = (string) config('services.cron.secret', '');
+    $provided = (string) $request->header('X-Cron-Secret', '');
+
+    if ($secret === '' || $provided === '' || !hash_equals($secret, $provided)) {
+        abort(403, 'Unauthorized cron trigger.');
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('rent:send-reminders');
+
+    return response()->json([
+        'success' => true,
+        'message' => trim(\Illuminate\Support\Facades\Artisan::output()),
+    ]);
+})->middleware('throttle:5,1')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('cron.rent_reminders');
 
 require __DIR__ . '/auth.php';

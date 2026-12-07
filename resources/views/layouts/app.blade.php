@@ -20,6 +20,7 @@
                 request()->routeIs('admin.properties.all') => 'All Properties',
                 request()->routeIs('admin.landlords*') => 'Registered Landlords',
                 request()->routeIs('admin.landlord-reports*') => 'Landlord Reports',
+                request()->routeIs('admin.reports*') => 'Governance Reports',
                 request()->routeIs('landlord-reports.create') => 'Report Landlord',
                 request()->routeIs('landlord-reports*') => 'My Reports',
                 request()->routeIs('chat.*') => 'Messages',

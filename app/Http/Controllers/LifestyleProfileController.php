@@ -197,67 +197,62 @@ class LifestyleProfileController extends Controller
             $normalizedWeights[$key] = $priority / $totalPriority;
         }
 
-        return $rawCandidates->map(function ($c) use ($myProfile, $priorities, $normalizedWeights) {
-            $candidateTotalScore = 0;
+        return $rawCandidates->map(function ($c) use ($myProfile, $priorities) {
             $details = [];
 
             // 1. Sleeping Routine
             $sleepingMatch = ($myProfile->sleeping_routine === $c->sleeping_routine);
-            $candidateTotalScore += ($normalizedWeights['sleeping'] * ($sleepingMatch ? 1 : 0));
             $details['sleeping'] = [
                 'status'   => $sleepingMatch ? 'Match' : 'Conflict',
                 'label'    => $c->sleeping_routine === 'early_bird' ? 'Early Bird (<12 AM)' : 'Night Owl (>12 AM)',
                 'priority' => $priorities['sleeping'],
             ];
 
-            // 2. Cleanliness Level
+            // 2. Cleanliness Level (strict <-> moderate = Partial)
             $cleanMatch = ($myProfile->cleanliness_level === $c->cleanliness_level);
-            $candidateTotalScore += ($normalizedWeights['cleanliness'] * ($cleanMatch ? 1 : 0));
+            $cleanPartial = !$cleanMatch && in_array($myProfile->cleanliness_level, ['strict', 'moderate'], true) && in_array($c->cleanliness_level, ['strict', 'moderate'], true);
             $details['cleanliness'] = [
-                'status'   => $cleanMatch ? 'Match' : 'Conflict',
+                'status'   => $cleanMatch ? 'Match' : ($cleanPartial ? 'Partial' : 'Conflict'),
                 'label'    => ucfirst($c->cleanliness_level) . ' Hygiene',
                 'priority' => $priorities['cleanliness'],
             ];
 
             // 3. Smoking / Vaping Policy
             $smokingMatch = ($myProfile->smoking_vaping === $c->smoking_vaping);
-            $candidateTotalScore += ($normalizedWeights['smoking'] * ($smokingMatch ? 1 : 0));
             $details['smoking'] = [
                 'status'   => $smokingMatch ? 'Match' : 'Conflict',
                 'label'    => $c->smoking_vaping === 'strictly_no' ? 'Non-Smoker' : 'Smoker / Vaper',
                 'priority' => $priorities['smoking'],
             ];
 
-            // 4. Study Environment
+            // 4. Study Environment (silent <-> moderate = Partial)
             $studyMatch = ($myProfile->study_environment === $c->study_environment);
-            $candidateTotalScore += ($normalizedWeights['study'] * ($studyMatch ? 1 : 0));
+            $studyPartial = !$studyMatch && in_array($myProfile->study_environment, ['silent', 'moderate'], true) && in_array($c->study_environment, ['silent', 'moderate'], true);
             $details['study'] = [
-                'status'   => $studyMatch ? 'Match' : 'Conflict',
+                'status'   => $studyMatch ? 'Match' : ($studyPartial ? 'Partial' : 'Conflict'),
                 'label'    => $c->study_environment === 'silent' ? 'Silent Study' : 'Ambient Music OK',
                 'priority' => $priorities['study'],
             ];
 
             // 5. Air-Cond / Electricity Split
             $acMatch = ($myProfile->ac_usage === $c->ac_usage);
-            $candidateTotalScore += ($normalizedWeights['ac'] * ($acMatch ? 1 : 0));
             $details['ac'] = [
                 'status'   => $acMatch ? 'Match' : 'Conflict',
                 'label'    => $c->ac_usage === 'aircond_shared' ? 'Air-Cond User' : 'Fan Only (Saver)',
                 'priority' => $priorities['ac'],
             ];
 
-            // 6. Guest Policy
+            // 6. Guest Policy (no_guests <-> same_gender = Partial)
             $guestMatch = ($myProfile->guest_policy === $c->guest_policy);
-            $candidateTotalScore += ($normalizedWeights['guest'] * ($guestMatch ? 1 : 0));
+            $guestPartial = !$guestMatch && in_array($myProfile->guest_policy, ['no_guests', 'same_gender'], true) && in_array($c->guest_policy, ['no_guests', 'same_gender'], true);
             $details['guest'] = [
-                'status'   => $guestMatch ? 'Match' : 'Conflict',
+                'status'   => $guestMatch ? 'Match' : ($guestPartial ? 'Partial' : 'Conflict'),
                 'label'    => $c->guest_policy === 'same_gender' ? 'Same-Gender Guests' : 'No Guests Policy',
                 'priority' => $priorities['guest'],
             ];
 
             // 7. Cooking Habits
             $cookingMatch = ($myProfile->cooking_habit === $c->cooking_habit);
-            $candidateTotalScore += ($normalizedWeights['cooking'] * ($cookingMatch ? 1 : 0));
             $details['cooking'] = [
                 'status'   => $cookingMatch ? 'Match' : 'Conflict',
                 'label'    => $c->cooking_habit === 'frequent' ? 'Cooks Daily' : 'Dines Out / Light',
@@ -266,15 +261,14 @@ class LifestyleProfileController extends Controller
 
             // 8. Campus Commute
             $transportMatch = ($myProfile->transport_mode === 'own_transport' || $c->transport_mode === 'own_transport');
-            $candidateTotalScore += ($normalizedWeights['transport'] * ($transportMatch ? 1 : 0));
             $details['transport'] = [
                 'status'   => $transportMatch ? 'Match' : 'Conflict',
                 'label'    => $c->transport_mode === 'own_transport' ? 'Own Transport' : 'Needs Carpool',
                 'priority' => $priorities['transport'],
             ];
 
-            // Overall Score = sum(w_i * similarity_score) * 100
-            $c->compatibility_score = (int) round($candidateTotalScore * 100);
+            // Overall Symmetric Score (0 - 100) using ordinal partial-credit similarity
+            $c->compatibility_score = $myProfile->calculateMatchWith($c);
             $c->match_details = $details;
 
             return $c;

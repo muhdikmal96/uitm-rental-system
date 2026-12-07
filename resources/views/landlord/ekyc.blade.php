@@ -121,10 +121,19 @@
                             <canvas id="ic-analysis-canvas" class="hidden" width="320" height="202"></canvas>
 
                             <!-- Auto-capture status pill (top center, Persona-style) -->
-                            <div id="ic-autocapture-badge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                            <div id="ic-autocapture-badge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap">
                                 <span id="ic-autocapture-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                                 <span id="ic-autocapture-label">Auto-capture on</span>
                             </div>
+
+                            <!-- Flip / Switch Camera Button (Mobile Friendly) -->
+                            <button type="button" id="btn-flip-ic-camera" onclick="flipIcCamera()" title="Switch Camera"
+                                class="hidden absolute top-3 right-3 z-20 inline-flex items-center gap-1 bg-black/70 hover:bg-black/85 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full cursor-pointer transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span class="hidden sm:inline">Flip</span>
+                            </button>
 
                             <div id="ic-camera-prompt" class="relative z-10 text-center space-y-3 p-6">
                                 <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 text-[var(--to-bright)] flex items-center justify-center mx-auto">
@@ -348,24 +357,33 @@
                     </div>
 
                     <!-- Live Camera Frame with Real-Time Validated Dual Guide (Face + Card) -->
-                    <div class="relative w-full h-72 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
-                        <!-- Un-mirrored video so MyKad text is readable left-to-right for Admin -->
-                        <video id="manual-webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover"></video>
+                    <div id="manual-viewport-container" class="relative w-full h-[62vh] min-h-[380px] sm:h-80 rounded-3xl overflow-hidden bg-[#062C30] border border-[var(--to-border)] flex items-center justify-center">
+                        <!-- Mirrored preview for front camera comfort; captured UN-MIRRORED on canvas so MyKad text is readable -->
+                        <video id="manual-webcam-video" autoplay playsinline class="absolute inset-0 w-full h-full object-cover transform -scale-x-100"></video>
                         <canvas id="manual-snapshot-canvas" class="hidden"></canvas>
 
-                        <!-- Visual Guide Overlay (labels placed cleanly ABOVE boxes, never covering face or card) -->
-                        <div id="manual-guide-overlay" class="absolute inset-0 pointer-events-none flex items-center justify-center gap-4 px-4 pb-6 pt-3 z-10">
-                            <div class="flex flex-col items-center gap-1.5">
+                        <!-- Flip / Switch Camera Button (Front <-> Rear) -->
+                        <button type="button" id="btn-flip-manual-camera" onclick="flipManualCamera()" title="Switch Camera"
+                            class="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 bg-black/75 hover:bg-black/90 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1.5 rounded-full cursor-pointer transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Switch Camera</span>
+                        </button>
+
+                        <!-- Visual Guide Overlay (responsive for mobile & desktop) -->
+                        <div id="manual-guide-overlay" class="absolute inset-0 pointer-events-none flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 px-3 pb-10 pt-10 sm:pt-3 z-10">
+                            <div class="flex flex-col items-center gap-1">
                                 <span id="manual-face-badge" class="text-[10px] font-bold text-white bg-black/70 px-2.5 py-0.5 rounded-full">
                                     Your Face
                                 </span>
-                                <div id="manual-face-box" class="w-32 h-44 rounded-[48%] border-2 border-dashed border-white/85 transition-colors duration-200"></div>
+                                <div id="manual-face-box" class="w-32 h-40 sm:w-32 sm:h-44 rounded-[48%] border-2 border-dashed border-white/85 transition-colors duration-200"></div>
                             </div>
-                            <div class="flex flex-col items-center gap-1.5">
+                            <div class="flex flex-col items-center gap-1">
                                 <span id="manual-card-badge" class="text-[10px] font-bold text-[var(--to-bright)] bg-black/75 px-2.5 py-0.5 rounded-full">
                                     Physical MyKad
                                 </span>
-                                <div id="manual-card-box" class="w-44 h-28 rounded-xl border-2 border-dashed border-[var(--to-bright)] transition-colors duration-200"></div>
+                                <div id="manual-card-box" class="w-52 h-32 sm:w-44 sm:h-28 rounded-xl border-2 border-dashed border-[var(--to-bright)] transition-colors duration-200"></div>
                             </div>
                         </div>
 
@@ -503,9 +521,11 @@
         let alignFramesCount = 0;
         let recenterFramesCount = 0;
         let blinkPhase = 'waiting_closed';
-        let turnHoldFrames = 0;
+        let turnHoldStartTime = null;
         let baselineNoseX = null;
         let lastVideoTimestamp = -1;
+        let icFacingMode = 'environment';
+        let manualFacingMode = 'user';
 
         const RING_CIRCUMFERENCE = 666.02;
 
@@ -565,17 +585,19 @@
         async function startIcCamera() {
             try {
                 icCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: "environment" },
+                    video: { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: icFacingMode },
                     audio: false
                 });
                 const videoEl = document.getElementById('ic-webcam-video');
                 videoEl.srcObject = icCameraStream;
                 await videoEl.play();
                 videoEl.classList.remove('hidden');
+                videoEl.classList.toggle('-scale-x-100', icFacingMode === 'user');
                 document.getElementById('ic-camera-prompt').classList.add('hidden');
                 document.getElementById('camera-guide-box').classList.remove('hidden');
                 document.getElementById('ic-autocapture-badge').classList.remove('hidden');
                 document.getElementById('ic-guide-status-pill').classList.remove('hidden');
+                document.getElementById('btn-flip-ic-camera').classList.remove('hidden');
                 document.getElementById('ic-snap-btn-bar').classList.remove('hidden');
 
                 startIcAutoCaptureLoop();
@@ -710,8 +732,14 @@
             return { status: 'no_face' };
         }
 
+        async function flipIcCamera() {
+            icFacingMode = icFacingMode === 'environment' ? 'user' : 'environment';
+            stopAllCameras();
+            await startIcCamera();
+        }
+
         /**
-         * Real-time MyKad Auto-Capture Analyzer (3-Second Hold Countdown):
+         * Real-time MyKad Auto-Capture Analyzer (2-Second Hold Countdown):
          * Requires:
          *  1. Upright, flat, level MyKad portrait in the exact right-side slot (tilt <= 5.5 deg)
          *  2. Bright card coverage across all 4 inner corners (card properly inside frame)
@@ -724,7 +752,7 @@
             icLockStartTime = null;
             icMissCount = 0;
 
-            const HOLD_DURATION_MS = 3000;
+            const HOLD_DURATION_MS = 2000;
             const videoEl = document.getElementById('ic-webcam-video');
             const analysisCanvas = document.getElementById('ic-analysis-canvas');
             const actx = analysisCanvas.getContext('2d', { willReadFrequently: true });
@@ -1111,47 +1139,49 @@
                     baselineNoseX = nose.x;
                     setLivenessPrompt('Turn left', 'Turn your head slightly left', 'Turn slightly left until the indicator fills.');
                     setTimeout(() => {
-                        turnHoldFrames = 0;
+                        turnHoldStartTime = null;
                         livenessStage = 3;
                     }, 550);
                 }
                 return;
             }
 
-            // STAGE 3: Turn Left
+            // STAGE 3: Turn Left (time-based 450ms hold so 60Hz/120Hz mobile & 30Hz laptop behave identically)
             if (livenessStage === 3) {
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-                const isTurnedLeft = (noseRelative < 0.42 || horizontalDelta < -0.032 || Math.abs(noseRelative - 0.50) > 0.08);
+                const isTurnedLeft = (noseRelative < 0.40 || horizontalDelta < -0.050);
 
                 if (isTurnedLeft) {
-                    turnHoldFrames++;
-                    setRingProgress(45 + Math.min(20, turnHoldFrames * 2));
-                    if (turnHoldFrames >= 10) {
+                    if (!turnHoldStartTime) turnHoldStartTime = performance.now();
+                    const heldMs = performance.now() - turnHoldStartTime;
+                    setRingProgress(45 + Math.min(20, Math.round((heldMs / 450) * 20)));
+                    if (heldMs >= 450) {
                         livenessStage = 0;
                         setRingProgress(65);
                         updateStepDots(4);
                         setDirectionalTicks('right');
                         setLivenessPrompt('Turn right', 'Turn your head slightly right', 'Turn slightly right until the indicator fills.');
                         setTimeout(() => {
-                            turnHoldFrames = 0;
+                            turnHoldStartTime = null;
                             livenessStage = 4;
                         }, 550);
                     }
                 } else {
-                    turnHoldFrames = Math.max(0, turnHoldFrames - 1);
+                    turnHoldStartTime = null;
                 }
                 return;
             }
 
-            // STAGE 4: Turn Right
+            // STAGE 4: Turn Right (time-based 450ms hold)
             if (livenessStage === 4) {
                 const horizontalDelta = nose.x - (baselineNoseX || 0.50);
-                const isTurnedRight = (noseRelative > 0.58 || horizontalDelta > 0.032 || (Math.abs(noseRelative - 0.50) > 0.07 && noseRelative > 0.50));
+                const isTurnedRight = (noseRelative > 0.60 || horizontalDelta > 0.050);
 
                 if (isTurnedRight) {
-                    turnHoldFrames++;
-                    setRingProgress(65 + Math.min(20, turnHoldFrames * 2));
-                    if (turnHoldFrames >= 10) {
+                    if (!turnHoldStartTime) turnHoldStartTime = performance.now();
+                    const heldMs = performance.now() - turnHoldStartTime;
+                    setRingProgress(65 + Math.min(20, Math.round((heldMs / 450) * 20)));
+                    if (heldMs >= 450) {
                         livenessStage = 0;
                         setRingProgress(85);
                         updateStepDots(5);
@@ -1163,7 +1193,7 @@
                         }, 350);
                     }
                 } else {
-                    turnHoldFrames = Math.max(0, turnHoldFrames - 1);
+                    turnHoldStartTime = null;
                 }
                 return;
             }
@@ -1259,17 +1289,24 @@
 
             try {
                 manualCameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: manualFacingMode },
                     audio: false
                 });
                 const videoEl = document.getElementById('manual-webcam-video');
                 videoEl.srcObject = manualCameraStream;
+                videoEl.classList.toggle('-scale-x-100', manualFacingMode === 'user');
                 await videoEl.play();
                 startManualValidationLoop();
             } catch (err) {
                 window.showToast("Camera access is required to capture your manual verification photo: " + err.message, 'error');
                 showView('step-1');
             }
+        }
+
+        async function flipManualCamera() {
+            manualFacingMode = manualFacingMode === 'user' ? 'environment' : 'user';
+            stopAllCameras();
+            await openManualReviewCapture();
         }
 
         function setManualCaptureReady(ready, statusText) {

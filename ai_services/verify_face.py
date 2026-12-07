@@ -78,10 +78,9 @@ def validate_mykad_document(ic_img, ic_path, detector):
                 "holder_name": None
             }
 
-        # Layer 2: Visual Layout & Face Positioning
-        detector.setInputSize((w, h))
-        _, faces = detector.detect(ic_img)
-        if faces is None or len(faces) == 0:
+        # Layer 2: Visual Layout & Face Positioning (uses padded/capped detect_face for OpenCV 4.6.0 safety)
+        primary_face = detect_face(detector, ic_img)
+        if primary_face is None:
             return {
                 "valid": False,
                 "error": "No portrait photograph detected on the document. Please ensure your MyKad is well-lit and clearly visible.",
@@ -89,8 +88,6 @@ def validate_mykad_document(ic_img, ic_path, detector):
                 "holder_name": None
             }
 
-        # Primary photo on MyKad is the largest detected face
-        primary_face = max(faces, key=lambda f: f[2] * f[3])
         fx, fy, fw, fh = primary_face[0:4]
         cx = (fx + fw / 2.0) / float(w)
         face_h_ratio = fh / float(h)

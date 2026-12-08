@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :back-url="url('/')">
     <!-- Top Icon Badge -->
     <div class="flex justify-center mb-4">
         <div class="w-12 h-12 rounded-2xl bg-[var(--to-ice)] border border-[var(--to-border-strong)] flex items-center justify-center text-[var(--to-deepest)] shadow-inner">

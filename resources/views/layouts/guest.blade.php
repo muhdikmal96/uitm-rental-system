@@ -57,19 +57,19 @@
 
         <!-- Tactile Clay Central Card Container -->
         <div class="w-full max-w-[440px]">
-            <div class="card-clay animate-enter p-6 sm:p-8">
-                {{ $slot }}
-            </div>
-
-            <!-- Back to Landing Page Pill -->
-            <div class="mt-5 flex justify-center">
+            <!-- Back Button -->
+            <div class="mb-3 flex justify-start">
                 <a href="{{ url('/') }}"
-                    class="btn-clay-soft inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[var(--to-deepest)] group">
+                    class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[var(--to-deepest)] group">
                     <svg class="w-3.5 h-3.5 text-[var(--to-deep)] transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                     </svg>
-                    <span>Back to Landing Page</span>
+                    <span>Back</span>
                 </a>
+            </div>
+
+            <div class="card-clay animate-enter p-6 sm:p-8">
+                {{ $slot }}
             </div>
 
             <!-- Footer Copyright & Info -->

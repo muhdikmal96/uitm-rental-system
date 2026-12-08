@@ -26,10 +26,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev \
     libonig-dev \
     libxml2-dev \
+    libgl1 \
+    libglib2.0-0 \
+    libgomp1 \
     python3 \
     python3-pip \
     python3-numpy \
-    && pip3 install --no-cache-dir --break-system-packages opencv-python-headless rapidocr-onnxruntime \
+    && pip3 install --no-cache-dir --break-system-packages rapidocr-onnxruntime \
+    && (pip3 uninstall -y --break-system-packages opencv-python || true) \
+    && pip3 install --no-cache-dir --break-system-packages --force-reinstall opencv-python-headless \
+    && python3 -c "import cv2; from rapidocr_onnxruntime import RapidOCR; RapidOCR(); print('eKYC deps OK')" \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo_pgsql \

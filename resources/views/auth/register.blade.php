@@ -61,7 +61,7 @@
                     maxlength="255"
                     autocomplete="email"
                     oninput="this.value = this.value.replace(/\s+/g, '')"
-                    placeholder="Active Email Address"
+                    placeholder="Email Address"
                     class="skeuo-well w-full text-xs text-[var(--to-ink)] placeholder:text-[var(--to-ink-muted)]/80 rounded-xl pl-10 pr-3.5 py-3 focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
             </div>
             <x-input-error :messages="$errors->get('email')" class="mt-1" />

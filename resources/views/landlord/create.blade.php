@@ -224,7 +224,40 @@
                 </section>
 
                 <!-- Section 4: Amenities Multi-Select -->
-                <section class="card-clay p-6 space-y-4">
+                @php
+                    $defaultAmenities = [
+                        'WiFi' => 'WiFi',
+                        'Air Conditioner' => 'Air Conditioner',
+                        'Washing Machine' => 'Washing Machine',
+                        'Refrigerator' => 'Refrigerator',
+                        'Cooking Allowed' => 'Cooking Allowed',
+                        'Water Heater' => 'Water Heater',
+                        'Parking' => 'Vehicle Parking',
+                        'Near Bus Stop' => 'Near Bus Stop',
+                        'Bed & Mattress' => 'Bed & Mattress',
+                    ];
+                    $oldAmenities = (array) old('amenities', []);
+                    $initialCustomAmenities = array_values(array_diff($oldAmenities, array_keys($defaultAmenities)));
+                @endphp
+                <section class="card-clay p-6 space-y-4"
+                    x-data='{
+                        customItems: @json($initialCustomAmenities),
+                        showAddInput: false,
+                        newFacility: "",
+                        addFacility() {
+                            const val = this.newFacility.trim();
+                            if (!val) return;
+                            const exists = this.customItems.some(i => i.toLowerCase() === val.toLowerCase());
+                            if (!exists) {
+                                this.customItems.push(val);
+                            }
+                            this.newFacility = "";
+                            this.showAddInput = false;
+                        },
+                        removeFacility(idx) {
+                            this.customItems.splice(idx, 1);
+                        }
+                    }'>
                     <div class="border-b border-[var(--to-border)] pb-3">
                         <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">4</span>
@@ -234,20 +267,6 @@
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        @php
-                            $defaultAmenities = [
-                                'WiFi' => 'WiFi',
-                                'Air Conditioner' => 'Air Conditioner',
-                                'Washing Machine' => 'Washing Machine',
-                                'Refrigerator' => 'Refrigerator',
-                                'Cooking Allowed' => 'Cooking Allowed',
-                                'Water Heater' => 'Water Heater',
-                                'Parking' => 'Vehicle Parking',
-                                'Near Bus Stop' => 'Near Bus Stop',
-                                'Bed & Mattress' => 'Bed & Mattress',
-                            ];
-                            $oldAmenities = old('amenities', []);
-                        @endphp
                         @foreach ($defaultAmenities as $aKey => $aLabel)
                             <label class="flex items-center gap-2.5 p-3 rounded-xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] hover:border-[var(--to-primary)] cursor-pointer text-xs transition-colors">
                                 <input type="checkbox" name="amenities[]" value="{{ $aKey }}"
@@ -256,16 +275,49 @@
                                 <span class="text-[var(--to-ink)] font-semibold">{{ $aLabel }}</span>
                             </label>
                         @endforeach
+
+                        <template x-for="(item, idx) in customItems" :key="item">
+                            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-[var(--to-primary)]/40 bg-[var(--to-ice)]/45 text-xs">
+                                <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                                    <input type="checkbox" name="amenities[]" :value="item" checked
+                                        class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)] w-4 h-4 shrink-0">
+                                    <span class="text-[var(--to-ink)] font-semibold truncate" x-text="item"></span>
+                                </label>
+                                <button type="button" @click="removeFacility(idx)" title="Remove facility"
+                                    class="text-[var(--to-ink-muted)] hover:text-rose-600 font-bold text-sm leading-none px-1 cursor-pointer shrink-0">&times;</button>
+                            </div>
+                        </template>
                     </div>
 
                     <div class="pt-1">
-                        <label for="customAmenitiesInput" class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
-                            Other Facilities (Optional)
-                        </label>
-                        <input type="text" id="customAmenitiesInput" name="custom_amenities" value="{{ old('custom_amenities') }}"
-                            maxlength="255"
-                            placeholder="e.g. Study Table, CCTV, Water Filter, Wardrobe (separate multiple items with commas)"
-                            class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                        <template x-if="!showAddInput">
+                            <button type="button" @click="showAddInput = true; $nextTick(() => $refs.facilityInput?.focus())"
+                                class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Add Other Facility</span>
+                            </button>
+                        </template>
+
+                        <template x-if="showAddInput">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" x-ref="facilityInput" x-model="newFacility"
+                                    @keydown.enter.prevent="addFacility()"
+                                    @keydown.escape="showAddInput = false; newFacility = ''"
+                                    maxlength="60"
+                                    placeholder="e.g. Study Table, CCTV, Water Filter, Wardrobe"
+                                    class="skeuo-well flex-1 min-w-[200px] text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                <button type="button" @click="addFacility()"
+                                    class="btn-clay-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    Add
+                                </button>
+                                <button type="button" @click="showAddInput = false; newFacility = ''"
+                                    class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    Cancel
+                                </button>
+                            </div>
+                        </template>
                     </div>
                 </section>
 
@@ -366,15 +418,80 @@
                         <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Required for official UiTM Unit Residensi &amp; Hospitaliti Pelajar (URHP) verification to ensure student security.</p>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
+                    <div x-data="{
+                            fileName: '',
+                            fileSize: '',
+                            previewUrl: '',
+                            isImage: false,
+                            onFileChange(e) {
+                                const file = e.target.files?.[0];
+                                if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                                if (!file) {
+                                    this.fileName = '';
+                                    this.fileSize = '';
+                                    this.previewUrl = '';
+                                    this.isImage = false;
+                                    return;
+                                }
+                                this.fileName = file.name;
+                                this.fileSize = file.size >= 1048576
+                                    ? (file.size / 1048576).toFixed(2) + ' MB'
+                                    : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+                                this.isImage = file.type.startsWith('image/');
+                                this.previewUrl = URL.createObjectURL(file);
+                            },
+                            clearFile() {
+                                if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+                                this.fileName = '';
+                                this.fileSize = '';
+                                this.previewUrl = '';
+                                this.isImage = false;
+                                if (this.$refs.billInput) this.$refs.billInput.value = '';
+                            }
+                        }" class="space-y-3">
+                        <label class="block text-xs font-bold text-[var(--to-ink)]">
                             Utility Bill / Ownership Document *
                         </label>
-                        <input type="file" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
+                        <input type="file" x-ref="billInput" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
+                            @change="onFileChange($event)"
                             class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] rounded-xl p-1 cursor-pointer">
-                        <span class="text-[11px] text-[var(--to-ink-muted)] mt-1.5 block">
-                            Recent TNB electricity or water bill matching the registered house address.
+                        <span class="text-[11px] text-[var(--to-ink-muted)] block">
+                            Recent TNB electricity bill, SAMB (Syarikat Air Melaka Berhad) water bill, or property ownership document matching the house address.
                         </span>
+
+                        <template x-if="previewUrl">
+                            <div class="skeuo-well p-3 rounded-xl flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <template x-if="isImage">
+                                        <a :href="previewUrl" target="_blank" data-no-loader class="shrink-0">
+                                            <img :src="previewUrl" alt="Selected bill preview"
+                                                class="w-16 h-16 object-cover rounded-lg border border-[var(--to-border-strong)] bg-white">
+                                        </a>
+                                    </template>
+                                    <template x-if="!isImage">
+                                        <div class="w-12 h-12 rounded-lg bg-[var(--to-ice)] border border-[var(--to-border-strong)] flex items-center justify-center text-[var(--to-deepest)] shrink-0">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                            </svg>
+                                        </div>
+                                    </template>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-[var(--to-ink)] truncate" x-text="fileName"></p>
+                                        <p class="text-[11px] text-[var(--to-ink-muted)]" x-text="fileSize"></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <a :href="previewUrl" target="_blank" data-no-loader
+                                        class="btn-clay-soft px-3 py-1.5 rounded-lg text-[11px] font-bold">
+                                        Preview
+                                    </a>
+                                    <button type="button" @click="clearFile()"
+                                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </section>
 

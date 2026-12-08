@@ -105,6 +105,8 @@ class="relative"
                 <form method="POST" action="{{ route('notifications.markAsRead', $notification->id) }}" class="m-0 p-0">
                     @csrf
                     <button type="submit"
+                        data-no-loader
+                        data-loading-text="Opening notification..."
                         class="w-full text-left p-3.5 transition flex items-start gap-3 cursor-pointer {{ $isUnread ? 'notification-item-unread bg-[var(--to-ice)]/45 hover:bg-[var(--to-ice)]/70' : 'bg-white hover:bg-[var(--to-surface-tint)]' }}">
 
                         <!-- Icon Badge -->

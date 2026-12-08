@@ -57,18 +57,18 @@
 
         <!-- Tactile Clay Central Card Container -->
         <div class="w-full max-w-[440px]">
-            <!-- Back Button -->
-            <div class="mb-3 flex justify-start">
-                <a href="{{ url('/') }}"
-                    class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[var(--to-deepest)] group">
-                    <svg class="w-3.5 h-3.5 text-[var(--to-deep)] transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="card-clay animate-enter relative p-6 sm:p-8">
+                <!-- Icon-Only Back Button -->
+                <button type="button"
+                    onclick="if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ url('/') }}'; }"
+                    aria-label="Back"
+                    title="Back"
+                    class="btn-clay-soft absolute top-5 left-5 w-9 h-9 rounded-full inline-flex items-center justify-center text-[var(--to-deepest)] group">
+                    <svg class="w-4 h-4 text-[var(--to-deep)] transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                     </svg>
-                    <span>Back</span>
-                </a>
-            </div>
+                </button>
 
-            <div class="card-clay animate-enter p-6 sm:p-8">
                 {{ $slot }}
             </div>
 

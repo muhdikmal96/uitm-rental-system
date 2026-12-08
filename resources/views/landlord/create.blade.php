@@ -53,7 +53,7 @@
             @endif
 
             <!-- Main Registration Form -->
-            <form x-data="{ isSubmitting: false }" data-no-loader @submit="isSubmitting = true" action="{{ route('landlord.properties.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <form id="propertyCreateForm" x-data="{ isSubmitting: false }" data-no-loader novalidate action="{{ route('landlord.properties.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 <!-- Section 1: Basic Information -->
@@ -1052,7 +1052,32 @@
             const actualInput = document.getElementById('actualFileInput');
             const tempInput = document.getElementById('tempFileInput');
             const photoError = document.getElementById('property-images-client-error');
-            const form = actualInput?.closest('form');
+            const form = document.getElementById('propertyCreateForm');
+            const errorClasses = ['!border-rose-500', 'ring-2', 'ring-rose-500/20', 'placeholder:text-rose-400'];
+
+            const clearFieldError = (el) => {
+                el.classList.remove(...errorClasses);
+                const msg = el.parentElement?.querySelector('.js-field-error') || el.closest('div')?.querySelector('.js-field-error');
+                if (msg) msg.remove();
+            };
+
+            const setFieldError = (el, message) => {
+                el.classList.add(...errorClasses);
+                const container = el.parentElement || el.closest('div');
+                if (!container) return;
+                let msg = container.querySelector('.js-field-error');
+                if (!msg) {
+                    msg = document.createElement('p');
+                    msg.className = 'js-field-error text-[11px] font-bold text-rose-600 mt-1';
+                    container.appendChild(msg);
+                }
+                msg.textContent = message;
+            };
+
+            form?.querySelectorAll('input, select, textarea').forEach((el) => {
+                el.addEventListener('input', () => clearFieldError(el));
+                el.addEventListener('change', () => clearFieldError(el));
+            });
 
             tempInput?.addEventListener('change', () => {
                 if (actualInput && actualInput.files.length > 0 && photoError) {
@@ -1061,12 +1086,74 @@
             });
 
             form?.addEventListener('submit', (e) => {
+                let firstInvalid = null;
+
+                // Clear previous error states
+                form.querySelectorAll('.js-field-error').forEach((el) => el.remove());
+                form.querySelectorAll('input, select, textarea').forEach((el) => el.classList.remove(...errorClasses));
+                if (photoError) photoError.classList.add('hidden');
+
+                // Validate all required inputs/selects/textareas (including readonly distance_km)
+                form.querySelectorAll('[required]').forEach((el) => {
+                    if (el.type === 'file') {
+                        if (!el.files || el.files.length === 0) {
+                            setFieldError(el, 'Please upload the required document.');
+                            if (!firstInvalid) firstInvalid = el;
+                        }
+                        return;
+                    }
+
+                    const val = (el.value || '').trim();
+                    if (!val) {
+                        const msg = el.id === 'distanceKmInput'
+                            ? 'Please pin your house location on the map (or enable manual entry) to set distance.'
+                            : (el.tagName === 'SELECT' ? 'Please select an option.' : 'Please fill in this field.');
+                        setFieldError(el, msg);
+                        if (!firstInvalid) firstInvalid = el;
+                        return;
+                    }
+
+                    if (!el.checkValidity()) {
+                        setFieldError(el, el.title || el.validationMessage || 'Please enter a valid value.');
+                        if (!firstInvalid) firstInvalid = el;
+                    }
+                });
+
+                // Validate at least 1 property photo
                 if (actualInput && (!actualInput.files || actualInput.files.length === 0)) {
-                    e.preventDefault();
                     if (photoError) {
                         photoError.classList.remove('hidden');
-                        photoError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        if (!firstInvalid) firstInvalid = photoError;
                     }
+                }
+
+                // Validate at least 1 tenancy duration checkbox
+                const durationBoxes = form.querySelectorAll('input[name="allowed_tenancy_durations[]"]');
+                if (durationBoxes.length > 0 && !Array.from(durationBoxes).some((cb) => cb.checked)) {
+                    const durationWrap = durationBoxes[0].closest('.grid')?.parentElement;
+                    if (durationWrap) {
+                        let msg = durationWrap.querySelector('.js-field-error');
+                        if (!msg) {
+                            msg = document.createElement('p');
+                            msg.className = 'js-field-error text-[11px] font-bold text-rose-600 mt-1';
+                            durationWrap.appendChild(msg);
+                        }
+                        msg.textContent = 'Please select at least one allowed tenancy duration.';
+                        if (!firstInvalid) firstInvalid = msg;
+                    }
+                }
+
+                if (firstInvalid) {
+                    e.preventDefault();
+                    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (typeof firstInvalid.focus === 'function') {
+                        firstInvalid.focus({ preventScroll: true });
+                    }
+                    return;
+                }
+
+                if (window.Alpine) {
+                    Alpine.$data(form).isSubmitting = true;
                 }
             });
         });

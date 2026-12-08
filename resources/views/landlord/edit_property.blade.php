@@ -628,8 +628,8 @@
                                 @endphp
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Bank / eWallet Name</label>
-                                        <select name="bank_name"
+                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Bank / eWallet Name <span class="text-rose-500">*</span></label>
+                                        <select name="bank_name" required
                                             class="w-full text-xs text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
                                             <option value="">Select Bank / eWallet...</option>
                                             @if ($selectedBank && !in_array($selectedBank, $malaysianBanks, true))
@@ -643,8 +643,8 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Number</label>
-                                        <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $property->bank_account_number) }}"
+                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Number <span class="text-rose-500">*</span></label>
+                                        <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $property->bank_account_number) }}" required
                                             inputmode="numeric"
                                             maxlength="30"
                                             pattern="[0-9\-\s]{6,30}"
@@ -654,8 +654,8 @@
                                             class="w-full text-xs font-mono text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] tabular-nums">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Holder Name</label>
-                                        <input type="text" name="bank_account_holder" value="{{ old('bank_account_holder', $property->bank_account_holder ?: strtoupper($property->landlord?->name ?? '')) }}"
+                                        <label class="block text-[11px] font-semibold text-[var(--to-ink-secondary)] mb-1">Account Holder Name <span class="text-rose-500">*</span></label>
+                                        <input type="text" name="bank_account_holder" value="{{ old('bank_account_holder', $property->bank_account_holder ?: strtoupper($property->landlord?->name ?? '')) }}" required
                                             maxlength="150"
                                             pattern="[A-Za-z\s@'.\-\/]{2,150}"
                                             title="Account holder name may only contain letters and standard name characters."

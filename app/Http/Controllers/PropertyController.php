@@ -309,8 +309,8 @@ class PropertyController extends Controller
             'bank_account_holder' => $request->input('bank_account_holder'),
         ];
 
-        // Handle re-upload of ownership document if provided
-        if ($request->hasFile('verification_document')) {
+        // Handle re-upload of ownership document if provided (locked once URHP-verified for non-admins)
+        if ($request->hasFile('verification_document') && ($property->status !== 'verified' || Auth::user()->role === 'admin')) {
             $updateData['verification_document'] = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
             // Reset to pending for URHP re-verification if rejected
             if ($property->status === 'rejected') {

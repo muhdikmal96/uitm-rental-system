@@ -509,6 +509,15 @@
                         </h2>
                         <p class="text-xs text-[var(--to-ink-muted)]">Configure standard house rules, required security deposit, and bank transfer details for applicant student contracts.</p>
 
+                        <div class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--to-ice)]/55 border border-[var(--to-border-strong)] text-[11px] text-[var(--to-deepest)] leading-relaxed">
+                            <svg class="w-4 h-4 text-[var(--to-deep)] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>
+                                <strong>Existing Tenants Protected:</strong> Changes to house rules, security deposit, and tenancy durations apply only to future applicants and do not alter active or already signed contracts. Updated bank or DuitNow QR details will apply to upcoming rent payments.
+                            </span>
+                        </div>
+
                         <div class="space-y-4 text-xs">
                             <div>
                                 <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">

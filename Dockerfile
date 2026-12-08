@@ -29,7 +29,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-pip \
     python3-numpy \
-    && pip3 install --no-cache-dir --break-system-packages opencv-python-headless \
+    && pip3 install --no-cache-dir --break-system-packages opencv-python-headless rapidocr-onnxruntime \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo_pgsql \

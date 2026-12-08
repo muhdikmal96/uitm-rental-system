@@ -121,6 +121,44 @@ class IdentityVerificationController extends Controller
         }
 
         if ($result['matched']) {
+            $rawIc = trim((string) ($result['mykad_number'] ?? ''));
+            $digitsIc = preg_replace('/\D/', '', $rawIc);
+            $mykadName = trim((string) ($result['mykad_name'] ?? ''));
+
+            if (strlen($digitsIc) !== 12 || $mykadName === '') {
+                return response()->json([
+                    'success' => false,
+                    'matched' => false,
+                    'message' => 'Your face matched, but we could not clearly read your MyKad number and full name. Please retake the MyKad photo in bright, glare-free lighting or submit a Manual Review request.',
+                ], 422);
+            }
+
+            $formattedIc = substr($digitsIc, 0, 6) . '-' . substr($digitsIc, 6, 2) . '-' . substr($digitsIc, 8, 4);
+
+            $duplicateExists = User::where('id', '!=', $user->id)
+                ->where('is_identity_verified', true)
+                ->where(function ($query) use ($formattedIc, $digitsIc) {
+                    $query->where('mykad_number', $formattedIc)
+                          ->orWhere('mykad_number', $digitsIc);
+                })
+                ->exists();
+
+            if ($duplicateExists) {
+                return response()->json([
+                    'success' => false,
+                    'matched' => false,
+                    'message' => 'This MyKad number is already registered and verified under another landlord account. One MyKad can only be linked to one account.',
+                ], 422);
+            }
+
+            if (!$this->namesMatch((string) $user->name, $mykadName)) {
+                return response()->json([
+                    'success' => false,
+                    'matched' => false,
+                    'message' => 'Name mismatch: The name detected on your MyKad does not match your registered account name. Please ensure you are using your own MyKad or submit a Manual Review request.',
+                ], 422);
+            }
+
             $this->purgeManualReviewFiles($user);
 
             $user->update([
@@ -129,8 +167,8 @@ class IdentityVerificationController extends Controller
                 'identity_score' => $result['confidence'] ?? 90.0,
                 'verification_status' => 'verified',
                 'verification_method' => 'biometric_ekyc',
-                'mykad_name' => $result['mykad_name'] ?? $user->mykad_name,
-                'mykad_number' => $result['mykad_number'] ?? $user->mykad_number,
+                'mykad_name' => $mykadName,
+                'mykad_number' => $formattedIc,
                 'identity_selfie_path' => null,
                 'identity_mykad_path' => null,
             ]);
@@ -359,6 +397,62 @@ class IdentityVerificationController extends Controller
         }
 
         return redirect()->route('landlord.ekyc')->with('status', 'e-KYC verification status has been reset in the database. You can now test with another document or photo.');
+    }
+
+    /**
+     * Compare registered account name with OCR-extracted MyKad name using meaningful token matching.
+     */
+    protected function namesMatch(string $accountName, string $mykadName): bool
+    {
+        $accountTokens = $this->extractNameTokens($accountName);
+        $mykadTokens = $this->extractNameTokens($mykadName);
+
+        if ($accountTokens === [] || $mykadTokens === []) {
+            return false;
+        }
+
+        foreach ($accountTokens as $accToken) {
+            foreach ($mykadTokens as $icToken) {
+                if ($accToken === $icToken) {
+                    return true;
+                }
+
+                similar_text($accToken, $icToken, $percent);
+                if (strlen($accToken) >= 4 && strlen($icToken) >= 4 && $percent >= 85.0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Extract significant uppercase alphabetic name tokens, excluding common Malaysian connectors/prefixes.
+     *
+     * @return array<int, string>
+     */
+    protected function extractNameTokens(string $name): array
+    {
+        $cleaned = preg_replace('/[^A-Z\s]/', ' ', strtoupper($name)) ?? '';
+        $words = preg_split('/\s+/', trim($cleaned)) ?: [];
+
+        $ignored = [
+            'BIN', 'BINTI', 'BT', 'BTE', 'AL', 'AP', 'MD', 'MOHD', 'MOHAMAD', 'MOHAMMAD',
+            'MUHAMMAD', 'MUHD', 'ABD', 'ABDUL', 'SITI', 'NUR', 'NOR', 'WAN', 'NIK',
+            'SYED', 'SHARIFAH', 'TUAN', 'CHE', 'ENGKU', 'TENGKU', 'RAJA',
+        ];
+
+        $meaningful = array_values(array_filter(
+            $words,
+            fn (string $word) => strlen($word) >= 3 && !in_array($word, $ignored, true)
+        ));
+
+        if ($meaningful !== []) {
+            return $meaningful;
+        }
+
+        return array_values(array_filter($words, fn (string $word) => strlen($word) >= 2));
     }
 
     /**

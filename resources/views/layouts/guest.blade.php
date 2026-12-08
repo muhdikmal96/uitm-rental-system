@@ -60,11 +60,11 @@
             <div class="card-clay animate-enter relative p-6 sm:p-8">
                 <!-- Icon-Only Back Button -->
                 <button type="button"
-                    onclick="if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ url('/') }}'; }"
+                    onclick="(function(){ var home='{{ url('/') }}'; try { if (document.referrer) { var ref=new URL(document.referrer); if (ref.origin===window.location.origin && ref.pathname!==window.location.pathname && window.history.length>1) { window.history.back(); setTimeout(function(){ window.location.href=home; }, 350); return; } } } catch(e) {} window.location.href=home; })()"
                     aria-label="Back"
                     title="Back"
-                    class="btn-clay-soft absolute top-5 left-5 w-9 h-9 rounded-full inline-flex items-center justify-center text-[var(--to-deepest)] group">
-                    <svg class="w-4 h-4 text-[var(--to-deep)] transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="btn-clay-soft absolute top-5 left-5 z-20 cursor-pointer w-9 h-9 rounded-full inline-flex items-center justify-center text-[var(--to-deepest)] group">
+                    <svg class="w-4 h-4 text-[var(--to-deep)] pointer-events-none transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>

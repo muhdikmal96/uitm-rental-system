@@ -131,4 +131,55 @@ class GenderLockingTest extends TestCase
 
         $this->assertContains('Taman Seri Mixed House', $titlesFemale);
     }
+
+    public function test_landlord_cannot_change_gender_preference_while_active_tenants_exist(): void
+    {
+        $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord-lock@example.com']);
+
+        $property = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Taman Jasin Active Tenant House',
+            'address' => 'Jasin',
+            'monthly_rent' => 900,
+            'distance_km' => 2.5,
+            'room_count' => 3,
+            'gender_preference' => 'Any / Mixed',
+            'furnishing' => 'Fully Furnished',
+            'verification_document' => 'doc.pdf',
+            'status' => 'verified',
+        ]);
+
+        $room = PropertyRoom::create([
+            'property_id' => $property->id,
+            'room_name' => 'Room 1',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+
+        $maleOccupant = User::factory()->create([
+            'name' => 'Ahmad Faiz Bin Ismail',
+            'role' => 'student',
+            'gender' => 'Male',
+            'email' => '2025666666@student.uitm.edu.my',
+        ]);
+
+        RoomTenant::create([
+            'property_room_id' => $room->id,
+            'user_id' => $maleOccupant->id,
+            'share_count' => 1,
+        ]);
+
+        $response = $this->actingAs($landlord)->put(route('landlord.properties.update', $property->id), [
+            'title' => 'Taman Jasin Active Tenant House',
+            'address' => 'Jasin',
+            'monthly_rent' => 900,
+            'distance_km' => 2.5,
+            'room_count' => 3,
+            'gender_preference' => 'Female Only',
+            'furnishing' => 'Fully Furnished',
+        ]);
+
+        $response->assertSessionHasErrors('gender_preference');
+        $this->assertSame('Any / Mixed', $property->fresh()->gender_preference);
+    }
 }

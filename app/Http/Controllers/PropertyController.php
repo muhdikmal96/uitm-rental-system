@@ -290,6 +290,14 @@ class PropertyController extends Controller
             $allowedDurations = [6, 12];
         }
 
+        $requestedGender = $request->input('gender_preference', $property->gender_preference ?? 'Any / Mixed');
+        $currentGender = $property->gender_preference ?? 'Any / Mixed';
+        if ($property->activeTenants()->exists() && $requestedGender !== $currentGender) {
+            return back()
+                ->withErrors(['gender_preference' => 'Gender preference is locked and cannot be changed while active tenants are residing in this property.'])
+                ->withInput();
+        }
+
         $updateData = [
             'title' => $validated['title'],
             'address' => $validated['address'],
@@ -298,7 +306,7 @@ class PropertyController extends Controller
             'latitude' => $validated['latitude'] ?? $property->latitude,
             'longitude' => $validated['longitude'] ?? $property->longitude,
             'room_count' => $validated['room_count'],
-            'gender_preference' => $request->input('gender_preference', 'Any / Mixed'),
+            'gender_preference' => $requestedGender,
             'furnishing' => $validated['furnishing'],
             'amenities' => $amenities,
             'house_rules' => $request->input('house_rules'),

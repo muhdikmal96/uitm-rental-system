@@ -189,6 +189,11 @@
                     </div>
 
                     <!-- Section 3: Student Policy & Furnishing -->
+                    @php
+                        $activeTenantCount = $property->activeTenants()->count();
+                        $isGenderLockedByTenants = $activeTenantCount > 0;
+                        $effectiveGenderLabel = $property->effective_gender_preference;
+                    @endphp
                     <div class="border-b border-[var(--to-border)] pb-5 space-y-4">
                         <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">3</span>
@@ -196,13 +201,36 @@
                         </h2>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">Gender Preference *</label>
-                                <select name="gender_preference" required
-                                    class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                    <option value="Any / Mixed" {{ old('gender_preference', $property->gender_preference) === 'Any / Mixed' ? 'selected' : '' }}>Any / Mixed (Dynamic Locking)</option>
-                                    <option value="Male Only" {{ old('gender_preference', $property->gender_preference) === 'Male Only' ? 'selected' : '' }}>Male Students Only</option>
-                                    <option value="Female Only" {{ old('gender_preference', $property->gender_preference) === 'Female Only' ? 'selected' : '' }}>Female Students Only</option>
-                                </select>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label class="block text-xs font-bold text-[var(--to-ink)]">Gender Preference *</label>
+                                    @if ($isGenderLockedByTenants)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                            </svg>
+                                            Locked ({{ $effectiveGenderLabel }})
+                                        </span>
+                                    @endif
+                                </div>
+                                @if ($isGenderLockedByTenants)
+                                    <input type="hidden" name="gender_preference" value="{{ $property->gender_preference ?? 'Any / Mixed' }}">
+                                    <select disabled
+                                        class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink-muted)] rounded-xl opacity-75 cursor-not-allowed bg-slate-100">
+                                        <option selected>
+                                            {{ $effectiveGenderLabel === 'Male Only' ? 'Male Students Only' : ($effectiveGenderLabel === 'Female Only' ? 'Female Students Only' : 'Any / Mixed (Dynamic Locking)') }}
+                                        </option>
+                                    </select>
+                                    <p class="text-[11px] text-amber-700 mt-1.5 leading-snug">
+                                        Locked because {{ $activeTenantCount }} active {{ $activeTenantCount === 1 ? 'tenant is' : 'tenants are' }} currently residing here. Gender preference can only be changed when the house has no active tenants.
+                                    </p>
+                                @else
+                                    <select name="gender_preference" required
+                                        class="skeuo-well w-full text-xs sm:text-sm text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
+                                        <option value="Any / Mixed" {{ old('gender_preference', $property->gender_preference) === 'Any / Mixed' ? 'selected' : '' }}>Any / Mixed (Dynamic Locking)</option>
+                                        <option value="Male Only" {{ old('gender_preference', $property->gender_preference) === 'Male Only' ? 'selected' : '' }}>Male Students Only</option>
+                                        <option value="Female Only" {{ old('gender_preference', $property->gender_preference) === 'Female Only' ? 'selected' : '' }}>Female Students Only</option>
+                                    </select>
+                                @endif
                             </div>
 
                             <div>

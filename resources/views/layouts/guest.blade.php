@@ -61,8 +61,19 @@
                 {{ $slot }}
             </div>
 
+            <!-- Back to Landing Page Pill -->
+            <div class="mt-5 flex justify-center">
+                <a href="{{ url('/') }}"
+                    class="btn-clay-soft inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-[var(--to-deepest)] group">
+                    <svg class="w-3.5 h-3.5 text-[var(--to-deep)] transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Back to Landing Page</span>
+                </a>
+            </div>
+
             <!-- Footer Copyright & Info -->
-            <div class="text-center mt-6 text-xs text-[var(--to-ink-muted)] font-medium">
+            <div class="text-center mt-4 text-xs text-[var(--to-ink-muted)] font-medium">
                 Unit Residensi &amp; Hospitaliti Pelajar (URHP) &mdash; UiTM Melaka Jasin Campus
             </div>
 

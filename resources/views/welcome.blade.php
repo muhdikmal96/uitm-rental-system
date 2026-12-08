@@ -1304,6 +1304,10 @@
             // 7. Smooth Page Transition Curtain to Login / Register
             const curtain = document.getElementById('lp-page-curtain');
             if (curtain) {
+                curtain.classList.remove('is-active');
+                window.addEventListener('pageshow', () => {
+                    curtain.classList.remove('is-active');
+                });
                 document.querySelectorAll('a[data-page-transition]').forEach((link) => {
                     link.addEventListener('click', (e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

@@ -19,11 +19,7 @@
                             <table border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
                                 <tr>
                                     <td align="center" style="background-color: #ffffff; padding: 8px 20px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);">
-                                        @if(isset($message) && file_exists(public_path('images/uitm-logo.png')))
-                                            <img src="{{ $message->embed(public_path('images/uitm-logo.png')) }}" alt="Universiti Teknologi MARA" style="height: 46px; max-width: 200px; object-fit: contain; display: block;">
-                                        @else
-                                            <img src="{{ asset('images/uitm-logo.png') }}" alt="Universiti Teknologi MARA" style="height: 46px; max-width: 200px; object-fit: contain; display: block;">
-                                        @endif
+                                        <img src="{{ asset('images/uitm-logo.png') }}" alt="Universiti Teknologi MARA" style="height: 46px; max-width: 200px; object-fit: contain; display: block;">
                                     </td>
                                 </tr>
                             </table>

@@ -39,11 +39,30 @@ class NotificationController extends Controller
         $notification->markAsRead();
 
         $rawActionUrl = (string) ($notification->data['action_url'] ?? route('dashboard'));
-        $parsedHost = parse_url($rawActionUrl, PHP_URL_HOST);
+        $parsed = parse_url($rawActionUrl);
+        $parsedHost = $parsed['host'] ?? null;
         $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $trustedHosts = array_filter([
+            $appHost,
+            $request->getHost(),
+            'uitm-rental-system.onrender.com',
+            '127.0.0.1',
+            'localhost',
+        ]);
+
         $isSafeRelative = str_starts_with($rawActionUrl, '/') && !str_starts_with($rawActionUrl, '//');
-        $isSafeSameHost = $parsedHost !== null && in_array($parsedHost, array_filter([$appHost, $request->getHost()]), true);
-        $actionUrl = ($isSafeRelative || $isSafeSameHost) ? $rawActionUrl : route('dashboard');
+        $isSafeSameHost = $parsedHost !== null && in_array($parsedHost, $trustedHosts, true);
+
+        if ($isSafeRelative) {
+            $actionUrl = $rawActionUrl;
+        } elseif ($isSafeSameHost) {
+            $path = $parsed['path'] ?? '/';
+            $query = isset($parsed['query']) ? '?' . $parsed['query'] : '';
+            $fragment = isset($parsed['fragment']) ? '#' . $parsed['fragment'] : '';
+            $actionUrl = $path . $query . $fragment;
+        } else {
+            $actionUrl = route('dashboard');
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

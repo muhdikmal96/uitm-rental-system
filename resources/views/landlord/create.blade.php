@@ -53,7 +53,7 @@
             @endif
 
             <!-- Main Registration Form -->
-            <form x-data="{ isSubmitting: false }" @submit="isSubmitting = true" action="{{ route('landlord.properties.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <form x-data="{ isSubmitting: false }" data-no-loader @submit="isSubmitting = true" action="{{ route('landlord.properties.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 <!-- Section 1: Basic Information -->

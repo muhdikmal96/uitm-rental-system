@@ -1693,7 +1693,7 @@
                         class="btn-clay-soft w-8 h-8 rounded-full flex items-center justify-center text-base font-bold cursor-pointer">&times;</button>
                 </div>
 
-                <form x-ref="declineAppForm" :action="actionUrl" method="POST" @submit="submitting = true" class="space-y-4 text-xs">
+                <form x-ref="declineAppForm" :action="actionUrl" method="POST" data-no-loader @submit="submitting = true" class="space-y-4 text-xs">
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">

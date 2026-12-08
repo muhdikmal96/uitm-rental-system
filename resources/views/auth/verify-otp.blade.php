@@ -36,7 +36,7 @@
 
     <!-- 6-Box OTP Form Component -->
     <div x-data="otpForm()" x-init="init()" class="space-y-6">
-        <form id="otp-form" method="POST" action="{{ route('otp.verify') }}" @submit="if (isSubmitting) { $event.preventDefault(); return; } isSubmitting = true;">
+        <form id="otp-form" method="POST" action="{{ route('otp.verify') }}" data-no-loader @submit="if (isSubmitting) { $event.preventDefault(); return; } isSubmitting = true;">
             @csrf
             <input type="hidden" name="email" value="{{ $email }}">
             <input type="hidden" name="code" :value="fullCode">

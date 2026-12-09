@@ -197,7 +197,8 @@
                                                 </a>
 
                                                 <!-- Approve Action -->
-                                                <form action="{{ route('admin.properties.approve', $prop->id) }}" method="POST">
+                                                <form action="{{ route('admin.properties.approve', $prop->id) }}" method="POST"
+                                                    @submit.prevent="window.openConfirmDialog({ title: 'Approve Listing Verification', message: 'Are you sure you want to approve \'{{ addslashes($prop->title) }}\'? It will go live and be visible to all UiTM students.', confirmText: 'Approve Listing', tone: 'emerald', onConfirm: () => $el.submit() })">
                                                     @csrf
                                                     <button type="submit"
                                                         class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
@@ -416,7 +417,8 @@
                         Close
                     </button>
                     <div class="flex items-center gap-2" x-show="activeProp && activeProp.status === 'pending'">
-                        <form :action="activeProp?.approve_url" method="POST">
+                        <form :action="activeProp?.approve_url" method="POST"
+                            @submit.prevent="detailsModalOpen = false; window.openConfirmDialog({ title: 'Approve Listing Verification', message: 'Are you sure you want to approve \'' + (activeProp?.title || 'this listing') + '\'? It will go live and be visible to all UiTM students.', confirmText: 'Approve Listing', tone: 'emerald', onConfirm: () => $el.submit() })">
                             @csrf
                             <button type="submit" class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                 Approve Listing
@@ -451,7 +453,8 @@
                 x-transition:leave-end="opacity-0 scale-95"
                 class="card-clay relative w-full max-w-[420px] rounded-[1.75rem] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto">
                 <!-- Subtle Rose Atmospheric Top Wash -->
-                <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-rose-500/12 via-rose-500/4 to-transparent"></div>
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(244, 63, 94, 0.14) 0%, rgba(244, 63, 94, 0.04) 55%, transparent 100%);"></div>
 
                 <!-- Floating Close Button -->
                 <button type="button" @click="rejectModalOpen = false" aria-label="Close modal"

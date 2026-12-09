@@ -1053,7 +1053,7 @@
             const tempInput = document.getElementById('tempFileInput');
             const photoError = document.getElementById('property-images-client-error');
             const form = document.getElementById('propertyCreateForm');
-            const errorClasses = ['!border-rose-500', 'ring-2', 'ring-rose-500/20', 'placeholder:text-rose-400'];
+            const errorClasses = ['!border-rose-500', 'ring-2', 'ring-rose-500/20'];
 
             const clearFieldError = (el) => {
                 el.classList.remove(...errorClasses);

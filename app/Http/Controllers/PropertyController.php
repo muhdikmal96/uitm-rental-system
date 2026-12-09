@@ -197,7 +197,7 @@ class PropertyController extends Controller
             $allowedDurations = [6, 12];
         }
 
-        Property::create([
+        $property = Property::create([
             'user_id' => Auth::id(),
             'title' => $validated['title'],
             'address' => $validated['address'],

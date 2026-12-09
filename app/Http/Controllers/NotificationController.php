@@ -8,6 +8,25 @@ use Illuminate\Support\Facades\Auth;
 class NotificationController extends Controller
 {
     /**
+     * Return latest unread count and rendered notification items for live polling.
+     */
+    public function feed()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['unread_count' => 0, 'html' => '']);
+        }
+
+        $unreadCount = $user->unreadNotifications()->count();
+        $notifications = $user->notifications()->take(10)->get();
+
+        return response()->json([
+            'unread_count' => $unreadCount,
+            'html' => view('components.notification-bell-items', compact('notifications'))->render(),
+        ]);
+    }
+
+    /**
      * Mark all unread notifications for the authenticated user as read.
      */
     public function markAllRead(Request $request)

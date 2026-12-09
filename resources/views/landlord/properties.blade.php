@@ -377,7 +377,7 @@
                         $propStatus = $property->isArchived() ? 'archived' : $property->status;
                     @endphp
                     <article x-show="(activeFilter === 'all' || activeFilter === '{{ $propStatus }}') && (!searchQuery || '{{ addslashes($titleSearch) }}'.includes(searchQuery.toLowerCase()))"
-                        class="card-clay card-clay-interactive p-6 flex flex-col justify-between {{ $property->status === 'rejected' ? 'border-rose-300' : '' }} {{ $property->isArchived() ? 'opacity-80 hover:opacity-100' : '' }}">
+                        class="card-clay card-clay-interactive p-6 flex flex-col justify-between gap-4 {{ $property->status === 'rejected' ? 'border-rose-300' : '' }} {{ $property->isArchived() ? 'opacity-80 hover:opacity-100' : '' }}">
 
                         <div :class="viewMode === 'grid' ? 'flex flex-col gap-5 h-full justify-between' : 'flex flex-col lg:flex-row lg:items-center justify-between gap-6'">
 
@@ -573,28 +573,30 @@
 
                         <!-- Rejection Notice & Resubmit Action Box -->
                         @if ($property->status === 'rejected')
-                            <div class="p-3.5 sm:p-4 bg-rose-50/90 border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div class="flex items-start gap-2.5 min-w-0">
-                                    <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 block">
-                                            Rejection Reason
+                            <div class="pt-4 border-t border-[var(--to-border)]">
+                                <div class="px-4 py-3 bg-rose-50/70 border border-rose-200/80 border-l-4 border-l-rose-500 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <div class="flex items-start gap-2.5 min-w-0">
+                                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
                                         </span>
-                                        <p class="text-xs text-rose-950 font-semibold leading-relaxed mt-0.5 break-words">
-                                            {{ $property->rejection_reason ?? 'Please upload a clearer proof of ownership.' }}
-                                        </p>
+                                        <div class="min-w-0">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 block">
+                                                Rejection Reason
+                                            </span>
+                                            <p class="text-xs text-rose-950 font-medium leading-relaxed mt-0.5 break-words">
+                                                {{ $property->rejection_reason ?? 'Please upload a clearer proof of ownership.' }}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <button type="button"
-                                    @click="resubmitModal = true; resubmitUrl = '{{ route('landlord.properties.resubmit', $property->id) }}'; propertyTitle = {{ json_encode($property->title) }}; currentReason = {{ json_encode($property->rejection_reason ?? '') }}"
-                                    class="btn-clay-rose px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap self-start sm:self-center cursor-pointer shrink-0">
-                                    Resubmit
-                                </button>
+                                    <button type="button"
+                                        @click="resubmitModal = true; resubmitUrl = '{{ route('landlord.properties.resubmit', $property->id) }}'; propertyTitle = {{ json_encode($property->title) }}; currentReason = {{ json_encode($property->rejection_reason ?? '') }}"
+                                        class="btn-clay-rose px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap self-start sm:self-center cursor-pointer shrink-0">
+                                        Resubmit
+                                    </button>
+                                </div>
                             </div>
                         @endif
 

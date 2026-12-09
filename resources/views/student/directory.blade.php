@@ -4,6 +4,8 @@
         filterOpen: false,
         detailsModalOpen: false,
         applyModalOpen: false,
+        newListingsCount: 0,
+        loadedAtTs: {{ time() }},
         selectedRoom: null,
         activeProp: { images: [], room_list: [], latitude: null, longitude: null },
         activeImageIndex: 0,
@@ -44,11 +46,39 @@
                     });
                 }
             });
+            const checkNewListings = async () => {
+                if (document.visibilityState !== 'visible') return;
+                try {
+                    const res = await fetch(`{{ route('properties.liveCheck') }}?since_ts=${this.loadedAtTs}`, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (typeof data.new_count === 'number' && data.new_count > 0) {
+                        this.newListingsCount = data.new_count;
+                    }
+                } catch (_) {}
+            };
+            setInterval(checkNewListings, 20000);
+            document.addEventListener('visibilitychange', checkNewListings);
         }
     }"
         @keydown.escape.window="if(applyModalOpen) { applyModalOpen = false; } else if(detailsModalOpen) { detailsModalOpen = false; } else if(filterOpen) { filterOpen = false; }"
         @keydown.arrow-right.window="if(detailsModalOpen) next()" @keydown.arrow-left.window="if(detailsModalOpen) prev()"
         class="py-7 sm:py-8 min-h-screen">
+
+        <!-- Live New Listings Floating Pill -->
+        <div x-show="newListingsCount > 0" x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
+            <button type="button" @click="window.location.reload()"
+                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                <span x-text="newListingsCount + (newListingsCount === 1 ? ' new listing available' : ' new listings available') + ' · Refresh'"></span>
+            </button>
+        </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Portal Header -->

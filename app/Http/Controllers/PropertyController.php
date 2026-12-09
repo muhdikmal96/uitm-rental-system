@@ -16,6 +16,24 @@ use Illuminate\Support\Facades\Storage;
 class PropertyController extends Controller
 {
     /**
+     * Lightweight endpoint for student directory live-check polling.
+     */
+    public function liveCheck(Request $request)
+    {
+        $sinceTs = (int) $request->query('since_ts', time());
+        $since = \Carbon\Carbon::createFromTimestamp($sinceTs);
+
+        $newCount = Property::where('status', 'verified')
+            ->whereNull('archived_at')
+            ->where('updated_at', '>', $since)
+            ->count();
+
+        return response()->json([
+            'new_count' => $newCount,
+        ]);
+    }
+
+    /**
      * Landlord Dashboard View (Listings + Statistics + Room & Tenant Management)
      */
     public function index()

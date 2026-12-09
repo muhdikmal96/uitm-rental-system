@@ -76,12 +76,29 @@ class User extends Authenticatable
             'identity_verified_at' => 'datetime',
             'identity_score' => 'float',
             'suspended_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 
     public function isActive(): bool
     {
         return ($this->status ?? 'active') === 'active';
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->last_seen_at !== null && $this->last_seen_at->gte(now()->subMinutes(2));
+    }
+
+    public function lastSeenLabel(): string
+    {
+        if ($this->isOnline()) {
+            return 'Online';
+        }
+
+        return $this->last_seen_at
+            ? 'Last seen ' . $this->last_seen_at->diffForHumans()
+            : 'Offline';
     }
 
     public function isSuspended(): bool

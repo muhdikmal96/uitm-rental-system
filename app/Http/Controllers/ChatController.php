@@ -317,9 +317,15 @@ class ChatController extends Controller
             ->where('is_read', true)
             ->pluck('id');
 
+        $partner = (int) $conversation->sender_id === (int) $userId
+            ? $conversation->receiver
+            : $conversation->sender;
+
         return response()->json([
             'new_incoming' => $newIncoming,
             'read_ids' => $readIds,
+            'partner_online' => $partner?->isOnline() ?? false,
+            'partner_status' => $partner?->lastSeenLabel() ?? 'Offline',
         ]);
     }
 }

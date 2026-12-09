@@ -101,6 +101,14 @@
                                             {{ !in_array($partnerRole, ['landlord', 'student', 'admin']) ? 'bg-[var(--to-well)] text-[var(--to-ink-secondary)] border-[var(--to-border)]' : '' }}">
                                             {{ $chatPartner->role ?? 'User' }}
                                         </span>
+                                        @php
+                                            $partnerOnline = method_exists($chatPartner, 'isOnline') ? $chatPartner->isOnline() : false;
+                                            $partnerStatusLabel = method_exists($chatPartner, 'lastSeenLabel') ? $chatPartner->lastSeenLabel() : 'Offline';
+                                        @endphp
+                                        <span id="chat-partner-status" class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $partnerOnline ? 'text-emerald-700' : 'text-[var(--to-ink-muted)]' }}">
+                                            <span id="chat-partner-dot" class="w-2 h-2 rounded-full {{ $partnerOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400' }}"></span>
+                                            <span id="chat-partner-status-text">{{ $partnerStatusLabel }}</span>
+                                        </span>
                                     </div>
                                     <p class="text-xs text-[var(--to-ink-muted)] mt-0.5 truncate">
                                         @if (!empty($chatPartner->phone_number))
@@ -446,6 +454,17 @@
                                                     appendBubble(m.body, m.time, false, m.id);
                                                 }
                                             });
+                                        }
+
+                                        if (typeof data.partner_status === 'string') {
+                                            const statusWrap = document.getElementById('chat-partner-status');
+                                            const statusDot = document.getElementById('chat-partner-dot');
+                                            const statusText = document.getElementById('chat-partner-status-text');
+                                            if (statusWrap && statusDot && statusText) {
+                                                statusText.textContent = data.partner_status;
+                                                statusWrap.className = `inline-flex items-center gap-1.5 text-[11px] font-semibold ${data.partner_online ? 'text-emerald-700' : 'text-[var(--to-ink-muted)]'}`;
+                                                statusDot.className = `w-2 h-2 rounded-full ${data.partner_online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`;
+                                            }
                                         }
                                     } catch (_) {}
                                 }, 4000);

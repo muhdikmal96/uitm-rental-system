@@ -50,6 +50,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/directory', [PropertyController::class, 'directory'])->name('properties.directory');
+Route::get('/directory/live-check', [PropertyController::class, 'liveCheck'])->name('properties.liveCheck');
 Route::get('/student/directory', [PropertyController::class, 'directory'])->name('student.directory');
 
 // 2. Authenticated Common Routes (All Logged-In Roles)

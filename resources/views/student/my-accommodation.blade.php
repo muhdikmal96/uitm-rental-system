@@ -1,5 +1,38 @@
 <x-app-layout>
-    <div x-data class="py-7 sm:py-8 min-h-screen">
+    <div x-data="{
+            hasLiveUpdate: false,
+            loadedAtTs: {{ time() }},
+            init() {
+                const checkUpdates = async () => {
+                    if (document.visibilityState !== 'visible') return;
+                    try {
+                        const res = await fetch(`{{ route('rental.applications.liveCheck') }}?scope=student&since_ts=${this.loadedAtTs}`, {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (typeof data.changed_count === 'number' && data.changed_count > 0) {
+                            this.hasLiveUpdate = true;
+                        }
+                    } catch (_) {}
+                };
+                setInterval(checkUpdates, 15000);
+                document.addEventListener('visibilitychange', checkUpdates);
+            }
+        }" class="py-7 sm:py-8 min-h-screen">
+
+        <!-- Live Application Status Floating Pill -->
+        <div x-show="hasLiveUpdate" x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
+            <button type="button" @click="window.location.reload()"
+                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                <span>Application status updated · Refresh</span>
+            </button>
+        </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Hero Banner -->

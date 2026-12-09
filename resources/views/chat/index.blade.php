@@ -22,7 +22,14 @@
                                 $isActive = $activeConversation && $activeConversation->id === $convo->id;
                                 $oRole = strtolower($otherUser->role ?? 'user');
                             @endphp
+                            @php
+                                $convoUnread = \App\Models\Message::where('conversation_id', $convo->id)
+                                    ->where('user_id', '!=', Auth::id())
+                                    ->where('is_read', false)
+                                    ->count();
+                            @endphp
                             <a href="{{ route('chat.show', $convo->id) }}"
+                                data-conv-id="{{ $convo->id }}"
                                 class="flex items-center gap-3 p-3.5 transition-colors hover:bg-[var(--to-ice)]/45 {{ $isActive ? 'bg-[var(--to-ice)]/75 border-l-4 border-[var(--to-primary)]' : '' }}">
                                 <div class="w-10 h-10 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs
                                     {{ $oRole === 'landlord' ? 'bg-amber-600' : '' }}
@@ -34,9 +41,14 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between gap-1">
                                         <p class="text-xs font-bold text-[var(--to-ink)] truncate">{{ $otherUser->name ?? 'User' }}</p>
-                                        <span class="text-[11px] text-[var(--to-ink-muted)] shrink-0 tabular-nums">
-                                            {{ $lastMsg ? $lastMsg->created_at->format('H:i') : '' }}
-                                        </span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="conv-unread-badge {{ $convoUnread > 0 ? '' : 'hidden' }} min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums">
+                                                {{ $convoUnread > 99 ? '99+' : $convoUnread }}
+                                            </span>
+                                            <span class="conv-last-time text-[11px] text-[var(--to-ink-muted)] tabular-nums">
+                                                {{ $lastMsg ? $lastMsg->created_at->format('H:i') : '' }}
+                                            </span>
+                                        </div>
                                     </div>
                                     <div class="flex items-center gap-1.5 mt-0.5">
                                         <span class="text-[10px] font-bold capitalize px-2 py-0.5 rounded-md
@@ -47,7 +59,7 @@
                                             {{ $otherUser->role ?? 'User' }}
                                         </span>
                                     </div>
-                                    <p class="text-xs text-[var(--to-ink-muted)] truncate mt-1">
+                                    <p class="conv-last-msg text-xs text-[var(--to-ink-muted)] truncate mt-1">
                                         {{ $lastMsg ? Str::limit($lastMsg->body, 35) : 'Start conversation...' }}
                                     </p>
                                 </div>
@@ -490,4 +502,37 @@
 
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarUrl = "{{ route('chat.sidebarFeed') }}";
+            const pollSidebar = async () => {
+                if (document.hidden) return;
+                try {
+                    const res = await fetch(sidebarUrl, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (!Array.isArray(data.conversations)) return;
+                    data.conversations.forEach((c) => {
+                        const row = document.querySelector(`[data-conv-id="${c.id}"]`);
+                        if (!row) return;
+                        const badge = row.querySelector('.conv-unread-badge');
+                        const msg = row.querySelector('.conv-last-msg');
+                        const time = row.querySelector('.conv-last-time');
+                        if (badge) {
+                            if (c.unread_count > 0) {
+                                badge.textContent = c.unread_count > 99 ? '99+' : String(c.unread_count);
+                                badge.classList.remove('hidden');
+                            } else {
+                                badge.classList.add('hidden');
+                            }
+                        }
+                        if (msg && c.last_message) msg.textContent = c.last_message;
+                        if (time && c.last_time) time.textContent = c.last_time;
+                    });
+                } catch (_) {}
+            };
+            setInterval(pollSidebar, 5000);
+            document.addEventListener('visibilitychange', pollSidebar);
+        });
+    </script>
 </x-app-layout>

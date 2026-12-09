@@ -20,6 +20,28 @@ use Illuminate\Validation\Rule;
 class RentalApplicationController extends Controller
 {
     /**
+     * Lightweight endpoint for live application status updates (Student / Landlord).
+     */
+    public function liveCheck(Request $request)
+    {
+        $user = Auth::user();
+        $sinceTs = (int) $request->query('since_ts', time());
+        $since = \Carbon\Carbon::createFromTimestamp($sinceTs);
+        $scope = (string) $request->query('scope', 'student');
+
+        $query = RentalApplication::where('updated_at', '>', $since);
+        if ($scope === 'landlord') {
+            $query->whereHas('room.property', fn ($q) => $q->where('user_id', $user->id));
+        } else {
+            $query->where('student_id', $user->id);
+        }
+
+        return response()->json([
+            'changed_count' => $query->count(),
+        ]);
+    }
+
+    /**
      * Submit room tenancy application from student.
      */
     public function store(Request $request)

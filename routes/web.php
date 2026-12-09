@@ -71,7 +71,9 @@ Route::middleware(['auth'])->group(function () {
     // In-App Chat Routes
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/start/{receiverId}', [ChatController::class, 'startOrOpen'])->name('chat.start');
+    Route::get('/chat/sidebar-feed', [ChatController::class, 'sidebarFeed'])->name('chat.sidebarFeed');
     Route::get('/chat/{conversationId}/poll', [ChatController::class, 'poll'])->name('chat.poll');
+    Route::get('/applications/live-check', [RentalApplicationController::class, 'liveCheck'])->name('rental.applications.liveCheck');
     Route::get('/chat/{conversationId}', [ChatController::class, 'index'])->name('chat.show');
     Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])
         ->middleware('throttle:30,1')
@@ -162,6 +164,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/urhp/verification', [PropertyController::class, 'adminIndex'])->name('admin.properties');
+    Route::get('/urhp/verification/live-check', [PropertyController::class, 'adminLiveCheck'])->name('admin.properties.liveCheck');
     Route::post('/urhp/properties/{id}/approve', [PropertyController::class, 'approve'])->name('admin.properties.approve');
     Route::post('/urhp/properties/{id}/reject', [PropertyController::class, 'reject'])->name('admin.properties.reject');
     Route::get('/urhp/all-properties', [PropertyController::class, 'adminAllProperties'])->name('admin.properties.all');

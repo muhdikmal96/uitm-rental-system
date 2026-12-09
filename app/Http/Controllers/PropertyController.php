@@ -34,6 +34,23 @@ class PropertyController extends Controller
     }
 
     /**
+     * Lightweight endpoint for Admin Verification Queue live-check polling.
+     */
+    public function adminLiveCheck(Request $request)
+    {
+        $sinceTs = (int) $request->query('since_ts', time());
+        $since = \Carbon\Carbon::createFromTimestamp($sinceTs);
+
+        $newCount = Property::where('status', 'pending')
+            ->where('updated_at', '>', $since)
+            ->count();
+
+        return response()->json([
+            'new_count' => $newCount,
+        ]);
+    }
+
+    /**
      * Landlord Dashboard View (Listings + Statistics + Room & Tenant Management)
      */
     public function index()

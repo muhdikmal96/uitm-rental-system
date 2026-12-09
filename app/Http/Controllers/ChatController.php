@@ -328,4 +328,33 @@ class ChatController extends Controller
             'partner_status' => $partner?->lastSeenLabel() ?? 'Offline',
         ]);
     }
+
+    /**
+     * Return live unread counts and latest message snippets for the chat sidebar.
+     */
+    public function sidebarFeed()
+    {
+        $userId = Auth::id();
+        $conversations = Conversation::where('sender_id', $userId)
+            ->orWhere('receiver_id', $userId)
+            ->with(['messages' => fn ($q) => $q->latest('id')->limit(1)])
+            ->get();
+
+        $items = $conversations->map(function (Conversation $c) use ($userId) {
+            $lastMsg = $c->messages->first();
+            $unread = Message::where('conversation_id', $c->id)
+                ->where('user_id', '!=', $userId)
+                ->where('is_read', false)
+                ->count();
+
+            return [
+                'id' => $c->id,
+                'unread_count' => $unread,
+                'last_message' => $lastMsg ? \Illuminate\Support\Str::limit($lastMsg->body, 35) : 'Start conversation...',
+                'last_time' => $lastMsg ? $lastMsg->created_at->format('H:i') : '',
+            ];
+        })->values();
+
+        return response()->json(['conversations' => $items]);
+    }
 }

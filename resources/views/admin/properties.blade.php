@@ -6,6 +6,25 @@
             detailsModalOpen: false,
             activeProp: null,
             activeImgIdx: 0,
+            newQueueCount: 0,
+            loadedAtTs: {{ time() }},
+            init() {
+                const checkQueue = async () => {
+                    if (document.visibilityState !== 'visible') return;
+                    try {
+                        const res = await fetch(`{{ route('admin.properties.liveCheck') }}?since_ts=${this.loadedAtTs}`, {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (typeof data.new_count === 'number' && data.new_count > 0) {
+                            this.newQueueCount = data.new_count;
+                        }
+                    } catch (_) {}
+                };
+                setInterval(checkQueue, 15000);
+                document.addEventListener('visibilitychange', checkQueue);
+            },
             openDetails(prop) {
                 this.activeProp = prop;
                 this.activeImgIdx = 0;
@@ -14,6 +33,19 @@
         }"
         @keydown.escape.window="if (rejectModalOpen) { rejectModalOpen = false; } else if (detailsModalOpen) { detailsModalOpen = false; }"
         class="py-7 sm:py-8 min-h-screen">
+
+        <!-- Live Admin Queue Floating Pill -->
+        <div x-show="newQueueCount > 0" x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 -translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
+            <button type="button" @click="window.location.reload()"
+                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                <span x-text="newQueueCount + (newQueueCount === 1 ? ' new listing submitted' : ' new listings submitted') + ' · Refresh'"></span>
+            </button>
+        </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Portal Header -->

@@ -42,7 +42,7 @@ class="relative"
     <!-- Bell Trigger Button -->
     <button @click="open = !open"
         type="button"
-        class="relative p-2 text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)] hover:bg-[var(--to-ice)]/60 rounded-xl transition focus:outline-none cursor-pointer"
+        class="relative p-2.5 text-[var(--to-ink-secondary)] hover:text-[var(--to-deepest)] hover:bg-[var(--to-ice)]/60 rounded-xl transition focus:outline-none cursor-pointer"
         title="Notifications">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -52,7 +52,7 @@ class="relative"
         <!-- Unread Counter Badge -->
         <span x-show="unreadCount > 0"
             x-cloak
-            class="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-white bg-rose-500 rounded-full ring-2 ring-white shadow-sm"
+            class="absolute top-0.5 right-0.5 flex items-center justify-center min-w-[16px] h-4 px-1 text-[9px] leading-none font-bold text-white bg-rose-500 rounded-full ring-2 ring-white shadow-xs"
             x-text="unreadCount > 99 ? '99+' : unreadCount">
             {{ $unreadCount > 99 ? '99+' : $unreadCount }}
         </span>

@@ -199,54 +199,126 @@
             </div>
         </div>
 
-        <!-- Verify Deposit Modal -->
+        <!-- Verify Deposit Modal (Signature Claymorphism + Top Wash) -->
         <div x-data="{ open: false, verifyUrl: '', rejectUrl: '', studentName: '', roomName: '', deposit: '', receipt: '', paidAt: '' }"
             @open-verify-deposit-modal.window="open = true; verifyUrl = $event.detail.url; rejectUrl = $event.detail.reject_url; studentName = $event.detail.student; roomName = $event.detail.room; deposit = $event.detail.deposit; receipt = $event.detail.receipt; paidAt = $event.detail.paid_at;"
-            @keydown.escape.window="open = false" x-show="open" x-cloak style="display: none; z-index: 60;"
-            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
-            <div @click.away="open = false" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4">
-                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
-                    <div>
-                        <h3 class="text-base font-extrabold text-[var(--to-ink)]">Verify Security Deposit</h3>
-                        <p class="text-xs text-[var(--to-ink-muted)]" x-text="studentName + ' · ' + roomName + ' · RM ' + deposit"></p>
+            @keydown.escape.window="open = false" x-show="open" x-cloak style="display: none; z-index: 75;"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/55 backdrop-blur-md p-4">
+            <div @click.away="open = false"
+                x-show="open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="card-clay relative rounded-[1.75rem] max-w-lg w-full overflow-hidden shadow-2xl">
+                <!-- Teal Atmospheric Top Wash -->
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(15, 163, 168, 0.14) 0%, rgba(15, 163, 168, 0.04) 55%, transparent 100%);"></div>
+
+                <!-- Floating Close Button -->
+                <button type="button" @click="open = false" aria-label="Close modal"
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-[var(--to-well)] border border-[var(--to-border)]/70 text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="relative p-6 sm:p-7 space-y-4">
+                    <div class="pr-8">
+                        <h3 class="text-base font-extrabold tracking-tight text-[var(--to-ink)]">Verify Security Deposit</h3>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5" x-text="studentName + ' · ' + roomName + ' · RM ' + deposit"></p>
                     </div>
-                    <button type="button" @click="open = false" class="text-[var(--to-ink-muted)] hover:text-[var(--to-ink)] cursor-pointer text-sm font-bold">&times;</button>
-                </div>
-                <template x-if="receipt">
-                    <a :href="receipt" target="_blank" class="block rounded-2xl overflow-hidden border border-[var(--to-border)] bg-[var(--to-well)]">
-                        <img :src="receipt" alt="Deposit Receipt" class="max-h-64 w-full object-contain">
-                    </a>
-                </template>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--to-border)]">
-                    <form :action="rejectUrl" method="POST">
-                        @csrf
-                        <input type="hidden" name="reason" value="Deposit slip could not be verified. Please re-upload a clear receipt.">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs cursor-pointer">Reject Slip</button>
-                    </form>
-                    <form :action="verifyUrl" method="POST">
-                        @csrf
-                        <button type="submit" class="btn-clay-primary px-5 py-2 rounded-xl font-bold text-xs cursor-pointer">Confirm Deposit &amp; Approve</button>
-                    </form>
+                    <template x-if="receipt">
+                        <a :href="receipt" target="_blank" class="block rounded-2xl overflow-hidden border border-[var(--to-border)] bg-[var(--to-well)]">
+                            <img :src="receipt" alt="Deposit Receipt" class="max-h-64 w-full object-contain">
+                        </a>
+                    </template>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <form :action="rejectUrl" method="POST"
+                            @submit.prevent="open = false; window.openConfirmDialog({ title: 'Reject Deposit Slip', message: 'Reject deposit slip from \'' + studentName + '\' and ask them to re-upload a clear receipt?', confirmText: 'Reject Slip', tone: 'rose', onConfirm: () => $el.submit() })">
+                            @csrf
+                            <input type="hidden" name="reason" value="Deposit slip could not be verified. Please re-upload a clear receipt.">
+                            <button type="submit" class="btn-clay-rose w-full py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer">Reject Slip</button>
+                        </form>
+                        <form :action="verifyUrl" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-clay-primary w-full py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer">Confirm &amp; Approve</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Decline Application Modal -->
+        <!-- Decline Application Modal (Signature Claymorphism + Rose Top Wash) -->
         <div x-data="{ open: false, actionUrl: '', studentName: '', roomName: '', reason: '' }"
             @open-reject-modal.window="open = true; actionUrl = $event.detail.url; studentName = $event.detail.student; roomName = $event.detail.room; reason = '';"
-            @keydown.escape.window="open = false" x-show="open" x-cloak style="display: none; z-index: 60;"
-            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
-            <div @click.away="open = false" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4">
-                <h3 class="text-base font-extrabold text-[var(--to-ink)]">Decline Application</h3>
-                <p class="text-xs text-[var(--to-ink-muted)]" x-text="'Declining ' + studentName + ' for ' + roomName"></p>
-                <form :action="actionUrl" method="POST" class="space-y-4 text-xs">
-                    @csrf
-                    <textarea name="landlord_notes" x-model="reason" rows="3" required class="skeuo-well w-full rounded-xl p-3 text-xs" placeholder="Provide a brief reason for declining..."></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" @click="open = false" class="btn-clay-soft px-4 py-2 rounded-xl font-bold text-xs cursor-pointer">Cancel</button>
-                        <button type="submit" :disabled="!reason.trim()" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs cursor-pointer">Confirm Decline</button>
+            @keydown.escape.window="open = false" x-show="open" x-cloak style="display: none; z-index: 75;"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/55 backdrop-blur-md p-4">
+            <div @click.away="open = false"
+                x-show="open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="card-clay relative rounded-[1.75rem] max-w-[420px] w-full overflow-hidden shadow-2xl">
+                <!-- Rose Atmospheric Top Wash -->
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(244, 63, 94, 0.14) 0%, rgba(244, 63, 94, 0.04) 55%, transparent 100%);"></div>
+
+                <!-- Floating Close Button -->
+                <button type="button" @click="open = false" aria-label="Close modal"
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-[var(--to-well)] border border-[var(--to-border)]/70 text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="relative px-7 pt-8 pb-7">
+                    <!-- Centered Tinted Squircle Icon Badge -->
+                    <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
                     </div>
-                </form>
+
+                    <div class="text-center">
+                        <h3 class="text-lg font-extrabold tracking-tight text-[var(--to-ink)]">Decline Application</h3>
+                        <p class="mt-1.5 text-[13px] text-[var(--to-ink-secondary)] leading-relaxed"
+                            x-text="'Declining ' + studentName + ' for ' + roomName"></p>
+                    </div>
+
+                    <form :action="actionUrl" method="POST" class="mt-5 space-y-5 text-xs">
+                        @csrf
+                        <div class="text-left">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] mb-1.5">
+                                Reason for Declining <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea name="landlord_notes" x-model="reason" rows="3" required
+                                class="skeuo-well w-full rounded-2xl p-3.5 text-xs text-[var(--to-deepest)] focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 leading-relaxed"
+                                placeholder="Provide a brief reason for declining..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button type="button" @click="open = false" class="btn-clay-soft py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer">Cancel</button>
+                            <button type="submit" :disabled="!reason.trim()" class="btn-clay-rose py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer disabled:opacity-50">Confirm Decline</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

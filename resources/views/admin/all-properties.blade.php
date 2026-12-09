@@ -129,16 +129,41 @@
 
         </div>
 
-        <!-- Property Details Modal Popup -->
-        <div x-show="detailModal" x-cloak style="display: none; z-index: 60;"
-            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
+        <!-- Property Details Modal Popup (Signature Claymorphism + Top Wash) -->
+        <div x-show="detailModal" x-cloak style="display: none; z-index: 75;"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 flex items-center justify-center bg-[#062C30]/55 backdrop-blur-md p-4">
             <div @click.away="detailModal = false"
-                class="card-clay rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
-                    <h3 class="text-sm font-extrabold text-[var(--to-deepest)]">Property Details</h3>
-                    <button type="button" @click="detailModal = false"
-                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
-                </div>
+                x-show="detailModal"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="card-clay relative rounded-[1.75rem] max-w-2xl w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+                <!-- Teal Atmospheric Top Wash -->
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(15, 163, 168, 0.13) 0%, rgba(15, 163, 168, 0.03) 55%, transparent 100%);"></div>
+
+                <!-- Floating Close Button -->
+                <button type="button" @click="detailModal = false" aria-label="Close modal"
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-[var(--to-well)] border border-[var(--to-border)]/70 text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="relative p-6 sm:p-7 space-y-4 overflow-y-auto">
+                    <div class="pr-8">
+                        <h3 class="text-base font-extrabold tracking-tight text-[var(--to-ink)]">Property Details</h3>
+                        <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Complete listing overview &amp; ownership verification</p>
+                    </div>
 
                 <!-- House Header -->
                 <div class="skeuo-well rounded-2xl p-4 space-y-2">
@@ -289,6 +314,7 @@
                         class="btn-clay-soft px-5 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold cursor-pointer ml-auto">
                         Close
                     </button>
+                </div>
                 </div>
             </div>
         </div>

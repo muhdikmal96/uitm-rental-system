@@ -8,7 +8,9 @@
         }
     </style>
 
-    <div x-data="{ landlordModal: false, activeLandlord: {}, activeProps: [], suspendModal: false, suspendLandlordId: null, suspendReason: '' }" class="py-7 sm:py-8 min-h-screen">
+    <div x-data="{ landlordModal: false, activeLandlord: {}, activeProps: [], suspendModal: false, suspendLandlordId: null, suspendReason: '' }"
+        @keydown.escape.window="landlordModal = false; suspendModal = false"
+        class="py-7 sm:py-8 min-h-screen">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
             <!-- Clean Portal Header (No redundant sidebar shortcuts) -->
@@ -226,90 +228,159 @@
 
         </div>
 
-        <!-- Landlord Properties Portfolio Modal -->
+        <!-- Landlord Properties Portfolio Modal (Signature Claymorphism + Top Wash) -->
         <div x-show="landlordModal" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-[75] flex items-center justify-center bg-[#062C30]/55 backdrop-blur-md p-4">
             <div @click.away="landlordModal = false"
-                class="card-clay rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
-                    <h3 class="text-sm font-extrabold text-[var(--to-deepest)]">Landlord Profile &amp; Listings</h3>
-                    <button type="button" @click="landlordModal = false"
-                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
-                </div>
+                x-show="landlordModal"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="card-clay relative rounded-[1.75rem] max-w-lg w-full overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
+                <!-- Teal Atmospheric Top Wash -->
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(15, 163, 168, 0.14) 0%, rgba(15, 163, 168, 0.04) 55%, transparent 100%);"></div>
 
-                <div class="skeuo-well rounded-2xl p-4">
-                    <h4 class="text-sm font-extrabold text-[var(--to-deepest)]" x-text="activeLandlord.name"></h4>
-                    <div class="text-xs text-[var(--to-ink-secondary)] mt-1.5 flex flex-wrap items-center gap-3">
-                        <span x-text="activeLandlord.phone_number || 'N/A'"></span>
-                        <span>&middot;</span>
-                        <span x-text="activeLandlord.email"></span>
+                <!-- Floating Close Button -->
+                <button type="button" @click="landlordModal = false" aria-label="Close modal"
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-[var(--to-well)] border border-[var(--to-border)]/70 text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="relative px-7 pt-7 pb-6 space-y-4 overflow-y-auto">
+                    <div class="flex items-center gap-3.5 pr-8">
+                        <div class="w-11 h-11 rounded-2xl bg-[var(--to-ice)] border border-[var(--to-border-strong)] text-[var(--to-deep)] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold tracking-tight text-[var(--to-ink)]">Landlord Profile &amp; Listings</h3>
+                            <p class="text-xs text-[var(--to-ink-muted)]">Registered owner details and property portfolio</p>
+                        </div>
                     </div>
-                </div>
 
-                <div>
-                    <h5 class="text-xs font-bold text-[var(--to-deepest)] mb-2">Properties Listed Under This Owner</h5>
-                    <div class="space-y-2">
-                        <template x-for="p in activeProps" :key="p.id">
-                            <div class="p-3.5 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-2xl flex items-center justify-between text-xs">
-                                <div>
-                                    <p class="font-bold text-[var(--to-deepest)]" x-text="p.title"></p>
-                                    <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5"
-                                        x-text="'RM ' + p.monthly_rent + '/mo · ' + p.room_count + ' Bedrooms'"></p>
+                    <div class="skeuo-well rounded-2xl p-4">
+                        <h4 class="text-sm font-extrabold text-[var(--to-deepest)]" x-text="activeLandlord.name"></h4>
+                        <div class="text-xs text-[var(--to-ink-secondary)] mt-1.5 flex flex-wrap items-center gap-3">
+                            <span x-text="activeLandlord.phone_number || 'N/A'"></span>
+                            <span>&middot;</span>
+                            <span x-text="activeLandlord.email"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h5 class="text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] mb-2">Properties Listed Under This Owner</h5>
+                        <div class="space-y-2">
+                            <template x-for="p in activeProps" :key="p.id">
+                                <div class="p-3.5 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-2xl flex items-center justify-between text-xs">
+                                    <div>
+                                        <p class="font-bold text-[var(--to-deepest)]" x-text="p.title"></p>
+                                        <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5"
+                                            x-text="'RM ' + p.monthly_rent + '/mo · ' + p.room_count + ' Bedrooms'"></p>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase"
+                                        :class="{
+                                            'bg-emerald-100 text-emerald-800': p.status === 'verified',
+                                            'bg-amber-100 text-amber-800': p.status === 'pending',
+                                            'bg-rose-100 text-rose-800': p.status === 'rejected'
+                                        }"
+                                        x-text="p.status"></span>
                                 </div>
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase"
-                                    :class="{
-                                        'bg-emerald-100 text-emerald-800': p.status === 'verified',
-                                        'bg-amber-100 text-amber-800': p.status === 'pending',
-                                        'bg-rose-100 text-rose-800': p.status === 'rejected'
-                                    }"
-                                    x-text="p.status"></span>
-                            </div>
-                        </template>
-                        <template x-if="activeProps.length === 0">
-                            <p class="text-xs text-[var(--to-ink-muted)] text-center py-4">No properties listed yet.</p>
-                        </template>
+                            </template>
+                            <template x-if="activeProps.length === 0">
+                                <p class="text-xs text-[var(--to-ink-muted)] text-center py-4">No properties listed yet.</p>
+                            </template>
+                        </div>
                     </div>
-                </div>
 
-                <div class="pt-3 border-t border-[var(--to-border)] flex justify-end">
-                    <button type="button" @click="landlordModal = false"
-                        class="btn-clay-soft px-5 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
-                        Close
-                    </button>
+                    <div class="pt-2 flex justify-end">
+                        <button type="button" @click="landlordModal = false"
+                            class="btn-clay-soft px-6 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
+                            Close
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Suspend Landlord Modal -->
+        <!-- Suspend Landlord Modal (Signature Claymorphism + Rose Top Wash) -->
         <div x-show="suspendModal" x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/60 backdrop-blur-sm p-4">
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-[75] flex items-center justify-center bg-[#062C30]/55 backdrop-blur-md p-4">
             <div @click.away="suspendModal = false"
-                class="card-clay rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
-                    <h3 class="text-sm font-extrabold text-rose-700">Suspend Landlord Account</h3>
-                    <button type="button" @click="suspendModal = false"
-                        class="w-8 h-8 rounded-lg hover:bg-[var(--to-well)] text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
+                x-show="suspendModal"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="card-clay relative rounded-[1.75rem] max-w-[420px] w-full overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto">
+                <!-- Rose Atmospheric Top Wash -->
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-28"
+                    style="background: linear-gradient(180deg, rgba(244, 63, 94, 0.14) 0%, rgba(244, 63, 94, 0.04) 55%, transparent 100%);"></div>
+
+                <!-- Floating Close Button -->
+                <button type="button" @click="suspendModal = false" aria-label="Close modal"
+                    class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-[var(--to-well)] border border-[var(--to-border)]/70 text-[var(--to-ink-muted)] hover:text-[var(--to-deepest)] flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+
+                <div class="relative px-7 pt-8 pb-7">
+                    <!-- Centered Tinted Squircle Icon Badge -->
+                    <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                    </div>
+
+                    <div class="text-center">
+                        <h3 class="text-lg font-extrabold tracking-tight text-[var(--to-ink)]">Suspend Landlord Account</h3>
+                        <p class="mt-2 text-[13px] text-[var(--to-ink-secondary)] leading-relaxed">
+                            Suspending this account immediately hides all verified listings from students and blocks portal access.
+                        </p>
+                    </div>
+
+                    <form :action="'/urhp/landlords/' + suspendLandlordId + '/suspend'" method="POST" class="mt-5 space-y-5">
+                        @csrf
+                        <div class="text-left">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] mb-1.5">
+                                Reason for Suspension <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea name="reason" rows="3" required placeholder="Specify administrative reason..."
+                                class="skeuo-well w-full text-xs rounded-2xl text-[var(--to-deepest)] placeholder:text-[var(--to-ink-muted)]/80 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 p-3.5 leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button type="button" @click="suspendModal = false"
+                                class="btn-clay-soft py-2.5 px-4 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn-clay-rose py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer">
+                                Confirm Suspension
+                            </button>
+                        </div>
+                    </form>
                 </div>
-                <form :action="'/urhp/landlords/' + suspendLandlordId + '/suspend'" method="POST" class="space-y-3.5">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-bold text-[var(--to-deepest)] mb-1.5">Reason for Suspension *</label>
-                        <textarea name="reason" rows="3" required placeholder="Specify administrative reason..."
-                            class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 p-3"></textarea>
-                    </div>
-                    <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-900 leading-relaxed">
-                        <strong>Warning:</strong> Suspending this landlord immediately hides all verified listings from the student directory and blocks account access.
-                    </div>
-                    <div class="pt-3 border-t border-[var(--to-border)] flex justify-end gap-2.5">
-                        <button type="button" @click="suspendModal = false"
-                            class="btn-clay-soft px-4 py-2.5 rounded-xl text-[var(--to-ink-secondary)] font-bold text-xs cursor-pointer">
-                            Cancel
-                        </button>
-                        <button type="submit" class="btn-clay-rose px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer">
-                            Confirm Suspension
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 

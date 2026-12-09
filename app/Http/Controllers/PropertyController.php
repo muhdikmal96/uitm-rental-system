@@ -224,16 +224,7 @@ class PropertyController extends Controller
         ]);
 
         // Notify landlord of successful submission and alert URHP Admins for review
-        try {
-            $property->load('landlord');
-            Auth::user()?->notify(new PropertyVerificationNotification($property, 'submitted'));
-
-            User::where('role', 'admin')->get()->each(function (User $admin) use ($property) {
-                $admin->notify(new PropertyVerificationNotification($property, 'pending_review'));
-            });
-        } catch (\Throwable $e) {
-            Log::warning('Property submission notify error: ' . $e->getMessage());
-        }
+        $this->notifyPropertySubmitted($property);
 
         return redirect()->route('landlord.properties')->with('success', 'Rental house submitted successfully for URHP verification.');
     }
@@ -329,6 +320,8 @@ class PropertyController extends Controller
             'bank_account_holder' => $request->input('bank_account_holder'),
         ];
 
+        $wasRejectedAndResubmitted = false;
+
         // Handle re-upload of ownership document if provided (locked once URHP-verified for non-admins)
         if ($request->hasFile('verification_document') && ($property->status !== 'verified' || Auth::user()->role === 'admin')) {
             $updateData['verification_document'] = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
@@ -336,6 +329,7 @@ class PropertyController extends Controller
             if ($property->status === 'rejected') {
                 $updateData['status'] = 'pending';
                 $updateData['rejection_reason'] = null;
+                $wasRejectedAndResubmitted = true;
             }
         }
 
@@ -385,6 +379,10 @@ class PropertyController extends Controller
         }
 
         $property->update($updateData);
+
+        if ($wasRejectedAndResubmitted) {
+            $this->notifyPropertySubmitted($property);
+        }
 
         return redirect()->route('landlord.properties')->with('success', 'Property listing updated successfully.');
     }
@@ -804,9 +802,29 @@ class PropertyController extends Controller
         $property->update([
             'verification_document' => $docPath,
             'status' => 'pending',
+            'rejection_reason' => null,
         ]);
 
-        return redirect()->back()->with('success', "Listing '{$property->title}' has been re-submitted with new proof of ownership and is now back in the URHP verification queue.");
+        $this->notifyPropertySubmitted($property);
+
+        return redirect()->back()->with('success', "Listing '{$property->title}' has been resubmitted for verification.");
+    }
+
+    /**
+     * Send submission confirmation to the landlord and alert all admins for review.
+     */
+    protected function notifyPropertySubmitted(Property $property): void
+    {
+        try {
+            $property->loadMissing('landlord');
+            $property->landlord?->notify(new PropertyVerificationNotification($property, 'submitted'));
+
+            User::where('role', 'admin')->get()->each(function (User $admin) use ($property) {
+                $admin->notify(new PropertyVerificationNotification($property, 'pending_review'));
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Property submission notify error: ' . $e->getMessage());
+        }
     }
 
     /**

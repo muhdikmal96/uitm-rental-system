@@ -113,12 +113,15 @@ class="relative"
                         <div class="flex-shrink-0 mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center
                             {{ $type === 'chat_message' ? 'bg-sky-100 text-sky-700' : '' }}
                             {{ $type === 'property_verification' && ($data['status'] ?? '') === 'verified' ? 'bg-emerald-100 text-emerald-700' : '' }}
-                            {{ $type === 'property_verification' && ($data['status'] ?? '') === 'rejected' ? 'bg-amber-100 text-amber-800' : '' }}
+                            {{ $type === 'property_verification' && ($data['status'] ?? '') === 'rejected' ? 'bg-rose-100 text-rose-700' : '' }}
+                            {{ $type === 'property_verification' && in_array($data['status'] ?? '', ['submitted', 'pending_review']) ? 'bg-amber-100 text-amber-800' : '' }}
+                            {{ $type === 'landlord_report' ? 'bg-rose-100 text-rose-700' : '' }}
+                            {{ $type === 'identity_verification' ? 'bg-[var(--to-ice)] text-[var(--to-deep)]' : '' }}
                             {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'approved' ? 'bg-emerald-100 text-emerald-700' : '' }}
                             {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'rejected' ? 'bg-rose-100 text-rose-700' : '' }}
                             {{ $type === 'room_application' && ($data['application_type'] ?? '') === 'new_application' ? 'bg-[var(--to-ice)] text-[var(--to-deep)]' : '' }}
                             {{ $type === 'housemate_request' ? 'bg-teal-100 text-teal-800' : '' }}
-                            {{ !in_array($type, ['chat_message', 'property_verification', 'room_application', 'housemate_request']) ? 'bg-[var(--to-well)] text-[var(--to-ink-secondary)]' : '' }}">
+                            {{ !in_array($type, ['chat_message', 'property_verification', 'landlord_report', 'identity_verification', 'room_application', 'housemate_request']) ? 'bg-[var(--to-well)] text-[var(--to-ink-secondary)]' : '' }}">
 
                             @if ($type === 'chat_message')
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,10 +132,25 @@ class="relative"
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
-                            @elseif ($type === 'property_verification')
+                            @elseif ($type === 'property_verification' && ($data['status'] ?? '') === 'rejected')
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            @elseif ($type === 'property_verification')
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+                            @elseif ($type === 'landlord_report')
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            @elseif ($type === 'identity_verification')
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0" />
                                 </svg>
                             @elseif ($type === 'room_application' && ($data['application_type'] ?? '') === 'approved')
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

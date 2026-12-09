@@ -110,8 +110,8 @@
                     </div>
                 </section>
 
-                <!-- Section 2: Tenancy & Rental Applications (Role Specific) -->
-                @if ($user->role === 'landlord' || $user->role === 'admin')
+                <!-- Section 2: Tenancy & Rental Applications (Landlord Only) -->
+                @if ($user->role === 'landlord')
                     <section class="card-clay animate-enter animate-enter-delay-2 overflow-hidden">
                         <div class="px-6 py-4 bg-[var(--to-surface-tint)] border-b border-[var(--to-border)] flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -163,6 +163,67 @@
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" id="email_property_verification" name="preferences[email_property_verification]" value="1"
                                             class="sr-only peer" {{ $user->wantsEmailFor('email_property_verification') ? 'checked' : '' }}>
+                                        <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                @endif
+
+                @if ($user->role === 'admin')
+                    <!-- Section 2B: URHP Admin Governance & Verification Alerts -->
+                    <section class="card-clay animate-enter animate-enter-delay-2 overflow-hidden">
+                        <div class="px-6 py-4 bg-[var(--to-surface-tint)] border-b border-[var(--to-border)] flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-[var(--to-deepest)] text-[var(--to-aqua)] border border-[var(--to-deep)] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-[var(--to-ink)]">URHP Verification &amp; Governance</h3>
+                                    <p class="text-xs text-[var(--to-ink-muted)]">Administrative alerts for incoming property submissions and student incident reports.</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-[var(--to-deepest)] text-[var(--to-aqua)] border border-[var(--to-deep)] shrink-0">Admin</span>
+                        </div>
+
+                        <div class="p-6 divide-y divide-[var(--to-border)]/70">
+                            <div class="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                                <div class="pr-4">
+                                    <label for="email_property_verification" class="text-xs font-bold text-[var(--to-ink)] cursor-pointer">
+                                        New Property Submissions &amp; Resubmissions
+                                    </label>
+                                    <p class="text-xs text-[var(--to-ink-muted)] mt-0.5 leading-relaxed">
+                                        Receive email alerts whenever a landlord submits or resubmits a rental listing for URHP verification.
+                                    </p>
+                                </div>
+                                <div class="shrink-0">
+                                    <input type="hidden" name="pref_keys[email_property_verification]" value="1">
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="email_property_verification" name="preferences[email_property_verification]" value="1"
+                                            class="sr-only peer" {{ $user->wantsEmailFor('email_property_verification') ? 'checked' : '' }}>
+                                        <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                                <div class="pr-4">
+                                    <label for="email_landlord_report" class="text-xs font-bold text-[var(--to-ink)] cursor-pointer">
+                                        Student Incident Reports
+                                    </label>
+                                    <p class="text-xs text-[var(--to-ink-muted)] mt-0.5 leading-relaxed">
+                                        Get notified by email when a student lodges a confidential incident report against a landlord.
+                                    </p>
+                                </div>
+                                <div class="shrink-0">
+                                    <input type="hidden" name="pref_keys[email_landlord_report]" value="1">
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="email_landlord_report" name="preferences[email_landlord_report]" value="1"
+                                            class="sr-only peer" {{ $user->wantsEmailFor('email_landlord_report') ? 'checked' : '' }}>
                                         <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
                                     </label>
                                 </div>

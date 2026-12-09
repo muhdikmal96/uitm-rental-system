@@ -223,6 +223,18 @@ class PropertyController extends Controller
             'status' => 'pending',
         ]);
 
+        // Notify landlord of successful submission and alert URHP Admins for review
+        try {
+            $property->load('landlord');
+            Auth::user()?->notify(new PropertyVerificationNotification($property, 'submitted'));
+
+            User::where('role', 'admin')->get()->each(function (User $admin) use ($property) {
+                $admin->notify(new PropertyVerificationNotification($property, 'pending_review'));
+            });
+        } catch (\Throwable $e) {
+            Log::warning('Property submission notify error: ' . $e->getMessage());
+        }
+
         return redirect()->route('landlord.properties')->with('success', 'Rental house submitted successfully for URHP verification.');
     }
 

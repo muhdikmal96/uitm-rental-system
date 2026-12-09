@@ -1079,6 +1079,12 @@
                 el.addEventListener('change', () => clearFieldError(el));
             });
 
+            document.getElementById('landlordMap')?.addEventListener('click', () => {
+                const mapEl = document.getElementById('landlordMap');
+                mapEl?.classList.remove('ring-2', 'ring-rose-500');
+                mapEl?.parentElement?.querySelector('.js-field-error')?.remove();
+            });
+
             tempInput?.addEventListener('change', () => {
                 if (actualInput && actualInput.files.length > 0 && photoError) {
                     photoError.classList.add('hidden');
@@ -1105,9 +1111,24 @@
 
                     const val = (el.value || '').trim();
                     if (!val) {
-                        const msg = el.id === 'distanceKmInput'
-                            ? 'Please pin your house location on the map (or enable manual entry) to set distance.'
-                            : (el.tagName === 'SELECT' ? 'Please select an option.' : 'Please fill in this field.');
+                        if (el.id === 'distanceKmInput' && el.hasAttribute('readonly')) {
+                            const mapEl = document.getElementById('landlordMap');
+                            const mapTarget = mapEl?.parentElement || el.parentElement;
+                            if (mapEl) mapEl.classList.add('ring-2', 'ring-rose-500');
+                            if (mapTarget) {
+                                let msg = mapTarget.querySelector('.js-field-error');
+                                if (!msg) {
+                                    msg = document.createElement('p');
+                                    msg.className = 'js-field-error text-[11px] font-bold text-rose-600 mt-1.5';
+                                    mapTarget.appendChild(msg);
+                                }
+                                msg.textContent = 'Please click on the map to pin your house location so the distance is calculated automatically.';
+                                if (!firstInvalid) firstInvalid = mapEl || msg;
+                            }
+                            return;
+                        }
+
+                        const msg = el.tagName === 'SELECT' ? 'Please select an option.' : 'Please fill in this field.';
                         setFieldError(el, msg);
                         if (!firstInvalid) firstInvalid = el;
                         return;

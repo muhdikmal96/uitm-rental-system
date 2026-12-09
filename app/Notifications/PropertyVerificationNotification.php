@@ -53,8 +53,30 @@ class PropertyVerificationNotification extends Notification implements ShouldQue
     {
         $title = $this->property->title ?? 'Your Property';
 
+        if ($this->status === 'submitted') {
+            return (new MailMessage)
+                ->subject("Property Listing Submitted: {$title}")
+                ->greeting("Hello {$notifiable->name},")
+                ->line("Your property listing **{$title}** has been submitted successfully and is now in the queue for UiTM URHP Administration verification.")
+                ->line("We will notify you by email and in-portal notification as soon as our team completes the review.")
+                ->action('View My Properties', route('landlord.properties'))
+                ->line('Thank you for listing your accommodation on the UiTM Jasin Non-Resident Portal.');
+        }
+
+        if ($this->status === 'pending_review') {
+            $landlordName = $this->property->landlord?->name ?? 'A landlord';
+            return (new MailMessage)
+                ->subject("New Property Pending Verification: {$title}")
+                ->greeting("Hello {$notifiable->name},")
+                ->line("**{$landlordName}** has submitted a new rental property listing (**{$title}**) for URHP verification.")
+                ->line("Please review the submitted ownership document, property photos, and details in the Admin Verification Queue.")
+                ->action('Review Property Listing', route('admin.properties'))
+                ->line('Thank you.');
+        }
+
         if ($this->status === 'verified') {
             return (new MailMessage)
+                ->success()
                 ->subject("Property Listing Approved: {$title}")
                 ->greeting("Hello {$notifiable->name},")
                 ->line("Great news! Your property listing **{$title}** has been officially verified by UiTM URHP Administration.")
@@ -64,6 +86,7 @@ class PropertyVerificationNotification extends Notification implements ShouldQue
         }
 
         return (new MailMessage)
+            ->error()
             ->subject("Action Required: Property Listing Not Approved - {$title}")
             ->greeting("Hello {$notifiable->name},")
             ->line("Your property listing **{$title}** was reviewed by UiTM URHP Administration and requires revisions.")
@@ -80,8 +103,34 @@ class PropertyVerificationNotification extends Notification implements ShouldQue
      */
     public function toArray(object $notifiable): array
     {
-        $isVerified = $this->status === 'verified';
         $title = $this->property->title ?? 'Your Property';
+
+        if ($this->status === 'submitted') {
+            return [
+                'type' => 'property_verification',
+                'status' => 'submitted',
+                'title' => 'Listing Submitted',
+                'message' => "Your listing '{$title}' was submitted and is awaiting URHP Admin verification.",
+                'property_id' => $this->property->id,
+                'action_url' => route('landlord.properties'),
+                'icon' => 'clock',
+            ];
+        }
+
+        if ($this->status === 'pending_review') {
+            $landlordName = $this->property->landlord?->name ?? 'A landlord';
+            return [
+                'type' => 'property_verification',
+                'status' => 'pending_review',
+                'title' => 'New Listing Pending Review',
+                'message' => "{$landlordName} submitted '{$title}' for URHP verification.",
+                'property_id' => $this->property->id,
+                'action_url' => route('admin.properties'),
+                'icon' => 'clock',
+            ];
+        }
+
+        $isVerified = $this->status === 'verified';
 
         return [
             'type' => 'property_verification',

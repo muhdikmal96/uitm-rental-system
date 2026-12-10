@@ -23,7 +23,7 @@
                     <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>My Profile</span>
+                    <span>Account Profile</span>
                 </a>
             </div>
 
@@ -137,7 +137,7 @@
                                         Property Approval Updates
                                     </label>
                                     <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                        Email me when my house listing is approved or needs changes.
+                                        Send email when a house listing is approved or needs changes.
                                     </p>
                                 </div>
                                 <div class="shrink-0">
@@ -234,7 +234,7 @@
                                         Application Status
                                     </label>
                                     <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                        Email me when a landlord approves or updates my room application.
+                                        Send email when a landlord approves or updates a room application.
                                     </p>
                                 </div>
                                 <div class="shrink-0">
@@ -289,7 +289,7 @@
                                         Housemate Matches
                                     </label>
                                     <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                        Email me when new students match my living habits.
+                                        Send email when new students match registered living habits.
                                     </p>
                                 </div>
                                 <div class="shrink-0">

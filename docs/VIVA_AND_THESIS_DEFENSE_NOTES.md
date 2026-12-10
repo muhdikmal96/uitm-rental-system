@@ -77,3 +77,32 @@ This matrix documents every weakness identified during the comprehensive multi-p
 | 20 | Render free-tier cold start (30–60s) | **External Config** | Configure a free external keep-alive ping every 10–14 minutes via `cron-job.org` or UptimeRobot. |
 | 21 | No automated production error monitoring (Sentry) | **Adding Now** | Integrating `sentry/sentry-laravel` (free tier) gated by `SENTRY_LARAVEL_DSN` for automated production exception alerts. |
 | 22 | `[QA-TEST]` records remaining in Render DB | **Pending Pre-Demo Cleanup** | Clean up QA test listings and applications on Render before capturing final thesis screenshots and live viva demo. |
+
+---
+
+## 4. Database Normalization (3NF) & Domain Class Diagram (DCD) Defense Notes
+
+> **Diagram Reference:** [`docs/diagrams/domain_class_diagram_latest.drawio`](diagrams/domain_class_diagram_latest.drawio) (Page 1: Compact 3-Column Hub Layout; Page 2: Zero-Crossing Planar Layout).  
+> **Database Engine:** PostgreSQL (`uitm_rental_db`), comprising **13 core domain tables** and **20 domain relationships** (excluding Laravel infrastructure tables such as `cache`, `jobs`, `sessions`, and `password_reset_tokens`).
+
+### 4.1 1NF, 2NF, and 3NF Assessment Summary
+- **First Normal Form (1NF):** Practically satisfied across all 13 tables. Selected multi-valued attributes (`Property.amenities`, `Property.allowed_tenancy_durations`, `User.notification_preferences`, and `Notification.data`) are stored as structured JSON columns—standard practice in modern PostgreSQL/Laravel applications to avoid excessive lookup-table joins for read-heavy filtering.
+- **Second Normal Form (2NF):** **100% satisfied.** Every domain table uses a single-column surrogate primary key (`id`), making partial dependencies on composite primary keys impossible.
+- **Third Normal Form (3NF):** **Practically satisfied** for FYP and production scope. Core entities are cleanly separated (`User`, `Property`, `PropertyRoom`, `RentalApplication`, `RoomTenant`, `MonthlyRentRecord`, `LifestyleProfile`, `Conversation`, `Message`, `Notification`, `LandlordReport`, `LandlordReportEvidence`, `LandlordAuditLog`), with specific, intentional denormalizations justified below.
+
+### 4.2 Justified Denormalizations (Viva Q&A Talking Points)
+| Table / Columns | Observation | Justification for Examiner / Lecturer |
+| :--- | :--- | :--- |
+| **`RentalApplication.deposit_amount` & `house_rules`** | Also stored on `Property`. | **Intentional Historical Snapshot:** Copied at application/contract-signing time so future edits to a listing's deposit or rules by the landlord never retroactively alter an already-agreed tenancy contract. |
+| **`LifestyleProfile.gender`** | Also stored on `User`. | **Query Performance:** Stored directly on the matching profile to avoid extra joins during housemate compatibility scoring and gender-segregated filtering. |
+| **`LandlordReport.landlord_id` & `property_id`** | `Property` already references `User` (`user_id`). | **Mandatory Direct Reference:** `property_id` is optional (`0..1`) because a student may report landlord misconduct unrelated to a specific property; `landlord_id` must therefore be stored directly. |
+| **`User.mykad_name`, `mykad_number`, `suspension_reason`** | Dependent on verification/status fields. | **Pragmatic Scope Control:** Consolidated in `users` rather than splitting into separate `identity_verifications` or `user_suspensions` tables to keep the 13-table schema concise and maintainable. |
+
+### 4.3 Key Conceptual Distinction: `PropertyRoom` vs `RoomTenant`
+- **`PropertyRoom` (`property_rooms`):** Represents the **physical room** inside a property (`room_name`, `capacity`, `is_private`). It persists even as tenants move in and out.
+- **`RoomTenant` (`room_tenants`):** Represents the **occupancy / tenancy contract record** linking a student (`User`) to a `PropertyRoom` for a specific duration (`term_months`, `start_date`, `end_date`, `status`), which in turn generates monthly billing entries in `MonthlyRentRecord`.
+
+### 4.4 Primary Key Naming Convention (`id` vs `<entity>_id`)
+- **Why every table uses `id` instead of `<entity>_id` (e.g., `property_id`, `user_id`):** The system is built on **Laravel** and **PostgreSQL**, where the framework's standard Active Record (Eloquent) convention designates `id` as the surrogate primary key for every table (`$table->id()`), while foreign keys adopt the `<entity>_id` naming pattern (e.g., `user_id`, `property_id`, `room_tenant_id`).
+- **Academic vs. Implementation Alignment:** While introductory database coursework often prefixes primary keys (e.g., `Property.property_id`) in conceptual ERDs for visual clarity, using `id` in the Domain Class Diagram (`domain_class_diagram_latest.drawio`) ensures **100% fidelity to the actual PostgreSQL schema and Eloquent models**, avoids redundant naming (`Property.property_id`), and remains standard across modern web frameworks (Laravel, Django, Rails, Spring).
+- **Viva Response:** *"The system is implemented using Laravel and PostgreSQL; therefore, every table follows Laravel's standard convention of using `id` as its surrogate primary key, while foreign keys use `<entity>_id` (such as `user_id` and `property_id`) to clearly distinguish primary keys from references."*

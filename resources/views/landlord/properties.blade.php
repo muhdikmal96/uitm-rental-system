@@ -16,7 +16,7 @@
             <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="space-y-1.5 min-w-0">
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                        My Listed Rental Properties
+                        Listed Rental Properties
                     </h1>
                     <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
                         Manage your registered rental houses, room vacancies, and incoming student applications.
@@ -446,8 +446,9 @@
                                     <div class="p-3">
                                         <span class="block text-[11px] text-[var(--to-ink-muted)] font-semibold">Ownership Document</span>
                                         @if ($property->verification_document)
-                                            <a href="{{ route('properties.verification_document', $property->id) }}" target="_blank"
-                                                class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline inline-flex items-center mt-0.5">
+                                            <a href="{{ route('properties.verification_document', $property->id) }}"
+                                                onclick="event.preventDefault(); window.openMediaModal(this.href, 'Ownership / Utility Bill')"
+                                                class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline inline-flex items-center mt-0.5 cursor-pointer">
                                                 View Submitted Bill
                                             </a>
                                         @else
@@ -478,7 +479,8 @@
                                 @endif
 
                                 @if ($property->property_video)
-                                    <a href="{{ media_url($property->property_video) }}" target="_blank"
+                                    <a href="{{ media_url($property->property_video) }}"
+                                        onclick="event.preventDefault(); window.openMediaModal(this.href, '{{ addslashes($property->title) }} — Video Tour', 'video')"
                                         class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                                         <svg class="w-3.5 h-3.5 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1219,8 +1221,9 @@
                                                             Pending Verification
                                                         </span>
                                                         @if ($rec->receipt_slip || $rec->receipt_path)
-                                                            <a href="{{ route('rent.ledger.receipt', $rec->id) }}" target="_blank"
-                                                                class="text-xs font-bold text-[var(--to-deep)] hover:underline">
+                                                            <a href="{{ route('rent.ledger.receipt', $rec->id) }}"
+                                                                onclick="event.preventDefault(); window.openMediaModal(this.href, 'Monthly Rent Receipt Slip')"
+                                                                class="text-xs font-bold text-[var(--to-deep)] hover:underline cursor-pointer">
                                                                 View Slip
                                                             </a>
                                                         @endif
@@ -1449,7 +1452,7 @@
                                         <span class="text-[11px] text-[var(--to-ink-muted)]">Loaded from your property listing (upload below only if you want to replace).</span>
                                     </div>
                                 </div>
-                                <a :href="duitnowQr" target="_blank" class="text-[11px] font-bold text-[var(--to-primary)] hover:underline shrink-0">Preview</a>
+                                <a :href="duitnowQr" @click.prevent="window.openMediaModal(duitnowQr, 'DuitNow QR Code', 'image')" class="text-[11px] font-bold text-[var(--to-primary)] hover:underline shrink-0 cursor-pointer">Preview</a>
                             </div>
                         </template>
 
@@ -1537,9 +1540,9 @@
                         <span class="text-xs font-bold text-[var(--to-ink)] block mb-1.5">Bank Transfer Receipt Slip</span>
                         <div class="skeuo-well border-dashed border-[var(--to-border-strong)] rounded-2xl p-3 text-center">
                             <template x-if="receiptUrl && receiptIsImage">
-                                <a :href="receiptUrl" target="_blank" class="block group">
+                                <a :href="receiptUrl" @click.prevent="window.openMediaModal(receiptUrl, 'Deposit Receipt Slip', 'image')" class="block group cursor-zoom-in">
                                     <img :src="receiptUrl" alt="Deposit Receipt" class="max-h-60 mx-auto rounded-lg shadow-sm object-contain group-hover:opacity-90 transition-opacity">
-                                    <span class="text-xs text-[var(--to-deep)] font-bold mt-2 block hover:underline">Click to view full image in new tab</span>
+                                    <span class="text-xs text-[var(--to-deep)] font-bold mt-2 block hover:underline">Click to preview full image</span>
                                 </a>
                             </template>
                             <template x-if="receiptUrl && !receiptIsImage">
@@ -1548,8 +1551,8 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                     </svg>
                                     <p class="font-bold text-[var(--to-ink)]">Official PDF Payment Document</p>
-                                    <a :href="receiptUrl" target="_blank" class="btn-clay-dark inline-block px-3.5 py-1.5 rounded-lg font-bold text-xs">
-                                        Open PDF Receipt Slip
+                                    <a :href="receiptUrl" @click.prevent="window.openMediaModal(receiptUrl, 'Official PDF Payment Document', 'iframe')" class="btn-clay-dark inline-block px-3.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">
+                                        Preview PDF Receipt Slip
                                     </a>
                                 </div>
                             </template>

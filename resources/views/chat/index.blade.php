@@ -60,7 +60,7 @@
                                         </span>
                                     </div>
                                     <p class="conv-last-msg text-xs text-[var(--to-ink-muted)] truncate mt-1">
-                                        {{ $lastMsg ? Str::limit($lastMsg->body, 35) : 'Start conversation...' }}
+                                        {{ $lastMsg ? ($lastMsg->body ? Str::limit($lastMsg->body, 35) : ($lastMsg->attachment_path ? '[Photo]' : '')) : 'Start conversation...' }}
                                     </p>
                                 </div>
                             </a>
@@ -200,9 +200,16 @@
                                     data-is-me="{{ $isMe ? '1' : '0' }}"
                                     style="animation-delay: {{ min($loop->remaining, 6) * 25 }}ms;">
                                     <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-xs {{ $isMe ? 'bg-[var(--to-deepest)] text-white rounded-br-none' : 'bg-white text-[var(--to-ink)] border border-[var(--to-border)] rounded-bl-none' }}">
-                                        <div class="leading-relaxed whitespace-pre-line text-xs break-words">
-                                            {{ $msg->body }}
-                                        </div>
+                                        @if ($msg->attachment_url)
+                                            <img src="{{ $msg->attachment_url }}" alt="Chat attachment"
+                                                onclick="window.openChatImageLightbox && window.openChatImageLightbox(this.src)"
+                                                class="rounded-xl max-h-56 w-auto object-cover cursor-zoom-in {{ $msg->body ? 'mb-2' : '' }}">
+                                        @endif
+                                        @if ($msg->body)
+                                            <div class="leading-relaxed whitespace-pre-line text-xs break-words">
+                                                {{ $msg->body }}
+                                            </div>
+                                        @endif
                                     </div>
                                     <span class="text-[10px] text-[var(--to-ink-muted)] mt-1 px-1 tabular-nums inline-flex items-center gap-1">
                                         <span>{{ $msg->created_at->format('d M, H:i') }}</span>
@@ -261,11 +268,30 @@
                             @error('body')
                                 <p class="text-xs font-semibold text-rose-700 mb-1.5">{{ $message }}</p>
                             @enderror
+                            @error('attachment')
+                                <p class="text-xs font-semibold text-rose-700 mb-1.5">{{ $message }}</p>
+                            @enderror
                             @error('inquiry_context')
                                 <p class="text-xs font-semibold text-rose-700 mb-1.5">{{ $message }}</p>
                             @enderror
                             <p id="chat-ajax-error" class="hidden text-xs font-semibold text-rose-700 mb-1.5"></p>
-                            <form id="chat-send-form" data-no-loader
+
+                            <!-- Attachment Preview Bar -->
+                            <div id="chat-attachment-preview" class="hidden mb-2.5 p-2 rounded-xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img id="chat-attachment-thumb" src="" alt="Preview" class="w-11 h-11 rounded-lg object-cover border border-[var(--to-border)] shrink-0">
+                                    <div class="min-w-0">
+                                        <p id="chat-attachment-name" class="text-xs font-bold text-[var(--to-ink)] truncate"></p>
+                                        <p class="text-[11px] text-[var(--to-ink-muted)]">Ready to send</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="chat-attachment-remove" title="Remove image" aria-label="Remove image"
+                                    class="btn-clay-soft w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm cursor-pointer shrink-0">
+                                    &times;
+                                </button>
+                            </div>
+
+                            <form id="chat-send-form" data-no-loader enctype="multipart/form-data"
                                 action="{{ route('chat.send', $activeConversation->id) }}" method="POST"
                                 class="flex items-center gap-2.5">
                                 @csrf
@@ -275,7 +301,17 @@
                                         value="{{ $inquiryData['text_payload'] }}">
                                 @endif
 
-                                <input type="text" id="chat-message-input" name="body" placeholder="Type your message here..." required maxlength="2000"
+                                <input type="file" id="chat-attachment-input" name="attachment" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+                                <button type="button" id="chat-attach-btn" title="Attach photo (JPG, PNG, WEBP up to 5MB)" aria-label="Attach photo"
+                                    class="btn-clay-soft p-3 rounded-xl flex items-center justify-center shrink-0 cursor-pointer text-[var(--to-deep)] hover:text-[var(--to-primary)]">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </button>
+
+                                <input type="text" id="chat-message-input" name="body" placeholder="Type your message here..." maxlength="2000"
                                     autofocus autocomplete="off"
                                     class="skeuo-well flex-1 text-xs sm:text-sm text-[var(--to-ink)] placeholder:text-[var(--to-ink-muted)]/80 rounded-xl px-4 py-3 focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
 
@@ -289,14 +325,103 @@
                             </form>
                         </div>
 
+                        <!-- Chat Image Lightbox -->
+                        <div id="chat-image-lightbox"
+                            class="hidden fixed inset-0 z-50 bg-[#062C30]/85 backdrop-blur-sm flex items-center justify-center p-4"
+                            onclick="if (event.target === this) window.closeChatImageLightbox()">
+                            <button type="button" onclick="window.closeChatImageLightbox()" aria-label="Close image preview"
+                                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl font-bold cursor-pointer">
+                                &times;
+                            </button>
+                            <img id="chat-image-lightbox-img" src="" alt="Full size attachment"
+                                class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain">
+                        </div>
+
                         <script>
+                            window.openChatImageLightbox = (src) => {
+                                const box = document.getElementById('chat-image-lightbox');
+                                const img = document.getElementById('chat-image-lightbox-img');
+                                if (box && img && src) {
+                                    img.src = src;
+                                    box.classList.remove('hidden');
+                                }
+                            };
+                            window.closeChatImageLightbox = () => {
+                                const box = document.getElementById('chat-image-lightbox');
+                                const img = document.getElementById('chat-image-lightbox-img');
+                                if (box) box.classList.add('hidden');
+                                if (img) img.src = '';
+                            };
+                            document.addEventListener('keydown', (e) => {
+                                if (e.key === 'Escape') window.closeChatImageLightbox();
+                            });
+
                             document.addEventListener('DOMContentLoaded', () => {
                                 const form = document.getElementById('chat-send-form');
                                 const input = document.getElementById('chat-message-input');
                                 const timeline = document.getElementById('chat-messages-container');
                                 const errorEl = document.getElementById('chat-ajax-error');
                                 const inquiryInput = document.getElementById('chat-inquiry-context');
+                                const attachBtn = document.getElementById('chat-attach-btn');
+                                const attachInput = document.getElementById('chat-attachment-input');
+                                const attachPreview = document.getElementById('chat-attachment-preview');
+                                const attachThumb = document.getElementById('chat-attachment-thumb');
+                                const attachName = document.getElementById('chat-attachment-name');
+                                const attachRemove = document.getElementById('chat-attachment-remove');
                                 if (!form || !input || !timeline) return;
+
+                                let selectedFile = null;
+                                let previewObjectUrl = null;
+
+                                const clearSelectedAttachment = () => {
+                                    selectedFile = null;
+                                    if (previewObjectUrl) {
+                                        URL.revokeObjectURL(previewObjectUrl);
+                                        previewObjectUrl = null;
+                                    }
+                                    if (attachInput) attachInput.value = '';
+                                    if (attachPreview) attachPreview.classList.add('hidden');
+                                    if (attachThumb) attachThumb.src = '';
+                                    if (attachName) attachName.textContent = '';
+                                };
+
+                                if (attachBtn && attachInput) {
+                                    attachBtn.addEventListener('click', () => attachInput.click());
+                                    attachInput.addEventListener('change', () => {
+                                        const file = attachInput.files && attachInput.files[0];
+                                        if (!file) {
+                                            clearSelectedAttachment();
+                                            return;
+                                        }
+                                        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                                            if (errorEl) {
+                                                errorEl.textContent = 'Unsupported image format. Only JPG, PNG, or WEBP allowed.';
+                                                errorEl.classList.remove('hidden');
+                                            }
+                                            clearSelectedAttachment();
+                                            return;
+                                        }
+                                        if (file.size > 5 * 1024 * 1024) {
+                                            if (errorEl) {
+                                                errorEl.textContent = 'Image exceeds 5MB maximum limit.';
+                                                errorEl.classList.remove('hidden');
+                                            }
+                                            clearSelectedAttachment();
+                                            return;
+                                        }
+                                        if (errorEl) errorEl.classList.add('hidden');
+                                        if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                                        selectedFile = file;
+                                        previewObjectUrl = URL.createObjectURL(file);
+                                        if (attachThumb) attachThumb.src = previewObjectUrl;
+                                        if (attachName) attachName.textContent = file.name;
+                                        if (attachPreview) attachPreview.classList.remove('hidden');
+                                    });
+                                }
+
+                                if (attachRemove) {
+                                    attachRemove.addEventListener('click', clearSelectedAttachment);
+                                }
 
                                 const escapeHtml = (str) => str
                                     .replace(/&/g, '&amp;')
@@ -314,7 +439,7 @@
                                     return `${day} ${months[d.getMonth()]}, ${hrs}:${mins}`;
                                 };
 
-                                const appendBubble = (text, timeStr, isMe = true, msgId = null, statusHtml = '') => {
+                                const appendBubble = (text, timeStr, isMe = true, msgId = null, statusHtml = '', attachmentUrl = null) => {
                                     const emptyState = document.getElementById('chat-empty-state');
                                     if (emptyState) emptyState.remove();
 
@@ -327,9 +452,17 @@
                                         ? 'bg-[var(--to-deepest)] text-white rounded-br-none'
                                         : 'bg-white text-[var(--to-ink)] border border-[var(--to-border)] rounded-bl-none';
 
+                                    const imgHtml = attachmentUrl
+                                        ? `<img src="${escapeHtml(attachmentUrl)}" alt="Chat attachment" onclick="window.openChatImageLightbox && window.openChatImageLightbox(this.src)" class="rounded-xl max-h-56 w-auto object-cover cursor-zoom-in ${text ? 'mb-2' : ''}">`
+                                        : '';
+                                    const textHtml = text
+                                        ? `<div class="leading-relaxed whitespace-pre-line text-xs break-words">${escapeHtml(text)}</div>`
+                                        : '';
+
                                     wrap.innerHTML = `
                                         <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 text-xs shadow-xs ${bubbleCls}">
-                                            <div class="leading-relaxed whitespace-pre-line text-xs break-words">${escapeHtml(text)}</div>
+                                            ${imgHtml}
+                                            ${textHtml}
                                         </div>
                                         <span class="text-[10px] text-[var(--to-ink-muted)] mt-1 px-1 tabular-nums inline-flex items-center gap-1">
                                             <span>${escapeHtml(timeStr)}</span>
@@ -351,17 +484,19 @@
                                     </span>
                                 `;
 
-                                const sendMessagePayload = async (bodyText, inquiryText, existingBubbles = null) => {
+                                const sendMessagePayload = async (bodyText, inquiryText, attachmentFile = null, existingBubbles = null) => {
                                     const payload = new FormData();
                                     payload.append('_token', form.querySelector('input[name="_token"]').value);
-                                    payload.append('body', bodyText);
+                                    if (bodyText) payload.append('body', bodyText);
                                     if (inquiryText) payload.append('inquiry_context', inquiryText);
+                                    if (attachmentFile) payload.append('attachment', attachmentFile);
 
+                                    const localImgUrl = attachmentFile ? URL.createObjectURL(attachmentFile) : null;
                                     const nowLabel = formatNow();
                                     const bubbles = existingBubbles || [];
                                     if (!existingBubbles) {
                                         if (inquiryText) bubbles.push(appendBubble(inquiryText, nowLabel, true, null, sendingStatusHtml));
-                                        bubbles.push(appendBubble(bodyText, nowLabel, true, null, sendingStatusHtml));
+                                        bubbles.push(appendBubble(bodyText, nowLabel, true, null, sendingStatusHtml, localImgUrl));
                                     } else {
                                         bubbles.forEach(b => {
                                             const st = b.querySelector('.msg-status');
@@ -385,6 +520,10 @@
                                         bubbles.forEach((b, i) => {
                                             if (data.messages && data.messages[i]) {
                                                 b.dataset.msgId = data.messages[i].id;
+                                                if (data.messages[i].attachment_url) {
+                                                    const imgEl = b.querySelector('img');
+                                                    if (imgEl) imgEl.src = data.messages[i].attachment_url;
+                                                }
                                             }
                                             const st = b.querySelector('.msg-status');
                                             if (st) {
@@ -392,6 +531,7 @@
                                                 st.textContent = '· ✓ Delivered';
                                             }
                                         });
+                                        if (localImgUrl) URL.revokeObjectURL(localImgUrl);
                                     } catch (err) {
                                         bubbles.forEach(b => {
                                             const st = b.querySelector('.msg-status');
@@ -400,7 +540,7 @@
                                                 st.innerHTML = '· ! Failed <button type="button" class="underline ml-1 cursor-pointer">Retry</button>';
                                                 const retryBtn = st.querySelector('button');
                                                 if (retryBtn) {
-                                                    retryBtn.onclick = () => sendMessagePayload(bodyText, inquiryText, bubbles);
+                                                    retryBtn.onclick = () => sendMessagePayload(bodyText, inquiryText, attachmentFile, bubbles);
                                                 }
                                             }
                                         });
@@ -414,7 +554,8 @@
                                 form.addEventListener('submit', async (e) => {
                                     e.preventDefault();
                                     const bodyText = input.value.trim();
-                                    if (!bodyText) return;
+                                    const attachmentFile = selectedFile;
+                                    if (!bodyText && !attachmentFile) return;
 
                                     if (errorEl) {
                                         errorEl.classList.add('hidden');
@@ -430,8 +571,9 @@
                                     }
 
                                     input.value = '';
+                                    clearSelectedAttachment();
                                     input.focus();
-                                    sendMessagePayload(bodyText, inquiryText);
+                                    sendMessagePayload(bodyText, inquiryText, attachmentFile);
                                 });
 
                                 // Live poll every 4s for Read receipts & incoming messages
@@ -463,7 +605,7 @@
                                         if (Array.isArray(data.new_incoming)) {
                                             data.new_incoming.forEach(m => {
                                                 if (!timeline.querySelector(`[data-msg-id="${m.id}"]`)) {
-                                                    appendBubble(m.body, m.time, false, m.id);
+                                                    appendBubble(m.body || '', m.time, false, m.id, '', m.attachment_url || null);
                                                 }
                                             });
                                         }

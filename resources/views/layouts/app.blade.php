@@ -9,11 +9,11 @@
             $pageTitle = match (true) {
                 request()->routeIs('properties.directory', 'student.directory') => 'Find Houses',
                 request()->routeIs('housemates.*') => 'Housemates',
-                request()->routeIs('student.accommodation*') => 'My Accommodation',
+                request()->routeIs('student.accommodation*') => 'Accommodation',
                 request()->routeIs('landlord.properties.create') => 'Register Property',
                 request()->routeIs('landlord.properties.edit') => 'Edit Property',
                 request()->routeIs('landlord.applications') => 'Rental Applications',
-                request()->routeIs('landlord.properties*') => 'My Properties',
+                request()->routeIs('landlord.properties*') => 'Properties',
                 request()->routeIs('landlord.ekyc*') => 'Identity Verification',
                 request()->routeIs('admin.dashboard') => 'Admin Dashboard',
                 request()->routeIs('admin.properties') => 'Verification Queue',
@@ -22,7 +22,7 @@
                 request()->routeIs('admin.landlord-reports*') => 'Landlord Reports',
                 request()->routeIs('admin.reports*') => 'Governance Reports',
                 request()->routeIs('landlord-reports.create') => 'Report Landlord',
-                request()->routeIs('landlord-reports*') => 'My Reports',
+                request()->routeIs('landlord-reports*') => 'Landlord Reports',
                 request()->routeIs('chat.*') => 'Messages',
                 request()->routeIs('notifications.*') => 'Notifications',
                 request()->routeIs('profile.*') => 'Account Profile',
@@ -193,6 +193,127 @@
                 </div>
             </div>
         </div>
+
+        <!-- Global In-App Media & Document Preview Modal -->
+        <div id="global-media-modal"
+            class="hidden fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6 bg-[#062C30]/85 backdrop-blur-md opacity-0 transition-opacity duration-200 print:hidden"
+            role="dialog" aria-modal="true" aria-labelledby="global-media-title"
+            onclick="if (event.target === this) window.closeMediaModal()">
+            <div id="global-media-panel"
+                class="relative w-full max-w-5xl bg-[#072b30] border border-[var(--to-aqua)]/25 rounded-3xl shadow-2xl overflow-hidden transform scale-95 opacity-0 transition-all duration-200 ease-out flex flex-col max-h-[92vh]">
+                <div class="px-5 py-3.5 bg-[#062328] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
+                    <h3 id="global-media-title" class="text-xs sm:text-sm font-extrabold text-white tracking-tight truncate">
+                        Document Preview
+                    </h3>
+                    <button type="button" onclick="window.closeMediaModal()" aria-label="Close preview"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg font-bold leading-none transition-colors cursor-pointer shrink-0">
+                        &times;
+                    </button>
+                </div>
+
+                <div class="relative p-3 sm:p-5 flex items-center justify-center overflow-auto min-h-[260px]">
+                    <div id="global-media-loading" class="hidden flex-col items-center gap-2 text-[var(--to-ice)] text-xs font-semibold">
+                        <div class="w-8 h-8 rounded-full border-3 border-white/20 border-t-[var(--to-bright)] animate-spin"></div>
+                        <span>Loading preview...</span>
+                    </div>
+                    <img id="global-media-img" src="" alt="Preview"
+                        class="hidden max-w-full max-h-[78vh] rounded-2xl object-contain shadow-xl">
+                    <video id="global-media-video" src="" controls playsinline
+                        class="hidden max-w-full max-h-[78vh] rounded-2xl bg-black shadow-xl"></video>
+                    <iframe id="global-media-frame" src="" title="Document preview"
+                        class="hidden w-full h-[78vh] rounded-2xl bg-white border border-white/10"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                const modal = document.getElementById('global-media-modal');
+                const panel = document.getElementById('global-media-panel');
+                const titleEl = document.getElementById('global-media-title');
+                const loadingEl = document.getElementById('global-media-loading');
+                const imgEl = document.getElementById('global-media-img');
+                const videoEl = document.getElementById('global-media-video');
+                const frameEl = document.getElementById('global-media-frame');
+
+                function resetMediaView() {
+                    if (loadingEl) { loadingEl.classList.add('hidden'); loadingEl.classList.remove('flex'); }
+                    if (imgEl) { imgEl.classList.add('hidden'); imgEl.src = ''; }
+                    if (videoEl) { videoEl.pause(); videoEl.classList.add('hidden'); videoEl.src = ''; }
+                    if (frameEl) { frameEl.classList.add('hidden'); frameEl.src = ''; }
+                }
+
+                window.openMediaModal = async function (url, title = 'Document Preview', type = 'auto') {
+                    if (!modal || !panel || !url) return;
+                    resetMediaView();
+                    if (titleEl) titleEl.textContent = title || 'Document Preview';
+
+                    modal.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        modal.classList.remove('opacity-0');
+                        panel.classList.remove('scale-95', 'opacity-0');
+                    });
+
+                    const cleanPath = String(url).split('?')[0].toLowerCase();
+                    let resolvedType = type;
+
+                    if (resolvedType === 'auto') {
+                        if (String(url).startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/.test(cleanPath)) {
+                            resolvedType = 'image';
+                        } else if (/\.(mp4|webm|mov|ogg)$/.test(cleanPath)) {
+                            resolvedType = 'video';
+                        } else if (cleanPath.endsWith('.pdf')) {
+                            resolvedType = 'iframe';
+                        } else {
+                            if (loadingEl) { loadingEl.classList.remove('hidden'); loadingEl.classList.add('flex'); }
+                            try {
+                                const res = await fetch(url, { method: 'HEAD', credentials: 'same-origin' });
+                                const contentType = (res.headers.get('content-type') || '').toLowerCase();
+                                if (contentType.startsWith('image/')) {
+                                    resolvedType = 'image';
+                                } else if (contentType.startsWith('video/')) {
+                                    resolvedType = 'video';
+                                } else {
+                                    resolvedType = 'iframe';
+                                }
+                            } catch (_) {
+                                resolvedType = 'iframe';
+                            }
+                            if (loadingEl) { loadingEl.classList.add('hidden'); loadingEl.classList.remove('flex'); }
+                        }
+                    }
+
+                    if (modal.classList.contains('hidden')) return;
+
+                    if (resolvedType === 'image' && imgEl) {
+                        imgEl.src = url;
+                        imgEl.classList.remove('hidden');
+                    } else if (resolvedType === 'video' && videoEl) {
+                        videoEl.src = url;
+                        videoEl.classList.remove('hidden');
+                    } else if (frameEl) {
+                        frameEl.src = url;
+                        frameEl.classList.remove('hidden');
+                    }
+                };
+
+                window.closeMediaModal = function () {
+                    if (!modal || !panel || modal.classList.contains('hidden')) return;
+                    modal.classList.add('opacity-0');
+                    panel.classList.add('scale-95', 'opacity-0');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        resetMediaView();
+                    }, 180);
+                };
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                        window.closeMediaModal();
+                    }
+                });
+            })();
+        </script>
 
         <script>
             (function () {

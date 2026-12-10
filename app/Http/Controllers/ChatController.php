@@ -196,7 +196,8 @@ class ChatController extends Controller
     public function sendMessage(Request $request, $conversationId)
     {
         $request->validate([
-            'body' => 'required|string|max:2000',
+            'body' => 'nullable|string|max:2000|required_without:attachment',
+            'attachment' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'inquiry_context' => 'nullable|string|max:2000',
         ]);
 
@@ -239,15 +240,25 @@ class ChatController extends Controller
             ];
         }
 
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store(
+                "private/chat_attachments/{$conversation->id}",
+                private_storage_disk()
+            );
+        }
+
         // 2. Send the actual user message right below it
         $sentMessage = Message::create([
             'conversation_id' => $conversation->id,
             'user_id' => $userId,
-            'body' => $request->body,
+            'body' => $request->filled('body') ? trim((string) $request->input('body')) : null,
+            'attachment_path' => $attachmentPath,
         ]);
         $createdMessages[] = [
             'id' => $sentMessage->id,
-            'body' => $sentMessage->body,
+            'body' => $sentMessage->body ?? '',
+            'attachment_url' => $sentMessage->attachment_url,
             'time' => $sentMessage->created_at->format('d M, H:i'),
         ];
 
@@ -308,7 +319,8 @@ class ChatController extends Controller
             ->get()
             ->map(fn($m) => [
                 'id' => $m->id,
-                'body' => $m->body,
+                'body' => $m->body ?? '',
+                'attachment_url' => $m->attachment_url,
                 'time' => $m->created_at->format('d M, H:i'),
             ]);
 
@@ -347,14 +359,39 @@ class ChatController extends Controller
                 ->where('is_read', false)
                 ->count();
 
+            $snippet = 'Start conversation...';
+            if ($lastMsg) {
+                $snippet = $lastMsg->body
+                    ? \Illuminate\Support\Str::limit($lastMsg->body, 35)
+                    : ($lastMsg->attachment_path ? '[Photo]' : '');
+            }
+
             return [
                 'id' => $c->id,
                 'unread_count' => $unread,
-                'last_message' => $lastMsg ? \Illuminate\Support\Str::limit($lastMsg->body, 35) : 'Start conversation...',
+                'last_message' => $snippet,
                 'last_time' => $lastMsg ? $lastMsg->created_at->format('H:i') : '',
             ];
         })->values();
 
         return response()->json(['conversations' => $items]);
+    }
+
+    /**
+     * Stream a private chat attachment to authorized conversation participants only.
+     */
+    public function viewAttachment($conversationId, $messageId): \Symfony\Component\HttpFoundation\Response
+    {
+        $userId = Auth::id();
+        $conversation = Conversation::where('id', $conversationId)
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
+            })->firstOrFail();
+
+        $message = Message::where('id', $messageId)
+            ->where('conversation_id', $conversation->id)
+            ->firstOrFail();
+
+        return stream_private_or_legacy_file($message->attachment_path);
     }
 }

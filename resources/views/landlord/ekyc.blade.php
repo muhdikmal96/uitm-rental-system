@@ -67,7 +67,7 @@
                     </div>
                     <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                         <a href="{{ route('landlord.properties') }}" class="btn-clay-primary inline-block w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-bold">
-                            My Listed Houses
+                            Listed Properties
                         </a>
                         <a href="{{ route('profile.edit') }}" class="btn-clay-soft inline-block w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-bold">
                             Back to Profile

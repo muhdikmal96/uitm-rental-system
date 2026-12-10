@@ -138,7 +138,7 @@ class LandlordReportController extends Controller
                         $sizeBytes = $file->getSize();
                         $sha256 = hash_file('sha256', $file->getRealPath());
 
-                        $path = $file->store("private/landlord_reports/{$report->reference}", 'local');
+                        $path = $file->store("private/landlord_reports/{$report->reference}", private_storage_disk());
                         if (!$path) {
                             throw new \RuntimeException('Failed to persist evidence file to private storage.');
                         }
@@ -309,10 +309,6 @@ class LandlordReportController extends Controller
             abort(403, 'Unauthorized access to confidential report evidence.');
         }
 
-        if (!Storage::disk('local')->exists($evidence->storage_path)) {
-            abort(404, 'Evidence file not found on disk.');
-        }
-
-        return Storage::disk('local')->download($evidence->storage_path, $evidence->original_name);
+        return stream_private_or_legacy_file($evidence->storage_path);
     }
 }

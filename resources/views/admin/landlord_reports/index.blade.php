@@ -107,8 +107,11 @@
                                         </td>
                                         <td class="px-5 py-4 text-right">
                                             <a href="{{ route('admin.landlord-reports.show', $report) }}"
-                                                class="btn-clay-soft px-3.5 py-2 rounded-xl text-[var(--to-deep)] text-xs font-bold inline-block whitespace-nowrap">
-                                                Inspect &rarr;
+                                                class="btn-clay-soft px-3.5 py-2 rounded-xl text-[var(--to-deep)] font-bold text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                                </svg>
+                                                <span>Inspect</span>
                                             </a>
                                         </td>
                                     </tr>

@@ -203,8 +203,8 @@
                                         <td class="py-4 px-4">
                                             @if ($prop->verification_document)
                                                 <a href="{{ route('properties.verification_document', $prop->id) }}"
-                                                    target="_blank"
-                                                    class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)] whitespace-nowrap">
+                                                    onclick="event.preventDefault(); window.openMediaModal(this.href, 'Utility Bill Document')"
+                                                    class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deep)] whitespace-nowrap cursor-pointer">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                                     </svg>
@@ -414,7 +414,9 @@
                             <p><span class="text-[var(--to-ink-muted)]">Account Holder:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.bank_account_holder || 'Not provided'"></strong></p>
                             <template x-if="activeProp?.duitnow_qr">
                                 <div class="pt-2">
-                                    <a :href="activeProp.duitnow_qr" target="_blank" class="inline-flex items-center gap-2 text-[var(--to-primary)] font-bold hover:underline">
+                                    <a :href="activeProp.duitnow_qr"
+                                        @click.prevent="window.openMediaModal(activeProp.duitnow_qr, 'DuitNow QR Code', 'image')"
+                                        class="inline-flex items-center gap-2 text-[var(--to-primary)] font-bold hover:underline cursor-pointer">
                                         <img :src="activeProp.duitnow_qr" alt="DuitNow QR" class="w-10 h-10 object-contain rounded-lg border border-[var(--to-border)] bg-white p-0.5">
                                         <span>View DuitNow QR</span>
                                     </a>
@@ -429,8 +431,9 @@
                             <p><span class="text-[var(--to-ink-muted)]">Email:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_email"></strong></p>
                             <template x-if="activeProp?.document">
                                 <div class="pt-2">
-                                    <a :href="activeProp.document" target="_blank"
-                                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--to-deep)]">
+                                    <a :href="activeProp.document"
+                                        @click.prevent="window.openMediaModal(activeProp.document, 'Utility Bill Document')"
+                                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-[var(--to-deep)] cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>

@@ -6,13 +6,13 @@
             <nav class="flex items-center gap-2 text-xs text-[var(--to-ink-muted)] font-medium">
                 <a href="{{ route('dashboard') }}" class="hover:text-[var(--to-deep)] transition-colors">Dashboard</a>
                 <span class="text-[var(--to-border-strong)]">/</span>
-                <span class="text-[var(--to-ink)] font-bold">My Landlord Reports</span>
+                <span class="text-[var(--to-ink)] font-bold">Landlord Reports</span>
             </nav>
 
             <!-- Teal Ocean Header Banner -->
             <section class="hero-ocean animate-enter rounded-3xl p-6 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">My Submitted Reports</h1>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Submitted Landlord Reports</h1>
                     <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 mt-1">
                         Track the review status and investigation outcomes of your confidential reports.
                     </p>
@@ -57,6 +57,13 @@
                                             {{ ucwords(str_replace('_', ' ', $report->category)) }}
                                         </td>
                                         <td class="px-6 py-4">
+                                            @php
+                                                $statusTime = match ($report->status) {
+                                                    'resolved', 'dismissed' => $report->resolved_at ?? $report->updated_at,
+                                                    'under_review' => $report->reviewed_at ?? $report->updated_at,
+                                                    default => null,
+                                                };
+                                            @endphp
                                             @if($report->status === 'submitted')
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">Submitted</span>
                                             @elseif($report->status === 'under_review')
@@ -65,6 +72,11 @@
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">Resolved</span>
                                             @elseif($report->status === 'dismissed')
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--to-well)] text-[var(--to-ink-muted)] border border-[var(--to-border)]">Dismissed</span>
+                                            @endif
+                                            @if($statusTime)
+                                                <span class="block text-[11px] text-[var(--to-ink-muted)] mt-1 tabular-nums">
+                                                    {{ $statusTime->setTimezone('Asia/Kuala_Lumpur')->format('d/m/Y H:i') }}
+                                                </span>
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 text-xs text-[var(--to-ink-muted)] tabular-nums">

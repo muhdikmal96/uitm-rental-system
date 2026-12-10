@@ -17,19 +17,51 @@ class PropertyController extends Controller
 {
     /**
      * Lightweight endpoint for student directory live-check polling.
+     * Returns rendered HTML for newly verified listings so the grid can prepend them seamlessly.
      */
     public function liveCheck(Request $request)
     {
         $sinceTs = (int) $request->query('since_ts', time());
         $since = \Carbon\Carbon::createFromTimestamp($sinceTs);
+        $page = max(1, (int) $request->query('page', 1));
+        $sort = (string) $request->query('sort', '');
 
-        $newCount = Property::where('status', 'verified')
-            ->whereNull('archived_at')
+        // Only auto-prepend on page 1 with default (latest) sorting
+        if ($page > 1 || ($sort !== '' && $sort !== 'latest')) {
+            return response()->json([
+                'new_count' => 0,
+                'cards_html' => [],
+                'latest_ts' => time(),
+            ]);
+        }
+
+        $excludeIds = collect(explode(',', (string) $request->query('exclude_ids', '')))
+            ->filter(fn($id) => is_numeric($id))
+            ->map(fn($id) => (int) $id)
+            ->values()
+            ->all();
+
+        ['query' => $query] = $this->buildDirectoryQuery($request);
+
+        $newProperties = $query
             ->where('updated_at', '>', $since)
-            ->count();
+            ->when(!empty($excludeIds), fn($q) => $q->whereNotIn('id', $excludeIds))
+            ->latest()
+            ->take(9)
+            ->get();
+
+        $cardsHtml = $newProperties->map(function (Property $property) {
+            return view('student.partials.property-card', [
+                'property' => $property,
+                'loopIndex' => 0,
+                'isLiveInserted' => true,
+            ])->render();
+        })->values()->all();
 
         return response()->json([
-            'new_count' => $newCount,
+            'new_count' => $newProperties->count(),
+            'cards_html' => $cardsHtml,
+            'latest_ts' => time(),
         ]);
     }
 
@@ -492,9 +524,11 @@ class PropertyController extends Controller
     }
 
     /**
-     * Display verified properties for students with optional search filters.
+     * Build the base verified student directory query with gender scoping and filters.
+     *
+     * @return array{query: \Illuminate\Database\Eloquent\Builder, studentGender: string|null}
      */
-    public function directory(Request $request)
+    protected function buildDirectoryQuery(Request $request): array
     {
         // Eager load landlord, rooms, and room tenants (Only verified, unarchived listings with active landlords)
         $query = Property::with(['landlord', 'rooms.tenants', 'allTenants.student'])
@@ -548,6 +582,19 @@ class PropertyController extends Controller
         if ($request->filled('furnishing')) {
             $query->where('furnishing', $request->furnishing);
         }
+
+        return [
+            'query' => $query,
+            'studentGender' => $studentGender,
+        ];
+    }
+
+    /**
+     * Display verified properties for students with optional search filters.
+     */
+    public function directory(Request $request)
+    {
+        ['query' => $query, 'studentGender' => $studentGender] = $this->buildDirectoryQuery($request);
 
         // Sorting options: nearest to campus, lowest room price first, most vacancies
         switch ($request->input('sort')) {

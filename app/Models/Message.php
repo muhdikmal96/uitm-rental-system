@@ -14,8 +14,25 @@ class Message extends Model
         'conversation_id',
         'user_id',
         'body',
+        'attachment_path',
         'is_read',
     ];
+
+    protected $appends = [
+        'attachment_url',
+    ];
+
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        if (empty($this->attachment_path)) {
+            return null;
+        }
+
+        return route('chat.attachment', [
+            'conversationId' => $this->conversation_id,
+            'messageId' => $this->id,
+        ]);
+    }
 
     /**
      * Get the conversation that this message belongs to.

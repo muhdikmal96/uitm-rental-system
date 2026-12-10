@@ -50,7 +50,7 @@
                 </div>
                 <div class="relative z-10 flex items-center gap-2.5 shrink-0">
                     <a href="{{ route('landlord.properties') }}" class="btn-clay-soft px-4 py-2.5 text-xs font-bold rounded-xl">
-                        Back to My Houses
+                        Back to Listed Properties
                     </a>
                 </div>
             </section>
@@ -140,7 +140,7 @@
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    <a href="{{ route('rental.applications.contract', $app->id) }}" target="_blank"
+                                    <a href="{{ route('rental.applications.contract', $app->id) }}"
                                         class="px-3 py-1.5 rounded-xl border border-[var(--to-border)] bg-white hover:bg-[var(--to-well)] text-[var(--to-ink-secondary)] font-bold text-xs">
                                         Contract
                                     </a>
@@ -271,7 +271,9 @@
                         <p class="text-xs text-[var(--to-ink-muted)] mt-0.5" x-text="studentName + ' · ' + roomName + ' · RM ' + deposit"></p>
                     </div>
                     <template x-if="receipt">
-                        <a :href="receipt" target="_blank" class="block rounded-2xl overflow-hidden border border-[var(--to-border)] bg-[var(--to-well)]">
+                        <a :href="receipt"
+                            @click.prevent="window.openMediaModal(receipt, 'Deposit Receipt Slip')"
+                            class="block rounded-2xl overflow-hidden border border-[var(--to-border)] bg-[var(--to-well)] cursor-zoom-in">
                             <img :src="receipt" alt="Deposit Receipt" class="max-h-64 w-full object-contain">
                         </a>
                     </template>

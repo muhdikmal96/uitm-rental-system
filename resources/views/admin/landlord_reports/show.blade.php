@@ -88,8 +88,9 @@
                                         </div>
                                     </div>
                                     <a href="{{ route('landlord-reports.evidence.download', $file) }}"
-                                        class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deepest)] shrink-0">
-                                        Download Evidence
+                                        onclick="event.preventDefault(); window.openMediaModal(this.href, {{ json_encode($file->original_name) }})"
+                                        class="btn-clay-soft px-3.5 py-2 rounded-xl text-xs font-bold text-[var(--to-deepest)] shrink-0 cursor-pointer">
+                                        View Evidence
                                     </a>
                                 </div>
                             @endforeach

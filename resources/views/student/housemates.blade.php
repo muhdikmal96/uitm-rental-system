@@ -87,7 +87,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                         </svg>
-                        <span>{{ $myProfile ? 'My Habits & Preferences' : 'Set Up Preferences' }}</span>
+                        <span>{{ $myProfile ? 'Habits & Preferences' : 'Set Up Preferences' }}</span>
                     </button>
                 </div>
             </section>
@@ -132,7 +132,7 @@
                     </div>
                     <a href="{{ route('student.accommodation') }}"
                         class="btn-clay-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl">
-                        <span>View My Accommodation</span>
+                        <span>View Accommodation</span>
                     </a>
                 </div>
             @elseif ($candidates->isEmpty())
@@ -808,7 +808,7 @@
                 <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3.5">
                     <div>
                         <h3 class="text-base font-extrabold text-[var(--to-deepest)]">
-                            My Living Habits &amp; Preferences
+                            Living Habits &amp; Preferences
                         </h3>
                         <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Tell potential housemates about your daily lifestyle and habits.</p>
                     </div>

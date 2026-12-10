@@ -19,7 +19,7 @@
                     <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    <span>Back to My Listed Properties</span>
+                    <span>Back to Listed Properties</span>
                 </a>
             </div>
 
@@ -463,7 +463,9 @@
                             <div class="skeuo-well p-3 rounded-xl flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <template x-if="isImage">
-                                        <a :href="previewUrl" target="_blank" data-no-loader class="shrink-0">
+                                        <a :href="previewUrl" data-no-loader
+                                            @click.prevent="window.openMediaModal(previewUrl, fileName || 'Utility Bill Preview', isImage ? 'image' : 'iframe')"
+                                            class="shrink-0 cursor-zoom-in">
                                             <img :src="previewUrl" alt="Selected bill preview"
                                                 class="w-16 h-16 object-cover rounded-lg border border-[var(--to-border-strong)] bg-white">
                                         </a>
@@ -481,8 +483,9 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <a :href="previewUrl" target="_blank" data-no-loader
-                                        class="btn-clay-soft px-3 py-1.5 rounded-lg text-[11px] font-bold">
+                                    <a :href="previewUrl" data-no-loader
+                                        @click.prevent="window.openMediaModal(previewUrl, fileName || 'Utility Bill Preview', isImage ? 'image' : 'iframe')"
+                                        class="btn-clay-soft px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
                                         Preview
                                     </a>
                                     <button type="button" @click="clearFile()"

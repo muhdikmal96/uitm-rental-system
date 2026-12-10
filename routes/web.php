@@ -73,6 +73,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/chat/start/{receiverId}', [ChatController::class, 'startOrOpen'])->name('chat.start');
     Route::get('/chat/sidebar-feed', [ChatController::class, 'sidebarFeed'])->name('chat.sidebarFeed');
     Route::get('/chat/{conversationId}/poll', [ChatController::class, 'poll'])->name('chat.poll');
+    Route::get('/chat/{conversationId}/attachment/{messageId}', [ChatController::class, 'viewAttachment'])->name('chat.attachment');
     Route::get('/applications/live-check', [RentalApplicationController::class, 'liveCheck'])->name('rental.applications.liveCheck');
     Route::get('/chat/{conversationId}', [ChatController::class, 'index'])->name('chat.show');
     Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])

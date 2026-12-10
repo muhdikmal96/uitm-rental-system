@@ -291,7 +291,9 @@
                     <p><span class="text-[var(--to-ink-muted)]">Account Holder:</span> <strong class="text-[var(--to-deepest)]" x-text="activeHouse.bank_account_holder || 'Not provided'"></strong></p>
                     <template x-if="activeHouse.duitnow_qr">
                         <div class="pt-2">
-                            <a :href="'/storage/' + activeHouse.duitnow_qr" target="_blank" class="inline-flex items-center gap-2 text-[var(--to-primary)] font-bold hover:underline">
+                            <a :href="'/storage/' + activeHouse.duitnow_qr"
+                                @click.prevent="window.openMediaModal('/storage/' + activeHouse.duitnow_qr, 'DuitNow QR Code', 'image')"
+                                class="inline-flex items-center gap-2 text-[var(--to-primary)] font-bold hover:underline cursor-pointer">
                                 <img :src="'/storage/' + activeHouse.duitnow_qr" alt="DuitNow QR" class="w-10 h-10 object-contain rounded-lg border border-[var(--to-border)] bg-white p-0.5">
                                 <span>View DuitNow QR</span>
                             </a>
@@ -302,8 +304,9 @@
                 <!-- Utility Proof Document Link -->
                 <div class="pt-3 border-t border-[var(--to-border)] flex items-center justify-between text-xs">
                     <template x-if="activeHouse.verification_document">
-                        <a :href="'/properties/' + activeHouse.id + '/verification-document'" target="_blank"
-                            class="btn-clay-soft inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[var(--to-deep)] font-bold">
+                        <a :href="'/properties/' + activeHouse.id + '/verification-document'"
+                            @click.prevent="window.openMediaModal('/properties/' + activeHouse.id + '/verification-document', 'Utility Bill Document')"
+                            class="btn-clay-soft inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[var(--to-deep)] font-bold cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>

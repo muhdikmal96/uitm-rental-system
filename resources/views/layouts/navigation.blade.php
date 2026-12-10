@@ -206,7 +206,7 @@
                 @elseif ($navRole === 'landlord')
                     @php
                         $landlordLinks = [
-                            ['key' => 'landlord.properties', 'route' => 'landlord.properties', 'label' => 'My Listed Houses', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                            ['key' => 'landlord.properties', 'route' => 'landlord.properties', 'label' => 'Listed Properties', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
                             ['key' => 'landlord.applications', 'route' => 'landlord.applications', 'label' => 'Rental Applications', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
                             ['key' => 'landlord.properties.create', 'route' => 'landlord.properties.create', 'label' => 'Register New House', 'icon' => 'M12 4v16m8-8H4'],
                         ];
@@ -238,7 +238,7 @@
                         $studentLinks = [
                             ['key' => 'properties.directory', 'route' => 'properties.directory', 'label' => 'Find Houses', 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
                             ['key' => 'housemates.index', 'route' => 'housemates.index', 'label' => 'Find Housemates', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
-                            ['key' => 'student.accommodation', 'route' => 'student.accommodation', 'label' => 'My Accommodation', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                            ['key' => 'student.accommodation', 'route' => 'student.accommodation', 'label' => 'Accommodation', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
                         ];
                     @endphp
                     @foreach ($studentLinks as $item)
@@ -299,7 +299,7 @@
                         :data-active="activeKey === 'landlord-reports.index' ? 'true' : 'false'"
                         :data-collapsed="sidebarCollapsed ? 'true' : 'false'"
                         @click="navigateTo($event, 'landlord-reports.index', $el)"
-                        @mouseenter="showTooltip('{{ __('My Landlord Reports') }}', $el)"
+                        @mouseenter="showTooltip('{{ __('Landlord Reports') }}', $el)"
                         @mouseleave="hideTooltip()"
                         :class="[
                             sidebarCollapsed ? 'w-11 h-11 mx-auto justify-center rounded-2xl' : 'px-3.5 py-2.5 rounded-xl',
@@ -311,7 +311,7 @@
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <span x-show="!sidebarCollapsed" class="truncate">{{ __('My Landlord Reports') }}</span>
+                        <span x-show="!sidebarCollapsed" class="truncate">{{ __('Landlord Reports') }}</span>
                     </a>
                 @endif
             </div>
@@ -391,7 +391,7 @@
                         @if (request()->routeIs('properties.directory'))
                             Find Houses
                         @elseif (request()->routeIs('student.accommodation*'))
-                            My Accommodation
+                            Accommodation
                         @elseif (request()->routeIs('housemates*'))
                             Find Housemates
                         @elseif (request()->routeIs('landlord.applications'))
@@ -415,9 +415,9 @@
                         @elseif (request()->routeIs('chat*'))
                             Messages
                         @elseif (request()->routeIs('landlord-reports*'))
-                            My Reports
+                            Reports
                         @elseif (request()->routeIs('profile*'))
-                            My Profile
+                            Profile
                         @else
                             Portal Workspace
                         @endif
@@ -478,11 +478,11 @@
 
                             <div class="py-1">
                                 <x-dropdown-link :href="route('profile.edit')" class="text-xs text-[var(--to-ink)]">
-                                    {{ __('My Profile') }}
+                                    {{ __('Account Profile') }}
                                 </x-dropdown-link>
                                 @if (Auth::user()->role === 'student')
                                     <x-dropdown-link :href="route('landlord-reports.index')" class="text-xs text-[var(--to-ink)]">
-                                        {{ __('My Landlord Reports') }}
+                                        {{ __('Landlord Reports') }}
                                     </x-dropdown-link>
                                 @endif
                                 <x-dropdown-link :href="route('notifications.preferences')" class="text-xs flex items-center justify-between text-[var(--to-ink)]">
@@ -571,7 +571,7 @@
                     </a>
                 @elseif ($navRole === 'landlord')
                     <a href="{{ route('landlord.properties') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.properties') || request()->routeIs('landlord.dashboard') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
-                        {{ __('My Listed Houses') }}
+                        {{ __('Listed Properties') }}
                     </a>
                     <a href="{{ route('landlord.applications') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('landlord.applications') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
                         {{ __('Rental Applications') }}
@@ -587,7 +587,7 @@
                         {{ __('Find Housemates') }}
                     </a>
                     <a href="{{ route('student.accommodation') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('student.accommodation*') ? 'sidebar-pill-active font-bold' : 'text-[var(--to-ice)]/80 font-medium hover:bg-white/10' }}">
-                        {{ __('My Accommodation') }}
+                        {{ __('Accommodation') }}
                     </a>
                 @endif
 

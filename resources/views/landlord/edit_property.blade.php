@@ -429,8 +429,9 @@
                                 </div>
                                 @if ($property->verification_document)
                                     <div>
-                                        <a href="{{ route('properties.verification_document', $property->id) }}" target="_blank" data-no-loader
-                                            class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline">
+                                        <a href="{{ route('properties.verification_document', $property->id) }}" data-no-loader
+                                            onclick="event.preventDefault(); window.openMediaModal(this.href, 'Verified Utility Bill Document')"
+                                            class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline cursor-pointer">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                             </svg>
@@ -478,8 +479,9 @@
                             <label class="block text-xs font-bold text-[var(--to-ink)]">Replace Ownership / Utility Bill</label>
                             @if ($property->verification_document)
                                 <div>
-                                    <a href="{{ route('properties.verification_document', $property->id) }}" target="_blank" data-no-loader
-                                        class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline">
+                                    <a href="{{ route('properties.verification_document', $property->id) }}" data-no-loader
+                                        onclick="event.preventDefault(); window.openMediaModal(this.href, 'Current Utility Bill Document')"
+                                        class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
@@ -496,7 +498,9 @@
                                 <div class="bg-white/90 border border-[var(--to-border-strong)] p-3 rounded-xl flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3 min-w-0">
                                         <template x-if="isImage">
-                                            <a :href="previewUrl" target="_blank" data-no-loader class="shrink-0">
+                                            <a :href="previewUrl" data-no-loader
+                                                @click.prevent="window.openMediaModal(previewUrl, fileName || 'Utility Bill Preview', isImage ? 'image' : 'iframe')"
+                                                class="shrink-0 cursor-zoom-in">
                                                 <img :src="previewUrl" alt="Selected bill preview"
                                                     class="w-16 h-16 object-cover rounded-lg border border-[var(--to-border-strong)] bg-white">
                                             </a>
@@ -514,8 +518,9 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <a :href="previewUrl" target="_blank" data-no-loader
-                                            class="btn-clay-soft px-3 py-1.5 rounded-lg text-[11px] font-bold">
+                                        <a :href="previewUrl" data-no-loader
+                                            @click.prevent="window.openMediaModal(previewUrl, fileName || 'Utility Bill Preview', isImage ? 'image' : 'iframe')"
+                                            class="btn-clay-soft px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
                                             Preview
                                         </a>
                                         <button type="button" @click="clearFile()"

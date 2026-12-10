@@ -6,7 +6,7 @@
             <nav class="flex items-center gap-2 text-xs text-[var(--to-ink-muted)] font-medium">
                 <a href="{{ route('dashboard') }}" class="hover:text-[var(--to-deep)] transition-colors">Dashboard</a>
                 <span class="text-[var(--to-border-strong)]">/</span>
-                <a href="{{ route('landlord-reports.index') }}" class="hover:text-[var(--to-deep)] transition-colors">My Reports</a>
+                <a href="{{ route('landlord-reports.index') }}" class="hover:text-[var(--to-deep)] transition-colors">Landlord Reports</a>
                 <span class="text-[var(--to-border-strong)]">/</span>
                 <span class="text-[var(--to-ink)] font-bold">Report Details</span>
             </nav>
@@ -72,8 +72,10 @@
                                         <span class="font-semibold text-[var(--to-ink)] truncate">{{ $file->original_name }}</span>
                                         <span class="text-xs text-[var(--to-ink-muted)] shrink-0 tabular-nums">({{ number_format($file->size_bytes / 1024, 1) }} KB)</span>
                                     </div>
-                                    <a href="{{ route('landlord-reports.evidence.download', $file) }}" download data-no-loader class="btn-clay-soft px-3 py-1.5 text-xs font-bold rounded-lg shrink-0">
-                                        Download
+                                    <a href="{{ route('landlord-reports.evidence.download', $file) }}"
+                                        onclick="event.preventDefault(); window.openMediaModal(this.href, {{ json_encode($file->original_name) }})"
+                                        class="btn-clay-soft px-3 py-1.5 text-xs font-bold rounded-lg shrink-0 cursor-pointer">
+                                        View Evidence
                                     </a>
                                 </div>
                             @endforeach
@@ -81,13 +83,49 @@
                     @endif
                 </div>
 
+                <!-- Status Timeline -->
+                <div>
+                    <h2 class="text-sm font-extrabold text-[var(--to-ink)] mb-2">Investigation Timeline</h2>
+                    <div class="skeuo-well grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--to-border)] rounded-2xl text-xs">
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">1. Submitted</span>
+                            <p class="font-semibold text-[var(--to-ink)] mt-1 tabular-nums">
+                                {{ $report->submitted_at ? $report->submitted_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') : '-' }}
+                            </p>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold uppercase tracking-wider {{ $report->reviewed_at ? 'text-[var(--to-deep)]' : 'text-[var(--to-ink-muted)]' }} block">2. Under Review</span>
+                            <p class="font-semibold {{ $report->reviewed_at ? 'text-[var(--to-ink)]' : 'text-[var(--to-ink-muted)]' }} mt-1 tabular-nums">
+                                {{ $report->reviewed_at ? $report->reviewed_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') : 'Pending review' }}
+                            </p>
+                        </div>
+                        <div class="p-4">
+                            <span class="text-[11px] font-bold uppercase tracking-wider {{ $report->resolved_at ? ($report->status === 'dismissed' ? 'text-[var(--to-ink-secondary)]' : 'text-emerald-700') : 'text-[var(--to-ink-muted)]' }} block">
+                                3. {{ $report->status === 'dismissed' ? 'Dismissed' : 'Resolved' }}
+                            </span>
+                            <p class="font-semibold {{ $report->resolved_at ? 'text-[var(--to-ink)]' : 'text-[var(--to-ink-muted)]' }} mt-1 tabular-nums">
+                                {{ $report->resolved_at ? $report->resolved_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') : 'Pending conclusion' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Resolution details if resolved/dismissed -->
-                @if($report->resolution_reason)
-                    <div class="p-4 bg-[var(--to-ice)]/65 border border-[var(--to-border-strong)] border-l-4 border-l-[var(--to-primary)] rounded-2xl space-y-1">
-                        <span class="text-xs font-extrabold text-[var(--to-deepest)] block">Administrative Feedback</span>
-                        <p class="text-sm text-[var(--to-ink)]">{{ $report->resolution_reason }}</p>
+                @if($report->resolution_reason || $report->resolution_action || $report->resolved_at)
+                    <div class="p-4 bg-[var(--to-ice)]/65 border border-[var(--to-border-strong)] border-l-4 border-l-[var(--to-primary)] rounded-2xl space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-[var(--to-deepest)]">Administrative Feedback</span>
+                            @if($report->resolution_action)
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[var(--to-border-strong)] text-[var(--to-deepest)]">
+                                    {{ ucwords(str_replace('_', ' ', $report->resolution_action)) }}
+                                </span>
+                            @endif
+                        </div>
+                        @if($report->resolution_reason)
+                            <p class="text-sm text-[var(--to-ink)]">{{ $report->resolution_reason }}</p>
+                        @endif
                         @if($report->resolved_at)
-                            <p class="text-xs text-[var(--to-ink-muted)] tabular-nums">Concluded on {{ $report->resolved_at->format('d/m/Y H:i') }}</p>
+                            <p class="text-xs text-[var(--to-ink-muted)] tabular-nums">Concluded on {{ $report->resolved_at->setTimezone('Asia/Kuala_Lumpur')->format('d/m/Y h:i A') }}</p>
                         @endif
                     </div>
                 @endif

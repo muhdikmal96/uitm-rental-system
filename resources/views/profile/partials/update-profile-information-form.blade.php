@@ -1,18 +1,111 @@
-<section>
-    <header class="mb-7 border-b border-[var(--to-border)] pb-4">
-        <h2 class="text-lg font-extrabold text-[var(--to-ink)] tracking-tight">
-            {{ __('Profile Information') }}
-        </h2>
-        <p class="mt-1 text-xs text-[var(--to-ink-muted)]">
-            {{ __('Update your personal information and contact details.') }}
-        </p>
+@php
+    $isEmailLocked = $user->google_id || $user->role === 'student';
+    $hasProfileErrors = $errors->hasAny(['name', 'phone_number', 'email']);
+    $studentIdDisplay = $user->student_id ?: (preg_match('/^(\d+)/', $user->email, $m) ? $m[1] : 'Synced via UiTM SSO');
+@endphp
+
+<section x-data="{ editingProfile: {{ $hasProfileErrors ? 'true' : 'false' }} }">
+    <header class="mb-7 border-b border-[var(--to-border)] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-extrabold text-[var(--to-ink)] tracking-tight"
+                x-text="editingProfile ? 'Edit Profile Information' : 'Profile Information'">
+                {{ __('Profile Information') }}
+            </h2>
+            <p class="mt-1 text-xs text-[var(--to-ink-muted)]"
+                x-text="editingProfile ? 'Update personal information and contact details.' : 'View registered account information and contact details.'">
+                {{ __('View registered account information and contact details.') }}
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" x-show="!editingProfile" @click="editingProfile = true"
+                class="btn-clay-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span>{{ __('Edit Profile') }}</span>
+            </button>
+
+            <button type="button" x-show="editingProfile" x-cloak @click="editingProfile = false"
+                class="btn-clay-soft inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
+                <span>{{ __('Cancel') }}</span>
+            </button>
+        </div>
     </header>
+
+    <!-- View Profile Mode (Read-Only) -->
+    <div x-show="!editingProfile" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2 rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                    {{ __('Full Name') }}
+                </span>
+                <p class="mt-1 text-sm font-bold text-[var(--to-ink)]">
+                    {{ strtoupper($user->name) }}
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                    {{ __('Phone Number / WhatsApp') }}
+                </span>
+                <p class="mt-1 text-sm font-semibold text-[var(--to-ink)] tabular-nums">
+                    {{ $user->phone_number ?: 'Not provided' }}
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                    {{ __('Email Address') }}
+                </span>
+                <p class="mt-1 text-sm font-semibold text-[var(--to-ink)] break-all">
+                    {{ $user->email }}
+                </p>
+                @if ($isEmailLocked)
+                    <p class="text-[11px] text-[var(--to-ink-muted)] mt-1">Managed via Google Single Sign-On.</p>
+                @endif
+            </div>
+
+            @if ($user->role === 'student')
+                <div class="rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                        {{ __('Gender') }}
+                    </span>
+                    <p class="mt-1 text-sm font-semibold text-[var(--to-ink)]">
+                        {{ ucfirst($user->gender ?? 'Not specified') }}
+                    </p>
+                </div>
+            @endif
+
+            <div class="rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                    {{ __('Account Role') }}
+                </span>
+                <p class="mt-1 text-sm font-semibold text-[var(--to-ink)]">
+                    {{ ucfirst($user->role) }}
+                </p>
+            </div>
+
+            @if ($user->role === 'student')
+                <div class="md:col-span-2 rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] px-4 py-3.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)]">
+                        {{ __('Student ID') }}
+                    </span>
+                    <p class="mt-1 text-sm font-mono font-semibold text-[var(--to-ink)] tabular-nums">
+                        {{ $studentIdDisplay }}
+                    </p>
+                </div>
+            @endif
+        </div>
+    </div>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="space-y-5">
+    <!-- Edit Profile Mode -->
+    <form x-show="editingProfile" x-cloak method="post" action="{{ route('profile.update') }}" class="space-y-5">
         @csrf
         @method('patch')
 
@@ -32,9 +125,6 @@
         </div>
 
         <!-- Row 2: Phone & Email -->
-        @php
-            $isEmailLocked = $user->google_id || $user->role === 'student';
-        @endphp
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="phone_number" class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
@@ -118,22 +208,15 @@
         @endif
 
         <!-- Submit Button -->
-        <div class="pt-3 flex items-center gap-4">
+        <div class="pt-3 flex items-center gap-3">
             <button type="submit"
                 class="btn-clay-primary px-6 py-3 text-xs font-bold rounded-xl cursor-pointer">
                 {{ __('Save Changes') }}
             </button>
-
-            @if (session('status') === 'profile-updated' || session('success'))
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 3000)"
-                    class="text-xs font-bold text-emerald-700">
-                    {{ __('Saved successfully.') }}
-                </p>
-            @endif
+            <button type="button" @click="editingProfile = false"
+                class="btn-clay-soft px-5 py-3 text-xs font-bold rounded-xl cursor-pointer">
+                {{ __('Cancel') }}
+            </button>
         </div>
     </form>
 </section>

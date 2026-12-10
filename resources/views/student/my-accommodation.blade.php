@@ -39,7 +39,7 @@
             <section class="hero-ocean animate-enter rounded-3xl p-6 sm:p-7 text-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="space-y-1.5 min-w-0">
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white [overflow-wrap:break-word]">
-                        My Accommodation
+                        Accommodation
                     </h1>
                     <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
                         Track your tenancy application progress, manage deposit verification, and review your assigned room and rent ledger.
@@ -60,7 +60,7 @@
                     <div class="flex items-center justify-between gap-3 flex-wrap">
                         <div class="flex items-center gap-2.5">
                             <h2 class="text-base font-extrabold text-[var(--to-ink)]">
-                                My Tenancy Applications &amp; Contracts
+                                Tenancy Applications &amp; Contracts
                             </h2>
                             <span class="bg-[var(--to-ice)] text-[var(--to-deepest)] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[var(--to-border-strong)] tabular-nums whitespace-nowrap shrink-0">
                                 {{ $myApplications->count() }} Application{{ $myApplications->count() > 1 ? 's' : '' }}
@@ -345,8 +345,9 @@
                                                 </div>
                                             </div>
                                             @if ($app->deposit_receipt)
-                                                <a href="{{ route('rental.applications.deposit_receipt', $app->id) }}" target="_blank"
-                                                    class="btn-clay-soft px-3.5 py-2 text-emerald-900 rounded-xl font-bold text-xs whitespace-nowrap self-start sm:self-center">
+                                                <a href="{{ route('rental.applications.deposit_receipt', $app->id) }}"
+                                                    onclick="event.preventDefault(); window.openMediaModal(this.href, 'Deposit Receipt Slip')"
+                                                    class="btn-clay-soft px-3.5 py-2 text-emerald-900 rounded-xl font-bold text-xs whitespace-nowrap self-start sm:self-center cursor-pointer">
                                                     View Receipt Slip
                                                 </a>
                                             @endif
@@ -369,20 +370,25 @@
                                     @endif
 
                                     <!-- Footer Links -->
+                                    @php
+                                        $isSameActiveProperty = !empty($property) && (int) $property->id === (int) ($app->room?->property_id ?? 0);
+                                    @endphp
                                     <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--to-border)]/70 text-xs">
                                         <div class="flex items-center gap-4 flex-wrap">
-                                            <a href="{{ route('chat.start', ['receiverId' => $app->room?->property?->user_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
-                                                class="text-[var(--to-deep)] hover:text-[var(--to-deepest)] font-bold hover:underline inline-flex items-center gap-1.5 cursor-pointer">
-                                                <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                                </svg>
-                                                <span>Chat with Landlord</span>
-                                            </a>
-                                            @if ($app->room?->property?->user_id)
-                                                <a href="{{ route('landlord-reports.create', ['landlord_id' => $app->room->property->user_id, 'property_id' => $app->room->property_id]) }}"
-                                                    class="text-rose-700 hover:text-rose-800 font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
-                                                    <span>Report Landlord</span>
+                                            @if (!$isSameActiveProperty)
+                                                <a href="{{ route('chat.start', ['receiverId' => $app->room?->property?->user_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
+                                                    class="text-[var(--to-deep)] hover:text-[var(--to-deepest)] font-bold hover:underline inline-flex items-center gap-1.5 cursor-pointer">
+                                                    <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                                    </svg>
+                                                    <span>Chat with Landlord</span>
                                                 </a>
+                                                @if ($app->room?->property?->user_id)
+                                                    <a href="{{ route('landlord-reports.create', ['landlord_id' => $app->room->property->user_id, 'property_id' => $app->room->property_id]) }}"
+                                                        class="text-rose-700 hover:text-rose-800 font-bold hover:underline inline-flex items-center gap-1 cursor-pointer">
+                                                        <span>Report Landlord</span>
+                                                    </a>
+                                                @endif
                                             @endif
                                             @if ($app->isCancellableByStudent())
                                                 <button type="button"
@@ -397,7 +403,7 @@
                                         </div>
 
                                         @if (!in_array($app->status, ['pending', 'contract_offered', 'expired', 'withdrawn']))
-                                            <a href="{{ route('rental.applications.contract', $app->id) }}" target="_blank"
+                                            <a href="{{ route('rental.applications.contract', $app->id) }}"
                                                 class="text-[var(--to-ink-secondary)] hover:text-[var(--to-deep)] font-bold inline-flex items-center gap-1.5 cursor-pointer">
                                                 <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -459,7 +465,7 @@
                                         </p>
                                     </div>
                                     <div>
-                                        <span class="text-[11px] font-bold text-[var(--to-deep)] block">My Monthly Rent</span>
+                                        <span class="text-[11px] font-bold text-[var(--to-deep)] block">Monthly Rent</span>
                                         <p class="text-base font-extrabold text-[var(--to-deep)] mt-0.5 tabular-nums">
                                             RM {{ number_format($financials['my_monthly_rent'], 2) }}
                                             <span class="text-[11px] font-medium text-[var(--to-ink-muted)] whitespace-nowrap">({{ $financials['my_shares'] }} {{ Str::plural('Share', $financials['my_shares']) }})</span>
@@ -607,7 +613,7 @@
 
                             <!-- Assigned Room Specifics -->
                             <div class="space-y-2.5">
-                                <h3 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">My Assigned Room</h3>
+                                <h3 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">Assigned Room</h3>
                                 <div class="skeuo-well p-4 rounded-2xl flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3.5 min-w-0">
                                         <div class="w-11 h-11 rounded-xl bg-[var(--to-deepest)] text-[var(--to-aqua)] flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
@@ -681,8 +687,8 @@
 
                                 @if ($property->verification_document)
                                     <a href="{{ route('properties.verification_document', $property->id) }}"
-                                        target="_blank"
-                                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl">
+                                        onclick="event.preventDefault(); window.openMediaModal(this.href, 'Proof of Tenancy Address')"
+                                        class="btn-clay-soft inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
                                         <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

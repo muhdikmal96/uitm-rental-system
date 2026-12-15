@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\LandlordReportSubmittedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LandlordReportNotificationTest extends TestCase
@@ -90,5 +91,42 @@ class LandlordReportNotificationTest extends TestCase
             [$student, $landlord, $otherStudent],
             LandlordReportSubmittedNotification::class
         );
+
+        $url = route('admin.landlord-reports.status', $report);
+        $this->actingAs($admin1)->patch($url, ['status' => 'resolved', 'resolution_reason' => 'Reviewed'])
+            ->assertSessionHas('success');
+        $this->assertNotNull($report->refresh()->resolved_at);
+        $this->actingAs($admin2)->patch($url, ['status' => 'under_review'])->assertSessionHas('success');
+        $this->assertNull($report->refresh()->resolved_at);
+        $this->assertNull($report->resolution_reason);
+        $this->assertSame(2, $report->auditLogs()->count());
+        Notification::assertSentTo($student, \App\Notifications\ReportStatusChanged::class);
+        Notification::assertNotSentTo($landlord, \App\Notifications\ReportStatusChanged::class);
+        $this->get(route('admin.landlord-reports.show', $report))->assertOk()->assertSee('Review history');
+    }
+
+    public function test_evidence_rollback_cleans_the_configured_private_disk(): void
+    {
+        config(['filesystems.disks.public.driver' => 's3', 'filesystems.disks.s3.bucket' => 'test-only']);
+        Storage::fake('s3');
+        Storage::fake('local');
+        $this->assertSame('s3', private_storage_disk());
+        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
+        $landlord = User::factory()->create(['role' => 'landlord']);
+        $written = false;
+        \App\Models\LandlordReportEvidence::creating(function ($evidence) use (&$written) {
+            $written = Storage::disk('s3')->exists($evidence->storage_path);
+            throw new \RuntimeException('Simulate a failed evidence insert.');
+        });
+
+        $this->actingAs($student)->post(route('landlord-reports.store'), [
+            'landlord_id' => $landlord->id,
+            'category' => 'safety_concern',
+            'incident_description' => 'The entrance door lock is broken.',
+            'evidence' => [\Illuminate\Http\UploadedFile::fake()->createWithContent('evidence.pdf', "%PDF-1.4\nTest")],
+        ])->assertSessionHas('error');
+        $this->assertTrue($written);
+        $this->assertSame([], Storage::disk('s3')->allFiles());
+        $this->assertDatabaseCount('landlord_reports', 0);
     }
 }

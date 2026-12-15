@@ -6,6 +6,7 @@ use App\Models\LifestyleProfile;
 use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class LifestyleProfileController extends Controller
 {
@@ -17,22 +18,28 @@ class LifestyleProfileController extends Controller
         $user = Auth::user();
         $myProfile = LifestyleProfile::with(['property.rooms.tenants.student', 'room', 'user.roomTenant.room'])->where('user_id', $user->id)->first();
 
-        // Retrieve verified listings with rooms and landlord for the selection dropdown
-        $verifiedProperties = Property::with(['rooms.tenants.student', 'landlord'])->where('status', 'verified')->get();
+        // Retrieve verified listings with active rooms and landlord for the selection dropdown
+        $verifiedProperties = Property::with([
+            'rooms' => fn ($q) => $q->whereNull('archived_at'),
+            'rooms.tenants.student',
+            'landlord',
+        ])->discoverable()->whereHas('activeRooms')->get();
 
         // Check if user currently occupies an active room tenancy
         $myTenancy = $user->roomTenant?->load(['room.property.landlord', 'room.activeTenants.student']);
         $myActiveRoom = $myTenancy?->room;
-        $myVacancies = $myActiveRoom ? max(0, $myActiveRoom->capacity - $myActiveRoom->activeTenants->count()) : 0;
+        $eligibleHost = $myActiveRoom && !$myActiveRoom->isArchived()
+            && Property::discoverable()->whereKey($myActiveRoom->property_id)->exists();
+        $myVacancies = $eligibleHost ? max(0, $myActiveRoom->capacity - $myActiveRoom->activeTenants->count()) : 0;
         $isHost = ($myActiveRoom && !$myActiveRoom->is_private && $myVacancies > 0);
         $isFull = ($myActiveRoom && ($myActiveRoom->is_private || $myVacancies === 0));
 
         $candidates = collect();
 
         // Strict institutional same-gender isolation policy (case-insensitive)
-        $userGender = strtolower($myProfile?->gender ?? $user->gender ?? 'Male');
+        $userGender = strtolower($user->gender ?: ($myProfile?->gender ?? ''));
 
-        if ($isFull) {
+        if ($isFull || !in_array($userGender, ['male', 'female'], true)) {
             // Room is full or private - no candidates needed, view shows dedicated full capacity state
             $candidates = collect();
         } elseif ($isHost) {
@@ -40,6 +47,8 @@ class LifestyleProfileController extends Controller
             $rawCandidates = LifestyleProfile::with(['user'])
                 ->where('user_id', '!=', $user->id)
                 ->whereRaw('LOWER(gender) = ?', [$userGender])
+                ->whereHas('user', fn ($q) => $q->where('status', 'active')->where('role', 'student')
+                    ->where(fn ($q) => $q->whereNull('gender')->orWhereRaw('LOWER(gender) = ?', [$userGender])))
                 ->whereDoesntHave('user.roomTenant')
                 ->get();
 
@@ -57,20 +66,26 @@ class LifestyleProfileController extends Controller
             // SEARCHER MODE (e.g. Abu, Daniel): Show hosts who occupy a room with available vacancy
             $rawCandidates = LifestyleProfile::with([
                 'user.roomTenant.room.property.landlord',
+                'user.roomTenant.room.property.rooms' => fn ($q) => $q->whereNull('archived_at'),
+                'user.roomTenant.room.property.rooms.activeTenants.student',
                 'user.roomTenant.room.tenants.student',
                 'room',
                 'property.landlord',
+                'property.rooms' => fn ($q) => $q->whereNull('archived_at'),
                 'property.rooms.tenants.student'
             ])
                 ->where('user_id', '!=', $user->id)
                 ->whereRaw('LOWER(gender) = ?', [$userGender])
+                ->whereHas('user', fn ($q) => $q->where('status', 'active')->where('role', 'student')
+                    ->where(fn ($q) => $q->whereNull('gender')->orWhereRaw('LOWER(gender) = ?', [$userGender])))
+                ->whereHas('user.roomTenant.room.property', fn ($q) => $q->discoverable()->forStudentGender($userGender))
                 ->whereHas('user.roomTenant.room', function ($q) {
-                    $q->where('is_private', false);
+                    $q->where('is_private', false)->whereNull('archived_at');
                 })
                 ->get()
                 ->filter(function ($c) {
                     $room = $c->user?->roomTenant?->room;
-                    if (!$room || $room->is_private) {
+                    if (!$room || $room->isArchived() || $room->is_private) {
                         return false;
                     }
                     $activeCount = $room->activeTenants()->count();
@@ -95,32 +110,22 @@ class LifestyleProfileController extends Controller
                             ? array_map(fn($img) => media_url($img), (array) $prop->property_images)
                             : ($prop->property_image ? [media_url($prop->property_image)] : []);
 
-                        $capacitySum = $prop->rooms->sum('capacity') ?: ($prop->room_count * 2);
+                        $activePropRooms = $prop->rooms->whereNull('archived_at')->values();
+                        $capacitySum = (int) $activePropRooms->sum('capacity');
                         $effectiveGender = $prop->effective_gender_preference ?? $prop->gender_preference ?? 'Any / Mixed';
                         $isLocked = method_exists($prop, 'isLockedByTenants') ? $prop->isLockedByTenants() : false;
 
-                        $roomList = $prop->rooms->map(function ($r) use ($c, $assignedRoom) {
-                            $isCandidateRoom = ($assignedRoom && $assignedRoom->id === $r->id)
-                                || $r->tenants->contains('user_id', $c->user_id);
+                        $roomList = $activePropRooms->map(fn ($room) => $room->availabilitySummary() + [
+                            'is_candidate_room' => $room->id === $assignedRoom->id,
+                        ]);
 
-                            return [
-                                'id' => $r->id,
-                                'room_name' => $r->room_name,
-                                'capacity' => $r->capacity,
-                                'is_private' => (bool) $r->is_private,
-                                'tenants' => $r->activeTenants->map(fn($t) => ['id' => $t->id, 'name' => $t->student?->name ?? 'Occupant']),
-                                'vacancies_count' => max(0, $r->capacity - $r->activeTenants->count()),
-                                'is_candidate_room' => $isCandidateRoom,
-                            ];
-                        });
-
-                        $estShare = $capacitySum > 0 ? (int) round($prop->monthly_rent / $capacitySum) : (int) round($prop->monthly_rent / ($prop->room_count * 2));
+                        $estShare = $capacitySum > 0 ? round($prop->monthly_rent / $capacitySum, 2) : null;
 
                         $c->property_payload = [
                             'id' => $prop->id,
                             'title' => $prop->title,
                             'address' => $prop->address,
-                            'rent' => number_format($prop->monthly_rent, 0),
+                            'rent' => number_format($prop->monthly_rent, 2),
                             'est_share' => $estShare,
                             'distance' => (string) $prop->distance_km,
                             'gender_preference' => $effectiveGender,
@@ -130,6 +135,8 @@ class LifestyleProfileController extends Controller
                             'rooms_count' => $prop->room_count,
                             'furnishing' => $prop->furnishing,
                             'amenities' => $prop->amenities ?? [],
+                            'house_rules' => $prop->house_rules ?? '',
+                            'deposit_amount' => $prop->deposit_amount !== null ? number_format((float) $prop->deposit_amount, 2) : null,
                             'images' => $allImages,
                             'video' => $prop->property_video ? media_url($prop->property_video) : '',
                             'landlord_name' => $prop->landlord?->name ?? 'Verified Landlord',
@@ -289,7 +296,7 @@ class LifestyleProfileController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'property_room_id'  => ['nullable', 'exists:property_rooms,id'],
+            'property_room_id'  => ['nullable', Rule::exists('property_rooms', 'id')->whereNull('archived_at')],
             'gender'            => ['nullable', 'in:male,female,Male,Female'],
             'course_code'       => ['required', 'string', 'max:20'],
             'part_number'       => ['required', 'integer', 'min:1', 'max:10'],

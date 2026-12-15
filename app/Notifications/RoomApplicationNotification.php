@@ -25,6 +25,7 @@ class RoomApplicationNotification extends Notification implements ShouldQueue
      */
     public function __construct(RentalApplication $application, string $type = 'new_application', ?string $notes = null)
     {
+        $this->afterCommit();
         $this->application = $application;
         $this->type = $type;
         $this->notes = $notes;
@@ -40,9 +41,9 @@ class RoomApplicationNotification extends Notification implements ShouldQueue
         $channels = ['database'];
 
         // Determine relevant email preference key based on notification recipient/type
-        $prefKey = in_array($this->type, ['new_application', 'withdrawn'], true)
-            ? 'email_rental_application'   // For Landlords receiving new/withdrawn application updates
-            : 'email_application_status';  // For Students receiving approval/rejection/expiry updates
+        $prefKey = ($notifiable->role ?? '') === 'landlord'
+            ? 'email_rental_application'
+            : 'email_application_status';
 
         if (method_exists($notifiable, 'wantsEmailFor') && $notifiable->wantsEmailFor($prefKey)) {
             $channels[] = 'mail';
@@ -87,9 +88,9 @@ class RoomApplicationNotification extends Notification implements ShouldQueue
                 ->subject("Agreement Signed by Student: {$roomName}")
                 ->greeting("Hello {$notifiable->name},")
                 ->line("**{$studentName}** has read and electronically signed the Tenancy Agreement for **{$roomName}** at **{$propertyTitle}**.")
-                ->line("The student has now been directed to transfer the required security deposit.")
+                ->line("Review the current tenancy status in your dashboard.")
                 ->action('View Applications', route('landlord.properties'))
-                ->line('You will be notified as soon as the deposit payment receipt is submitted.');
+                ->line('No receipt is needed for a zero deposit.');
         }
 
         if ($this->type === 'deposit_submitted') {
@@ -183,10 +184,10 @@ class RoomApplicationNotification extends Notification implements ShouldQueue
         $message = match ($this->type) {
             'new_application' => "{$studentName} applied for {$roomName} at {$propertyTitle}.",
             'contract_offered' => "Landlord offered a Tenancy Contract for {$roomName} at {$propertyTitle}. Please review and sign within 48 hours.",
-            'agreement_signed' => "{$studentName} signed the Tenancy Agreement for {$roomName}. Awaiting deposit payment within 48 hours.",
+            'agreement_signed' => "{$studentName} signed the Tenancy Agreement for {$roomName}. Check the current tenancy status.",
             'deposit_submitted' => "{$studentName} uploaded a deposit payment slip for {$roomName}. Please verify.",
-            'deposit_rejected' => "Your deposit receipt for {$roomName} was rejected. Please re-upload within 48 hours.",
-            'approved' => "Deposit verified! Your tenancy for {$roomName} at {$propertyTitle} is now officially active.",
+            'deposit_rejected' => "Your deposit receipt for {$roomName} was rejected. {$this->notes} Please re-upload within 48 hours.",
+            'approved' => "Your tenancy for {$roomName} at {$propertyTitle} is now officially active.",
             'rejected' => "Your application for {$roomName} was declined.",
             'withdrawn' => "{$studentName} withdrew their application for {$roomName} at {$propertyTitle}.",
             'expired' => $this->notes ?: "The application for {$roomName} at {$propertyTitle} has expired automatically.",

@@ -53,7 +53,7 @@
                     <div class="divide-y divide-[var(--to-border)]/70">
                         @foreach ($pendingApplications as $app)
                             @php
-                                $suggestedDeposit = $app->deposit_amount > 0 ? $app->deposit_amount : ($app->room?->price ?? (($app->room?->property?->monthly_rent ?? 0) / max(1, $app->room?->property?->room_count ?: 1)));
+                                $suggestedDeposit = $app->status === 'pending' ? ($app->room?->property?->deposit_amount ?? $app->quotedRent()) : $app->deposit_amount;
                             @endphp
                             <div class="py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
                                 <div class="space-y-1 min-w-0">
@@ -149,11 +149,13 @@
                                         </svg>
                                     </a>
 
+                                    @if ($app->isCancellableByStudent())
                                     <button type="button"
                                         @click="$dispatch('open-reject-modal', { url: '{{ route('rental.applications.reject', $app->id) }}', student: {{ json_encode($app->student?->name ?? 'Student') }}, room: {{ json_encode($app->room?->room_name ?? 'Room') }} })"
                                         class="px-3 py-1.5 text-rose-700 hover:bg-rose-50 font-bold text-xs rounded-xl transition-colors cursor-pointer">
                                         Decline
                                     </button>
+                                    @endif
 
                                     @if ($app->status === 'payment_submitted')
                                         <button type="button"
@@ -179,7 +181,7 @@
                                                 property: {{ json_encode($app->room?->property?->title ?? 'Property') }},
                                                 deposit: {{ (float) $suggestedDeposit }},
                                                 rules: {{ json_encode($app->house_rules ?: ($app->room?->property?->house_rules ?? '')) }},
-                                                contract: {{ json_encode($app->contract_terms ?: '') }},
+                                                contract: {{ json_encode($app->additional_clauses ?: '') }},
                                                 bank_name: {{ json_encode($app->room?->property?->bank_name ?? '') }},
                                                 bank_account: {{ json_encode($app->room?->property?->bank_account_number ?? '') }},
                                                 bank_holder: {{ json_encode($app->room?->property?->bank_account_holder ?: strtoupper(Auth::user()->name)) }},
@@ -444,10 +446,10 @@
                                         <span class="text-xs font-bold text-[var(--to-ink)] tabular-nums">{{ $property->distance_km }} KM to Campus</span>
                                     </div>
                                     <div class="p-3">
-                                        <span class="block text-[11px] text-[var(--to-ink-muted)] font-semibold">Ownership Document</span>
+                                        <span class="block text-[11px] text-[var(--to-ink-muted)] font-semibold">Utility Bill</span>
                                         @if ($property->verification_document)
                                             <a href="{{ route('properties.verification_document', $property->id) }}"
-                                                onclick="event.preventDefault(); window.openMediaModal(this.href, 'Ownership / Utility Bill')"
+                                                onclick="event.preventDefault(); window.openMediaModal(this.href, 'Utility Bill')"
                                                 class="text-xs font-bold text-[var(--to-deep)] hover:text-[var(--to-primary)] underline inline-flex items-center mt-0.5 cursor-pointer">
                                                 View Submitted Bill
                                             </a>
@@ -502,17 +504,6 @@
                                     </svg>
                                     <span>Rooms &amp; Tenants ({{ $property->activeTenants->count() }})</span>
                                 </button>
-
-                                @if ($property->activeTenants->count() > 0)
-                                    <button type="button"
-                                        @click="$dispatch('open-manage-modal', { id: {{ $property->id }}, tab: 'ledger' })"
-                                        class="btn-clay-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                        </svg>
-                                        <span>Rent Tracker</span>
-                                    </button>
-                                @endif
 
                                 @php
                                     $propPendingCount = $property->rentalApplications->where('status', 'pending')->count();
@@ -681,8 +672,9 @@
                         @csrf
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] mb-1.5">
-                                Proof of Ownership (PDF, JPG, PNG) <span class="text-rose-500">*</span>
+                                Listing Evidence (PDF, JPG, PNG) <span class="text-rose-500">*</span>
                             </label>
+                            <label class="block text-sm my-3"><input type="checkbox" name="authorized_listing" value="1" required> I am authorized to advertise this address for rent.</label>
                             <input type="file" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
                                 class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] rounded-2xl p-1.5 cursor-pointer">
                             <span class="text-[11px] text-[var(--to-ink-muted)] mt-1.5 block">Ensure address and owner name are clearly legible.</span>
@@ -784,11 +776,9 @@
         <!-- Manage Rooms & Tenants Modal -->
         <div x-data="{
                 open: {{ session('open_room_modal') ? 'true' : 'false' }},
-                activePropertyId: {{ session('open_room_modal') ?? 'null' }},
-                modalTab: 'rooms',
-                selectedMonth: '{{ $currentMonth }}'
+                activePropertyId: {{ session('open_room_modal') ?? 'null' }}
             }" x-show="open" x-cloak
-            @open-manage-modal.window="open = true; activePropertyId = $event.detail.id; modalTab = $event.detail.tab || 'rooms'"
+            @open-manage-modal.window="open = true; activePropertyId = $event.detail.id"
             @keydown.escape.window="open = false" style="display: none;"
             class="fixed inset-0 z-50 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
 
@@ -797,8 +787,9 @@
 
                 @foreach ($properties as $property)
                     @php
-                        $sortedRooms = $property->rooms->sortBy('id')->values();
-                        $initialCapsMap = $sortedRooms->mapWithKeys(fn($r) => [$r->id => (int) $r->capacity])->toArray();
+                        $activeRooms = $property->rooms->whereNull('archived_at')->sortBy('id')->values();
+                        $archivedRooms = $property->rooms->whereNotNull('archived_at')->sortBy('id')->values();
+                        $initialCapsMap = $activeRooms->mapWithKeys(fn($r) => [$r->id => (int) $r->capacity])->toArray();
                     @endphp
                     <div x-show="activePropertyId === {{ $property->id }}"
                         x-data='{
@@ -823,24 +814,17 @@
                                 class="btn-clay-soft w-8 h-8 rounded-full flex items-center justify-center text-base font-bold cursor-pointer">&times;</button>
                         </div>
 
-                        <!-- Modal Sub-Tabs -->
-                        <div class="flex items-center gap-2 border-b border-[var(--to-border)] pb-3">
-                            <button type="button" @click="modalTab = 'rooms'"
-                                :class="modalTab === 'rooms' ? 'bg-[var(--to-deepest)] text-white shadow-xs' : 'bg-[var(--to-well)] text-[var(--to-ink-secondary)] hover:bg-[var(--to-ice)]'"
-                                class="px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                        <!-- Modal Header Strip -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--to-border)] pb-3">
+                            <span class="px-4 py-1.5 rounded-xl text-xs font-bold bg-[var(--to-deepest)] text-white shadow-xs">
                                 Rooms &amp; Tenants ({{ $property->activeTenants->count() }})
-                            </button>
-                            <button type="button" @click="modalTab = 'ledger'"
-                                :class="modalTab === 'ledger' ? 'bg-[var(--to-primary)] text-white shadow-xs' : 'bg-[var(--to-well)] text-[var(--to-ink-secondary)] hover:bg-[var(--to-ice)]'"
-                                class="px-4 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                </svg>
-                                <span>Rent Checklist</span>
-                            </button>
+                            </span>
+                            <span class="text-[11px] text-[var(--to-ink-muted)] font-medium">
+                                Placement follows deposit verification or acceptance of a zero-deposit offer. Subsequent monthly rent is arranged directly between landlord and tenant.
+                            </span>
                         </div>
 
-                        <div x-show="modalTab === 'rooms'" class="space-y-5">
+                        <div class="space-y-5">
 
                             @php
                                 $totalShares = $property->activeTenants->sum('share_count');
@@ -900,11 +884,13 @@
                                                 </div>
 
                                                 <div class="flex items-center gap-2">
+                                                    @if ($app->isCancellableByStudent())
                                                     <button type="button"
                                                         @click="$dispatch('open-reject-modal', { url: '{{ route('rental.applications.reject', $app->id) }}', student: {{ json_encode($app->student?->name ?? 'Student') }}, room: {{ json_encode($app->room?->room_name ?? 'Room') }} })"
                                                         class="px-2.5 py-1 text-rose-700 hover:text-rose-900 bg-rose-50 text-[11px] font-bold rounded-lg border border-rose-200 transition-colors cursor-pointer">
                                                         Decline
                                                     </button>
+                                                    @endif
 
                                                     @if ($app->status === 'payment_submitted')
                                                         <button type="button"
@@ -928,9 +914,9 @@
                                                                 student: {{ json_encode($app->student?->name ?? 'Student') }},
                                                                 room: {{ json_encode($app->room?->room_name ?? 'Room') }},
                                                                 property: {{ json_encode($property->title) }},
-                                                                deposit: {{ (float) ($app->deposit_amount ?: ($app->room?->price ?: 200)) }},
+                                                                deposit: {{ (float) ($app->status === 'pending' ? ($property->deposit_amount ?? $app->quotedRent()) : $app->deposit_amount) }},
                                                                 rules: {{ json_encode($app->house_rules ?: ($property->house_rules ?: '')) }},
-                                                                contract: {{ json_encode($app->contract_terms ?: '') }},
+                                                                contract: {{ json_encode($app->additional_clauses ?: '') }},
                                                                 bank_name: {{ json_encode($property->bank_name ?: '') }},
                                                                 bank_account: {{ json_encode($property->bank_account_number ?: '') }},
                                                                 bank_holder: {{ json_encode($property->bank_account_holder ?: strtoupper(Auth::user()->name)) }},
@@ -983,12 +969,21 @@
                                         </button>
                                     </form>
                                 </div>
+                            @elseif ($activeRooms->isEmpty())
+                                <div class="p-5 bg-[var(--to-surface-tint)] border border-dashed border-[var(--to-border-strong)] rounded-2xl text-center space-y-1.5">
+                                    <h4 class="text-xs font-extrabold text-[var(--to-ink)]">No Active Rooms</h4>
+                                    <p class="text-xs text-[var(--to-ink-muted)]">All existing rooms for this property are currently archived. Restore an archived room below or add a new custom room above.</p>
+                                </div>
                             @else
                                 <div class="space-y-3">
                                     <h4 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">Individual Room Allocation</h4>
 
                                     <div class="grid grid-cols-1 gap-3.5">
-                                        @foreach ($sortedRooms as $room)
+                                        @foreach ($activeRooms as $room)
+                                            @php
+                                                $removalBlocker = $room->getRemovalBlocker();
+                                                $hasHistory = $room->hasDependentHistory();
+                                            @endphp
                                             <div class="p-4 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-2xl space-y-3">
                                                 <div class="flex items-center justify-between gap-2 flex-wrap">
                                                     <div class="flex items-center gap-2 flex-wrap">
@@ -1021,24 +1016,60 @@
                                                             {{ $room->vacancies_count > 0 ? $room->vacancies_count . ' Vacancies Available' : 'Full' }}
                                                         </span>
 
-                                                        @if ($room->activeTenants->isEmpty())
-                                                            <form action="{{ route('rooms.destroy', $room->id) }}" method="POST" class="inline"
-                                                                data-confirm="Delete '{{ $room->room_name }}' from this property's room inventory?"
-                                                                data-confirm-title="Delete Room"
-                                                                data-confirm-text="Delete Room"
-                                                                data-confirm-tone="rose">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" title="Delete unoccupied room"
-                                                                    class="p-1.5 rounded-lg text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer">
-                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                                    </svg>
-                                                                </button>
-                                                            </form>
+                                                        @if ($removalBlocker === null)
+                                                            @if ($hasHistory)
+                                                                <form action="{{ route('rooms.archive', $room->id) }}" method="POST" class="inline"
+                                                                    data-confirm="Archive '{{ $room->room_name }}'? It will be hidden from active inventory and new applications while preserving all tenancy and application history."
+                                                                    data-confirm-title="Archive Room"
+                                                                    data-confirm-text="Archive Room"
+                                                                    data-confirm-tone="amber">
+                                                                    @csrf
+                                                                    <button type="submit" title="Archive room while preserving history"
+                                                                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors cursor-pointer">
+                                                                        Archive Room
+                                                                    </button>
+                                                                </form>
+                                                            @else
+                                                                <form action="{{ route('rooms.destroy', $room->id) }}" method="POST" class="inline"
+                                                                    data-confirm="Permanently delete '{{ $room->room_name }}' from this property's room inventory? This room has never been used and cannot be recovered."
+                                                                    data-confirm-title="Delete Room Permanently"
+                                                                    data-confirm-text="Delete Permanently"
+                                                                    data-confirm-tone="rose">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" title="Permanently delete never-used room"
+                                                                        class="p-1.5 rounded-lg text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer">
+                                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                        </svg>
+                                                                    </button>
+                                                                </form>
+                                                            @endif
+                                                        @elseif ($room->activeTenants->isEmpty())
+                                                            <span title="{{ $removalBlocker }}"
+                                                                class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                                                Removal Blocked
+                                                            </span>
                                                         @endif
                                                     </div>
                                                 </div>
+
+                                                <details class="text-xs">
+                                                    <summary class="font-bold cursor-pointer text-[var(--to-deep)]">Edit room</summary>
+                                                    <form method="POST" action="{{ route('rooms.update', $room) }}" class="flex flex-wrap items-end gap-3 pt-3">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <label class="flex-1 min-w-0">Room name
+                                                            <input name="room_name" required maxlength="100" value="{{ $room->room_name }}" class="block w-full rounded-xl text-xs">
+                                                        </label>
+                                                        <label>Capacity
+                                                            <input type="number" name="capacity" min="{{ max(1, $room->activeTenants->count()) }}" max="6"
+                                                                value="{{ $room->capacity }}" required @readonly($room->hasPrivateCommitment())
+                                                                class="block w-20 rounded-xl text-xs">
+                                                        </label>
+                                                        <button class="btn-clay-primary rounded-xl px-4 py-2">Save room</button>
+                                                    </form>
+                                                </details>
 
                                                 <div class="space-y-2">
                                                     @forelse ($room->activeTenants as $tenant)
@@ -1050,217 +1081,112 @@
                                                                 <div class="min-w-0">
                                                                     <p class="font-bold text-[var(--to-ink)] leading-tight truncate">{{ $tenant->student->name }}</p>
                                                                     <p class="text-[11px] text-[var(--to-ink-muted)] truncate tabular-nums">
-                                                                        {{ $tenant->student->email }} &mdash; Paying {{ $tenant->share_count }} Share{{ $tenant->share_count > 1 ? 's (~RM ' . number_format($tenant->share_count * $rentPerShare, 0) . ')' : '' }}
+                                                                        {{ $tenant->student->email }} &mdash; {{ $tenant->share_count }} {{ Str::plural('Share', $tenant->share_count) }} (Est. RM {{ number_format($tenant->share_count * $rentPerShare, 0) }}/mo)
                                                                     </p>
                                                                 </div>
                                                             </div>
 
-                                                            <form action="{{ route('rooms.remove_tenant', $tenant->id) }}" method="POST"
-                                                                data-confirm="Remove this student from the room? Their active occupancy will end."
-                                                                data-confirm-title="Remove Tenant"
-                                                                data-confirm-text="Remove Student"
-                                                                data-confirm-tone="rose">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit"
+                                                            <div x-data="{ openEndTenancy: false, reason: '', confirmed: false }">
+                                                                <button type="button" @click="openEndTenancy = true"
                                                                     class="text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap">
-                                                                    Checkout / Remove
+                                                                    End Tenancy
                                                                 </button>
-                                                            </form>
-                                                        </div>
-                                                    @empty
-                                                        <p class="text-xs text-[var(--to-ink-muted)] italic">No students currently assigned to this room.</p>
-                                                    @endforelse
-                                                </div>
 
-                                                @if ($room->vacancies_count > 0)
-                                                    <form action="{{ route('rooms.assign_tenant', $room->id) }}" method="POST"
-                                                        x-data="studentPicker()"
-                                                        @submit="if (!selectedId) { $event.preventDefault(); showError = true; }"
-                                                        class="pt-2.5 border-t border-[var(--to-border)] space-y-1.5">
-                                                        @csrf
-                                                        <input type="hidden" name="user_id" :value="selectedId">
+                                                                <div x-show="openEndTenancy" x-cloak
+                                                                    @keydown.escape.window="openEndTenancy = false"
+                                                                    class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-xs">
+                                                                    <div @click.away="openEndTenancy = false"
+                                                                        class="bg-white rounded-3xl border border-[var(--to-border)] shadow-2xl max-w-md w-full p-6 space-y-4 text-left">
+                                                                        <div class="space-y-1">
+                                                                            <h4 class="text-base font-extrabold text-[var(--to-ink)]">End Tenancy</h4>
+                                                                            <p class="text-xs text-[var(--to-ink-muted)]">
+                                                                                {{ $tenant->student->name }} &mdash; {{ $room->room_name }}
+                                                                            </p>
+                                                                        </div>
 
-                                                        <div class="flex flex-col sm:flex-row items-center gap-2">
-                                                            <!-- Searchable Student Combobox -->
-                                                            <div class="relative flex-1 w-full" @click.away="open = false">
-                                                                <div class="relative">
-                                                                    <input type="text"
-                                                                        x-model="query"
-                                                                        @focus="open = true"
-                                                                        @input="open = true; selectedId = ''; showError = false"
-                                                                        placeholder="Type student name, matric ID, or email..."
-                                                                        autocomplete="off"
-                                                                        class="w-full text-xs text-[var(--to-ink)] bg-white rounded-xl border-[var(--to-border)] focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] py-2 pl-3 pr-8">
-                                                                    <button type="button" x-show="query.length > 0" @click="clear()"
-                                                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--to-ink-muted)] hover:text-rose-600 text-sm font-bold cursor-pointer">&times;</button>
-                                                                </div>
+                                                                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+                                                                            <p>Ending this tenancy releases the room occupancy for new applications while preserving all historical tenancy, signed agreement, and deposit records.</p>
+                                                                            <p>Any deposit refund or forfeiture is settled directly between landlord and student outside the system.</p>
+                                                                        </div>
 
-                                                                <!-- Filtered Results Dropdown -->
-                                                                <div x-show="open" x-cloak
-                                                                    class="absolute left-0 right-0 mt-1 bg-white border border-[var(--to-border-strong)] rounded-xl shadow-xl max-h-48 overflow-y-auto z-30 divide-y divide-[var(--to-border)]/50">
-                                                                    <template x-for="st in filteredStudents" :key="st.id">
-                                                                        <button type="button" @click="select(st)"
-                                                                            class="w-full text-left px-3 py-2 hover:bg-[var(--to-ice)]/60 transition-colors cursor-pointer flex flex-col">
-                                                                            <span class="text-xs font-bold text-[var(--to-deepest)]" x-text="st.name"></span>
-                                                                            <span class="text-[11px] text-[var(--to-ink-muted)]" x-text="st.email + (st.student_id ? ' • ' + st.student_id : '')"></span>
-                                                                        </button>
-                                                                    </template>
-                                                                    <div x-show="filteredStudents.length === 0" class="px-3 py-2.5 text-xs text-[var(--to-ink-muted)] italic">
-                                                                        No matching registered student found.
+                                                                        <form action="{{ route('rooms.remove_tenant', $tenant->id) }}" method="POST" class="space-y-3">
+                                                                            @csrf
+                                                                            @method('DELETE')
+                                                                            <div>
+                                                                                <label for="end-tenancy-reason-{{ $tenant->id }}" class="block text-xs font-bold text-[var(--to-ink)] mb-1">
+                                                                                    Reason for Ending Tenancy <span class="text-rose-600">*</span>
+                                                                                </label>
+                                                                                <textarea id="end-tenancy-reason-{{ $tenant->id }}" name="reason" rows="3" required maxlength="500"
+                                                                                    x-model="reason"
+                                                                                    placeholder="State why this tenancy is ending early (e.g., student moved to campus housing, mutual agreement)"
+                                                                                    class="w-full rounded-xl border border-[var(--to-border-strong)] px-3 py-2 text-xs text-[var(--to-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--to-primary)]"></textarea>
+                                                                            </div>
+
+                                                                            <label class="flex items-start gap-2 text-xs text-[var(--to-ink-secondary)] cursor-pointer">
+                                                                                <input type="checkbox" name="confirm_end_tenancy" value="1" x-model="confirmed" required
+                                                                                    class="mt-0.5 rounded border-[var(--to-border-strong)] text-rose-600 focus:ring-rose-500">
+                                                                                <span>I confirm ending this tenancy and releasing the room occupancy.</span>
+                                                                            </label>
+
+                                                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                                                <button type="button" @click="openEndTenancy = false"
+                                                                                    class="px-3.5 py-2 rounded-xl border border-[var(--to-border)] text-xs font-bold text-[var(--to-ink-muted)] hover:bg-slate-50 cursor-pointer">
+                                                                                    Cancel
+                                                                                </button>
+                                                                                <button type="submit"
+                                                                                    :disabled="reason.trim().length === 0 || !confirmed"
+                                                                                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold cursor-pointer transition-colors">
+                                                                                    Confirm End Tenancy
+                                                                                </button>
+                                                                            </div>
+                                                                        </form>
                                                                     </div>
                                                                 </div>
                                                             </div>
-
-                                                            @if ($room->activeTenants->isEmpty())
-                                                                <label class="flex items-center gap-1.5 text-xs text-[var(--to-ink-secondary)] whitespace-nowrap cursor-pointer">
-                                                                    <input type="checkbox" name="is_private" value="1"
-                                                                        class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
-                                                                    <span title="Occupies entire room alone, paying double share">Private Room</span>
-                                                                </label>
-                                                            @endif
-
-                                                            <button type="submit"
-                                                                class="btn-clay-primary w-full sm:w-auto px-3.5 py-2 text-xs font-bold rounded-xl whitespace-nowrap cursor-pointer">
-                                                                + Assign Student
-                                                            </button>
                                                         </div>
-                                                        <p x-show="showError" x-cloak class="text-[11px] font-semibold text-rose-600">
-                                                            Please select a registered student from the dropdown list.
-                                                        </p>
-                                                    </form>
-                                                @endif
+                                                    @empty
+                                                        <p class="text-xs text-[var(--to-ink-muted)] italic">No active tenants in this room yet.</p>
+                                                    @endforelse
+                                                </div>
                                             </div>
                                         @endforeach
                                     </div>
                                 </div>
                             @endif
 
-                        </div><!-- End modalTab === 'rooms' -->
-
-                        <!-- Monthly Rent Checklist Tab -->
-                        <div x-show="modalTab === 'ledger'" class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--to-border)] pb-3">
-                                <h4 class="text-xs font-extrabold text-[var(--to-ink)]">
-                                    Rent Checklist
-                                </h4>
-                                <div class="flex items-center gap-2">
-                                    <label class="text-xs font-semibold text-[var(--to-ink-muted)]">Billing Month:</label>
-                                    <select x-model="selectedMonth" class="skeuo-well text-xs font-bold text-[var(--to-ink)] rounded-xl py-1.5 px-3 focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                        @foreach ($billingMonths as $mKey => $mLabel)
-                                            <option value="{{ $mKey }}" {{ $mKey === $currentMonth ? 'selected' : '' }}>
-                                                {{ $mLabel }} {{ $mKey === $currentMonth ? '(Current)' : '' }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                            @if ($property->activeTenants->isEmpty())
-                                <div class="text-center py-8 bg-[var(--to-surface-tint)] border border-dashed border-[var(--to-border-strong)] rounded-2xl space-y-1">
-                                    <p class="text-xs font-bold text-[var(--to-ink)]">No active tenants assigned to this property yet.</p>
-                                    <p class="text-xs text-[var(--to-ink-muted)]">Tenant records will appear here automatically when students move in.</p>
-                                </div>
-                            @else
-                                @foreach ($billingMonths as $mKey => $mLabel)
-                                    <div x-show="selectedMonth === '{{ $mKey }}'" class="space-y-2.5">
-                                        @foreach ($property->activeTenants as $tenant)
-                                            @php
-                                                $rec = $tenant->rentRecordForMonth($mKey);
-                                                $isPaid = $rec && $rec->isPaid();
-                                            @endphp
-                                            <div class="p-3.5 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                                                <div class="flex items-center gap-3 min-w-0">
-                                                    <div class="w-8 h-8 rounded-full bg-[var(--to-deep)] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                                        {{ strtoupper(substr($tenant->student->name ?? 'S', 0, 2)) }}
+                            @if ($archivedRooms->isNotEmpty())
+                                <div class="space-y-2.5 pt-2 border-t border-[var(--to-border)]">
+                                    <h4 class="text-xs font-extrabold text-[var(--to-ink-muted)]">Archived Rooms ({{ $archivedRooms->count() }})</h4>
+                                    <div class="grid grid-cols-1 gap-2.5">
+                                        @foreach ($archivedRooms as $archivedRoom)
+                                            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-3 flex-wrap">
+                                                <div class="space-y-0.5 min-w-0">
+                                                    <div class="flex items-center gap-2 flex-wrap">
+                                                        <span class="font-bold text-xs text-[var(--to-ink)]">{{ $archivedRoom->room_name }}</span>
+                                                        <span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Archived</span>
                                                     </div>
-                                                    <div class="min-w-0">
-                                                        <div class="flex items-center gap-2 flex-wrap">
-                                                            <strong class="text-[var(--to-ink)] font-bold text-sm truncate">{{ $tenant->student->name ?? 'Student' }}</strong>
-                                                            <span class="text-[11px] font-bold text-[var(--to-deepest)] bg-[var(--to-ice)] border border-[var(--to-border-strong)] px-2 py-0.5 rounded-md">
-                                                                {{ $tenant->room?->room_name ?? 'Room' }}
-                                                            </span>
-                                                        </div>
-                                                        <p class="text-[11px] text-[var(--to-ink-muted)] mt-0.5 tabular-nums">
-                                                            @if ($rec)
-                                                                Cycle Amount: <strong class="text-[var(--to-ink)]">RM {{ number_format($rec->amount, 2) }}</strong>
-                                                                @if ($isPaid)
-                                                                    &mdash; Paid on {{ $rec->verified_at?->format('d M Y') ?? 'Recently' }}
-                                                                @elseif ($rec->landlord_notes)
-                                                                    &mdash; {{ $rec->landlord_notes }}
-                                                                @endif
-                                                            @else
-                                                                <span class="italic">No billing cycle initialized for this month</span>
-                                                            @endif
-                                                        </p>
-                                                    </div>
+                                                    <p class="text-[11px] text-[var(--to-ink-muted)]">
+                                                        Capacity: {{ $archivedRoom->capacity }} {{ $archivedRoom->capacity === 1 ? 'Occupant' : 'Occupants' }} &mdash; Historical tenancy &amp; application records preserved
+                                                    </p>
                                                 </div>
-
-                                                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                                    @if (!$rec)
-                                                        <span class="inline-flex items-center px-2.5 py-1 bg-white text-[var(--to-ink-muted)] border border-[var(--to-border)] text-xs font-medium rounded-lg">
-                                                            Not Scheduled
-                                                        </span>
-                                                    @elseif ($isPaid)
-                                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-lg">
-                                                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                                                            </svg>
-                                                            <span>Paid</span>
-                                                        </span>
-
-                                                        <form action="{{ route('rent.ledger.revert', $rec->id) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            <button type="submit" title="Mark as Unpaid"
-                                                                class="btn-clay-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg cursor-pointer">
-                                                                <span>Mark Unpaid</span>
-                                                            </button>
-                                                        </form>
-                                                    @elseif ($rec->status === 'pending')
-                                                        <span class="inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold rounded-lg">
-                                                            Pending Verification
-                                                        </span>
-                                                        @if ($rec->receipt_slip || $rec->receipt_path)
-                                                            <a href="{{ route('rent.ledger.receipt', $rec->id) }}"
-                                                                onclick="event.preventDefault(); window.openMediaModal(this.href, 'Monthly Rent Receipt Slip')"
-                                                                class="text-xs font-bold text-[var(--to-deep)] hover:underline cursor-pointer">
-                                                                View Slip
-                                                            </a>
-                                                        @endif
-                                                        <form action="{{ route('rent.ledger.verify', $rec->id) }}" method="POST" class="inline">
-                                                            @csrf
-                                                            <button type="submit"
-                                                                class="btn-clay-primary inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-lg cursor-pointer">
-                                                                <span>Verify Payment</span>
-                                                            </button>
-                                                        </form>
-                                                    @else
-                                                        <span class="inline-flex items-center px-2.5 py-1 bg-white text-[var(--to-ink-muted)] border border-[var(--to-border)] text-xs font-medium rounded-lg">
-                                                            Unpaid
-                                                        </span>
-
-                                                        <form action="{{ route('rent.ledger.manual_paid') }}" method="POST" class="inline-flex items-center gap-1.5">
-                                                            @csrf
-                                                            <input type="hidden" name="room_tenant_id" value="{{ $tenant->id }}">
-                                                            <input type="hidden" name="billing_month" value="{{ $mKey }}">
-                                                            <input type="text" name="landlord_notes" maxlength="500" placeholder="Optional note..."
-                                                                class="w-28 text-[11px] bg-white rounded-lg border-[var(--to-border)] py-1 px-2 focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                                            <button type="submit"
-                                                                class="btn-clay-primary inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg cursor-pointer">
-                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
-                                                                </svg>
-                                                                <span>Mark as Paid</span>
-                                                            </button>
-                                                        </form>
-                                                    @endif
-                                                </div>
+                                                <form action="{{ route('rooms.restore', $archivedRoom->id) }}" method="POST" class="inline"
+                                                    data-confirm="Restore '{{ $archivedRoom->room_name }}' to active room inventory? It will become available for new applications without recreating prior occupants or reopening old applications."
+                                                    data-confirm-title="Restore Room"
+                                                    data-confirm-text="Restore Room"
+                                                    data-confirm-tone="emerald">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer">
+                                                        Restore Room
+                                                    </button>
+                                                </form>
                                             </div>
                                         @endforeach
                                     </div>
-                                @endforeach
+                                </div>
                             @endif
-                        </div><!-- End modalTab === 'ledger' -->
+
+                        </div><!-- End rooms section -->
 
                         <div class="pt-3 border-t border-[var(--to-border)] flex items-center justify-end gap-2.5">
                             <button type="button" @click="open = false"
@@ -1356,10 +1282,13 @@
                             class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] font-bold tabular-nums"
                             placeholder="e.g. 200">
                         <p class="text-[11px] text-[var(--to-ink-muted)] mt-1">
-                            Standard: 1 Month Rent or custom security bond. Forfeited if tenant vacates prematurely without 30-day notice.
+                            Enter 0 to activate the tenancy on acceptance without collecting a deposit.
                         </p>
                     </div>
 
+                    <label class="block">Additional conditions, including any early departure terms
+                        <textarea name="contract_terms" x-model="contractTerms" rows="3" maxlength="10000" class="skeuo-well w-full rounded-xl p-3"></textarea>
+                    </label>
                     <!-- Read-Only Standard Institutional Clauses Preview -->
                     <details class="rounded-2xl border border-[var(--to-border)] bg-[var(--to-surface-tint)] p-3.5 text-xs">
                         <summary class="font-bold text-[var(--to-deepest)] cursor-pointer select-none flex items-center justify-between">
@@ -1368,10 +1297,10 @@
                         </summary>
                         <div class="mt-2.5 pt-2.5 border-t border-[var(--to-border)] space-y-2 text-[11px] text-[var(--to-ink-secondary)] leading-relaxed">
                             <p><strong>1. The Parties &amp; 2. Demised Premises:</strong> Auto-populated with your verified Landlord identity, Student applicant details, property address, and allocated room.</p>
-                            <p><strong>3. Duration &amp; 4. Rental Due Date:</strong> Fixed 6- or 12-month tenancy term as applied. Monthly rent is payable continuously every month (including semester breaks) by the 5th day of each calendar month.</p>
-                            <p><strong>5. Security Deposit &amp; Early Termination:</strong> Deposit amount set above is held as security and refundable within 14 days after tenancy expiry subject to deductions for damages/unpaid utilities. Early move-out without 30 days' notice forfeits the deposit.</p>
+                            <p><strong>3. Duration &amp; 4. Rental Due Date:</strong> The term matches the accepted offer. Monthly rent is payable continuously every month (including semester breaks) by the 5th day of each calendar month.</p>
+                            <p><strong>5. Security Deposit &amp; Early Termination:</strong> Refunds and deductions are settled directly. Include specific notice conditions below.</p>
                             <p><strong>6. House Rules &amp; Covenants:</strong> Uses your customizable rules below.</p>
-                            <p><strong>7. Digital Acceptance:</strong> Both parties record digital institutional acceptance via the UiTM NR Portal.</p>
+                            <p><strong>7. Digital Acceptance:</strong> The student signs this version in the portal.</p>
                         </div>
                     </details>
 
@@ -1487,7 +1416,7 @@
                 receiptUrl: '',
                 receiptIsImage: false,
                 paidAt: '',
-                rejectNotes: 'Transfer receipt was unreadable or funds were not received.',
+                rejectNotes: '',
                 showConfirmModal: false,
                 showRejectModal: false,
                 submitting: false
@@ -1499,6 +1428,7 @@
                 submitting = false;
                 actionUrl = $event.detail.url;
                 rejectUrl = $event.detail.reject_url;
+                rejectNotes = '';
                 studentName = $event.detail.student;
                 roomName = $event.detail.room;
                 depositAmount = $event.detail.deposit;
@@ -1668,7 +1598,7 @@
                                 <label class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
                                     Reason for Rejection <span class="text-rose-600">*</span>
                                 </label>
-                                <textarea name="notes" x-model="rejectNotes" rows="3" required
+                                <textarea name="notes" maxlength="500" x-model="rejectNotes" rows="3" required
                                     class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:border-rose-500 focus:ring-rose-500 p-3 leading-relaxed"
                                     placeholder="e.g. Transaction slip is blurry / Amount does not match / Bank reference unverified..."></textarea>
                             </div>
@@ -1678,7 +1608,7 @@
                                     class="btn-clay-soft px-5 py-2.5 font-bold text-xs rounded-xl cursor-pointer">
                                     Cancel
                                 </button>
-                                <button type="button" @click="submitting = true; $refs.rejectForm.submit()" :disabled="submitting || !rejectNotes"
+                                <button type="button" @click="submitting = true; $refs.rejectForm.requestSubmit()" :disabled="submitting || !rejectNotes.trim()"
                                     :class="{'opacity-75 cursor-wait': submitting, 'hover:bg-rose-700 cursor-pointer': !submitting}"
                                     class="px-6 py-2.5 bg-rose-600 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center gap-2">
                                     <template x-if="submitting">
@@ -1775,48 +1705,7 @@
         </div>
     </div>
 
-    @php
-        $registeredStudentsPayload = $students->map(function ($s) {
-            return [
-                'id' => $s->id,
-                'name' => $s->name,
-                'email' => $s->email,
-                'student_id' => $s->student_id ?? '',
-            ];
-        })->values();
-    @endphp
     <script>
-        window.__registeredStudents = @json($registeredStudentsPayload);
-
-        function studentPicker() {
-            return {
-                open: false,
-                query: '',
-                selectedId: '',
-                showError: false,
-                get filteredStudents() {
-                    const q = this.query.trim().toLowerCase();
-                    if (!q) return window.__registeredStudents.slice(0, 30);
-                    return window.__registeredStudents.filter(st =>
-                        (st.name || '').toLowerCase().includes(q) ||
-                        (st.email || '').toLowerCase().includes(q) ||
-                        (st.student_id || '').toLowerCase().includes(q)
-                    ).slice(0, 30);
-                },
-                select(st) {
-                    this.selectedId = st.id;
-                    this.query = `${st.name} (${st.email})`;
-                    this.open = false;
-                    this.showError = false;
-                },
-                clear() {
-                    this.selectedId = '';
-                    this.query = '';
-                    this.open = true;
-                }
-            };
-        }
-
         (function initLandlordCountdowns() {
             const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
 

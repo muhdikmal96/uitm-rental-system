@@ -14,7 +14,7 @@
             Forgot Your Password?
         </h1>
         <p class="text-xs text-[var(--to-ink-muted)] mt-1 leading-relaxed">
-            {{ __('No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+            {{ __('Landlords and administrators with a local password can request a reset link. Students and Google-only users should recover access through Google.') }}
         </p>
     </div>
 

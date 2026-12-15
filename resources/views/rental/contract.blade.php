@@ -20,8 +20,8 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 print:max-w-none print:p-0 print:m-0 print:space-y-4">
 
             <!-- Back & Print Header Bar (Hidden during Print) -->
-            <div class="flex items-center justify-between print:hidden">
-                <a href="{{ Auth::user()->role === 'landlord' ? route('landlord.properties') : route('student.accommodation') }}"
+            <div class="flex flex-wrap gap-2 items-center justify-between print:hidden">
+                <a href="{{ route(match (Auth::user()->role) { 'admin' => 'admin.properties.all', 'landlord' => 'landlord.applications', default => 'student.accommodation' }) }}"
                     class="btn-clay-soft inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl">
                     <svg class="w-4 h-4 text-[var(--to-deep)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -42,10 +42,10 @@
             </div>
 
             <!-- Official Printable Agreement Document Sheet -->
-            <article class="card-clay animate-enter p-8 sm:p-12 space-y-8 print:shadow-none print:border-none print:p-0 print:m-0 print:rounded-none">
+            <article class="card-clay break-words p-4 sm:p-12 space-y-8 print:shadow-none print:border-none print:p-0 print:m-0 print:rounded-none">
 
                 <!-- Header Letterhead -->
-                <div class="border-b-2 border-[var(--to-deepest)] pb-6 flex items-start justify-between gap-4 print:border-slate-900">
+                <div class="border-b-2 border-[var(--to-deepest)] pb-6 flex flex-wrap items-start justify-between gap-4 print:border-slate-900">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-bold text-[var(--to-deepest)] bg-[var(--to-ice)] px-2.5 py-1 rounded-lg border border-[var(--to-border-strong)] print:bg-white print:border-slate-400">
@@ -66,11 +66,11 @@
                                 <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
-                                Legally Executed
+                                Signed
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-                                Draft Agreement
+                                {{ $issued ? 'Issued · Unsigned' : 'Preview · Not issued' }}
                             </span>
                         @endif
                     </div>
@@ -91,19 +91,22 @@
                     </div>
 
                     <div class="pt-3 border-t border-[var(--to-border)]">
-                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Demised Property &amp; Room</span>
+                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Current property and room</span>
                         <p class="font-extrabold text-[var(--to-ink)] mt-0.5">{{ $application->room?->room_name }} ({{ $application->is_private ? 'Private Room' : 'Shared Slot' }})</p>
-                        <p class="text-[var(--to-ink-muted)] mt-0.5">{{ $application->room?->property?->title }} &mdash; {{ $application->room?->property?->address }}</p>
+                        <p class="text-[var(--to-ink-muted)] mt-0.5">Current listing · {{ $application->room?->property?->title }} &mdash; {{ $application->room?->property?->address }}</p>
                     </div>
 
                     <div class="pt-3 border-t border-[var(--to-border)]">
-                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Tenancy Dates &amp; Security Deposit</span>
+                        <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Tenancy Dates &amp; Security Deposit
+                            @if ($application->agreed_rent !== null)
+                                <span class="block">Offer version {{ $application->offer_version }} · Monthly rent RM {{ number_format($application->agreed_rent, 2) }}</span>
+                            @endif</span>
                         <p class="font-extrabold text-[var(--to-ink)] mt-0.5 tabular-nums">
                             {{ $application->check_in_date?->format('d M Y') }} to {{ $application->check_out_date?->format('d M Y') }}
                         </p>
                         <p class="text-[var(--to-ink-secondary)] mt-0.5 tabular-nums">
                             Security Deposit: <strong class="text-[var(--to-deepest)]">RM {{ number_format($application->deposit_amount, 2) }}</strong>
-                            ({{ ucfirst($application->deposit_status) }})
+                            ({{ ucfirst(str_replace('_', ' ', $application->deposit_status)) }})
                         </p>
                     </div>
                 </div>
@@ -137,8 +140,8 @@
                                 </div>
                             </div>
                             <div class="text-[11px] text-[var(--to-ink-secondary)] space-y-0.5 pt-1">
-                                <p>Status: <strong class="text-emerald-800">Contract Issued &amp; Pre-Approved</strong></p>
-                                <p class="tabular-nums">Date: {{ $application->created_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</p>
+                                <p>Status: <strong class="text-emerald-800">{{ $issued ? 'Contract issued' : 'Preview only' }}</strong></p>
+                                <p class="tabular-nums">Application created: {{ $application->created_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</p>
                             </div>
                         </div>
 
@@ -159,7 +162,7 @@
                                         </div>
                                     </div>
                                 @else
-                                    <span class="text-[var(--to-ink-muted)] italic text-xs">Pending student review &amp; electronic consent</span>
+                                    <span class="text-[var(--to-ink-muted)] italic text-xs">{{ $openOffer ? 'Pending student review' : 'No signature recorded' }}</span>
                                 @endif
                             </div>
                             <div class="text-[11px] text-[var(--to-ink-secondary)] space-y-0.5 pt-1">
@@ -167,7 +170,7 @@
                                     <p class="tabular-nums">Accepted At: <strong class="text-emerald-800">{{ $application->student_agreed_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</strong></p>
                                     <p class="text-[10px] text-[var(--to-ink-muted)] font-mono">Signer IP: {{ $application->student_agreed_ip ?? 'Secured Web Session' }} (Authenticated UiTM Student Account)</p>
                                 @else
-                                    <p class="text-amber-800 font-bold">Awaiting Electronic Consent</p>
+                                    <p class="text-amber-800 font-bold">{{ $openOffer ? 'Awaiting Electronic Consent' : 'Unavailable for signature' }}</p>
                                 @endif
                             </div>
                         </div>
@@ -177,7 +180,7 @@
                     <div class="skeuo-well p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs print:bg-slate-50 print:shadow-none">
                         <span class="text-[var(--to-ink-secondary)]">
                             Deposit Verification Status:
-                            <strong class="capitalize font-extrabold text-[var(--to-ink)]">{{ $application->deposit_status }}</strong>
+                            <strong class="capitalize font-extrabold text-[var(--to-ink)]">{{ str_replace('_', ' ', $application->deposit_status) }}</strong>
                             @if ($application->deposit_verified_at)
                                 &mdash; Verified on <span class="tabular-nums">{{ $application->deposit_verified_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</span>
                             @endif
@@ -196,7 +199,7 @@
                     </div>
                 </div>
 
-                @if ($application->status === 'contract_offered' && Auth::id() === $application->student_id)
+                @if ($openOffer && Auth::id() === $application->student_id)
                     <!-- Student Agreement Execution Action Box (Hidden during Print) -->
                     <div x-data="{
                             consentAgreed: false,
@@ -210,13 +213,14 @@
                             class="space-y-4">
                             @csrf
                             <input type="hidden" name="signature_name" value="{{ Auth::user()->name }}">
+                            <input type="hidden" name="offer_version" value="{{ $application->offer_version }}">
                             <input type="hidden" name="consent_agreed" value="1">
 
                             <label class="flex items-start gap-3 p-4 bg-[var(--to-ice)]/65 hover:bg-[var(--to-ice)] border-2 border-[var(--to-border-strong)] rounded-2xl cursor-pointer transition-colors">
                                 <input type="checkbox" x-model="consentAgreed" required
                                     class="mt-1 rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)] w-4 h-4 cursor-pointer">
                                 <span class="text-xs sm:text-sm text-[var(--to-ink)] font-medium leading-relaxed">
-                                    I confirm that I have read, understood, and voluntarily agree to all the terms, house rules, payment schedules, and deposit forfeiture clauses stipulated above.
+                                    I confirm that I have read, understood, and voluntarily agree to all the terms, house rules, payment schedules, and any additional conditions stipulated above.
                                 </span>
                             </label>
 

@@ -1,0 +1,159 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="v3-ad011" name="AD011: View Listings">
+    <mxGraphModel dx="1160" dy="1372" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="1302" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="AD011: View Listings" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="110" y="14" width="800" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="frame" parent="1" value="View Listings" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=1;startSize=32;horizontalStack=1;html=1;fontSize=13;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" vertex="1">
+          <mxGeometry x="40" y="52" width="940" height="1212" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_actor" parent="frame" value="Landlord" style="swimlane;html=1;startSize=30;horizontal=1;fontSize=12;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1">
+          <mxGeometry x="0" y="32" width="370" height="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_sys" parent="frame" value=":System" style="swimlane;html=1;startSize=30;horizontal=1;fontSize=12;fontStyle=1;fontFamily=Arial;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1">
+          <mxGeometry x="370" y="32" width="570" height="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="n_start" parent="lane_actor" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="169" y="48" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" parent="lane_actor" value="Open the property portfolio" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="121" width="262" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_n_start_a0" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="n_start" target="a0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="lane_sys" value="Retrieve the landlord’s properties and&#10;their statuses" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="25" y="205" width="250" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a0_s1" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" source="a0" target="s1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="264" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d2" parent="lane_sys" value="Portfolio empty?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=10;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="52" y="298" width="196" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s1_d2" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="s1" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="lane_sys" value="Show the empty portfolio and&#10;eligible creation options" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="297" y="310" width="206" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d2_b2" parent="frame" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="d2" target="b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wp_2" parent="lane_sys" style="shape=waypoint;sketch=0;size=6;pointerEvents=1;points=[];fillColor=none;resizable=0;rotatable=0;perimeter=centerPerimeter;strokeWidth=2;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="534" y="334" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b2_wp_2" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="b2" target="wp_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="lane_actor" value="Inspect a property and its rooms" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="54" y="421" width="262" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d2_a3" parent="frame" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" source="d2" target="a3">
+          <mxGeometry relative="1" as="geometry" x="-0.79">
+            <Array as="points">
+              <mxPoint x="520" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s4" parent="lane_sys" value="Show active and archived inventory,&#10;occupancy and available actions" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="25" y="505" width="250" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a3_s4" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" source="a3" target="s4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="185" y="564" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="d5" parent="lane_sys" value="Bill requested?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=10;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="52" y="598" width="196" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s4_d5" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="s4" target="d5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="lane_sys" value="Include the private bill in the&#10;access check" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="297" y="610" width="206" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d5_b5" parent="frame" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="d5" target="b5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" parent="lane_sys" value="Verify access to the requested property&#10;details" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="25" y="721" width="250" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d5_s6" parent="frame" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="d5" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d7" parent="lane_sys" value="Access granted?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=10;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="52" y="814" width="196" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s6_d7" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="s6" target="d7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b7" parent="lane_sys" value="Withhold protected records" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="297" y="826" width="206" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d7_b7" parent="frame" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="d7" target="b7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wp_7" parent="lane_sys" style="shape=waypoint;sketch=0;size=6;pointerEvents=1;points=[];fillColor=none;resizable=0;rotatable=0;perimeter=centerPerimeter;strokeWidth=2;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="534" y="850" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b7_wp_7" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="b7" target="wp_7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" parent="lane_sys" value="Display the authorized property&#10;information" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontSize=11;fontFamily=Arial;fontColor=#000000;" vertex="1">
+          <mxGeometry x="25" y="937" width="250" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d7_s8" parent="frame" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="d7" target="s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b5_s6" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" source="b5" target="s6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wp_result" parent="lane_sys" style="shape=waypoint;sketch=0;size=6;pointerEvents=1;points=[];fillColor=none;resizable=0;rotatable=0;perimeter=centerPerimeter;strokeWidth=2;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="534" y="958" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s8_wp_result" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="s8" target="wp_result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wp_end" parent="lane_sys" style="shape=waypoint;sketch=0;size=6;pointerEvents=1;points=[];fillColor=none;resizable=0;rotatable=0;perimeter=centerPerimeter;strokeWidth=2;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="144" y="1040" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wp_2_wp_7" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="wp_2" target="wp_7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wp_7_wp_result" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="wp_7" target="wp_result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wp_result_wp_end" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=none;endFill=0;" edge="1" source="wp_result" target="wp_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="1078" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n_end" parent="lane_sys" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1">
+          <mxGeometry x="134" y="1106" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wp_end_n_end" parent="frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=10;fontFamily=Arial;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="wp_end" target="n_end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note_scope" parent="lane_actor" value="The portfolio retains archived rooms and the review&#10;state of each listing." style="shape=note;size=12;whiteSpace=wrap;html=1;align=left;spacing=10;fontSize=10;fontFamily=Arial;fontColor=#000000;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1">
+          <mxGeometry x="30" y="1052" width="310" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

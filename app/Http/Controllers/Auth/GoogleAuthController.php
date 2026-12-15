@@ -35,7 +35,15 @@ class GoogleAuthController extends Controller
         $email = strtolower(trim($googleUser->getEmail()));
         $name = $googleUser->getName() ?? $googleUser->getNickname() ?? 'User';
 
+        $claims = $googleUser->getRaw();
+        if (!$email || !filter_var($claims['email_verified'] ?? $claims['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return redirect()->route('login')->with('error', 'A verified Google email is required.');
+        }
         $existingUser = User::where('email', $email)->first();
+        if ($existingUser && ($existingUser->isSuspended()
+            || ($existingUser->google_id && (string) $existingUser->google_id !== (string) $googleUser->getId()))) {
+            return redirect()->route('login')->with('error', 'Google sign-in is unavailable for this account.');
+        }
         $adminEmail = strtolower(config('services.admin_email', 'urhpjasin@gmail.com'));
 
         $gender = null;
@@ -78,7 +86,7 @@ class GoogleAuthController extends Controller
             [
                 'name' => $existingUser?->name ?? $name,
                 'google_id' => $googleUser->getId(),
-                'avatar' => $googleUser->getAvatar(),
+                'avatar' => $existingUser?->avatar ?: $googleUser->getAvatar(),
                 'role' => $role,
                 'student_id' => $studentId,
                 'gender' => $gender ?? ($existingUser?->gender),
@@ -152,13 +160,21 @@ class GoogleAuthController extends Controller
 
         $normalizedName = mb_strtoupper(trim($validated['name']));
 
-        $user->update([
-            'name' => $normalizedName,
-            'phone_number' => $validated['phone_number'],
-            'gender' => AuthController::detectGenderFromName($normalizedName) ?? $user->gender,
-        ]);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($user, $normalizedName, $validated) {
+            $user = User::lockForUpdate()->findOrFail($user->id);
+            $changes = ['phone_number' => $validated['phone_number']];
+            if ($user->isIdentityVerified() || $user->verification_status === 'pending_manual_review') {
+                if ($normalizedName !== mb_strtoupper(trim($user->name))) {
+                    return back()->withErrors(['name' => 'Your identity name is locked during and after verification.']);
+                }
+            } else {
+                $changes['name'] = $normalizedName;
+                $changes['gender'] = AuthController::detectGenderFromName($normalizedName) ?? $user->gender;
+            }
+            $user->update($changes);
 
-        return redirect()->route('landlord.dashboard')
-            ->with('success', 'Profile completed successfully! Welcome to your Landlord Portal.');
+            return redirect()->route('landlord.dashboard')
+                ->with('success', 'Profile completed successfully! Welcome to your Landlord Portal.');
+        });
     }
 }

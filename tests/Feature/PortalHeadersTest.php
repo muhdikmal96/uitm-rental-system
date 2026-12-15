@@ -71,7 +71,7 @@ class PortalHeadersTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('hero-ocean', false);
-        $response->assertSee('My Accommodation');
+        $response->assertSee('Accommodation');
     }
 
     public function test_landlord_properties_has_standardized_header_without_subtitle(): void
@@ -82,7 +82,7 @@ class PortalHeadersTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('hero-ocean', false);
-        $response->assertSee('My Listed Rental Properties');
+        $response->assertSee('Listed Rental Properties');
     }
 
     public function test_profile_edit_has_standardized_header(): void

@@ -11,11 +11,21 @@ use App\Models\RoomTenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TenancyTermAndGovernanceTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake(private_storage_disk());
+        foreach (['receipts/deposit.jpg', 'receipts/dep.jpg', 'receipts/proof.pdf'] as $path) {
+            Storage::disk(private_storage_disk())->put($path, 'Test payment evidence');
+        }
+    }
 
     public function test_tenancy_application_derives_end_date_from_duration_uc013(): void
     {
@@ -100,7 +110,7 @@ class TenancyTermAndGovernanceTest extends TestCase
         $response->assertSessionHasErrors('term_months');
     }
 
-    public function test_deposit_verification_generates_lease_billing_cycles_uc016(): void
+    public function test_deposit_verification_activates_tenancy_without_generating_monthly_rent_records(): void
     {
         $landlord = User::factory()->create(['role' => 'landlord', 'status' => 'active']);
         $student = User::factory()->create(['role' => 'student', 'gender' => 'Male', 'email' => 'student3@student.uitm.edu.my']);
@@ -135,13 +145,17 @@ class TenancyTermAndGovernanceTest extends TestCase
             'check_out_date' => $endDate,
             'term_months' => 6,
             'is_private' => true,
-            'status' => 'awaiting_deposit',
+            'status' => 'payment_submitted',
             'deposit_status' => 'submitted',
+            'student_agreed_at' => now(),
+            'student_signature_name' => 'Test Student',
+            'contract_terms' => 'Accepted agreement',
+            'deposit_paid_at' => now(),
             'deposit_amount' => 200.00,
             'deposit_receipt' => 'receipts/deposit.jpg',
         ]);
 
-        // Landlord verifies deposit (UC016)
+        // Landlord verifies deposit (deposit-only workflow)
         $response = $this->actingAs($landlord)->post(route('rental.applications.verify_deposit', $app->id));
         $response->assertSessionHasNoErrors();
 
@@ -152,16 +166,8 @@ class TenancyTermAndGovernanceTest extends TestCase
         $this->assertEquals($startDate, $tenant->start_date->format('Y-m-d'));
         $this->assertEquals($endDate, $tenant->end_date->format('Y-m-d'));
 
-        // Exactly 6 lease billing cycles are generated in monthly_rent_records
-        $records = MonthlyRentRecord::where('room_tenant_id', $tenant->id)->orderBy('billing_month')->get();
-        $this->assertCount(6, $records);
-        $this->assertEquals('2026-10', $records[0]->billing_month);
-        $this->assertEquals('2026-11', $records[1]->billing_month);
-        $this->assertEquals('2026-12', $records[2]->billing_month);
-        $this->assertEquals('2027-01', $records[3]->billing_month);
-        $this->assertEquals('2027-02', $records[4]->billing_month);
-        $this->assertEquals('2027-03', $records[5]->billing_month);
-        $this->assertEquals('unpaid', $records[0]->status);
+        // Zero monthly billing cycles are generated under the deposit-only workflow
+        $this->assertSame(0, MonthlyRentRecord::where('room_tenant_id', $tenant->id)->count());
     }
 
     public function test_admin_can_suspend_and_reinstate_landlord_uc012(): void
@@ -227,124 +233,6 @@ class TenancyTermAndGovernanceTest extends TestCase
     {
         $this->assertFalse(Schema::hasColumn('lifestyle_profiles', 'property_id'));
         $this->assertTrue(Schema::hasColumn('lifestyle_profiles', 'property_room_id'));
-    }
-
-    public function test_submitting_receipt_for_arbitrary_unbound_month_is_rejected(): void
-    {
-        $landlord = User::factory()->create(['role' => 'landlord', 'status' => 'active']);
-        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male', 'email' => 'student_ledger@student.uitm.edu.my']);
-
-        $property = Property::create([
-            'user_id' => $landlord->id,
-            'title' => 'Ledger Test House',
-            'address' => 'Jasin',
-            'monthly_rent' => 600,
-            'distance_km' => 1.5,
-            'room_count' => 2,
-            'gender_preference' => 'Male Only',
-            'furnishing' => 'Fully Furnished',
-            'verification_document' => 'bill.pdf',
-            'status' => 'verified',
-        ]);
-
-        $room = PropertyRoom::create([
-            'property_id' => $property->id,
-            'room_name' => 'Room 1',
-            'capacity' => 1,
-            'is_private' => true,
-        ]);
-
-        $tenant = RoomTenant::create([
-            'property_room_id' => $room->id,
-            'user_id' => $student->id,
-            'term_months' => 6,
-            'start_date' => '2026-10-01',
-            'end_date' => '2027-03-31',
-            'status' => 'active',
-        ]);
-
-        // Pre-generated cycle is 2026-10
-        MonthlyRentRecord::create([
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2026-10',
-            'amount' => 300,
-            'status' => 'unpaid',
-        ]);
-
-        // Attempt submitting an arbitrary out-of-cycle month e.g. 2099-12
-        $fakeFile = \Illuminate\Http\UploadedFile::fake()->create('receipt.pdf', 500, 'application/pdf');
-
-        $response = $this->actingAs($student)->post(route('rent.ledger.submit_slip'), [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2099-12',
-            'amount' => 300,
-            'receipt_slip' => $fakeFile,
-        ]);
-
-        $response->assertSessionHas('error');
-        $this->assertDatabaseMissing('monthly_rent_records', [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2099-12',
-        ]);
-    }
-
-    public function test_submitting_duplicate_receipt_for_paid_cycle_is_rejected(): void
-    {
-        $landlord = User::factory()->create(['role' => 'landlord', 'status' => 'active']);
-        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male', 'email' => 'student_paid@student.uitm.edu.my']);
-
-        $property = Property::create([
-            'user_id' => $landlord->id,
-            'title' => 'Paid Cycle House',
-            'address' => 'Jasin',
-            'monthly_rent' => 600,
-            'distance_km' => 1.5,
-            'room_count' => 2,
-            'gender_preference' => 'Male Only',
-            'furnishing' => 'Fully Furnished',
-            'verification_document' => 'bill.pdf',
-            'status' => 'verified',
-        ]);
-
-        $room = PropertyRoom::create([
-            'property_id' => $property->id,
-            'room_name' => 'Room 1',
-            'capacity' => 1,
-            'is_private' => true,
-        ]);
-
-        $tenant = RoomTenant::create([
-            'property_room_id' => $room->id,
-            'user_id' => $student->id,
-            'term_months' => 6,
-            'start_date' => '2026-10-01',
-            'end_date' => '2027-03-31',
-            'status' => 'active',
-        ]);
-
-        // Existing cycle already verified and marked as PAID
-        $record = MonthlyRentRecord::create([
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2026-10',
-            'amount' => 300,
-            'status' => 'paid',
-            'receipt_slip' => 'rent_receipts/valid_paid.pdf',
-            'verified_at' => now(),
-        ]);
-
-        $fakeFile = \Illuminate\Http\UploadedFile::fake()->create('new_receipt.pdf', 500, 'application/pdf');
-
-        $response = $this->actingAs($student)->post(route('rent.ledger.submit_slip'), [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2026-10',
-            'amount' => 300,
-            'receipt_slip' => $fakeFile,
-        ]);
-
-        $response->assertSessionHas('error');
-        $record->refresh();
-        $this->assertEquals('paid', $record->status);
-        $this->assertEquals('rent_receipts/valid_paid.pdf', $record->receipt_slip);
     }
 
     public function test_applying_to_archived_listing_is_rejected(): void
@@ -427,8 +315,12 @@ class TenancyTermAndGovernanceTest extends TestCase
             'check_out_date' => '2027-03-31',
             'term_months' => 6,
             'is_private' => false, // Shared occupancy
-            'status' => 'awaiting_deposit',
+            'status' => 'payment_submitted',
             'deposit_status' => 'submitted',
+            'student_agreed_at' => now(),
+            'student_signature_name' => 'Test Student',
+            'contract_terms' => 'Accepted agreement',
+            'deposit_paid_at' => now(),
             'deposit_amount' => 200.00,
             'deposit_receipt' => 'receipts/dep.jpg',
         ]);
@@ -442,13 +334,8 @@ class TenancyTermAndGovernanceTest extends TestCase
 
         $tenant = RoomTenant::where('user_id', $student->id)->where('property_room_id', $room1->id)->first();
         $this->assertNotNull($tenant);
-
-        // Verify generated billing cycle amount matches the RM 200.00 contract share exactly
-        $cycles = MonthlyRentRecord::where('room_tenant_id', $tenant->id)->get();
-        $this->assertCount(6, $cycles);
-        foreach ($cycles as $cycle) {
-            $this->assertEquals(200.00, (float) $cycle->amount);
-        }
+        $this->assertEquals(1, $tenant->share_count);
+        $this->assertSame(0, MonthlyRentRecord::where('room_tenant_id', $tenant->id)->count());
     }
 
     public function test_concluding_tenant_preserves_rent_records_and_financial_history(): void
@@ -497,7 +384,10 @@ class TenancyTermAndGovernanceTest extends TestCase
         $this->assertEquals(0, $room->vacancies_count);
 
         // Landlord removes tenant (concludes tenancy)
-        $response = $this->actingAs($landlord)->delete(route('rooms.remove_tenant', $tenant->id));
+        $response = $this->actingAs($landlord)->delete(route('rooms.remove_tenant', $tenant->id), [
+            'reason' => 'Mutual early tenancy conclusion',
+            'confirm_end_tenancy' => '1',
+        ]);
         $response->assertSessionHas('success');
 
         // Tenancy record is NOT deleted from database
@@ -555,52 +445,6 @@ class TenancyTermAndGovernanceTest extends TestCase
             'cleanliness_level' => 'moderate',
             'smoking_vaping' => 'strictly_no',
             'guest_policy' => 'no_guests',
-        ]);
-    }
-
-    public function test_landlord_cannot_manually_mark_arbitrary_unbound_month_as_paid(): void
-    {
-        $landlord = User::factory()->create(['role' => 'landlord', 'identity_verified_at' => now()]);
-        $student = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
-
-        $property = Property::create([
-            'user_id' => $landlord->id,
-            'title' => 'House 1',
-            'address' => 'Jasin',
-            'monthly_rent' => 600,
-            'room_count' => 3,
-            'status' => 'verified',
-            'gender_preference' => 'Male Only',
-        ]);
-
-        $room = PropertyRoom::create([
-            'property_id' => $property->id,
-            'room_name' => 'Room 1',
-            'capacity' => 1,
-            'is_private' => false,
-        ]);
-
-        $tenant = RoomTenant::create([
-            'property_room_id' => $room->id,
-            'user_id' => $student->id,
-            'status' => 'active',
-            'share_count' => 1,
-            'term_months' => 6,
-            'start_date' => '2026-11-01',
-            'end_date' => '2027-04-30',
-        ]);
-
-        // Attempt marking arbitrary out-of-lease month as paid
-        $response = $this->actingAs($landlord)->post(route('rent.ledger.manual_paid'), [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2099-12',
-            'amount' => 600,
-        ]);
-
-        $response->assertSessionHas('error', 'No active billing cycle found for the specified month.');
-        $this->assertDatabaseMissing('monthly_rent_records', [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2099-12',
         ]);
     }
 
@@ -697,11 +541,25 @@ class TenancyTermAndGovernanceTest extends TestCase
         // Capacity is 1, and active tenants is 0, so vacancies_count must be 1
         $this->assertEquals(1, $room->vacancies_count);
 
-        // Another student can be assigned manually without capacity error
+        // Another student can be placed via the application & deposit verification flow without capacity error
         $newStudent = User::factory()->create(['role' => 'student', 'gender' => 'Male']);
-        $assignResponse = $this->actingAs($landlord)->post(route('rooms.assign_tenant', $room->id), [
-            'user_id' => $newStudent->id,
+        $application = RentalApplication::create([
+            'room_id' => $room->id,
+            'student_id' => $newStudent->id,
+            'check_in_date' => now()->addDays(2)->toDateString(),
+            'check_out_date' => now()->addMonths(6)->toDateString(),
+            'term_months' => 6,
+            'status' => 'payment_submitted',
+            'deposit_status' => 'submitted',
+            'student_agreed_at' => now(),
+            'student_signature_name' => 'Test Student',
+            'contract_terms' => 'Accepted agreement',
+            'deposit_paid_at' => now(),
+            'deposit_amount' => 200,
+            'deposit_receipt' => 'receipts/proof.pdf',
         ]);
+
+        $assignResponse = $this->actingAs($landlord)->post(route('rental.applications.verify_deposit', $application->id));
 
         $assignResponse->assertSessionMissing('error');
         $this->assertEquals(0, $room->fresh()->vacancies_count);
@@ -756,7 +614,12 @@ class TenancyTermAndGovernanceTest extends TestCase
             'term_months' => 6,
             'status' => 'payment_submitted',
             'deposit_status' => 'submitted',
+            'student_agreed_at' => now(),
+            'student_signature_name' => 'Test Student',
+            'contract_terms' => 'Accepted agreement',
+            'deposit_paid_at' => now(),
             'deposit_amount' => 300,
+            'deposit_receipt' => 'receipts/proof.pdf',
         ]);
 
         $response = $this->actingAs($landlord)->post(route('rental.applications.verify_deposit', $application->id));

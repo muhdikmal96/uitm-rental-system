@@ -35,6 +35,7 @@ class Strict3NFRegressionTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake(private_storage_disk());
         Notification::fake();
 
         $this->landlordA = User::factory()->create([
@@ -292,6 +293,7 @@ class Strict3NFRegressionTest extends TestCase
 
         // 5. Student signs agreement (unrelated student blocked)
         $unrelatedSignRes = $this->actingAs($this->student1)->post(route('rental.applications.sign', $app->id), [
+            'offer_version' => $app->offer_version,
             'consent_agreed' => '1',
             'signature_name' => 'Hacker Signature',
         ]);
@@ -299,6 +301,7 @@ class Strict3NFRegressionTest extends TestCase
 
         // Authorized Student 2 signs agreement
         $signRes = $this->actingAs($this->student2)->post(route('rental.applications.sign', $app->id), [
+            'offer_version' => $app->offer_version,
             'consent_agreed' => '1',
             'signature_name' => 'Student Two Signed',
         ]);
@@ -319,7 +322,7 @@ class Strict3NFRegressionTest extends TestCase
         });
 
         // 6. Student submits deposit slip (unrelated student blocked)
-        $slip = UploadedFile::fake()->create('deposit_receipt.pdf', 200, 'application/pdf');
+        $slip = UploadedFile::fake()->createWithContent('deposit_receipt.pdf', "%PDF-1.4\nReceipt");
         $unrelatedDepositRes = $this->actingAs($this->student1)->post(route('rental.applications.submit_deposit', $app->id), [
             'deposit_receipt' => $slip,
         ]);
@@ -396,15 +399,9 @@ class Strict3NFRegressionTest extends TestCase
             'share_count' => 1,
         ]);
 
-        // Landlord A attempts manual assignment of student1 to roomA2
-        $response = $this->actingAs($this->landlordA)->post(route('rooms.assign_tenant', $this->roomA2->id), [
-            'user_id' => $this->student1->id,
-        ]);
+        // Landlord A attempts verifyDeposit / approve path when student1 is already active in propertyA
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('rooms.assign_tenant'));
 
-        $response->assertSessionHas('error', 'This student is already assigned to a room in this house.');
-        $this->assertEquals(0, RoomTenant::where('property_room_id', $this->roomA2->id)->where('user_id', $this->student1->id)->count());
-
-        // Also test verifyDeposit / approve path
         $app = RentalApplication::create([
             'room_id' => $this->roomA2->id,
             'student_id' => $this->student1->id,
@@ -475,29 +472,9 @@ class Strict3NFRegressionTest extends TestCase
             'deposit_status' => 'pending',
         ]);
 
-        // Landlord B cannot verify Landlord A's rent record
-        $res1 = $this->actingAs($this->landlordB)->post(route('rent.ledger.verify', $record->id));
-        $res1->assertStatus(403);
-
-        // Landlord B cannot reject Landlord A's rent record
-        $res2 = $this->actingAs($this->landlordB)->post(route('rent.ledger.reject', $record->id), [
-            'rejection_reason' => 'Invalid slip',
-        ]);
-        $res2->assertStatus(403);
-
-        // Landlord B cannot revert Landlord A's rent record
-        $res3 = $this->actingAs($this->landlordB)->post(route('rent.ledger.revert', $record->id));
-        $res3->assertStatus(403);
-
         // Landlord B cannot approve Landlord A's application
         $res4 = $this->actingAs($this->landlordB)->post(route('rental.applications.approve', $app->id));
         $res4->assertStatus(403);
-
-        // Landlord B cannot assign tenant to Landlord A's room
-        $res5 = $this->actingAs($this->landlordB)->post(route('rooms.assign_tenant', $this->roomA1->id), [
-            'user_id' => $this->student2->id,
-        ]);
-        $res5->assertStatus(403);
 
         // Landlord B cannot view Landlord A's contract
         $res6 = $this->actingAs($this->landlordB)->get(route('rental.applications.contract', $app->id));
@@ -515,15 +492,6 @@ class Strict3NFRegressionTest extends TestCase
             'deposit_receipt' => $slipFile,
         ]);
         $res8->assertStatus(403);
-
-        // Student 2 cannot submit payment slip for Student 1's tenancy
-        $res9 = $this->actingAs($this->student2)->post(route('rent.ledger.submit_slip'), [
-            'room_tenant_id' => $tenant->id,
-            'billing_month' => '2026-11',
-            'amount' => 400.00,
-            'receipt_slip' => $slipFile,
-        ]);
-        $res9->assertStatus(403);
 
         // Admin user CAN view contract
         $adminContractRes = $this->actingAs($this->adminUser)->get(route('rental.applications.contract', $app->id));

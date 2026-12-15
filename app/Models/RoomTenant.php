@@ -9,6 +9,9 @@ class RoomTenant extends Model
 {
     use HasFactory;
 
+    public const CONCLUSION_MANUAL = 'manual';
+    public const CONCLUSION_AUTOMATIC = 'automatic';
+
     protected $fillable = [
         'property_room_id',
         'user_id',
@@ -18,6 +21,9 @@ class RoomTenant extends Model
         'start_date',
         'end_date',
         'concluded_at',
+        'conclusion_type',
+        'conclusion_reason',
+        'concluded_by',
         'joined_at',
     ];
 
@@ -26,6 +32,7 @@ class RoomTenant extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'concluded_at' => 'datetime',
+        'concluded_by' => 'integer',
         'joined_at' => 'datetime',
     ];
 
@@ -44,12 +51,9 @@ class RoomTenant extends Model
         return $this->status === 'concluded';
     }
 
-    public function concludeTenancy(): void
+    public function concludedBy()
     {
-        $this->update([
-            'status' => 'concluded',
-            'concluded_at' => now(),
-        ]);
+        return $this->belongsTo(User::class, 'concluded_by');
     }
 
     public function room()

@@ -2,29 +2,11 @@
     <div x-data="{
             rejectModalOpen: false,
             rejectUrl: '',
+            rejectToken: '',
             propertyTitle: '',
             detailsModalOpen: false,
             activeProp: null,
             activeImgIdx: 0,
-            newQueueCount: 0,
-            loadedAtTs: {{ time() }},
-            init() {
-                const checkQueue = async () => {
-                    if (document.visibilityState !== 'visible') return;
-                    try {
-                        const res = await fetch(`{{ route('admin.properties.liveCheck') }}?since_ts=${this.loadedAtTs}`, {
-                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-                        });
-                        if (!res.ok) return;
-                        const data = await res.json();
-                        if (typeof data.new_count === 'number' && data.new_count > 0) {
-                            this.newQueueCount = data.new_count;
-                        }
-                    } catch (_) {}
-                };
-                setInterval(checkQueue, 15000);
-                document.addEventListener('visibilitychange', checkQueue);
-            },
             openDetails(prop) {
                 this.activeProp = prop;
                 this.activeImgIdx = 0;
@@ -33,19 +15,6 @@
         }"
         @keydown.escape.window="if (rejectModalOpen) { rejectModalOpen = false; } else if (detailsModalOpen) { detailsModalOpen = false; }"
         class="py-7 sm:py-8 min-h-screen">
-
-        <!-- Live Admin Queue Floating Pill -->
-        <div x-show="newQueueCount > 0" x-cloak
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 -translate-y-2"
-            x-transition:enter-end="opacity-100 translate-y-0"
-            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
-            <button type="button" @click="window.location.reload()"
-                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-                <span x-text="newQueueCount + (newQueueCount === 1 ? ' new listing submitted' : ' new listings submitted') + ' · Refresh'"></span>
-            </button>
-        </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Portal Header -->
@@ -111,7 +80,7 @@
                         </div>
                         <div>
                             <h2 class="text-sm font-extrabold text-[var(--to-deepest)]">
-                                Pending Ownership Validation Queue
+                                Pending Listing Reviews
                             </h2>
                             <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Examine uploaded utility bills to verify legitimate ownership before making live to students</p>
                         </div>
@@ -163,6 +132,7 @@
                                             'landlord_name' => $prop->landlord?->name ?? '-',
                                             'landlord_phone' => $prop->landlord?->phone_number ?? '-',
                                             'landlord_email' => $prop->landlord?->email ?? '-',
+                                            'review_token' => $prop->reviewToken(),
                                             'approve_url' => route('admin.properties.approve', $prop->id),
                                             'reject_url' => route('admin.properties.reject', $prop->id),
                                             'status' => $prop->status,
@@ -232,6 +202,7 @@
                                                 <form action="{{ route('admin.properties.approve', $prop->id) }}" method="POST"
                                                     @submit.prevent="window.openConfirmDialog({ title: 'Approve Listing Verification', message: 'Are you sure you want to approve \'{{ addslashes($prop->title) }}\'? It will go live and be visible to all UiTM students.', confirmText: 'Approve Listing', tone: 'emerald', onConfirm: () => $el.submit() })">
                                                     @csrf
+                            <input type="hidden" name="review_token" value="{{ $prop->reviewToken() }}">
                                                     <button type="submit"
                                                         class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                                         Approve
@@ -240,7 +211,7 @@
 
                                                 <!-- Reject Action -->
                                                 <button type="button"
-                                                    @click="rejectModalOpen = true; rejectUrl = '{{ route('admin.properties.reject', $prop->id) }}'; propertyTitle = '{{ addslashes($prop->title) }}'"
+                                                    @click="rejectModalOpen = true; rejectToken = '{{ $prop->reviewToken() }}'; rejectUrl = '{{ route('admin.properties.reject', $prop->id) }}'; propertyTitle = '{{ addslashes($prop->title) }}'"
                                                     class="btn-clay-rose px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                                     Reject
                                                 </button>
@@ -425,7 +396,7 @@
                         </div>
 
                         <div class="p-4 rounded-2xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] space-y-1.5">
-                            <p class="font-bold text-[var(--to-deepest)] mb-1">Landlord &amp; Ownership Proof</p>
+                            <p class="font-bold text-[var(--to-deepest)] mb-1">Check the bill address and issue date. Use the account name as supporting evidence. Request clarification for mismatches.</p>
                             <p><span class="text-[var(--to-ink-muted)]">Name:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_name"></strong></p>
                             <p><span class="text-[var(--to-ink-muted)]">Phone:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_phone"></strong></p>
                             <p><span class="text-[var(--to-ink-muted)]">Email:</span> <strong class="text-[var(--to-deepest)]" x-text="activeProp?.landlord_email"></strong></p>
@@ -455,12 +426,13 @@
                         <form :action="activeProp?.approve_url" method="POST"
                             @submit.prevent="detailsModalOpen = false; window.openConfirmDialog({ title: 'Approve Listing Verification', message: 'Are you sure you want to approve \'' + (activeProp?.title || 'this listing') + '\'? It will go live and be visible to all UiTM students.', confirmText: 'Approve Listing', tone: 'emerald', onConfirm: () => $el.submit() })">
                             @csrf
+                            <input type="hidden" name="review_token" :value="activeProp?.review_token">
                             <button type="submit" class="btn-clay-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                                 Approve Listing
                             </button>
                         </form>
                         <button type="button"
-                            @click="detailsModalOpen = false; rejectUrl = activeProp.reject_url; propertyTitle = activeProp.title; rejectModalOpen = true;"
+                            @click="detailsModalOpen = false; rejectUrl = activeProp.reject_url; rejectToken = activeProp.review_token; propertyTitle = activeProp.title; rejectModalOpen = true;"
                             class="btn-clay-rose px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
                             Reject Listing
                         </button>
@@ -519,6 +491,7 @@
 
                     <form :action="rejectUrl" method="POST" class="mt-5 space-y-5">
                         @csrf
+                            <input type="hidden" name="review_token" :value="rejectToken">
                         <div class="text-left">
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] mb-1.5">
                                 Reason for Rejection <span class="text-rose-500">*</span>

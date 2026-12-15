@@ -25,12 +25,33 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $user = $request->user();
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            return $this->updateLocked($request);
+        });
+    }
+
+    private function updateLocked(ProfileUpdateRequest $request): RedirectResponse
+    {
+        $user = \App\Models\User::lockForUpdate()->findOrFail($request->user()->id);
         $validated = $request->validated();
         $validated['name'] = mb_strtoupper(trim($validated['name']));
 
+        if ($user->role === 'landlord' && ($user->isIdentityVerified() || $user->verification_status === 'pending_manual_review')) {
+            if ($validated['name'] !== mb_strtoupper(trim($user->name))) {
+                return back()->withErrors(['name' => 'Your identity name is locked during and after verification.']);
+            }
+            unset($validated['name']);
+        }
+
         if ($user->google_id) {
             $validated['email'] = $user->email;
+        }
+
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar'] = media_url($path);
+        } else {
+            unset($validated['avatar']);
         }
 
         $user->fill($validated);

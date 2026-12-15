@@ -106,3 +106,16 @@ This matrix documents every weakness identified during the comprehensive multi-p
 - **Why every table uses `id` instead of `<entity>_id` (e.g., `property_id`, `user_id`):** The system is built on **Laravel** and **PostgreSQL**, where the framework's standard Active Record (Eloquent) convention designates `id` as the surrogate primary key for every table (`$table->id()`), while foreign keys adopt the `<entity>_id` naming pattern (e.g., `user_id`, `property_id`, `room_tenant_id`).
 - **Academic vs. Implementation Alignment:** While introductory database coursework often prefixes primary keys (e.g., `Property.property_id`) in conceptual ERDs for visual clarity, using `id` in the Domain Class Diagram (`domain_class_diagram_latest.drawio`) ensures **100% fidelity to the actual PostgreSQL schema and Eloquent models**, avoids redundant naming (`Property.property_id`), and remains standard across modern web frameworks (Laravel, Django, Rails, Spring).
 - **Viva Response:** *"The system is implemented using Laravel and PostgreSQL; therefore, every table follows Laravel's standard convention of using `id` as its surrogate primary key, while foreign keys use `<entity>_id` (such as `user_id` and `property_id`) to clearly distinguish primary keys from references."*
+
+---
+
+## 5. Base Rent Split Formula & Utility Bills Scope (TNB & SAMB Exclusion)
+
+- **Rent Split Formula:** Each tenant's monthly rent share in `MonthlyRentRecord` is derived deterministically from the property's whole-unit base rent divided by its total bed capacity (`SUM(property_rooms.capacity)`):
+  - **Shared Slot:** `Rate Per Share = Property.monthly_rent / Total Property Capacity` (e.g., `RM 950.00 / 6 slots = RM 158.33/month`).
+  - **Private Room Buyout:** `Room Rent = Rate Per Share × Room.capacity`.
+- **Why Utility Bills (Electricity / TNB & Water / SAMB) Are Excluded from `MonthlyRentRecord`:**
+  1. **Real-World Off-Campus Practice:** In Malaysian student house rentals around UiTM Jasin, base house rent is fixed by the landlord, whereas monthly electricity (TNB) and water (SAMB) bills vary by actual consumption and are split equally among active housemates outside the fixed rent ledger.
+  2. **Scope & Ledger Predictability:** Pre-generating fixed 6- or 12-month `MonthlyRentRecord` cycles at onboarding (`RentalApplicationController`) keeps the payment ledger deterministic and avoids adding variable meter-reading/utility-bill splitting workflows beyond the approved SRS/SDD use-case scope (`UC001`–`UC027`).
+  3. **UI Transparency:** The student portal (`my-accommodation.blade.php`, `directory.blade.php`, and `housemates.blade.php`) explicitly labels all displayed rents as **base rent only (excluding water and electricity bills)**, while variable utility bill splitting is noted as a **Chapter 5 Future Work** enhancement.
+- **Viva Response:** *"Monthly rent in the ledger represents fixed base rent divided equally by total property capacity, following real-world UiTM off-campus rental practice where variable TNB electricity and SAMB water bills are shared separately among housemates each month. This is explicitly disclosed in the UI and scoped as future work to keep the core tenancy ledger deterministic."*

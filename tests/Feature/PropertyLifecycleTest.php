@@ -21,6 +21,7 @@ class PropertyLifecycleTest extends TestCase
     public function test_landlord_can_update_property_specifications_uc007(): void
     {
         Storage::fake('public');
+        Storage::fake(private_storage_disk());
 
         $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
 
@@ -37,20 +38,37 @@ class PropertyLifecycleTest extends TestCase
             'status' => 'verified',
         ]);
 
-        $response = $this->actingAs($landlord)->put(route('landlord.properties.update', $property->id), [
+        $payload = [
             'title' => 'Updated Modern Villa',
             'address' => 'New Renovated Street',
+            'authorized_listing' => 1,
+            'verification_document' => \Illuminate\Http\UploadedFile::fake()->create('bill.pdf', 100, 'application/pdf'),
+            'allowed_tenancy_durations' => [6],
+            'bank_name' => 'Test Bank',
+            'bank_account_number' => '123456789',
+            'bank_account_holder' => 'Test Owner',
             'monthly_rent' => 850,
             'distance_km' => 2.0,
             'room_count' => 4,
             'gender_preference' => 'Male Only',
             'furnishing' => 'Fully Furnished',
             'amenities' => ['WiFi', 'Air Conditioner', 'Washing Machine'],
-        ]);
+        ];
+        $url = route('landlord.properties.update', $property);
+        $oldToken = $property->reviewToken();
+        $this->actingAs($landlord)->put($url, array_diff_key($payload, ['verification_document' => true]))
+            ->assertSessionHasErrors('verification_document');
+        $this->assertSame('Old Address', $property->refresh()->address);
+        $response = $this->put($url, $payload);
 
         $response->assertRedirect(route('landlord.properties'));
 
         $property->refresh();
+        $this->assertSame('pending', $property->status);
+        $this->assertFalse(Property::discoverable()->whereKey($property)->exists());
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->post(route('admin.properties.approve', $property), ['review_token' => $oldToken])->assertStatus(409);
+        $this->get(route('admin.properties'))->assertOk()->assertSee($property->reviewToken());
         $this->assertEquals('Updated Modern Villa', $property->title);
         $this->assertEquals(850, (float)$property->monthly_rent);
         $this->assertEquals(['WiFi', 'Air Conditioner', 'Washing Machine'], $property->amenities);
@@ -61,6 +79,7 @@ class PropertyLifecycleTest extends TestCase
     {
         \Illuminate\Support\Facades\Notification::fake();
         Storage::fake('public');
+        Storage::fake(private_storage_disk());
 
         $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
         $student = User::factory()->create([
@@ -111,9 +130,16 @@ class PropertyLifecycleTest extends TestCase
             \App\Notifications\RoomApplicationNotification::class
         );
 
-        // Landlord Approves Application
+        // A direct approval must not bypass acceptance.
         $approveResponse = $this->actingAs($landlord)->post(route('rental.applications.approve', $application->id));
-        $approveResponse->assertSessionHas('success');
+        $approveResponse->assertSessionHas('error');
+        $this->assertDatabaseCount('room_tenants', 0);
+        $this->actingAs($landlord)->post(route('rental.applications.offer', $application), [
+            'deposit_amount' => 0,
+        ])->assertSessionHas('success');
+        $this->actingAs($student)->post(route('rental.applications.sign', $application), [
+            'consent_agreed' => 1, 'offer_version' => 1,
+        ])->assertSessionHas('success');
 
         $application->refresh();
         $this->assertEquals('approved', $application->status);

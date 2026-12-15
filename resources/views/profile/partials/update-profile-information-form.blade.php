@@ -1,10 +1,9 @@
 @php
     $isEmailLocked = $user->google_id || $user->role === 'student';
-    $hasProfileErrors = $errors->hasAny(['name', 'phone_number', 'email']);
     $studentIdDisplay = $user->student_id ?: (preg_match('/^(\d+)/', $user->email, $m) ? $m[1] : 'Synced via UiTM SSO');
 @endphp
 
-<section x-data="{ editingProfile: {{ $hasProfileErrors ? 'true' : 'false' }} }">
+<section>
     <header class="mb-7 border-b border-[var(--to-border)] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h2 class="text-lg font-extrabold text-[var(--to-ink)] tracking-tight"
@@ -18,6 +17,8 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+            <button type="button" x-show="editingProfile" x-cloak @click="cancelEdit()"
+                class="btn-clay-soft px-4 py-2.5 text-xs font-bold rounded-xl">Cancel</button>
             <button type="button" x-show="!editingProfile" @click="editingProfile = true"
                 class="btn-clay-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,11 +26,6 @@
                         d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 <span>{{ __('Edit Profile') }}</span>
-            </button>
-
-            <button type="button" x-show="editingProfile" x-cloak @click="editingProfile = false"
-                class="btn-clay-soft inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer">
-                <span>{{ __('Cancel') }}</span>
             </button>
         </div>
     </header>
@@ -105,16 +101,19 @@
     </form>
 
     <!-- Edit Profile Mode -->
-    <form x-show="editingProfile" x-cloak method="post" action="{{ route('profile.update') }}" class="space-y-5">
+    <form x-ref="profileForm" x-show="editingProfile" x-cloak method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf
         @method('patch')
+
+        <input type="file" name="avatar" x-ref="avatarInput" accept="image/*" class="hidden" @change="selectAvatar($event)">
+        <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
 
         <!-- Row 1: Full Name -->
         <div>
             <label for="name" class="block text-xs font-bold text-[var(--to-ink)] mb-1.5">
                 {{ __('Full Name') }} <span class="text-rose-600">*</span>
             </label>
-            <input id="name" name="name" type="text"
+            <input id="name" name="name" @readonly($user->role === 'landlord' && ($user->isIdentityVerified() || $user->verification_status === 'pending_manual_review')) type="text"
                 value="{{ strtoupper(old('name', $user->name)) }}" required autocomplete="name"
                 maxlength="100"
                 pattern="[A-Za-z\s@'.\-\/]{2,100}"
@@ -213,7 +212,7 @@
                 class="btn-clay-primary px-6 py-3 text-xs font-bold rounded-xl cursor-pointer">
                 {{ __('Save Changes') }}
             </button>
-            <button type="button" @click="editingProfile = false"
+            <button type="button" @click="cancelEdit()"
                 class="btn-clay-soft px-5 py-3 text-xs font-bold rounded-xl cursor-pointer">
                 {{ __('Cancel') }}
             </button>

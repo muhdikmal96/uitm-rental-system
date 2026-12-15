@@ -12,6 +12,22 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    private const LOCAL_PASSWORD_ROLES = ['landlord', 'admin'];
+
+    public function canManageLocalPassword(): bool
+    {
+        return in_array($this->role, self::LOCAL_PASSWORD_ROLES, true) && filled($this->password);
+    }
+
+    public static function recoveryCredentials(string $email): array
+    {
+        return [
+            'email' => $email,
+            'eligible' => fn ($query) => $query->whereIn('role', self::LOCAL_PASSWORD_ROLES)
+                ->whereRaw("TRIM(password) <> ''"),
+        ];
+    }
+
     /**
      * The attributes that are mass assignable.
      *

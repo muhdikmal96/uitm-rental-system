@@ -48,13 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const duration = 620;
+        const duration = parseInt(el.getAttribute('data-count-duration') || '1800', 10);
         const startTime = performance.now();
         el.textContent = formatVal(0);
 
         const tick = (now) => {
             const progress = Math.min((now - startTime) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
+            const eased = 1 - Math.pow(1 - progress, 2.2);
             el.textContent = formatVal(rawTarget * eased);
             if (progress < 1) {
                 requestAnimationFrame(tick);

@@ -117,6 +117,7 @@ class RentalApplicationExpiryAndWithdrawTest extends TestCase
     public function test_payment_submitted_is_never_auto_expired_and_flags_overdue(): void
     {
         Storage::fake('public');
+        Storage::fake(private_storage_disk());
         [, $student, , $room] = $this->createScenario();
 
         $app = RentalApplication::create([
@@ -128,6 +129,10 @@ class RentalApplicationExpiryAndWithdrawTest extends TestCase
             'status' => 'awaiting_deposit',
             'deposit_status' => 'pending',
             'expires_at' => now()->addHours(10),
+            'student_signature_name' => $student->name,
+            'student_agreed_at' => now(),
+            'contract_terms' => 'Accepted offer',
+            'deposit_amount' => 100,
         ]);
 
         $this->actingAs($student)->post(route('rental.applications.submit_deposit', $app->id), [

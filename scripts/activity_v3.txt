@@ -1,0 +1,410 @@
+001
+AChoose email registration or Google sign-in
++Google/sign-in?|Authenticate via Google and complete student or landlord onboarding
+SRequest name, phone, email and password confirmation
+ASubmit landlord details
+-Details valid/and unique?|Identify invalid or duplicate fields for correction|-2
+SHold registration and send a six-digit verification code
+SShow the form for code entry or replacement
+AChoose code entry, email correction or resend
++Replacement/requested?|Validate the address and send a replacement code|-2
+SRequest the six-digit code and enforce the attempt limit
+AEnter the code
++Invalid with/retries left?|Withhold activation and request a corrected code|-2
+-Code accepted?|Require a new registration after the attempt limit
+SCreate the verified landlord account and start the session
+#Students use institutional Google accounts and confirm gender if missing. New Google landlords supply a name and phone number. Expired codes cannot activate an account. Five failures require a restart.
+
+002
+AProvide an email during landlord registration
+-Valid verification/session?|Require the landlord to restart registration
++Resend or/correction?|Validate the current or corrected address for reissue|1
+SGenerate a six-digit code valid for 15 minutes
+SSubmit the code email to the mail service
+AReturn to verification
+SDisplay the code entry form
+#A replacement supersedes the prior code. Registration handles code entry. Mail submission cannot confirm receipt.
+
+003
+SIdentify the event and its recipients
++Application/expired?|Select both parties to the expired application|1
+SRecord the personal in-app notification
++Complaint/event?|Use the in-app channel only
++Email disabled/for this event?|Keep the in-app alert available without optional email
+SDispatch the applicable notification email
+-Email sent?|Retain the in-app alert even if delivery fails
+ACheck the personal feed when convenient
+SShow the alert independently of email delivery
+#Manual identity review uses both channels. Other eligible email follows recipient preferences. Tenancy conclusion and bulk rejection have no individual dispatch.
+
+004
+AOpen the profile page
+-Session active?|Require sign-in before disclosing details
+SRetrieve the current account
+AInspect identity and contact details
+SDisplay fields available to the current role
+AChoose whether to edit the profile
++Edit requested?|Open the profile editor
+SLeave account details unchanged
+#This page displays only the authenticated account.
+
+005
+AOpen profile settings
+SShow editable fields and identity restrictions
+AEdit personal details, avatar, password or email preferences
+-Fields and/access valid?|Reject invalid fields, bad credentials or protected name changes|-2
+SSave permitted changes and refresh the profile
+#Names remain protected during review and after verification. Email preferences apply only to supported alerts.
+
+006
+AOpen notifications
+SRetrieve the personal feed and unread count
++Feed empty?|Show the empty notification feed
+ASelect one item or mark all as read
++Mark all?|Mark all personal items read and clear the unread count
+-Item belongs/to recipient?|Refuse to change the unavailable or unrelated item
+SMark the selected item as read and refresh the unread count
+#Read status belongs to each recipient. Marking all items read clears the personal unread count.
+
+007
+AOpen identity verification
+SRequest a MyKad image and a selfie
+ASubmit both images
+-Images valid?|Request legible evidence and allow resubmission|-2
+SExtract identity details and compare the name and face
++Checks passed?|Record verification and allow listing submission on return
+SOffer another attempt or manual review
+AChoose whether to request manual review
+-Review requested?|Keep the identity unverified and offer a fresh submission
+ACapture a live photograph holding the physical MyKad beside the face
+-Evidence valid?|Request the missing or invalid review evidence
+SProtect the files, record pending review and notify administrators
+#The MyKad image may be JPEG, PNG or WebP up to 5 MiB. Identity verification alone does not authorize publication.
+
+008
+AOpen the pending manual review
+-Authorized with/evidence available?|Prevent inspection of restricted or missing evidence
+SDisplay the submitted identity evidence
+ACompare the evidence and approve or reject with an optional reason
+-Still pending?|Refuse a second decision
++Approval selected?|Approve, purge review files and notify the landlord
+SRecord rejection and the supplied reason
+SPurge review files and notify the landlord
+#Only manual requests enter the queue. Rejection records the decision and any supplied reason before file removal.
+
+009
+AOpen the public directory
+SLoad discoverable listings and active room availability
+AApply search criteria
+-Results found?|Show an empty result and allow revised filters|-2
+SDisplay matching accommodation
+AInspect a listing
+-Still available?|Exclude the withdrawn listing from new applications and refresh
+SShow public details, rent and room availability
+#Guests may browse. Private bills stay hidden. A displayed vacancy does not reserve a room.
+
+010
+AOpen the listing form
+-Identity verified?|Require identity verification before submission
+SRequest the location, inventory, furnishing and rental conditions
+AEnter rent, deposit, durations and bank details with an optional QR image
+-Terms valid?|Request valid rent, permitted durations and payment details|-2
+SRequest property photos, a recent utility bill and a declaration
+AAttach the evidence and declare authority to advertise
+-Evidence and/declaration valid?|Reject incomplete evidence and request correction|-2
+SProtect the bill and save the pending listing
+SNotify the landlord and administrators of submission
+#Minimum rent is RM1. A zero deposit is allowed. Supply one to ten photos and a recent electricity or water bill in PDF, JPEG or PNG up to 5 MiB.
+
+011
+AOpen the property portfolio
+SRetrieve the landlord’s properties and their statuses
++Portfolio empty?|Show the empty portfolio and eligible creation options
+AInspect a property and its rooms
+SShow active and archived inventory, occupancy and available actions
++Bill requested?|Include the private bill in the access check|1
+SVerify access to the requested property details
+-Access granted?|Withhold protected records
+SDisplay the authorized property information
+#The portfolio retains archived rooms and the review state of each listing.
+
+012
+AOpen a listing for editing
+-Management/access granted?|Deny the change
+SLoad current values
+AEdit details, replace evidence or resubmit a rejected listing
+-Changes valid?|Request correction of invalid details|-2
+-Evidence review/required?|Save ordinary edits and preserve the review status
++Location or bill/change blocked?|Retain the existing listing until dependencies are resolved
+SRequest a new bill and authority declaration
+ASubmit the replacement evidence
+-Evidence complete?|Request a valid bill and declaration|-2
+SReturn the listing to pending review and remove it from discovery
+SNotify the landlord and administrators
+#Address, map pin and bill changes are blocked by active tenancies or unresolved applications. A rejected submission requires fresh evidence.
+
+013
+ASelect a listing for archival or restoration
+SIdentify the listing and its current state
+AConfirm the selected operation
+-Authorized?|Refuse the change and preserve the record
++Restore selected?|Clear the archive state and reapply discovery checks
+SRecord the archive time and hide the listing from discovery
+#Archival preserves occupancy and history. Authorized administrators can perform the same operation.
+
+014
+AChoose permanent listing deletion
+SIdentify the property and its dependencies
+AConfirm permanent deletion
+-Exists and/authorized?|Reject the deletion request
++Protected/records exist?|Archive the listing instead and retain protected history
+SPermanently delete the eligible property
+#Archived rooms and tenancy history must survive listing removal. Administrative access does not waive these safeguards.
+
+015
+AOpen room management for a property
+SDisplay existing inventory
+AChoose initial generation or enter a name and capacity
++Generation with/prior records?|Refuse generation even when all existing rooms are archived
++Generate rooms?|Create initial rooms from the listing room count
+-Name and/capacity valid?|Require a valid name and capacity
+SCreate the named room for the selected property
+#Individual room capacity ranges from one to six. Authorized administrators use the same inventory checks.
+
+016
+ASelect a room or a set of room capacities
+SDisplay room names and current capacities
+ASubmit an individual edit or a batch of capacity changes
++Bulk request?|Validate all room keys and detect conflicting entries|1
+SCheck the submitted rooms and requested values
+-All rooms valid/and active?|Reject the entire edit for invalid keys, rooms or values
+-Occupancy and/shares protected?|Leave all capacities unchanged
+SSave the valid room changes together
+#Capacity is one to six. A reduction cannot displace residents or alter a private commitment. A batch may cover a subset of rooms.
+
+017
+ASelect a room for removal
+SIdentify the room and its property
+AChoose archival or confirm permanent deletion
++Archive instead?|Apply room archival checks and preserve eligible history
+-Removal allowed?|Block deletion and retain the room
+SPermanently delete the authorized unused room
+#Archived rooms, occupants, applications and protected history block deletion, including administrative deletion.
+
+019
+SIdentify the conclusion trigger for an active tenancy
++Scheduled expiry/due?|End occupancy, release capacity and refresh matching after the last day
+ASelect an active tenancy for early conclusion
+-Management/access granted?|Deny the manual conclusion
+SRequest a reason and explicit confirmation
+AEnter a reason and confirm
+-Valid reason/and confirmation?|Require a nonblank reason and confirmation|-2
+-Still active?|Prevent duplicate release of capacity
+SRecord early conclusion and release capacity
+SRefresh matching eligibility and preserve historical records
+#The daily command runs at 00:05 Kuala Lumpur time. Manual reasons have a 500-character limit. History remains available. Settlement is external. Replacements must apply.
+
+020
+AOpen lifestyle preferences
+SLoad current answers and active accommodation
+AEnter or revise course, semester, eight answers and priority weights
+-Profile valid?|Identify missing answers or invalid semester and weights|-2
+SSave answers and priorities together
+SAssociate the applicable active accommodation
+#Priorities range from one to three for sleep, cleanliness, smoking, guests, study, transport, cooking and air conditioning.
+
+021
+AOpen housemate discovery
+SFind potential hosts and check gender, occupancy and availability
+-Gender available?|Exclude matches until gender information is available
++Host room/full or ineligible?|Exclude unavailable hosts and private or archived rooms
++Eligible host?|Select same-gender searchers instead of hosts|1
+SKeep same-gender candidates and check shared vacancies on the host side
+-Profile complete?|Show eligible candidates without a compatibility score
+SCompare lifestyle criteria in both directions using priority weights
+SAverage the directional scores and rank candidates by percentage
+AInspect the ranked matches
+SDisplay scores and available comparison details
+#Searchers see same-gender hosts with shared vacancies. Ordered criteria allow partial similarity. Transport matches if either party has transport. A score does not reserve a room.
+
+022
+ASelect a room and shared or private occupancy
+SDisplay available durations and room conditions
+AChoose a check-in date and duration and optionally add a message
+-Date and/term valid?|Require a current or future date and an offered duration|-2
+-Student and/room eligible?|Refuse an active tenant, gender conflict or unavailable room
++Duplicate open/request?|Reject the duplicate room application
++Private request/for occupied room?|Require an empty room for private occupancy
+SSave a pending application without reserving a place
+SNotify the landlord of the new application
+#Terms may be 3, 4, 6 or 12 months. Pending applications have a 72-hour window. Shared occupancy requires a free place.
+
+023
+AOpen a personal rental application
+SShow its status and available actions
+AChoose withdrawal
+-Owned and/still cancellable?|Refuse withdrawal of an unrelated, expired or closed application
++Receipt under/review?|Block withdrawal after proof submission
+SRecord withdrawal and prevent further signing
+SNotify the landlord of withdrawal
+#Eligible requests may be pending, offered or awaiting deposit. Withdrawal creates no tenancy.
+
+024
+AOpen an application for a managed listing
+SShow the applicant, requested occupancy and term
+AChoose to decline, issue terms or revise an offer
+-Decision allowed?|Reject unauthorized, expired or incompatible decisions
++Decline selected?|Record rejection and notify the student
+SRequest the agreement, deposit and payment instructions
+AEnter or revise the terms
+-Amount valid?|Request a corrected deposit amount|-2
+-Room available?|Block the offer for insufficient capacity or occupied private space
++Revised offer?|Retain the earlier version and clear superseded consent|1
+SSave the versioned offer with quoted rent, shares and conditions
+SNotify the student of the offer
+#Offers last 48 hours and do not grant occupancy. Revision is permitted before proof submission in an eligible state.
+
+025
+AOpen the latest rental agreement
+SShow version, rent, dates, occupancy, rules and deposit
+AAccept the terms and sign the displayed version
+-Current version?|Require the latest offer to be reopened|-2
+-Consent valid/and offer live?|Refuse unsigned or expired terms
++Deposit due?|Save acceptance, await payment and notify the landlord
+-Placement valid?|Prevent completion if eligibility, period or capacity has changed
+SRecord acceptance with no deposit required and activate the tenancy
+SNotify the landlord of signature and the student of placement
+#RM0 bypasses receipt submission and verification. A positive deposit starts a 48-hour payment window. Only one tenancy may be active per student.
+
+026
+AOpen the deposit request
+SDisplay the agreed amount and bank or QR details
+APay externally or prepare corrected proof
+-Eligible signed/request in time?|Reject an unrelated, unsigned or expired request
+SRequest proof for the current payment window
+ASubmit the receipt file
+-File valid?|Request replacement evidence|-2
+SStore the receipt privately and stop automatic expiry
+SNotify the landlord that the receipt awaits review
+#Submit one PDF, JPEG or PNG up to 5 MiB. A returned receipt starts a fresh 48-hour window. Upload alone does not grant occupancy.
+
+027
+AOpen the application for a managed property
+-Authorized and/proof available?|Withhold unauthorized evidence or request a new upload if missing
+SRetrieve the submitted receipt and signed agreement
+AInspect the receipt and choose verification or correction
++Return receipt?|Restore the payment window and notify the student to resubmit
+SRecheck evidence, period, agreement, private shares and active occupancy
+-Placement valid?|Block a conflict, invalid term or unavailable room
+SVerify the deposit, approve the request and create one tenancy
+SNotify the student of placement
+#Review delay after 48 hours does not expire proof. Correction allows 48 hours. Competing requests rejected in bulk receive no individual alert.
+
+028
+AOpen My Accommodation
+SRetrieve personal applications, active tenancy and approved history
++Active tenancy?|Show room mode, shares, period and applicable housemates|1
+SDisplay available application progress and previous approved periods
+ASelect an agreement or receipt
+-Authorized and/file available?|Withhold that file and retain access to other eligible records
+SPresent the selected historical or current record
+#Private occupancy uses the room status and recorded share count. Authorized history remains available after conclusion.
+
+031
+AChoose a contact or an existing conversation
+-Participant and/contact eligible?|Refuse self-contact, unavailable accounts or unrelated conversations
+SOpen the conversation and display its history
+ASend text, an image or a contextual inquiry
+-Content valid?|Reject an empty message or invalid attachment|-2
+SStore the message and protect any attachment
+SNotify the other participant
+#Text may contain up to 2,000 characters. JPEG, PNG and WebP images up to 5 MiB may be sent without text. Only participants can access attachments.
+
+032
+AOpen the complaint form for a landlord
+SIdentify the landlord and selected property
+ADescribe the incident and optionally attach evidence
++Rate limited?|Require a wait before another submission
+-Landlord and/link valid?|Refuse a self-report or mismatched property
+-Submission valid?|Request a corrected description or replacement files
+SStore the confidential complaint and protect attached evidence
+SNotify administrators through the in-app channel
+#Describe the incident in 15 to 3,000 characters. Attach up to five PDF, JPEG or PNG files of up to 5 MiB each. The landlord receives no submission alert.
+
+033
+AOpen personal complaints
+SList the reporter’s complaints and statuses
+AFilter by landlord or use the complete list
++List empty?|Show an empty history for the selected scope
+ASelect a report and request available evidence
+-Access permitted?|Withhold the unrelated report or restricted evidence
+SDisplay personal report details and accessible evidence
+#Administrative review is separate from the reporter’s history.
+
+034
+AOpen the moderation queue and select a complaint
+SShow the report, evidence and decision history
+AChoose review, resolution, dismissal, reopening or a notes update
+-Status and/details valid?|Retain the prior decision and request valid details|-2
+SRecord the administrator, decision and applicable resolution details
+-Status changed?|Save notes without notifying the reporter
+SNotify the reporter of the changed status in the application
+#Valid states are submitted, under review, resolved and dismissed. Reopening changes status. Suspending a landlord requires a separate decision.
+
+035
+AOpen the master directory or a pending listing
++Inspection only?|Show existing properties without changing review status
+SDisplay the listing, utility bill and authority declaration
+ACompare the address and date, clarify discrepancies and choose a decision
++Reject without/reason?|Require a reason before recording rejection|-2
++Reject listing?|Record the reason and notify the landlord of rejection
+-Identity and/evidence valid?|Withhold approval until identity, bill and declaration are valid
+SVerify the listing subject to discovery restrictions
+SNotify the landlord of approval
+#The account name supports manual review. The bill does not prove ownership. A rejected listing may return with fresh evidence.
+
+036
+AOpen the landlord directory
+-Administrator?|Deny access to landlord records
+SRetrieve landlord records and account statuses
+ASearch for a landlord
+-Matches found?|Allow a revised search or cleared filters|-2
+SDisplay matching accounts and their current status
+AInspect the selected landlord
+SShow the available account details
+#A status change requires a separate administrative decision.
+
+037
+AInspect the landlord account
+SShow the current account status
+AChoose suspension or reinstatement and enter a reason
+-Reason valid?|Require a reason of up to 1,000 characters|-2
++Reinstate?|Record reinstatement and reapply discovery rules
+SRecord suspension and remove affected listings from discovery
+-Linked complaint/still unresolved?|Keep the suspension without a reporter alert
+SResolve the linked complaint and notify the reporter in the application
+#An ordinary suspension, reinstatement or previously resolved complaint does not trigger a complaint notification.
+
+038
+AOpen governance reporting
+-Administrator?|Deny access to reports and exports
+SLoad the current month by default
+AChoose a month or explicitly select all time
++All time?|Remove the monthly restriction|1
+SApply the selected scope to creation or submission dates
+SSummarize current statuses for the selected cohort
+AChoose on-screen review, printing or export
++Export selected?|Generate CSV or Excel for the same cohort
++Print selected?|Present the selected report for printing
+SDisplay the governance report
+#The report describes current outcomes for the cohort. It cannot reconstruct historical month-end status.
+
+039
+ASelect an active or archived room
+SIdentify the property and check management permission
+-Authorized?|Prevent the inventory change
+AConfirm archival or restoration
++Restore selected?|Restore the same room without recreating past tenancies or requests
++Active occupant/or open request?|Block archival until the dependency is resolved
+SArchive the room and exclude its capacity from active inventory
+#Archival preserves room identity and history. Authorized administrators follow the same rules. Permanent deletion is a separate action.

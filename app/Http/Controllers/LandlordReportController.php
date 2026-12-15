@@ -48,7 +48,7 @@ class LandlordReportController extends Controller
         ];
 
         $existingOpenReportsCount = $landlord
-            ? LandlordReport::where('landlord_id', $landlord->id)
+            ? LandlordReport::where('landlord_id', $landlord->id)->where('reporter_id', $user->id)
                 ->whereIn('status', ['submitted', 'under_review'])
                 ->count()
             : 0;
@@ -160,7 +160,7 @@ class LandlordReportController extends Controller
             });
         } catch (\Throwable $e) {
             foreach ($storedPaths as $path) {
-                Storage::disk('local')->delete($path);
+                Storage::disk(private_storage_disk())->delete($path);
             }
             return back()->withInput()->with('error', 'Failed to store report evidence. Please retry.');
         }
@@ -270,25 +270,34 @@ class LandlordReportController extends Controller
             'resolution_reason' => 'nullable|string|max:2000',
         ]);
 
-        $updateData = [
-            'status' => $validated['status'],
-            'assigned_admin_id' => Auth::id(),
-            'resolution_action' => $validated['resolution_action'] ?? $report->resolution_action,
-            'resolution_reason' => $validated['resolution_reason'] ?? $report->resolution_reason,
-        ];
-
-        if ($validated['status'] === 'under_review' && !$report->reviewed_at) {
-            $updateData['reviewed_at'] = now();
-        } elseif (in_array($validated['status'], ['resolved', 'dismissed'])) {
-            $updateData['resolved_at'] = now();
-            if (!$report->reviewed_at) {
-                $updateData['reviewed_at'] = now();
+        return DB::transaction(function () use ($report, $validated) {
+            $report = LandlordReport::lockForUpdate()->findOrFail($report->id);
+            $previous = $report->status;
+            $next = $validated['status'];
+            $closed = in_array($next, ['resolved', 'dismissed'], true);
+            $report->fill([
+                'status' => $next,
+                'assigned_admin_id' => Auth::id(),
+                'resolution_action' => $closed ? ($validated['resolution_action'] ?? null) : null,
+                'resolution_reason' => $closed ? ($validated['resolution_reason'] ?? null) : null,
+                'reviewed_at' => $next === 'submitted' ? null : ($report->reviewed_at ?? now()),
+                'resolved_at' => $closed ? ($previous === $next ? ($report->resolved_at ?? now()) : now()) : null,
+            ]);
+            if ($report->isDirty()) {
+                $report->save();
+                $report->auditLogs()->create([
+                    'admin_id' => Auth::id(),
+                    'landlord_id' => $report->landlord_id,
+                    'action' => 'report_'.$next,
+                    'reason' => trim("{$previous} to {$next}. {$report->resolution_action} {$report->resolution_reason}"),
+                ]);
+                if ($previous !== $next) {
+                    $report->reporter?->notify(new \App\Notifications\ReportStatusChanged($report));
+                }
             }
-        }
 
-        $report->update($updateData);
-
-        return back()->with('success', "Report status updated to '{$report->status}'.");
+            return back()->with('success', "Report status updated to '{$report->status}'.");
+        });
     }
 
     /**

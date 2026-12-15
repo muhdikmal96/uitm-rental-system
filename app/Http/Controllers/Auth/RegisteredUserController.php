@@ -73,17 +73,19 @@ class RegisteredUserController extends Controller
             'verification_code_expires_at' => now()->addMinutes(15)->toIso8601String(),
         ];
 
-        session([
-            'pending_landlord_registration' => $pendingData,
-            'pending_verification_email' => $request->email,
-        ]);
-
         try {
             Notification::route('mail', $request->email)
                 ->notify(new LandlordVerificationOtpNotification($otpCode, $request->name));
         } catch (\Throwable $e) {
-            Log::warning('Landlord OTP mail sending error: ' . $e->getMessage());
+            Log::warning('Verification code delivery failed.');
+            return back()->withErrors(['email' => 'The verification code could not be sent. Please retry.'])
+                ->with('error', 'The verification code could not be sent. Please retry.');
         }
+
+        session([
+            'pending_landlord_registration' => $pendingData,
+            'pending_verification_email' => $request->email,
+        ]);
 
         return redirect()->route('otp.verify.form')->with('status', "A 6-digit verification code has been dispatched to {$request->email}.");
     }
@@ -219,17 +221,19 @@ class RegisteredUserController extends Controller
             $newOtp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
             $pending['verification_code'] = $newOtp;
             $pending['verification_code_expires_at'] = now()->addMinutes(15)->toIso8601String();
-            session([
-                'pending_landlord_registration' => $pending,
-                'pending_otp_attempts' => 0,
-            ]);
-
             try {
                 Notification::route('mail', $pending['email'])
                     ->notify(new LandlordVerificationOtpNotification($newOtp, $pending['name']));
             } catch (\Throwable $e) {
-                Log::warning('Resend OTP error: ' . $e->getMessage());
+                Log::warning('Verification code delivery failed.');
+                return back()->withErrors(['email' => 'The verification code could not be sent. Please retry.'])
+                    ->with('error', 'The verification code could not be sent. Please retry.');
             }
+
+            session([
+                'pending_landlord_registration' => $pending,
+                'pending_otp_attempts' => 0,
+            ]);
 
             return back()->with('status', 'A new 6-digit verification code has been sent to your email.');
         }
@@ -251,17 +255,19 @@ class RegisteredUserController extends Controller
         }
 
         $newOtp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        try {
+            $user->notify(new LandlordVerificationOtpNotification($newOtp, $user->name));
+        } catch (\Throwable $e) {
+            Log::warning('Verification code delivery failed.');
+            return back()->withErrors(['email' => 'The verification code could not be sent. Please retry.'])
+                ->with('error', 'The verification code could not be sent. Please retry.');
+        }
+
         $user->update([
             'verification_code' => $newOtp,
             'verification_code_expires_at' => now()->addMinutes(15),
         ]);
         session(['pending_otp_attempts' => 0]);
-
-        try {
-            $user->notify(new LandlordVerificationOtpNotification($newOtp, $user->name));
-        } catch (\Throwable $e) {
-            Log::warning('Resend OTP error: ' . $e->getMessage());
-        }
 
         return back()->with('status', 'A new 6-digit verification code has been sent to your email.');
     }
@@ -329,17 +335,19 @@ class RegisteredUserController extends Controller
             $pending['verification_code'] = $newOtp;
             $pending['verification_code_expires_at'] = now()->addMinutes(15)->toIso8601String();
 
-            session([
-                'pending_landlord_registration' => $pending,
-                'pending_verification_email' => $request->email,
-            ]);
-
             try {
                 Notification::route('mail', $request->email)
                     ->notify(new LandlordVerificationOtpNotification($newOtp, $pending['name']));
             } catch (\Throwable $e) {
-                Log::warning('Update verification email OTP mail error: ' . $e->getMessage());
+                Log::warning('Verification code delivery failed.');
+                return back()->withErrors(['email' => 'The verification code could not be sent. Please retry.'])
+                    ->with('error', 'The verification code could not be sent. Please retry.');
             }
+
+            session([
+                'pending_landlord_registration' => $pending,
+                'pending_verification_email' => $request->email,
+            ]);
 
             return redirect()->route('otp.verify.form')->with('status', "Email updated successfully! A new 6-digit code has been dispatched to {$request->email}.");
         }
@@ -377,6 +385,14 @@ class RegisteredUserController extends Controller
 
         $newOtp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
+        try {
+            Notification::route('mail', $request->email)->notify(new LandlordVerificationOtpNotification($newOtp, $user->name));
+        } catch (\Throwable $e) {
+            Log::warning('Verification code delivery failed.');
+            return back()->withErrors(['email' => 'The verification code could not be sent. Please retry.'])
+                ->with('error', 'The verification code could not be sent. Please retry.');
+        }
+
         $user->update([
             'email' => $request->email,
             'verification_code' => $newOtp,
@@ -384,12 +400,6 @@ class RegisteredUserController extends Controller
         ]);
 
         session(['pending_verification_email' => $request->email]);
-
-        try {
-            $user->notify(new LandlordVerificationOtpNotification($newOtp, $user->name));
-        } catch (\Throwable $e) {
-            Log::warning('Update verification email OTP mail error: ' . $e->getMessage());
-        }
 
         return redirect()->route('otp.verify.form')->with('status', "Email updated successfully! A new 6-digit code has been dispatched to {$request->email}.");
     }

@@ -115,13 +115,10 @@ class NotificationController extends Controller
 
         $allKeys = [
             'email_chat_message',
-            'email_chat_reminder',
             'email_rental_application',
             'email_application_status',
             'email_housemate_request',
-            'email_housemate_match',
             'email_property_verification',
-            'email_urhp_announcement',
         ];
 
         $currentPrefs = $user->notification_preferences ?? [];

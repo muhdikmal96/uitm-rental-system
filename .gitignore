@@ -1,6 +1,7 @@
 *.log
 .DS_Store
 .env
+.env.testing
 .env.backup
 .env.production
 .phpactor.json
@@ -29,4 +30,5 @@ __pycache__/
 *.pyc
 /docs/bridge/*
 !/docs/bridge/DUAL_AGENT_PROTOCOL.md
+!/docs/bridge/PROJECT_MEMORY.md
 

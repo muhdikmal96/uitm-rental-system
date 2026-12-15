@@ -172,6 +172,10 @@ class GenderLockingTest extends TestCase
         $response = $this->actingAs($landlord)->put(route('landlord.properties.update', $property->id), [
             'title' => 'Taman Jasin Active Tenant House',
             'address' => 'Jasin',
+            'allowed_tenancy_durations' => [6],
+            'bank_name' => 'Test Bank',
+            'bank_account_number' => '123456789',
+            'bank_account_holder' => 'Test Owner',
             'monthly_rent' => 900,
             'distance_km' => 2.5,
             'room_count' => 3,

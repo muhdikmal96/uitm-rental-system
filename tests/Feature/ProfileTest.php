@@ -167,4 +167,62 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->avatar);
         $this->assertStringContainsString('storage/avatars/', $user->avatar);
     }
+
+    public function test_profile_update_saves_avatar_only_when_submitted(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $user = User::factory()->create([
+            'avatar' => 'https://example.com/original-avatar.png',
+        ]);
+
+        // Submitting without an avatar preserves the existing avatar
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertSame('https://example.com/original-avatar.png', $user->fresh()->avatar);
+
+        // Submitting with a new avatar stores and updates it
+        $pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('new-avatar.png', base64_decode($pngBase64));
+
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $file,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar);
+        $this->assertStringContainsString('storage/avatars/', $user->avatar);
+    }
+
+    public function test_profile_update_rejects_invalid_avatar_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $user = User::factory()->create([
+            'avatar' => 'https://example.com/original-avatar.png',
+        ]);
+
+        $file = \Illuminate\Http\UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+
+        $this->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $file,
+            ])
+            ->assertSessionHasErrors('avatar');
+
+        $this->assertSame('https://example.com/original-avatar.png', $user->fresh()->avatar);
+    }
 }

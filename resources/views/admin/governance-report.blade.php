@@ -13,7 +13,7 @@
                     </p>
                 </div>
 
-                <div class="shrink-0 flex items-center gap-2.5 self-start sm:self-center">
+                <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
                     <form method="GET" action="{{ route('admin.reports') }}" class="flex items-center">
                         <input type="month" name="month"
                             value="{{ $selectedMonth }}"
@@ -22,6 +22,8 @@
                             class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--to-aqua)] transition-colors cursor-pointer [color-scheme:dark]">
                     </form>
 
+                    <a href="{{ route('admin.reports', ['scope' => 'all']) }}" class="text-sm underline">All time</a>
+                    <a href="{{ route('admin.export.csv', ['month' => $isAllTime ? 'all' : $selectedMonth]) }}" class="text-sm underline">CSV</a>
                     <button type="button" onclick="window.print()"
                         class="btn-clay-primary inline-flex items-center gap-2 px-4 py-2.5 font-bold text-xs rounded-xl cursor-pointer whitespace-nowrap">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -31,11 +33,12 @@
                     </button>
                 </div>
             </section>
+            <p class="text-sm">Figures show the current status of records created or submitted during the selected period.</p>
 
             <!-- Secondary Excel Export Bar (Hidden on Print) -->
             <div class="flex items-center justify-between text-xs text-[var(--to-ink-muted)] px-1 print:hidden">
                 <span>Showing report for: <strong class="text-[var(--to-deepest)]">{{ $periodLabel }}</strong></span>
-                <a href="{{ route('admin.export.excel', ['month' => $selectedMonth]) }}" download data-no-loader
+                <a href="{{ route('admin.export.excel', ['month' => $isAllTime ? 'all' : $selectedMonth]) }}" download data-no-loader
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[var(--to-border)] hover:border-[var(--to-primary)] text-[var(--to-deep)] font-bold shadow-2xs transition-colors">
                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

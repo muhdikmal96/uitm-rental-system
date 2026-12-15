@@ -4,8 +4,8 @@
         : ($property->property_image
             ? [media_url($property->property_image)]
             : []);
-    $capacitySum = $property->rooms->sum('capacity') ?: ($property->room_count * 2);
-    $estPerPax = $capacitySum > 0 ? round($property->monthly_rent / $capacitySum) : $property->monthly_rent;
+    $capacitySum = (int) $property->rooms->whereNull('archived_at')->sum('capacity');
+    $estPerPax = $capacitySum > 0 ? round($property->monthly_rent / $capacitySum, 2) : null;
     $totalVacancies = $property->rooms->sum(fn($r) => $r->vacancies_count);
     $effectiveGender = $property->effective_gender_preference;
     $isLocked = $property->isLockedByTenants();
@@ -23,10 +23,10 @@
              id: {{ $property->id }},
              title: {{ json_encode($property->title) }},
              address: {{ json_encode($property->address) }},
-             rent: '{{ number_format($property->monthly_rent, 0) }}',
-             est_share: {{ (int) round($estPerPax) }},
-             deposit: {{ (float) ($property->deposit_amount ?: round($property->monthly_rent / max(1, $property->room_count ?: 1))) }},
-             house_rules: {{ json_encode($property->house_rules ?: "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Premature lease termination / early move-out forfeits the security deposit.") }},
+             rent: '{{ number_format($property->monthly_rent, 2) }}',
+             est_share: {{ $estPerPax !== null ? $estPerPax : 'null' }},
+             deposit: {{ (float) ($property->deposit_amount ?? $estPerPax ?? 0) }},
+             house_rules: {{ json_encode($property->house_rules ?: "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Discuss early departure and deposit settlement directly with the landlord.") }},
              distance: '{{ $property->distance_km }}',
              gender_preference: {{ json_encode($effectiveGender) }},
              is_locked: {{ $isLocked ? 'true' : 'false' }},
@@ -41,7 +41,7 @@
              landlord_phone: {{ json_encode($property->landlord->phone_number ?? '-') }},
              landlord_id: {{ $property->user_id }},
              allowed_durations: {{ json_encode($property->allowed_tenancy_durations_list) }},
-             room_list: {{ json_encode($property->rooms) }}
+             room_list: {{ json_encode($property->rooms->map->availabilitySummary()->values()) }}
          }; activeImageIndex = 0; detailsModalOpen = true">
 
         <!-- Property Image Header -->
@@ -97,12 +97,18 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <p class="text-lg font-extrabold text-[var(--to-deepest)] tabular-nums leading-tight">
-                            RM {{ number_format($property->monthly_rent, 0) }}
+                            RM {{ number_format($property->monthly_rent, 2) }}
                             <span class="text-xs font-medium text-[var(--to-ink-muted)]">/mo</span>
                         </p>
-                        <p class="text-xs font-bold text-[var(--to-deep)] tabular-nums mt-0.5">
-                            ~RM {{ number_format($estPerPax, 0) }} <span class="font-medium text-[var(--to-ink-muted)]">/ room pax</span>
-                        </p>
+                        @if ($estPerPax !== null)
+                            <p class="text-xs font-bold text-[var(--to-deep)] tabular-nums mt-0.5">
+                                ~RM {{ number_format($estPerPax, 2) }} <span class="font-medium text-[var(--to-ink-muted)]">/ room pax</span>
+                            </p>
+                        @else
+                            <p class="text-xs font-semibold text-[var(--to-ink-muted)] mt-0.5">
+                                No active rooms configured
+                            </p>
+                        @endif
                     </div>
                     <div class="text-right shrink-0">
                         <span class="text-[11px] font-bold text-[var(--to-deepest)] bg-[var(--to-ice)] border border-[var(--to-border)] px-2.5 py-0.5 rounded-lg inline-block tabular-nums">

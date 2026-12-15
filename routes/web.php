@@ -36,7 +36,7 @@ Route::get('/', function () {
     $studentCount = \App\Models\User::where('role', 'student')->count();
 
     $featuredProperties = (clone $verifiedQuery)
-        ->with(['rooms.tenants'])
+        ->with(['rooms' => fn ($q) => $q->whereNull('archived_at'), 'rooms.tenants'])
         ->latest()
         ->take(3)
         ->get();
@@ -91,9 +91,6 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
     Route::post('/rental-applications/{id}/submit-deposit', [RentalApplicationController::class, 'submitDeposit'])->name('rental.applications.submit_deposit');
     Route::post('/rental-applications/{id}/withdraw', [RentalApplicationController::class, 'withdraw'])->name('rental.applications.withdraw');
 
-    // Monthly Rent Ledger Slip Submission (Option B)
-    Route::post('/rent-ledger/submit-slip', [\App\Http\Controllers\RentLedgerController::class, 'submitSlip'])->name('rent.ledger.submit_slip');
-
     // Landlord Incident Reports (UC027)
     Route::get('/reports/landlords/create', [\App\Http\Controllers\LandlordReportController::class, 'create'])->name('landlord-reports.create');
     Route::post('/reports/landlords', [\App\Http\Controllers\LandlordReportController::class, 'store'])->name('landlord-reports.store');
@@ -135,8 +132,9 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::post('/properties/{property}/rooms', [RoomManagementController::class, 'storeRoom'])->name('rooms.store');
     Route::patch('/properties/{property}/rooms/capacities', [RoomManagementController::class, 'updateRoomCapacities'])->name('rooms.update_capacities');
     Route::patch('/rooms/{room}', [RoomManagementController::class, 'updateRoom'])->name('rooms.update');
+    Route::post('/rooms/{room}/archive', [RoomManagementController::class, 'archiveRoom'])->name('rooms.archive');
+    Route::post('/rooms/{room}/restore', [RoomManagementController::class, 'restoreRoom'])->name('rooms.restore');
     Route::delete('/rooms/{room}', [RoomManagementController::class, 'destroyRoom'])->name('rooms.destroy');
-    Route::post('/rooms/{room}/assign', [RoomManagementController::class, 'assignTenant'])->name('rooms.assign_tenant');
     Route::delete('/tenants/{tenant}', [RoomManagementController::class, 'removeTenant'])->name('rooms.remove_tenant');
 
     // Rental Applications Review (Contract Offer, Verification & Decline)
@@ -145,19 +143,12 @@ Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
     Route::post('/rental-applications/{id}/reject-deposit', [RentalApplicationController::class, 'rejectDeposit'])->name('rental.applications.reject_deposit');
     Route::post('/rental-applications/{id}/approve', [RentalApplicationController::class, 'approve'])->name('rental.applications.approve');
     Route::post('/rental-applications/{id}/reject', [RentalApplicationController::class, 'reject'])->name('rental.applications.reject');
-
-    // Monthly Rent Payment Tracker (Internal Reference Ledger)
-    Route::post('/rent-ledger/{id}/verify', [\App\Http\Controllers\RentLedgerController::class, 'markAsPaid'])->name('rent.ledger.verify');
-    Route::post('/rent-ledger/manual-paid', [\App\Http\Controllers\RentLedgerController::class, 'manualMarkAsPaid'])->name('rent.ledger.manual_paid');
-    Route::post('/rent-ledger/{id}/revert', [\App\Http\Controllers\RentLedgerController::class, 'markAsUnpaid'])->name('rent.ledger.revert');
-    Route::post('/rent-ledger/{id}/reject', [\App\Http\Controllers\RentLedgerController::class, 'rejectSlip'])->name('rent.ledger.reject');
 });
 
 // Shared Authenticated Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/rental-applications/{id}/contract', [RentalApplicationController::class, 'viewContract'])->name('rental.applications.contract');
     Route::get('/rental-applications/{id}/deposit-receipt', [RentalApplicationController::class, 'viewDepositReceipt'])->name('rental.applications.deposit_receipt');
-    Route::get('/rent-ledger/{id}/receipt', [\App\Http\Controllers\RentLedgerController::class, 'viewReceipt'])->name('rent.ledger.receipt');
     Route::get('/properties/{id}/verification-document', [PropertyController::class, 'viewVerificationDocument'])->name('properties.verification_document');
 });
 
@@ -188,24 +179,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/urhp/export-excel', [PropertyController::class, 'adminExportExcel'])->name('admin.export.excel');
     Route::get('/urhp/export-report', [PropertyController::class, 'adminExportCsv'])->name('admin.export.csv');
 });
-
-// Secret-Protected Cron Webhook for Render / External Schedulers
-Route::post('/cron/rent-reminders', function (\Illuminate\Http\Request $request) {
-    $secret = (string) config('services.cron.secret', '');
-    $provided = (string) $request->header('X-Cron-Secret', '');
-
-    if ($secret === '' || $provided === '' || !hash_equals($secret, $provided)) {
-        abort(403, 'Unauthorized cron trigger.');
-    }
-
-    \Illuminate\Support\Facades\Artisan::call('rent:send-reminders');
-
-    return response()->json([
-        'success' => true,
-        'message' => trim(\Illuminate\Support\Facades\Artisan::output()),
-    ]);
-})->middleware('throttle:5,1')
-    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
-    ->name('cron.rent_reminders');
 
 require __DIR__ . '/auth.php';

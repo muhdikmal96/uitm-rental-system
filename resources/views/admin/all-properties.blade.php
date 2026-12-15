@@ -102,7 +102,7 @@
                                     </td>
                                     <td class="py-4 px-5 text-right">
                                         <button type="button"
-                                            @click="activeHouse = {{ json_encode($property) }}; activeImgIdx = 0; detailModal = true"
+                                            @click="activeHouse = {{ json_encode($property->withoutRelation('rooms')) }}; activeImgIdx = 0; detailModal = true"
                                             class="btn-clay-soft px-3.5 py-2 rounded-xl text-[var(--to-deep)] font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -300,6 +300,43 @@
                         </div>
                     </template>
                 </div>
+
+                <section class="space-y-3 text-xs">
+                    <h4 class="font-bold text-sm">Rooms and active tenancies</h4>
+                    @foreach ($properties as $listing)
+                        <template x-if="activeHouse.id === {{ $listing->id }}">
+                            <div class="space-y-3">
+                                @forelse ($listing->rooms as $room)
+                                    <div class="skeuo-well rounded-xl p-4 space-y-2 break-words">
+                                        <strong>{{ $room->room_name }} {{ $room->isArchived() ? '(Archived)' : '' }}</strong>
+                                        <span> · Capacity {{ $room->capacity }}</span>
+                                        @forelse ($room->activeTenants as $tenant)
+                                            <details class="border-t pt-2">
+                                                <summary class="cursor-pointer font-bold">{{ $tenant->student?->name }} · End Tenancy</summary>
+                                                <form method="POST" action="{{ route('rooms.remove_tenant', $tenant) }}" class="space-y-3 pt-3">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <label class="block">Reason for ending tenancy
+                                                        <textarea name="reason" required maxlength="500" class="w-full rounded-xl"></textarea>
+                                                    </label>
+                                                    <label class="block">
+                                                        <input type="checkbox" name="confirm_end_tenancy" value="1" required>
+                                                        I confirm ending the tenancy of {{ $tenant->student?->name }} in {{ $room->room_name }}.
+                                                    </label>
+                                                    <button class="btn-clay-rose px-4 py-2 rounded-xl">End Tenancy</button>
+                                                </form>
+                                            </details>
+                                        @empty
+                                            <p>No active tenancies</p>
+                                        @endforelse
+                                    </div>
+                                @empty
+                                    <p>No rooms listed</p>
+                                @endforelse
+                            </div>
+                        </template>
+                    @endforeach
+                </section>
 
                 <!-- Utility Proof Document Link -->
                 <div class="pt-3 border-t border-[var(--to-border)] flex items-center justify-between text-xs">

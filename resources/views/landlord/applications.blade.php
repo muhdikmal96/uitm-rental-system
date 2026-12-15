@@ -1,39 +1,5 @@
 <x-app-layout>
-    <div class="py-7 sm:py-8 min-h-screen" x-data="{
-            statusFilter: 'all',
-            hasLiveUpdate: false,
-            loadedAtTs: {{ time() }},
-            init() {
-                const checkUpdates = async () => {
-                    if (document.visibilityState !== 'visible') return;
-                    try {
-                        const res = await fetch(`{{ route('rental.applications.liveCheck') }}?scope=landlord&since_ts=${this.loadedAtTs}`, {
-                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-                        });
-                        if (!res.ok) return;
-                        const data = await res.json();
-                        if (typeof data.changed_count === 'number' && data.changed_count > 0) {
-                            this.hasLiveUpdate = true;
-                        }
-                    } catch (_) {}
-                };
-                setInterval(checkUpdates, 15000);
-                document.addEventListener('visibilitychange', checkUpdates);
-            }
-        }">
-
-        <!-- Live Application Status Floating Pill -->
-        <div x-show="hasLiveUpdate" x-cloak
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 -translate-y-2"
-            x-transition:enter-end="opacity-100 translate-y-0"
-            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
-            <button type="button" @click="window.location.reload()"
-                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                <span>New application activity · Refresh</span>
-            </button>
-        </div>
+    <div class="py-7 sm:py-8 min-h-screen" x-data="{ statusFilter: 'all' }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Hero Header -->
@@ -102,9 +68,9 @@
                                 $bucket = in_array($app->status, $activeStatuses, true)
                                     ? 'active'
                                     : ($app->status === 'approved' ? 'approved' : 'closed');
-                                $suggestedDeposit = $app->deposit_amount > 0
-                                    ? $app->deposit_amount
-                                    : ($app->room?->price ?? (($app->room?->property?->monthly_rent ?? 0) / max(1, $app->room?->property?->room_count ?: 1)));
+                                $suggestedDeposit = $app->status === 'pending'
+                                    ? ($app->room?->property?->deposit_amount ?? $app->quotedRent())
+                                    : $app->deposit_amount;
                             @endphp
                             <div x-show="statusFilter === 'all' || statusFilter === '{{ $bucket }}'"
                                 class="py-4 first:pt-1 last:pb-1 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs">
@@ -142,7 +108,7 @@
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                                     <a href="{{ route('rental.applications.contract', $app->id) }}"
                                         class="px-3 py-1.5 rounded-xl border border-[var(--to-border)] bg-white hover:bg-[var(--to-well)] text-[var(--to-ink-secondary)] font-bold text-xs">
-                                        Contract
+                                        {{ $app->contract_terms ? 'View Agreement' : 'Preview Agreement' }}
                                     </a>
                                     <a href="{{ route('chat.start', ['receiverId' => $app->student_id, 'type' => 'property', 'ref_id' => $app->room?->property_id]) }}"
                                         class="px-3 py-1.5 rounded-xl border border-[var(--to-border-strong)] bg-white hover:bg-[var(--to-ice)] text-[var(--to-deep)] font-bold text-xs">
@@ -150,11 +116,13 @@
                                     </a>
 
                                     @if (in_array($app->status, $activeStatuses, true))
+                                        @if ($app->isCancellableByStudent())
                                         <button type="button"
                                             @click="$dispatch('open-reject-modal', { url: '{{ route('rental.applications.reject', $app->id) }}', student: {{ json_encode($app->student?->name ?? 'Student') }}, room: {{ json_encode($app->room?->room_name ?? 'Room') }} })"
                                             class="px-3 py-1.5 text-rose-700 hover:bg-rose-50 font-bold text-xs rounded-xl cursor-pointer">
                                             Decline
                                         </button>
+                                        @endif
 
                                         @if ($app->status === 'payment_submitted')
                                             <button type="button"
@@ -179,7 +147,7 @@
                                                     property: {{ json_encode($app->room?->property?->title ?? 'Property') }},
                                                     deposit: {{ (float) $suggestedDeposit }},
                                                     rules: {{ json_encode($app->house_rules ?: ($app->room?->property?->house_rules ?? '')) }},
-                                                    contract: {{ json_encode($app->contract_terms ?: '') }},
+                                                    contract: {{ json_encode($app->additional_clauses ?: '') }},
                                                     bank_name: {{ json_encode($app->room?->property?->bank_name ?? '') }},
                                                     bank_account: {{ json_encode($app->room?->property?->bank_account_number ?? '') }},
                                                     bank_holder: {{ json_encode($app->room?->property?->bank_account_holder ?: strtoupper(Auth::user()->name)) }},
@@ -235,7 +203,7 @@
 
         <!-- Verify Deposit Modal (Signature Claymorphism + Top Wash) -->
         <div x-data="{ open: false, verifyUrl: '', rejectUrl: '', studentName: '', roomName: '', deposit: '', receipt: '', paidAt: '' }"
-            @open-verify-deposit-modal.window="open = true; verifyUrl = $event.detail.url; rejectUrl = $event.detail.reject_url; studentName = $event.detail.student; roomName = $event.detail.room; deposit = $event.detail.deposit; receipt = $event.detail.receipt; paidAt = $event.detail.paid_at;"
+            @open-verify-deposit-modal.window="open = true; verifyUrl = $event.detail.url; rejectUrl = $event.detail.reject_url; studentName = $event.detail.student; roomName = $event.detail.room; deposit = $event.detail.deposit; receipt = $event.detail.receipt; paidAt = $event.detail.paid_at; $refs.slipReason.value = '';"
             @keydown.escape.window="open = false" x-show="open" x-cloak style="display: none; z-index: 75;"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0"
@@ -277,11 +245,11 @@
                             <img :src="receipt" alt="Deposit Receipt" class="max-h-64 w-full object-contain">
                         </a>
                     </template>
-                    <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div class="grid sm:grid-cols-2 gap-3 pt-2">
                         <form :action="rejectUrl" method="POST"
                             @submit.prevent="open = false; window.openConfirmDialog({ title: 'Reject Deposit Slip', message: 'Reject deposit slip from \'' + studentName + '\' and ask them to re-upload a clear receipt?', confirmText: 'Reject Slip', tone: 'rose', onConfirm: () => $el.submit() })">
                             @csrf
-                            <input type="hidden" name="reason" value="Deposit slip could not be verified. Please re-upload a clear receipt.">
+                            <label class="block text-xs font-bold">Reason for rejection<textarea x-ref="slipReason" name="notes" required maxlength="500" rows="3" class="skeuo-well mt-1 mb-2 w-full rounded-xl p-3" placeholder="Explain what the student needs to correct."></textarea></label>
                             <button type="submit" class="btn-clay-rose w-full py-2.5 px-4 rounded-xl font-bold text-xs cursor-pointer">Reject Slip</button>
                         </form>
                         <form :action="verifyUrl" method="POST">

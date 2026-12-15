@@ -2,10 +2,10 @@
     $brandName = config('app.name');
     $brandName = (!$brandName || $brandName === 'Laravel') ? 'UiTM NR Housing' : $brandName;
     $heroProp = $featuredProperties->first();
-    $heroCapacity = $heroProp ? max(1, $heroProp->rooms->sum('capacity') ?: ($heroProp->room_count * 2)) : 5;
-    $heroOccupied = $heroProp ? $heroProp->rooms->sum(fn ($r) => $r->tenants->where('status', 'active')->count()) : 0;
-    $heroVacancies = max(0, $heroCapacity - $heroOccupied);
-    $heroPerPax = $heroProp ? round($heroProp->monthly_rent / $heroCapacity) : 180;
+    $heroCapacity = $heroProp ? (int) $heroProp->rooms->whereNull('archived_at')->sum('capacity') : 0;
+    $heroOccupied = $heroProp ? $heroProp->rooms->whereNull('archived_at')->sum(fn ($r) => $r->tenants->where('status', 'active')->count()) : 0;
+    $heroVacancies = $heroProp ? $heroProp->rooms->whereNull('archived_at')->sum(fn ($r) => $r->vacancies_count) : 0;
+    $heroPerPax = ($heroProp && $heroCapacity > 0) ? (int) round($heroProp->monthly_rent / $heroCapacity) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -569,7 +569,7 @@
                                     <div class="grid grid-cols-3 gap-2.5 text-center">
                                         <div class="rounded-2xl px-3 py-2.5 border border-white/10" style="background: rgba(255, 255, 255, 0.05);">
                                             <p class="text-[11px] font-medium lp-text-muted">Est. per pax</p>
-                                            <p class="text-sm font-extrabold lp-text-primary mt-0.5 tabular-nums">RM {{ $heroPerPax }}</p>
+                                            <p class="text-sm font-extrabold lp-text-primary mt-0.5 tabular-nums">{{ $heroPerPax !== null ? 'RM ' . $heroPerPax : 'N/A' }}</p>
                                         </div>
                                         <div class="rounded-2xl px-3 py-2.5 border border-white/10" style="background: rgba(255, 255, 255, 0.05);">
                                             <p class="text-[11px] font-medium lp-text-muted">Bedrooms</p>
@@ -627,7 +627,7 @@
                         Engineered for safer off-campus living
                     </h2>
                     <p class="text-base lp-text-secondary leading-relaxed">
-                        Every landlord identity, property document, room slot, and rent receipt is verified inside one unified URHP workflow.
+                        Every landlord identity, property document, room slot, and deposit verification is handled inside one unified URHP workflow.
                     </p>
                 </div>
 
@@ -644,7 +644,7 @@
                             </div>
                             <h3 class="text-xl font-extrabold lp-text-primary">Biometric MyKad e-KYC &amp; URHP Approval</h3>
                             <p class="text-sm lp-text-secondary leading-relaxed">
-                                Landlords complete live camera identity checks and submit ownership proof before listings are approved for students—eliminating fake rental ads.
+                                Landlords complete live camera identity checks and submit a recent utility bill before listings are approved for students—eliminating fake rental ads.
                             </p>
                         </div>
 
@@ -725,7 +725,7 @@
                         </div>
                     </article>
 
-                    <!-- Bento 4: Digital Tenancy & Rent Ledger -->
+                    <!-- Bento 4: Digital Tenancy & Deposit Verification -->
                     <article class="lg:col-span-7 lp-spotlight p-7 sm:p-8 flex flex-col justify-between gap-6" data-reveal data-reveal-delay="2">
                         <div class="space-y-3 max-w-xl">
                             <div class="w-11 h-11 rounded-2xl flex items-center justify-center border border-[#2ED4C7]/35 lp-text-accent"
@@ -734,14 +734,14 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                             </div>
-                            <h3 class="text-xl font-extrabold lp-text-primary">Digital Tenancy Agreements &amp; Rent Ledger</h3>
+                            <h3 class="text-xl font-extrabold lp-text-primary">Digital Tenancy Agreements &amp; Deposit Verification</h3>
                             <p class="text-sm lp-text-secondary leading-relaxed">
-                                Track every tenancy milestone from room application and digital contract signing to deposit verification and monthly rent receipts.
+                                Track every tenancy milestone from room application and digital contract signing to deposit verification and room handover.
                             </p>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                            @foreach (['1. Apply Room', '2. Sign Contract', '3. Verify Deposit', '4. Rent Ledger'] as $stage)
+                            @foreach (['1. Apply Room', '2. Sign Contract', '3. Verify Deposit', '4. Move In'] as $stage)
                                 <div class="rounded-xl px-3 py-2.5 border border-white/10 text-xs font-bold lp-text-primary"
                                     style="background: rgba(3, 21, 24, 0.85);">
                                     {{ $stage }}
@@ -786,10 +786,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         @foreach ($featuredProperties as $index => $prop)
                             @php
-                                $cap = max(1, $prop->rooms->sum('capacity') ?: ($prop->room_count * 2));
-                                $occ = $prop->rooms->sum(fn ($r) => $r->tenants->where('status', 'active')->count());
-                                $vac = max(0, $cap - $occ);
-                                $perPax = round($prop->monthly_rent / $cap);
+                                $cap = (int) $prop->rooms->whereNull('archived_at')->sum('capacity');
+                                $vac = $prop->rooms->whereNull('archived_at')->sum(fn ($r) => $r->vacancies_count);
+                                $perPax = $cap > 0 ? (int) round($prop->monthly_rent / $cap) : null;
                             @endphp
                             <a href="{{ route('login') }}" data-page-transition
                                 class="group lp-spotlight flex flex-col"
@@ -828,7 +827,7 @@
                                             </span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
-                                            <span class="lp-text-accent">~RM {{ $perPax }} per pax</span>
+                                            <span class="lp-text-accent">{{ $perPax !== null ? '~RM ' . $perPax . ' per pax' : 'No active rooms' }}</span>
                                             <span class="lp-text-secondary">{{ $vac }} {{ $vac === 1 ? 'vacancy' : 'vacancies' }}</span>
                                         </div>
                                         <h3 class="text-base font-extrabold lp-text-primary group-hover:text-[#2ED4C7] transition-colors line-clamp-1 pt-1">
@@ -911,9 +910,9 @@
                     </div>
                     <div class="lp-spotlight p-7 space-y-3">
                         <span class="inline-flex w-9 h-9 rounded-xl border border-[#2ED4C7]/50 lp-text-accent text-sm font-black items-center justify-center tabular-nums" style="background: rgba(46, 212, 199, 0.14);">3</span>
-                        <h3 class="text-base font-extrabold lp-text-primary">Apply &amp; track your tenancy</h3>
+                        <h3 class="text-base font-extrabold lp-text-primary">Apply &amp; confirm your room</h3>
                         <p class="text-sm lp-text-secondary leading-relaxed">
-                            Submit a room application, accept your digital tenancy agreement, upload deposit proof, and track monthly rent payments cleanly.
+                            Submit a room application, accept your digital tenancy agreement, and upload deposit proof to activate your tenancy.
                         </p>
                     </div>
                 </div>
@@ -935,14 +934,14 @@
                         <span class="inline-flex w-9 h-9 rounded-xl bg-[#0FA3A8] text-white text-sm font-black items-center justify-center tabular-nums">2</span>
                         <h3 class="text-base font-extrabold lp-text-primary">Publish houses &amp; room slots</h3>
                         <p class="text-sm lp-text-secondary leading-relaxed">
-                            Upload photos, campus distance, room capacities, and ownership documents for fast URHP verification and directory publishing.
+                            Upload photos, campus distance, room capacities, and a recent utility bill for fast URHP verification and directory publishing.
                         </p>
                     </div>
                     <div class="lp-spotlight p-7 space-y-3">
                         <span class="inline-flex w-9 h-9 rounded-xl border border-[#2ED4C7]/50 lp-text-accent text-sm font-black items-center justify-center tabular-nums" style="background: rgba(46, 212, 199, 0.14);">3</span>
-                        <h3 class="text-base font-extrabold lp-text-primary">Manage tenants &amp; rent ledger</h3>
+                        <h3 class="text-base font-extrabold lp-text-primary">Approve tenants &amp; verify deposits</h3>
                         <p class="text-sm lp-text-secondary leading-relaxed">
-                            Review student applications, verify deposit transfers, and maintain an auditable monthly rent ledger for every occupied room.
+                            Review student applications, issue digital tenancy agreements, and verify deposit transfers for every room handover.
                         </p>
                     </div>
                 </div>
@@ -1060,8 +1059,8 @@
                     <h3 class="text-xs font-extrabold uppercase tracking-wide text-[#0B6B6E]">1. Data Collected</h3>
                     <p>
                         We collect only personal data necessary for off-campus housing governance: UiTM student identity and institutional email,
-                        housemate lifestyle preferences, landlord MyKad and live biometric selfie (for e-KYC verification), property ownership/utility
-                        documents, security deposit and monthly rent payment receipts, and confidential incident report evidence.
+                        housemate lifestyle preferences, landlord MyKad and live biometric selfie (for e-KYC verification), utility bills and listing
+                        authorization declarations, security deposit payment receipts, and confidential incident report evidence.
                     </p>
                 </div>
 
@@ -1290,13 +1289,18 @@
             document.querySelectorAll('[data-count-to]').forEach((el) => {
                 const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
                 if (!Number.isFinite(target) || target <= 0) return;
-                const duration = 900;
+                const duration = 2000;
                 const start = performance.now();
+                el.textContent = '0';
                 const tick = (now) => {
                     const progress = Math.min(1, (now - start) / duration);
-                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const eased = 1 - Math.pow(1 - progress, 2.2);
                     el.textContent = String(Math.round(target * eased));
-                    if (progress < 1) requestAnimationFrame(tick);
+                    if (progress < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        el.textContent = String(target);
+                    }
                 };
                 requestAnimationFrame(tick);
             });

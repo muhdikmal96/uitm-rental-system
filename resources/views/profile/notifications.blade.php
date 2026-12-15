@@ -74,24 +74,6 @@
                             </div>
                         </div>
 
-                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                            <div>
-                                <label for="email_chat_reminder" class="text-xs font-bold text-[var(--to-ink)] cursor-pointer">
-                                    Unread Message Reminders
-                                </label>
-                                <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                    Remind me if a message stays unread for over 24 hours.
-                                </p>
-                            </div>
-                            <div class="shrink-0">
-                                <input type="hidden" name="pref_keys[email_chat_reminder]" value="1">
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" id="email_chat_reminder" name="preferences[email_chat_reminder]" value="1"
-                                        class="sr-only peer" {{ $user->wantsEmailFor('email_chat_reminder') ? 'checked' : '' }}>
-                                    <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
-                                </label>
-                            </div>
-                        </div>
                     </div>
                 </section>
 
@@ -189,24 +171,6 @@
                                 </div>
                             </div>
 
-                            <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                <div>
-                                    <label for="email_landlord_report" class="text-xs font-bold text-[var(--to-ink)] cursor-pointer">
-                                        Student Incident Reports
-                                    </label>
-                                    <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                        Email me when a student sends a complaint about a landlord.
-                                    </p>
-                                </div>
-                                <div class="shrink-0">
-                                    <input type="hidden" name="pref_keys[email_landlord_report]" value="1">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" id="email_landlord_report" name="preferences[email_landlord_report]" value="1"
-                                            class="sr-only peer" {{ $user->wantsEmailFor('email_landlord_report') ? 'checked' : '' }}>
-                                        <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
-                                    </label>
-                                </div>
-                            </div>
                         </div>
                     </section>
                 @endif
@@ -283,24 +247,6 @@
                                 </div>
                             </div>
 
-                            <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                                <div>
-                                    <label for="email_housemate_match" class="text-xs font-bold text-[var(--to-ink)] cursor-pointer">
-                                        Housemate Matches
-                                    </label>
-                                    <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
-                                        Send email when new students match registered living habits.
-                                    </p>
-                                </div>
-                                <div class="shrink-0">
-                                    <input type="hidden" name="pref_keys[email_housemate_match]" value="1">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" id="email_housemate_match" name="preferences[email_housemate_match]" value="1"
-                                            class="sr-only peer" {{ $user->wantsEmailFor('email_housemate_match') ? 'checked' : '' }}>
-                                        <div class="w-11 h-6 bg-[#C5E4E0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--to-border-strong)] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[var(--to-primary)]"></div>
-                                    </label>
-                                </div>
-                            </div>
                         </div>
                     </section>
                 @endif

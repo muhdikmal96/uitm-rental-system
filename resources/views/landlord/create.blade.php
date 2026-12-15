@@ -30,7 +30,7 @@
                         Register New Rental House
                     </h1>
                     <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
-                        Submit your property details, room layout, photos, and ownership documents for URHP verification.
+                        Submit your property details, room layout, photos, and a utility bill for URHP verification.
                     </p>
                 </div>
             </section>
@@ -408,12 +408,12 @@
                     </div>
                 </section>
 
-                <!-- Section 6: Proof of Ownership (Utility Bill) -->
+                <!-- Section 6: Listing Evidence (Utility Bill) -->
                 <section class="card-clay p-6 space-y-4">
                     <div class="border-b border-[var(--to-border)] pb-3">
                         <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">6</span>
-                            <span>Proof of Ownership Verification</span>
+                            <span>Listing Evidence Verification</span>
                         </h2>
                         <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">Required for official UiTM Unit Residensi &amp; Hospitaliti Pelajar (URHP) verification to ensure student security.</p>
                     </div>
@@ -450,13 +450,14 @@
                             }
                         }" class="space-y-3">
                         <label class="block text-xs font-bold text-[var(--to-ink)]">
-                            Utility Bill / Ownership Document *
+                            Electricity or Water Bill *
                         </label>
-                        <input type="file" x-ref="billInput" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
+                        <label class="block text-sm my-3"><input type="checkbox" name="authorized_listing" value="1" required> I am authorized to advertise this address for rent.</label>
+                            <input type="file" x-ref="billInput" name="verification_document" required accept=".pdf,.jpg,.jpeg,.png"
                             @change="onFileChange($event)"
                             class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] rounded-xl p-1 cursor-pointer">
                         <span class="text-[11px] text-[var(--to-ink-muted)] block">
-                            Recent TNB electricity bill, SAMB (Syarikat Air Melaka Berhad) water bill, or property ownership document matching the house address.
+                            Upload one recent electricity or water bill showing the listing address and issue date.
                         </span>
 
                         <template x-if="previewUrl">
@@ -514,8 +515,8 @@
                                 House Rules &amp; Tenancy Agreement Clauses (Optional)
                             </label>
                             <textarea name="house_rules" rows="5"
-                                placeholder="- Quiet hours observed from 11:00 PM to 7:00 AM daily.&#10;- Strictly no smoking or vaping inside the premises.&#10;- Visitors of opposite gender strictly prohibited in bedrooms.&#10;- Maintain cleanliness of common areas (kitchen, toilet, living room).&#10;- Lock all security gates upon entering or leaving.&#10;- Premature lease termination / early move-out forfeits the security deposit."
-                                class="skeuo-well w-full text-xs font-mono text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] leading-relaxed">{{ old('house_rules', $savedBankDetails?->house_rules ?? "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Lock all security gates upon entering or leaving.\n- Premature lease termination / early move-out forfeits the security deposit.") }}</textarea>
+                                placeholder="- Quiet hours observed from 11:00 PM to 7:00 AM daily.&#10;- Strictly no smoking or vaping inside the premises.&#10;- Visitors of opposite gender strictly prohibited in bedrooms.&#10;- Maintain cleanliness of common areas (kitchen, toilet, living room).&#10;- Lock all security gates upon entering or leaving.&#10;- Discuss early departure and deposit settlement directly with the landlord."
+                                class="skeuo-well w-full text-xs font-mono text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] leading-relaxed">{{ old('house_rules', $savedBankDetails?->house_rules ?? "- Quiet hours observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking or vaping inside the premises.\n- Visitors of opposite gender strictly prohibited in bedrooms.\n- Maintain cleanliness of common areas (kitchen, toilet, living room).\n- Lock all security gates upon entering or leaving.\n- Discuss early departure and deposit settlement directly with the landlord.") }}</textarea>
                             <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1.5">
                                 These rules will be included in the digital tenancy agreement issued to applicant students.
                             </span>
@@ -566,7 +567,7 @@
                         <div class="skeuo-well p-4 rounded-2xl space-y-3">
                             <div>
                                 <span class="text-xs font-extrabold text-[var(--to-deepest)] block">
-                                    Receiving Bank Account for Deposit &amp; Monthly Rent Transfers
+                                    Receiving Bank Account for Security Deposit Transfers
                                 </span>
                             </div>
 

@@ -162,25 +162,25 @@
                     Click any student account below to automatically fill the login form:
                 </p>
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <button type="button" onclick="fillStudent('muhammadabu@student.uitm.edu.my', 'Password123!')"
+                    <button type="button" onclick="fillStudent('2025114821@student.uitm.edu.my', 'Password123!')"
                         class="btn-clay-soft flex items-center gap-1.5 p-2 rounded-xl font-semibold text-[11px] cursor-pointer">
                         <span class="w-5 h-5 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] flex items-center justify-center text-[10px] font-bold shrink-0">M</span>
-                        <span class="truncate">M. Abu Bin Hassan</span>
+                        <span class="truncate">M. Amirul (CS266)</span>
                     </button>
-                    <button type="button" onclick="fillStudent('danieliman@student.uitm.edu.my', 'Password123!')"
+                    <button type="button" onclick="fillStudent('2025138492@student.uitm.edu.my', 'Password123!')"
                         class="btn-clay-soft flex items-center gap-1.5 p-2 rounded-xl font-semibold text-[11px] cursor-pointer">
                         <span class="w-5 h-5 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] flex items-center justify-center text-[10px] font-bold shrink-0">M</span>
-                        <span class="truncate">Daniel Bin Zulkifli</span>
+                        <span class="truncate">Daniel Iman (AT240)</span>
                     </button>
-                    <button type="button" onclick="fillStudent('sitiaminah@student.uitm.edu.my', 'Password123!')"
+                    <button type="button" onclick="fillStudent('2025162904@student.uitm.edu.my', 'Password123!')"
                         class="btn-clay-soft flex items-center gap-1.5 p-2 rounded-xl font-semibold text-[11px] cursor-pointer">
                         <span class="w-5 h-5 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] flex items-center justify-center text-[10px] font-bold shrink-0">F</span>
-                        <span class="truncate">Siti Binti Abdullah</span>
+                        <span class="truncate">Siti Nurul Ain (CS230)</span>
                     </button>
-                    <button type="button" onclick="fillStudent('nuralicia@student.uitm.edu.my', 'Password123!')"
+                    <button type="button" onclick="fillStudent('2025175318@student.uitm.edu.my', 'Password123!')"
                         class="btn-clay-soft flex items-center gap-1.5 p-2 rounded-xl font-semibold text-[11px] cursor-pointer">
                         <span class="w-5 h-5 rounded-full bg-[var(--to-ice)] text-[var(--to-deepest)] flex items-center justify-center text-[10px] font-bold shrink-0">F</span>
-                        <span class="truncate">Alicia Binti Musa</span>
+                        <span class="truncate">Nur Alicia (AT243)</span>
                     </button>
                 </div>
             </div>

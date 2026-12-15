@@ -15,6 +15,7 @@ class RentalApplication extends Model
     public const DEPOSIT_VERIFICATION_SLA_HOURS = 48;
 
     protected $fillable = [
+        'offer_version', 'agreed_rent', 'offered_shares', 'additional_clauses', 'prior_offers',
         'room_id',
         'student_id',
         'check_in_date',
@@ -38,6 +39,8 @@ class RentalApplication extends Model
     ];
 
     protected $casts = [
+        'prior_offers' => 'array',
+        'agreed_rent' => 'decimal:2',
         'check_in_date' => 'date',
         'check_out_date' => 'date',
         'term_months' => 'integer',
@@ -177,12 +180,17 @@ class RentalApplication extends Model
                 default => 'Application expired automatically due to inactivity.',
             };
 
-            $app->update([
+            $changed = self::whereKey($app->id)->where('status', $app->status)
+                ->where('expires_at', '<=', now())->update([
                 'status' => 'expired',
                 'expires_at' => null,
                 'landlord_notes' => $reason,
             ]);
 
+            if (!$changed) {
+                continue;
+            }
+            $app->refresh();
             $expiredCount++;
 
             if ($app->student) {
@@ -221,15 +229,8 @@ class RentalApplication extends Model
         $checkIn = $this->check_in_date ? $this->check_in_date->format('d F Y') : '-';
         $checkOut = $this->check_out_date ? $this->check_out_date->format('d F Y') : '-';
         
-        $capacitySum = $property?->rooms?->sum('capacity') ?? 0;
-        $roomSharePrice = $capacitySum > 0 
-            ? round(($property->monthly_rent ?? 0) / $capacitySum)
-            : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2));
-            
-        $monthlyRentNum = $this->is_private ? ($roomSharePrice * ($this->room?->capacity ?? 2)) : $roomSharePrice;
-        $rent = number_format($monthlyRentNum, 2);
-        $depositNum = $this->deposit_amount > 0 ? $this->deposit_amount : $monthlyRentNum;
-        $deposit = number_format($depositNum, 2);
+        $rent = number_format($this->agreed_rent ?? $this->quotedRent(), 2);
+        $deposit = number_format($this->deposit_amount ?? 0, 2);
 
         $rules = $this->house_rules ?: ($property?->house_rules ?: "- Quiet hours strictly observed from 11:00 PM to 7:00 AM daily.\n- Strictly no smoking, vaping, or illicit substances inside the house.\n- Visitors of the opposite gender are strictly prohibited inside bedrooms at all times.\n- Tenants are collectively responsible for maintaining kitchen, bathroom, and common area cleanliness.\n- Main gate, security grills, and windows must be locked when leaving the premises.\n- Electricity and water bills exceeding normal usage limits shall be shared equally among tenants.");
 
@@ -245,14 +246,23 @@ class RentalApplication extends Model
             . "The tenancy shall commence on {$checkIn} and expire on {$checkOut}.\n\n"
             . "4. RENTAL & DUE DATE\n"
             . "The monthly rent is RM {$rent}, payable in advance by the 5th day of each calendar month via online bank transfer.\n\n"
-            . "5. SECURITY DEPOSIT & FORFEITURE CONDITIONS\n"
-            . "The Tenant shall pay a Security Deposit of RM {$deposit} prior to key handover. The deposit is held as security for the due performance of this Agreement. It shall be refunded within 14 days after tenancy expiry, subject to deductions for damages or unpaid utilities.\n\n"
-            . "EARLY TERMINATION CLAUSE:\n"
-            . "If the Tenant vacates or terminates this tenancy prior to {$checkOut} without a minimum of 30 days written notice, or fails to provide an approved replacement UiTM student tenant, the Security Deposit shall be forfeited in full to compensate the Landlord for unserved lease loss.\n\n"
+            . "5. SECURITY DEPOSIT AND EARLY TERMINATION\n"
+            . ((float) $this->deposit_amount === 0.0 ? "No security deposit is required (RM 0.00)." : "Security deposit: RM {$deposit}. Settlement is arranged directly between the parties.")
+            . " Early departure does not automatically determine forfeiture or refund. See any additional agreed conditions below.\n\n"
             . "6. HOUSE RULES & TENANT COVENANTS\n"
             . "{$rules}\n\n"
             . "7. ELECTRONIC ACCEPTANCE & LEGAL VALIDITY\n"
-            . "Both parties agree that electronic acceptance via the UiTM Accommodation Portal constitutes a valid, legally binding agreement under the Malaysian Electronic Commerce Act 2006 and Digital Signature Act 1997.";
+            . "The student accepts this version by signing through the portal."
+            . ($this->additional_clauses ? "\n\n8. ADDITIONAL CONDITIONS\n{$this->additional_clauses}" : '');
+    }
+
+    public function quotedRent(): float
+    {
+        $property = $this->room?->property;
+        $capacity = (int) $property?->activeRooms()->sum('capacity');
+        $shares = $this->is_private ? $this->room->capacity : 1;
+
+        return $capacity > 0 ? round($property->monthly_rent * $shares / $capacity, 2) : 0;
     }
 
     public function room()

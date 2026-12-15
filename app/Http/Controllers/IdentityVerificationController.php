@@ -38,8 +38,18 @@ class IdentityVerificationController extends Controller
      */
     public function verify(Request $request): JsonResponse
     {
-        /** @var User $user */
-        $user = Auth::user();
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $user = User::lockForUpdate()->findOrFail(Auth::id());
+            abort_unless($user->role === 'landlord', 403);
+            if ($user->isIdentityVerified() || $user->verification_status === 'pending_manual_review') {
+                return response()->json(['success' => false, 'message' => 'Identity already verified or under review.'], 409);
+            }
+            return $this->verifyLocked($request, $user);
+        });
+    }
+
+    private function verifyLocked(Request $request, User $user): JsonResponse
+    {
 
         $request->validate([
             'mykad_document' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -51,7 +61,7 @@ class IdentityVerificationController extends Controller
 
         // 1. Store temporary MyKad image via Laravel private Storage
         $mykadFile = $request->file('mykad_document');
-        $mykadExt = $mykadFile->getClientOriginalExtension() ?: 'jpg';
+        $mykadExt = $mykadFile->extension() ?: 'jpg';
         $mykadTempName = 'temp_ic_' . $user->id . '_' . Str::random(10) . '.' . $mykadExt;
         $mykadRelativePath = 'temp/' . $mykadTempName;
         $selfieRelativePath = null;
@@ -73,7 +83,7 @@ class IdentityVerificationController extends Controller
 
             $selfieExt = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
             $selfieDecoded = base64_decode(substr($selfieDataUri, strpos($selfieDataUri, ',') + 1), true);
-            if ($selfieDecoded === false || strlen($selfieDecoded) < 1024 || strlen($selfieDecoded) > 5 * 1024 * 1024) {
+            if ($selfieDecoded === false || !@getimagesizefromstring($selfieDecoded) || strlen($selfieDecoded) < 1024 || strlen($selfieDecoded) > 5 * 1024 * 1024) {
                 Storage::disk('local')->delete($mykadRelativePath);
                 return response()->json([
                     'success' => false,
@@ -97,7 +107,7 @@ class IdentityVerificationController extends Controller
                 Storage::disk('local')->delete($selfieRelativePath);
             }
 
-            Log::error('Verification Controller Exception: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            Log::error('Identity verification failed.', ['exception' => $e::class]);
             return response()->json([
                 'success' => false,
                 'matched' => false,
@@ -135,6 +145,10 @@ class IdentityVerificationController extends Controller
 
             $formattedIc = substr($digitsIc, 0, 6) . '-' . substr($digitsIc, 6, 2) . '-' . substr($digitsIc, 8, 4);
 
+            // Serialize duplicate checks without retaining a plaintext identifier in the lock query.
+            if (\Illuminate\Support\Facades\DB::getDriverName() === 'pgsql') {
+                \Illuminate\Support\Facades\DB::select('select pg_advisory_xact_lock(?)', [hexdec(substr(hash('sha256', $digitsIc), 0, 14))]);
+            }
             $duplicateExists = User::where('id', '!=', $user->id)
                 ->where('is_identity_verified', true)
                 ->where(function ($query) use ($formattedIc, $digitsIc) {
@@ -183,11 +197,11 @@ class IdentityVerificationController extends Controller
             ]);
         }
 
-        // Persist latest AI score & OCR metadata for potential URHP manual review context (no images retained here)
+        // Retain the score only. Unmatched OCR details cannot establish identity.
         $user->update([
             'identity_score' => $result['confidence'] ?? $user->identity_score,
-            'mykad_name' => $result['mykad_name'] ?? $user->mykad_name,
-            'mykad_number' => $result['mykad_number'] ?? $user->mykad_number,
+            'mykad_name' => null,
+            'mykad_number' => null,
         ]);
 
         return response()->json([
@@ -206,8 +220,18 @@ class IdentityVerificationController extends Controller
      */
     public function requestManualReview(Request $request): JsonResponse
     {
-        /** @var User $user */
-        $user = Auth::user();
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $user = User::lockForUpdate()->findOrFail(Auth::id());
+            abort_unless($user->role === 'landlord', 403);
+            if ($user->isIdentityVerified() || $user->verification_status === 'pending_manual_review') {
+                return response()->json(['success' => false, 'message' => 'Identity already verified or under review.'], 409);
+            }
+            return $this->requestManualReviewLocked($request, $user);
+        });
+    }
+
+    private function requestManualReviewLocked(Request $request, User $user): JsonResponse
+    {
 
         $request->validate([
             'holding_mykad_selfie' => ['required', 'string'],
@@ -225,7 +249,7 @@ class IdentityVerificationController extends Controller
         }
 
         $holdingDecoded = base64_decode(substr($holdingDataUri, strpos($holdingDataUri, ',') + 1), true);
-        if ($holdingDecoded === false || strlen($holdingDecoded) < 1024 || strlen($holdingDecoded) > 5 * 1024 * 1024) {
+        if ($holdingDecoded === false || !@getimagesizefromstring($holdingDecoded) || strlen($holdingDecoded) < 1024 || strlen($holdingDecoded) > 5 * 1024 * 1024) {
             return response()->json([
                 'success' => false,
                 'message' => 'Captured photo is empty, corrupted, or exceeds the 5MB limit. Please retake your photo.',
@@ -237,14 +261,17 @@ class IdentityVerificationController extends Controller
 
         $holdingExt = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
         $holdingRelativePath = 'kyc_manual/holding_' . $user->id . '_' . Str::random(16) . '.' . $holdingExt;
-        Storage::disk('local')->put($holdingRelativePath, $holdingDecoded);
+        abort_unless(Storage::disk('local')->put($holdingRelativePath, $holdingDecoded), 503);
 
         $mykadRelativePath = null;
         if ($request->hasFile('mykad_document')) {
             $mykadFile = $request->file('mykad_document');
-            $mykadExt = strtolower($mykadFile->getClientOriginalExtension() ?: 'jpg');
+            $mykadExt = strtolower($mykadFile->extension() ?: 'jpg');
             $mykadRelativePath = 'kyc_manual/mykad_' . $user->id . '_' . Str::random(16) . '.' . $mykadExt;
-            Storage::disk('local')->put($mykadRelativePath, file_get_contents($mykadFile->getRealPath()));
+            if (!Storage::disk('local')->put($mykadRelativePath, file_get_contents($mykadFile->getRealPath()))) {
+                Storage::disk('local')->delete($holdingRelativePath);
+                abort(503);
+            }
         }
 
         $user->update([
@@ -312,7 +339,19 @@ class IdentityVerificationController extends Controller
      */
     public function adminApproveManual(Request $request, User $landlord): RedirectResponse
     {
-        $this->purgeManualReviewFiles($landlord);
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $landlord) {
+            $landlord = User::lockForUpdate()->findOrFail($landlord->id);
+            abort_unless(Auth::user()->role === 'admin' && $landlord->role === 'landlord', 403);
+            abort_unless(!$landlord->isIdentityVerified() && $landlord->verification_status === 'pending_manual_review', 409);
+            abort_unless($landlord->identity_selfie_path && Storage::disk('local')->exists($landlord->identity_selfie_path), 409);
+            return $this->adminApproveManualLocked($request, $landlord);
+        });
+    }
+
+    private function adminApproveManualLocked(Request $request, User $landlord): RedirectResponse
+    {
+        $evidence = clone $landlord;
+        \Illuminate\Support\Facades\DB::afterCommit(fn () => $this->purgeManualReviewFiles($evidence));
 
         $landlord->update([
             'is_identity_verified' => true,
@@ -338,11 +377,22 @@ class IdentityVerificationController extends Controller
      */
     public function adminRejectManual(Request $request, User $landlord): RedirectResponse
     {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $landlord) {
+            $landlord = User::lockForUpdate()->findOrFail($landlord->id);
+            abort_unless(Auth::user()->role === 'admin' && $landlord->role === 'landlord', 403);
+            abort_unless(!$landlord->isIdentityVerified() && $landlord->verification_status === 'pending_manual_review', 409);
+            return $this->adminRejectManualLocked($request, $landlord);
+        });
+    }
+
+    private function adminRejectManualLocked(Request $request, User $landlord): RedirectResponse
+    {
         $request->validate([
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $this->purgeManualReviewFiles($landlord);
+        $evidence = clone $landlord;
+        \Illuminate\Support\Facades\DB::afterCommit(fn () => $this->purgeManualReviewFiles($evidence));
 
         $landlord->update([
             'is_identity_verified' => false,

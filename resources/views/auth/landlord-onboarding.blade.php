@@ -71,7 +71,7 @@
                     placeholder="e.g. MUHAMMAD IKMAL BIN RUSSLI"
                     class="w-full text-xs rounded-xl border border-[var(--to-border-strong)] bg-[var(--to-surface-tint)] text-[var(--to-deepest)] uppercase placeholder:normal-case pl-10 pr-3.5 py-3 focus:border-[var(--to-primary)] focus:ring-2 focus:ring-[var(--to-primary)]/20 transition shadow-inner">
             </div>
-            <p class="text-[10px] text-[var(--to-ink-muted)] mt-1">Must match the name on your ownership documents &amp; utility bills.</p>
+            <p class="text-[10px] text-[var(--to-ink-muted)] mt-1">Must match the name on your a recent utility bill &amp; utility bills.</p>
             <x-input-error :messages="$errors->get('name')" class="mt-1" />
         </div>
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Property;
 use App\Models\PropertyRoom;
 use App\Models\RoomTenant;
+use App\Services\TenancyConclusionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -33,18 +34,22 @@ class RoomManagementController extends Controller
     {
         $this->authorizePropertyAccess($property);
 
-        if ($property->rooms()->count() === 0) {
-            $count = max(1, (int) $property->room_count);
-            for ($i = 1; $i <= $count; $i++) {
-                $name = ($i === 1) ? 'Master Bedroom' : "Bedroom {$i}";
-                PropertyRoom::create([
-                    'property_id' => $property->id,
-                    'room_name'   => $name,
-                    'capacity'    => 2, // Standard 2 persons per room
-                    'is_private'  => false,
-                ]);
+        DB::transaction(function () use ($property) {
+            $lockedProperty = Property::whereKey($property->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedProperty->rooms()->count() === 0) {
+                $count = max(1, (int) $lockedProperty->room_count);
+                for ($i = 1; $i <= $count; $i++) {
+                    $name = ($i === 1) ? 'Master Bedroom' : "Bedroom {$i}";
+                    PropertyRoom::create([
+                        'property_id' => $lockedProperty->id,
+                        'room_name'   => $name,
+                        'capacity'    => 2, // Standard 2 persons per room
+                        'is_private'  => false,
+                    ]);
+                }
             }
-        }
+        });
 
         return back()
             ->with('open_room_modal', $property->id)
@@ -63,11 +68,14 @@ class RoomManagementController extends Controller
             'capacity'  => 'required|integer|min:1|max:6',
         ]);
 
-        $property->rooms()->create([
-            'room_name'  => $validated['room_name'],
-            'capacity'   => $validated['capacity'],
-            'is_private' => false,
-        ]);
+        DB::transaction(function () use ($property, $validated) {
+            $lockedProperty = Property::whereKey($property->id)->lockForUpdate()->firstOrFail();
+            $lockedProperty->rooms()->create([
+                'room_name'  => $validated['room_name'],
+                'capacity'   => $validated['capacity'],
+                'is_private' => false,
+            ]);
+        });
 
         return back()
             ->with('open_room_modal', $property->id)
@@ -75,7 +83,7 @@ class RoomManagementController extends Controller
     }
 
     /**
-     * Update an existing room's capacity (1 to 6) or name.
+     * Update an existing active room's capacity (1 to 6) or name.
      */
     public function updateRoom(Request $request, PropertyRoom $room)
     {
@@ -83,30 +91,51 @@ class RoomManagementController extends Controller
 
         $validated = $request->validate([
             'capacity'  => 'required|integer|min:1|max:6',
-            'room_name' => 'nullable|string|max:100',
+            'room_name' => 'sometimes|required|string|max:100',
         ]);
 
-        $activeCount = $room->activeTenants()->count();
-        if ((int) $validated['capacity'] < $activeCount) {
-            return back()
-                ->with('open_room_modal', $room->property_id)
-                ->with('error', "Capacity cannot be lower than current active occupants ({$activeCount}).");
-        }
+        $result = DB::transaction(function () use ($room, $validated) {
+            Property::whereKey($room->property_id)->lockForUpdate()->firstOrFail();
+            $lockedRoom = PropertyRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
 
-        $updateData = ['capacity' => (int) $validated['capacity']];
-        if (!empty($validated['room_name'])) {
-            $updateData['room_name'] = trim($validated['room_name']);
-        }
+            if ($lockedRoom->isArchived()) {
+                return [
+                    'type' => 'error',
+                    'message' => "Cannot edit '{$lockedRoom->room_name}': Archived rooms are read-only. Restore the room first.",
+                ];
+            }
 
-        $room->update($updateData);
+            if ((int) $validated['capacity'] !== $lockedRoom->capacity && $lockedRoom->hasPrivateCommitment()) {
+                return ['type' => 'error', 'message' => 'Capacity is fixed for a private offer or tenancy.'];
+            }
+            $activeCount = $lockedRoom->activeTenants()->count();
+            if ((int) $validated['capacity'] < $activeCount) {
+                return [
+                    'type' => 'error',
+                    'message' => "Capacity cannot be lower than current active occupants ({$activeCount}).",
+                ];
+            }
+
+            $updateData = ['capacity' => (int) $validated['capacity']];
+            if (isset($validated['room_name'])) {
+                $updateData['room_name'] = trim($validated['room_name']);
+            }
+
+            $lockedRoom->update($updateData);
+
+            return [
+                'type' => 'success',
+                'message' => "Room '{$lockedRoom->room_name}' capacity updated to {$lockedRoom->capacity} occupants.",
+            ];
+        });
 
         return back()
             ->with('open_room_modal', $room->property_id)
-            ->with('success', "Room '{$room->room_name}' capacity updated to {$room->capacity} occupants.");
+            ->with($result['type'], $result['message']);
     }
 
     /**
-     * Batch update capacities for multiple rooms in a property.
+     * Batch update capacities for multiple active rooms in a property.
      */
     public function updateRoomCapacities(Request $request, Property $property)
     {
@@ -117,168 +146,230 @@ class RoomManagementController extends Controller
             'capacities.*' => 'required|integer|min:1|max:6',
         ]);
 
-        $rooms = $property->rooms()->withCount('activeTenants')->get()->keyBy('id');
-
-        foreach ($validated['capacities'] as $roomId => $newCap) {
-            if (!isset($rooms[$roomId])) {
-                continue;
-            }
-            $room = $rooms[$roomId];
-            if ((int) $newCap < (int) $room->active_tenants_count) {
+        $seenRoomIds = [];
+        foreach (array_keys($validated['capacities']) as $rawKey) {
+            if (!is_int($rawKey) || $rawKey <= 0 || isset($seenRoomIds[$rawKey])) {
                 return back()
                     ->with('open_room_modal', $property->id)
-                    ->with('error', "'{$room->room_name}' capacity cannot be lower than current active occupants ({$room->active_tenants_count}).");
+                    ->with('error', 'Invalid or conflicting room identifier supplied in capacity update.');
             }
+            $seenRoomIds[$rawKey] = true;
         }
 
-        DB::transaction(function () use ($validated, $rooms) {
-            foreach ($validated['capacities'] as $roomId => $newCap) {
-                if (isset($rooms[$roomId]) && (int) $rooms[$roomId]->capacity !== (int) $newCap) {
-                    $rooms[$roomId]->update(['capacity' => (int) $newCap]);
+        $result = DB::transaction(function () use ($property, $validated) {
+            Property::whereKey($property->id)->lockForUpdate()->firstOrFail();
+
+            $allRooms = $property->rooms()->lockForUpdate()->withCount('activeTenants')->get()->keyBy('id');
+
+            foreach ($validated['capacities'] as $rawId => $newCap) {
+                $roomId = (int) $rawId;
+                if (!$allRooms->has($roomId)) {
+                    return [
+                        'type' => 'error',
+                        'message' => 'One or more selected rooms no longer exist or do not belong to this property. Please refresh and try again.',
+                    ];
+                }
+
+                $room = $allRooms->get($roomId);
+                if ($room->isArchived()) {
+                    return [
+                        'type' => 'error',
+                        'message' => 'Cannot update capacity for archived rooms. Restore the room first.',
+                    ];
+                }
+
+                if ((int) $newCap !== $room->capacity && $room->hasPrivateCommitment()) {
+                    return ['type' => 'error', 'message' => 'Capacity is fixed for a private offer or tenancy.'];
+                }
+                if ((int) $newCap < (int) $room->active_tenants_count) {
+                    return [
+                        'type' => 'error',
+                        'message' => "'{$room->room_name}' capacity cannot be lower than current active occupants ({$room->active_tenants_count}).",
+                    ];
                 }
             }
+
+            foreach ($validated['capacities'] as $rawId => $newCap) {
+                $room = $allRooms->get((int) $rawId);
+                if ((int) $room->capacity !== (int) $newCap) {
+                    $room->update(['capacity' => (int) $newCap]);
+                }
+            }
+
+            return [
+                'type' => 'success',
+                'message' => 'Room capacities saved successfully.',
+            ];
         });
 
-        return back()->with('success', 'Room capacities saved successfully.');
+        if ($result['type'] === 'error') {
+            return back()
+                ->with('open_room_modal', $property->id)
+                ->with('error', $result['message']);
+        }
+
+        return back()->with('success', $result['message']);
     }
 
     /**
-     * Delete an unoccupied room from property inventory.
+     * Archive an eligible room while strictly preserving all historical records.
+     */
+    public function archiveRoom(PropertyRoom $room)
+    {
+        $propertyId = $room->property_id;
+        $this->authorizePropertyAccess($room->property);
+
+        $result = DB::transaction(function () use ($room) {
+            Property::whereKey($room->property_id)->lockForUpdate()->firstOrFail();
+            $lockedRoom = PropertyRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoom->isArchived()) {
+                return ['type' => 'success', 'message' => "Room '{$lockedRoom->room_name}' is already archived."];
+            }
+
+            if ($blocker = $lockedRoom->getRemovalBlocker()) {
+                return ['type' => 'error', 'message' => $blocker];
+            }
+
+            $lockedRoom->update([
+                'archived_at' => now(),
+                'is_private' => false,
+            ]);
+
+            return [
+                'type' => 'success',
+                'message' => "Room '{$lockedRoom->room_name}' has been archived. Historical tenancy and application records remain preserved.",
+            ];
+        });
+
+        return back()
+            ->with('open_room_modal', $propertyId)
+            ->with($result['type'], $result['message']);
+    }
+
+    /**
+     * Restore an archived room back to active inventory without recreating occupants or reopening applications.
+     */
+    public function restoreRoom(PropertyRoom $room)
+    {
+        $propertyId = $room->property_id;
+        $this->authorizePropertyAccess($room->property);
+
+        $result = DB::transaction(function () use ($room) {
+            Property::whereKey($room->property_id)->lockForUpdate()->firstOrFail();
+            $lockedRoom = PropertyRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRoom->isActive()) {
+                return ['type' => 'success', 'message' => "Room '{$lockedRoom->room_name}' is already active."];
+            }
+
+            $lockedRoom->update(['archived_at' => null]);
+
+            return [
+                'type' => 'success',
+                'message' => "Room '{$lockedRoom->room_name}' has been restored to active inventory.",
+            ];
+        });
+
+        return back()
+            ->with('open_room_modal', $propertyId)
+            ->with($result['type'], $result['message']);
+    }
+
+    /**
+     * Permanently delete a never-used room with no dependent history.
+     * Fails safely if active occupants, unresolved applications, or historical records exist.
      */
     public function destroyRoom(PropertyRoom $room)
     {
         $propertyId = $room->property_id;
         $this->authorizePropertyAccess($room->property);
 
-        if ($room->activeTenants()->count() > 0) {
-            return back()
-                ->with('open_room_modal', $propertyId)
-                ->with('error', 'Cannot delete an occupied room. Please conclude active tenancies first.');
-        }
+        $result = DB::transaction(function () use ($room) {
+            Property::whereKey($room->property_id)->lockForUpdate()->firstOrFail();
+            $lockedRoom = PropertyRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
 
-        $roomName = $room->room_name;
-        $room->delete();
+            if ($lockedRoom->isArchived()) {
+                return [
+                    'type' => 'error',
+                    'message' => "Cannot permanently delete '{$lockedRoom->room_name}': Archived rooms preserve historical records and cannot be permanently deleted.",
+                ];
+            }
+
+            if ($blocker = $lockedRoom->getRemovalBlocker()) {
+                return ['type' => 'error', 'message' => $blocker];
+            }
+
+            if ($lockedRoom->hasDependentHistory()) {
+                return [
+                    'type' => 'error',
+                    'message' => "Cannot permanently delete '{$lockedRoom->room_name}' because it has historical tenancy or application records. Use Archive Room instead.",
+                ];
+            }
+
+            $roomName = $lockedRoom->room_name;
+            $lockedRoom->delete();
+
+            return [
+                'type' => 'success',
+                'message' => "Room '{$roomName}' deleted permanently.",
+            ];
+        });
 
         return back()
             ->with('open_room_modal', $propertyId)
-            ->with('success', "Room '{$roomName}' deleted successfully.");
+            ->with($result['type'], $result['message']);
     }
 
     /**
-     * Assign a registered student into a specific room.
+     * Conclude a student tenancy manually while strictly preserving tenancy and historical records.
      */
-    public function assignTenant(Request $request, PropertyRoom $room)
+    public function removeTenant(Request $request, RoomTenant $tenant, TenancyConclusionService $conclusionService)
     {
-        $this->authorizePropertyAccess($room->property);
+        $property = $tenant->room?->property;
+        if (!$property) {
+            abort(404);
+        }
+
+        $this->authorizePropertyAccess($property);
 
         $validated = $request->validate([
-            'user_id'    => [
+            'reason' => [
                 'required',
-                \Illuminate\Validation\Rule::exists('users', 'id')->where(fn($q) => $q->where('role', 'student')),
+                'string',
+                'max:500',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (trim((string) $value) === '') {
+                        $fail('Please provide a non-empty reason for ending this tenancy.');
+                    }
+                },
             ],
-            'is_private' => 'nullable',
+            'confirm_end_tenancy' => ['required', 'accepted'],
         ]);
 
-        $isPrivate = $request->has('is_private');
+        $result = $conclusionService->concludeManually($tenant, Auth::user(), $validated['reason']);
+        $propertyId = $result['property_id'] ?? $property->id;
 
-        return DB::transaction(function () use ($room, $validated, $isPrivate) {
-            // Pessimistic lock on parent property to serialize room assignments
-            $property = Property::lockForUpdate()->find($room->property_id);
-            if (!$property) {
-                return back()->with('error', 'Property not found.');
-            }
-
-            // Check if student already assigned to this house
-            $existing = RoomTenant::whereHas('room', fn($q) => $q->where('property_id', $room->property_id))
-                ->where('user_id', $validated['user_id'])
-                ->active()
-                ->first();
-
-            if ($existing) {
-                return back()->with('open_room_modal', $room->property_id)->with('error', 'This student is already assigned to a room in this house.');
-            }
-
-            $lockedRoom = PropertyRoom::lockForUpdate()->find($room->id);
-            $activeCount = $lockedRoom->activeTenants()->count();
-
-            // Enforce existing private room exclusivity and capacity
-            if ($lockedRoom->is_private && $activeCount > 0) {
-                return back()->with('open_room_modal', $room->property_id)->with('error', 'This private room is already occupied.');
-            }
-
-            if (!$isPrivate && $activeCount >= $lockedRoom->capacity) {
-                return back()->with('open_room_modal', $room->property_id)->with('error', 'This room has already reached its maximum capacity.');
-            }
-
-            if ($isPrivate && $activeCount > 0) {
-                return back()->with('open_room_modal', $room->property_id)->with('error', 'Cannot set as private room because another student is currently occupying it.');
-            }
-
-            // Private occupant takes full room capacity shares (e.g. 2 shares)
-            $shareCount = $isPrivate ? $lockedRoom->capacity : 1;
-
-            $roomTenant = RoomTenant::create([
-                'property_room_id' => $lockedRoom->id,
-                'user_id'          => $validated['user_id'],
-                'share_count'      => $shareCount,
-            ]);
-
-            if ($isPrivate) {
-                $lockedRoom->update(['is_private' => true]);
-            }
-
-            // Initialize 6 monthly billing cycles so Rent Tracker / Manual Mark Paid works immediately
-            $capacitySum = $property->rooms()->sum('capacity');
-            $roomSharePrice = $capacitySum > 0
-                ? round(($property->monthly_rent ?? 0) / $capacitySum, 2)
-                : round(($property->monthly_rent ?? 0) / max(1, ($property->room_count ?? 1) * 2), 2);
-            $monthlyAmount = round($shareCount * $roomSharePrice, 2);
-            $leaseStart = now()->startOfMonth();
-
-            for ($i = 0; $i < 6; $i++) {
-                \App\Models\MonthlyRentRecord::firstOrCreate(
-                    [
-                        'room_tenant_id' => $roomTenant->id,
-                        'billing_month'  => $leaseStart->copy()->addMonthsNoOverflow($i)->format('Y-m'),
-                    ],
-                    [
-                        'amount' => $monthlyAmount,
-                        'status' => 'unpaid',
-                    ]
-                );
-            }
-
+        if (($result['outcome'] ?? null) === 'already_concluded') {
             return back()
-                ->with('open_room_modal', $room->property_id)
-                ->with('success', 'Student successfully assigned to ' . $lockedRoom->room_name . '.');
-        });
-    }
+                ->with('open_room_modal', $propertyId)
+                ->with('error', 'This tenancy has already been concluded.');
+        }
 
-    /**
-     * Conclude / Checkout a student from room while strictly preserving financial ledger history.
-     */
-    public function removeTenant(RoomTenant $tenant)
-    {
-        $propertyId = $tenant->property?->id;
-        $this->authorizePropertyAccess($tenant->property);
+        if (($result['outcome'] ?? null) === 'stale_association') {
+            return back()
+                ->with('open_room_modal', $propertyId)
+                ->with('error', 'This tenancy assignment changed before completion. Please refresh and try again.');
+        }
 
-        $room = $tenant->room;
-        
-        // Preserve all financial history: transition status to concluded instead of deleting record
-        $tenant->concludeTenancy();
-
-        // Release lifestyle profile room assignment
-        \App\Models\LifestyleProfile::where('user_id', $tenant->user_id)->update([
-            'property_room_id' => null,
-        ]);
-
-        // If no active occupants remain in room, reset private status
-        if ($room && $room->activeTenants()->count() === 0) {
-            $room->update(['is_private' => false]);
+        if (($result['outcome'] ?? null) !== 'concluded') {
+            return back()
+                ->with('open_room_modal', $propertyId)
+                ->with('error', 'Unable to conclude this tenancy.');
         }
 
         return back()
             ->with('open_room_modal', $propertyId)
-            ->with('success', 'Student tenancy concluded successfully. Rent ledger records and receipts preserved.');
+            ->with('success', 'Tenancy concluded successfully. Room occupancy was released and historical records remain preserved.');
     }
 }

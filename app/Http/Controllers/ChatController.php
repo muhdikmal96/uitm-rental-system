@@ -57,11 +57,12 @@ class ChatController extends Controller
                 $partnerProfile = LifestyleProfile::where('user_id', $chatPartner->id)->first();
                 $matchScore = ($myProfile && $partnerProfile) ? $myProfile->calculateMatchWith($partnerProfile) : null;
 
-                $partnerTenancy = $chatPartner->roomTenant?->load(['room.property.landlord', 'room.tenants.student']);
+                $partnerTenancy = $chatPartner->roomTenant?->load(['room.property.landlord', 'room.activeTenants']);
                 $partnerRoom = $partnerTenancy?->room;
-                $vacancies = $partnerRoom ? max(0, $partnerRoom->capacity - $partnerRoom->tenants->count()) : 0;
+                $vacancies = $partnerRoom?->vacancies_count ?? 0;
 
-                if ($partnerRoom && !$partnerRoom->is_private && $vacancies > 0) {
+                if ($partnerRoom && !$partnerRoom->is_private && $vacancies > 0 && $chatPartner->isActive()
+                    && Property::discoverable()->forStudentGender(Auth::user()->gender)->whereKey($partnerRoom->property_id)->exists()) {
                     // Chat partner is a host with an active shared room with vacancies
                     $partnerRoomContext = [
                         'type' => 'host_room',
@@ -95,15 +96,15 @@ class ChatController extends Controller
             } elseif ($chatPartner && strtolower($chatPartner->role ?? '') === 'landlord') {
                 $propertyId = $request->query('ref_id');
                 $property = $propertyId
-                    ? Property::where('status', 'verified')->whereNull('archived_at')->where('user_id', $chatPartner->id)->find($propertyId)
-                    : Property::where('user_id', $chatPartner->id)->where('status', 'verified')->whereNull('archived_at')->latest()->first();
+                    ? Property::discoverable()->where('user_id', $chatPartner->id)->find($propertyId)
+                    : Property::discoverable()->where('user_id', $chatPartner->id)->latest()->first();
 
                 if ($property) {
                     $partnerRoomContext = [
                         'type' => 'landlord_property',
                         'badge' => 'Verified Property Listing',
                         'property_title' => $property->title,
-                        'room_name' => 'RM ' . number_format($property->monthly_rent, 0) . '/month • ' . $property->room_count . ' Rooms',
+                        'room_name' => 'RM ' . number_format($property->monthly_rent, 2) . '/month • ' . $property->room_count . ' Rooms',
                         'vacancies' => null,
                         'match_score' => null,
                         'course_code' => '',
@@ -131,16 +132,16 @@ class ChatController extends Controller
                         ];
                     }
                 } elseif ($request->inquiry_type === 'property') {
-                    $property = Property::where('status', 'verified')->whereNull('archived_at')->find($request->ref_id);
+                    $property = Property::discoverable()->find($request->ref_id);
                     if ($property) {
                         $inquiryData = [
                             'type' => 'property',
                             'badge' => 'Rental Listing Inquiry',
                             'title' => $property->title,
-                            'subtitle' => "RM " . number_format($property->monthly_rent, 0) . "/month • {$property->room_count} Rooms ({$property->furnishing})",
+                            'subtitle' => "RM " . number_format($property->monthly_rent, 2) . "/month • {$property->room_count} Rooms ({$property->furnishing})",
                             'text_payload' => "🏠 [Property Rental Inquiry]\n"
                                 . "Unit: {$property->title}\n"
-                                . "Monthly Rent: RM " . number_format($property->monthly_rent, 0) . "/month\n"
+                                . "Monthly Rent: RM " . number_format($property->monthly_rent, 2) . "/month\n"
                                 . "Rooms: {$property->room_count} Bedrooms ({$property->furnishing})\n"
                                 . "Address: {$property->address}",
                         ];

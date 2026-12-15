@@ -6,6 +6,12 @@
 - Follow [the Dual-Agent Workflow Protocol](docs/bridge/DUAL_AGENT_PROTOCOL.md) for authority, verification, sessions, and handoffs. Antigravity must read its execution rules there.
 - Keep user chat in natural Bahasa Rojak and official project artifacts in formal English.
 
+### Database testing for all batches
+
+- Astra and Antigravity must use PostgreSQL as the primary test database for every batch that exercises a database. Use it for focused tests, the full regression suite, migration checks and independent verification. Use separate PostgreSQL connections for concurrency tests.
+- Use a disposable test database isolated from development and production data. PHPUnit defaults to the local PostgreSQL database `uitm_rental_testing` and role `uitm_rental_test_runner`. Provide the dedicated role password in the ignored `.env.testing` file or in the process environment. Verify the effective Laravel connection, server and database before running migrations or tests. Use a separate test database for simultaneous runs. When supplying a database override through process variables, run PHPUnit directly or pass `--env=testing` to `php artisan test`. Record the PostgreSQL version and results without credentials.
+- SQLite is supplementary for compatibility checks or historical comparisons. Report its results separately. If isolated PostgreSQL testing is unavailable, report the blocker and leave the affected verification pending. SQLite alone cannot establish a pass.
+
 ## 1. Strictly English-Only in Code, Diagrams, and UI
 
 - **Language Requirement:** All coding, variable names, functions, comments, documentation, UI texts, labels, placeholder strings, validation messages, error alerts, notification messages, database column names, route names, and Draw.io diagram labels MUST BE IN **ENGLISH ONLY**.
@@ -37,6 +43,6 @@
 
 - Astra and Antigravity must use [SRS & SDD Standards §4.2](.agents/rules/srs-sdd-standards.md#42-system-sequence-diagrams) when planning, creating or auditing an SRS System Sequence Diagram.
 
-- For project execution or audit, start with the active bridge sections as described in [the Dual-Agent Workflow Protocol](docs/bridge/DUAL_AGENT_PROTOCOL.md).
+- Every new project chat must read [Project Memory](docs/bridge/PROJECT_MEMORY.md) and the active sections of both bridges at startup. Follow the [Dual-Agent Workflow Protocol](docs/bridge/DUAL_AGENT_PROTOCOL.md#cross-session-memory) for source precedence, concurrent work and end-of-session updates.
 - Use [CLAUDE.md](CLAUDE.md) for relevant project context. Its filename does not assign an agent role or select a bridge destination.
 - **Activity Diagram Single Source of Truth:** All agents (Antigravity and Astra) must follow the finalized Activity Diagram rules (child-only `.1+` multi-page scope, `AD001` monochrome geometry/typography, clean wording, and visual verification gates) in [SRS & SDD Standards §4.1](.agents/rules/srs-sdd-standards.md#41-activity-diagram-standards-ad001ad027--pyxis--dsms-baseline).

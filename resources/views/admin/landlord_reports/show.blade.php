@@ -102,6 +102,14 @@
                 <div class="pt-6 border-t border-[var(--to-border)] space-y-4">
                     <h3 class="text-sm font-extrabold text-[var(--to-deepest)]">URHP Administrative Moderation Action</h3>
 
+                    @if ($report->auditLogs->isNotEmpty())
+                        <details class="mb-4 text-sm">
+                            <summary>Review history</summary>
+                            @foreach ($report->auditLogs->sortByDesc('id') as $entry)
+                                <p class="my-2 break-words">{{ $entry->created_at }} · {{ $entry->admin?->name }} · {{ $entry->reason }}</p>
+                            @endforeach
+                        </details>
+                    @endif
                     <form action="{{ route('admin.landlord-reports.status', $report) }}" method="POST" class="skeuo-well space-y-4 p-5 rounded-2xl">
                         @csrf
                         @method('PATCH')

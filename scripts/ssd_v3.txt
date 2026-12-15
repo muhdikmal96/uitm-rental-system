@@ -1,0 +1,305 @@
+001
+1 >openRegistration();<showRegistrationChannels()
+A1 [Google registration;>registerWithGoogle(account);*identifyRoleAndOnboardingNeeds()
+A1 [student with missing gender;<requestGenderConfirmation();>confirmGender(gender)
+A1 |new Google landlord;>completeLandlordDetails(name, phone)
+A1 |student details complete;*retainStudentDetails();];<showAuthenticatedHome(role)
+1 |landlord email registration;<showLandlordForm()
+2 ~until valid or cancelled;>submitRegistration(name, phone, email, password, confirmation);*validateFieldsAndUniqueness()
+E2.1 [invalid or duplicate details;<showCorrectionsWithoutActivation()
+2 |valid details;*holdPendingRegistration();*sendVerificationCode(email);<showCodeEntry();];]
+3 ?registration details accepted;~while verification is pending
+A2 [resend or address correction;>requestReplacement(email);*validateAddressAndReplaceCode();<showCodeEntry()
+3 |code submitted;>verifyCode(sixDigits);*checkExpiryAndAttemptLimit()
+E3.1 [attempt limit reached;<clearSessionAndRequireFreshRegistration()
+E3.1 |invalid or expired code;<offerRetryOrResendWithoutActivation()
+3 |valid code;*createVerifiedLandlordAndSession();<showLandlordHome();];];];];]
+
+002
+1 >provideRegistrationEmail(email);*checkVerificationContext()
+E1.1 [session missing or expired;<requireFreshRegistration()
+1 |eligible session
+A1 ?resend or corrected address;*validateAddressAndSupersedePriorCode();]
+1 *generateSixDigitCode(15 minutes);*submitCodeEmail(currentAddress)
+2 >returnToVerification();<showCodeEntryForm();]
+
+003
+1 *identifyEventAndRecipients()
+A1 ?stale pre-payment application expires;*selectStudentAndLandlord();]
+1 *recordPersonalAlerts(event)
+A2 [complaint event or optional email disabled;*keepInAppAlertOnly()
+1 |manual identity review or enabled event email;*dispatchEmailToRecipients()
+E1.1 ?external delivery fails;*retainInAppAlertWithoutDeliveryClaim();];]
+2 >openPersonalFeed();<showRecordedAlert(event)
+
+004
+1 >openProfile()
+E1.1 [session expired;<requireSignIn()
+1 |authenticated;*retrieveOwnAccount()
+2 >inspectProfile();<showIdentityAndContactFields(role)
+A1 ?edit selected;>selectEditProfile();<showEditableFields();];]
+
+005
+1 >openProfileSettings();<showEditableFieldsAndIdentityRestrictions()
+2,A1 ~until saved or cancelled;>submitChanges(details, avatar, credentials, emailPreferences);*validateFieldsAndProtectedName()
+E2.1 [invalid fields, credentials or protected name change;<showCorrectionsAndRetainProtectedName()
+2 |changes permitted;*savePermittedChanges();<showUpdatedProfile();];]
+
+006
+1 >openNotifications();<showOwnFeed(items, unreadCount)
+2 ?items available
+A1 [mark all;>markAllRead();*updatePersonalFeed();<showUnreadCount(0)
+2 |individual item;>markRead(notificationId)
+E2.1 [missing or unrelated item;<denyReadStatusChange()
+2 |owned item;*markPersonalItemRead();<showUpdatedUnreadCount();];];]
+
+007
+1 >openIdentityVerification();<requestMyKadAndSelfie()
+2 ~initial check or retry while unverified;>submitIdentityImages(myKad, selfie);*validateImagesAndCompareIdentityAndFace()
+E2.1 [invalid images or unsuccessful comparison;<showFailureAndAvailableRetryOptions()
+2 |verification successful;*recordVerifiedIdentity()
+3 >returnToListingArea();<allowListingSubmission();];]
+A1 ?unverified landlord requests manual review;>requestManualReview(livePhotoHoldingMyKad, evidence)
+E2.1 [invalid review evidence;<requestCorrectedEvidence()
+A1 |evidence accepted;*protectFilesAndRecordPendingReview();*notifyAdministratorsOfReview();<showPendingReview();];]
+
+008
+1 >openManualRequest(landlordId)
+E1.1 [access denied or evidence unavailable;<preventEvidenceInspection()
+1 |authorized with evidence;<showRestrictedEvidence()
+2 >submitReviewDecision(decision, optionalReason);*recheckPendingStatus()
+E2.1 [already decided;<rejectDuplicateDecision()
+2 |pending request
+A1 [rejection;*recordRejection(optionalReason)
+2 |approval;*recordApproval();]
+2,A1 *purgeManualReviewFiles();*notifyLandlordOfDecision();<showReviewOutcome();];]
+
+009
+1 >openDirectory();<showDiscoverableListingsAndAvailability()
+2,A1 ~while refining or clearing filters;>filterListings(criteria);<showMatchingListingsOrEmptyResults();]
+3 ?result selected;>inspectListing(listingId)
+E3.1 [withdrawn from discovery;<refreshDirectoryWithoutWithdrawnListing()
+3 |still discoverable;<showPublicDetails(rent, rooms, vacancies);];]
+
+010
+1 >openListingForm();<requestPropertyDetailsAndTerms()
+2,A1 ~until terms accepted or cancelled;>submitTerms(rent, deposit, durations, bankDetails, optionalQR);*validateRentDepositAndDurations()
+E2.1 [invalid payment details, rent or terms;<requestCorrectedTerms()
+2 |valid terms including zero deposit;<requestPhotosBillAndDeclaration();];]
+3 ?valid terms and submission continues;>submitListing(property, photos, bill, authorization)
+E3.1 [invalid media, missing authority or invalid bill;<rejectSubmissionAndRequestCorrection()
+3 |valid submission;*protectBillAndSavePendingListing();*notifyLandlordAndAdministrators();<showPendingReview();];]
+
+011
+1 >openPortfolio();<showOwnedPropertiesAndStatuses()
+2 [portfolio empty;<showEligibleCreationOptions()
+2 |property selected;>inspectProperty(propertyId);<showInventoryOccupancyAndActions()
+A1 ?archived rooms requested;>viewArchivedRooms();<showArchivedInventory();]
+A1 ?private bill requested;>requestBill(propertyId)
+E2.1 [ownership check fails;<denyEvidenceAccess()
+A1 |access granted;<returnProtectedBill();];];]
+
+012
+1 >editListing(listingId);<showAuthorizedListingValues()
+2 >submitEdits(details, location, bill, declaration);*classifyChangesAndCheckDependencies()
+E2.1 [location or bill change blocked by occupancy or open applications;<refuseChangeAndRetainListing()
+E2.1 |invalid edits or missing replacement evidence;<requestCorrectedFieldsOrEvidence()
+2 |ordinary edits;*saveEditsWithoutNewReview();<showUpdatedListing()
+A1,A2 |address, pin or bill change or rejected listing resubmission;*protectNewBillAndRecordDeclaration();*returnToPendingReview();*notifyLandlordAndAdministrators();<showPendingReviewOutsideDiscovery();]
+
+013
+1 >selectListing(listingId);<showListingAndArchiveState()
+2,A1 >confirmListingAction(action)
+E2.1 [unauthorized;<denyChangeAndRetainListing()
+A1 |authorized restoration;*clearArchiveAndRecheckVisibility();<showRestoredListing(status)
+2 |authorized archival;*recordArchiveAndHideListing();<confirmArchiveWithHistoryPreserved();]
+
+014
+1 >selectPermanentDeletion(propertyId);<identifyPropertyForConfirmation()
+2 >confirmDeletion();*checkAuthorityAndDependencies()
+E2.1 [missing property or unauthorized;<refuseDeletion()
+A1 |protected history or dependent records;*archiveInsteadOfDeleting();<confirmArchiveAndPreservedRecords()
+2 |eligible property;*deletePropertyPermanently();<confirmDeletion();]
+
+015
+1 >openRoomInventory(propertyId);<showExistingRooms()
+A1 [initial generation;>generateInitialRooms();*checkAllRoomsIncludingArchived()
+E2.1 [room records exist;<refuseInitialGeneration()
+A1 |no room records;*createRoomsFromListingCount();<showGeneratedRooms();]
+2 |individual addition;>addRoom(name, capacity)
+E2.1 [invalid name or capacity outside one to six;<requestCorrectedRoomDetails()
+2 |valid room;*createRoomForProperty();<showAddedRoom();];]
+
+016
+1 >selectRooms(roomIds);<showNamesAndCapacities()
+A1 [bulk edit;>submitCapacities(roomCapacityPairs);*checkEntireBatchForConflictingKeys()
+2 |single edit;>submitRoomEdit(roomId, name, capacity);]
+2,A1 *checkOwnershipStateLimitsAndCommitments()
+E2.1 [invalid keys, archived room, invalid capacity or occupancy conflict;<rejectEntireEditWithoutChanges()
+2,A1 |all requested values permitted;*saveValidatedChangesTogether();<showUpdatedInventory();]
+
+017
+1 >selectRoomRemoval(roomId);<identifyRoomAndProperty()
+A1 [archive selected;>requestArchive();*applyArchiveEligibilityChecks();<showArchiveOutcome()
+2 |permanent deletion;>confirmRoomDeletion();*checkAuthorityHistoryAndDependencies()
+E2.1 [unauthorized, archived, occupied or dependent;<blockDeletionAndRetainRoom()
+2 |eligible unused room;*deleteRoomPermanently();<confirmRoomDeletion();];]
+
+019
+A1 [daily conclusion at 00:05 Kuala Lumpur time;~for each active tenancy past its inclusive final date;*recheckAndConcludeExpiredTenancy();*releaseCapacityAndRefreshMatching();*preserveHistory();]
+1 |manual conclusion by landlord or URHP Admin;>selectActiveTenancy(tenancyId);*checkManagementAuthority()
+E2.1 [unauthorized;<denyConclusion()
+1 |authorized;<requestReasonAndConfirmation()
+2 ~while active and correction or confirmation requested;>confirmEarlyEnd(reason, confirmation)
+E2.1 [blank reason, over 500 characters or missing confirmation;<requestCorrection()
+E2.1 |tenancy already concluded;<preventDuplicateRelease()
+2 |valid active tenancy;*recordEarlyConclusionAndPreserveHistory();*releaseCapacityAndRefreshMatching();<confirmTenancyEnded();];];];]
+
+020
+1 >openLifestylePreferences();<showSavedAnswersAndActiveAccommodation()
+2,A1 ~until saved or cancelled;>savePreferences(course, semester, eightAnswers, priorities);*validateAnswersSemesterAndWeights()
+E2.1 [missing answers, invalid semester or weights outside one to three;<requestProfileCorrections()
+2,A1 |valid new or edited profile;*saveAnswersAndWeightsTogether();*linkApplicableActiveAccommodation();<showSavedPreferences();];]
+
+021
+1 >openHousemateDiscovery();*checkGenderAndActiveOccupancy()
+E1.1 [gender missing or occupied room unavailable for hosting;<showNoEligibleMatches()
+1 |eligible participant
+A1 [host with shared vacancy;*findSameGenderSearchers()
+1 |student seeking accommodation;*findSameGenderHostsWithSharedVacancies();*excludePrivateFullAndArchivedRooms();]
+A2 [incomplete profile;<showEligibleCandidatesWithoutScores()
+2 |profile complete;~for each eligible candidate;*compareWeightedCriteriaBothWays();*applyPartialAndTransportSimilarity();*roundMeanAsPercentage();];<showRankedMatches();>inspectMatch(candidateId);<showCompatibilityDetails();];]
+
+022
+1,A1 >selectRoom(roomId, sharedOrPrivate);<showAvailableTermsAndConditions()
+2 >applyForRoom(checkIn, duration, optionalMessage);*checkDateTermEligibilityAndVacancy()
+E2.1 [past date or unsupported term;<requestValidDateAndOfferedTerm()
+E2.1 |active tenant, gender conflict, unavailable room or duplicate;<refuseApplicationAndRefreshChoices()
+A1,E2.1 |private room requested with existing occupants;<requireEmptyRoomForPrivateOccupancy()
+2 |eligible shared or private application;*savePendingRequestWithoutReservation();*notifyLandlordOfApplication();<showPendingApplication(72 hours);]
+
+023
+1 >openApplication(applicationId);<showStatusAndAvailableActions()
+2 >withdrawApplication();*checkOwnerDeadlineAndReceipt()
+E2.1 [unrelated, expired or closed;<denyWithdrawal()
+E2.1 |submitted proof under review;<blockWithdrawalDuringReview()
+2,A1 |eligible pending, offered or awaiting deposit;*recordWithdrawalAndDisableSigning();*notifyLandlordOfWithdrawal();<confirmWithdrawal();]
+
+024
+1 >reviewApplication(applicationId);<showApplicantRoomOccupancyAndPeriod()
+2,A1,A2 >submitDecision(action, terms, deposit, paymentDetails);*recheckDecisionAuthorityAndState()
+E2.1 [expired or incompatible state;<refuseDecision()
+A2 |eligible decline;*recordRejection();*notifyStudentOfDecline();<confirmRejection()
+E2.1 |offer with invalid amount or insufficient vacancy;<requestCorrectionOrReportUnavailableRoom()
+2 |eligible offer
+A1 ?revising before proof submission;*preservePriorTermsAndClearConsent();]
+2,A1 *saveOfferVersion(rent, shares, conditions);*notifyStudentOfOffer();<showOfferWithoutPlacement(48 hours);]
+
+025
+1 >openLatestAgreement(applicationId);<showVersionRentDatesOccupancyRulesAndDeposit()
+2 >signAgreement(version, consent);*checkVersionConsentExpiryAndVacancy()
+E2.1 [superseded version;<requireLatestAgreement()
+E2.1 |expired offer, missing consent or lost eligibility;<refuseSignature()
+2 |valid signature and positive deposit;*recordAcceptanceAndAwaitDeposit();*notifyLandlordOfSignature();<showDepositDue(48 hours)
+A1 |valid signature and zero deposit;*recheckEligibilityPeriodAndCapacity()
+E2.1 [placement conflict;<blockCompletionWithoutTenancy()
+A1 |eligible for immediate placement;*recordAcceptanceWithoutDeposit();*activateSingleTenancy();*notifyLandlordAndPlacedStudent();<showActiveAccommodation();];]
+
+026
+1 >openDepositRequest(applicationId);<showAgreedAmountAndBankOrQRDetails()
+2,A1 ~while awaiting proof, including after a return;>uploadReceipt(file);*checkOwnerTermsDeadlineAndVacancy()
+E2.1 [unsigned, unrelated, unavailable or expired request;<refuseProofSubmission()
+E2.1 |invalid file type or size above 5 MiB;<requestCorrectedReceipt()
+2,A1 |eligible positive deposit and valid proof;*storePrivateProofAndStopExpiry();*notifyLandlordOfReceipt();<showAwaitingReviewWithoutPlacement();];]
+
+027
+1 >openDepositReview(applicationId);*checkAuthorityAndSubmittedEvidence()
+E2.1 [access denied or proof unavailable;<denyAccessOrRequireNewUpload()
+1 |authorized review;<showSignedAgreementAndReceipt()
+2 >decideReceipt(verifyOrReturn)
+A1 [return for correction;*restoreAwaitingDeposit(48 hours);*notifyStudentToResubmit();<confirmReceiptReturned()
+2 |verification selected;*recheckProofTermSharesAndOccupancy()
+E2.1 [missing proof, invalid period, unavailable room or active tenancy;<refusePlacementWithoutCreatingTenancy()
+2 |eligible placement;*verifyDepositAndApproveApplication();*createSingleTenancyOnAgreedTerms();*notifyStudentOfPlacement();<confirmVerifiedPlacement();];];]
+
+028
+1 >openMyAccommodation();*retrievePersonalRecords()
+2 [active tenancy;>inspectAccommodation();<showRoomModeSharesPeriodAndHousemates()
+A1 |no active tenancy;<showPendingRequestsAndPriorApprovedPeriods();]
+3 ?current or historical document selected;>viewDocument(recordId, agreementOrReceipt)
+E3.1 [file unavailable or access denied;<withholdFileAndKeepOtherRecordsAvailable()
+3 |authorized and available;<returnProtectedDocument();];]
+
+031
+1 >openConversation(contactOrConversationId);*checkRecipientAndParticipation()
+E1.1 [self-contact, unavailable account or nonparticipant;<denyConversationAccess()
+1 |eligible conversation;<showConversationHistory()
+2,A1 ~while sending or correcting a message;>sendMessage(text, optionalImage, inquiryContext);*validateBodyAndAttachment()
+E2.1 [empty content or invalid media;<requestTextOrValidImage()
+2,A1 |valid text, image or contextual inquiry;*saveMessageAndProtectAttachment();*notifyOtherParticipant();<showSentMessage();];];]
+
+032
+1 >openComplaintForm(landlordId, optionalPropertyId);<showLandlordAndPropertyContext()
+2,A1 >submitComplaint(description, optionalFiles);*checkRateLimitTargetAndEvidence()
+E2.1 [rate limit reached;<requireWaitBeforeRetry()
+E2.1 |self-report or unrelated property;<rejectInvalidTarget()
+E2.1 |description outside 15 to 3000 characters or invalid evidence;<requestCorrectedDescriptionOrFiles()
+2 |valid complaint;*saveConfidentialReportAndEvidence();*notifyAdministratorsInAppOnly();<showSubmittedComplaint();]
+
+033
+1,A1 >openPersonalComplaints(optionalLandlordFilter);<showOwnReportsAndStatuses()
+A1 [no matching reports;<showEmptyHistory()
+2 |report selected;>viewComplaint(reportId);*checkReporterAndEvidenceAccess()
+E2.1 [unrelated report or restricted evidence;<withholdUnauthorizedContent()
+2 |access granted;<showComplaintDetailsAndAccessibleFiles();];]
+
+034
+1 >openModerationQueue();<showComplaints();>selectComplaint(reportId);<showEvidenceAndDecisionHistory()
+2,A1,A2 >updateComplaint(status, action, reason, notes);*validateStatusAndResolutionDetails()
+E2.1 [invalid status or resolution details;<rejectUpdateAndKeepPriorDecision()
+A2 |notes only with unchanged status;*saveNotesWithoutNotification();<confirmNotesSaved()
+2,A1 |status changes on review, resolution, dismissal or reopening;*recordDecisionAndAdministrator();*notifyReporterInAppOnly();<showUpdatedStatusAndHistory();]
+
+035
+1,A2 >openPropertyReviewDirectory();<showPendingAndExistingListings()
+A2 ?administrator selects a pending review;>inspectListing(listingId);<showPropertyBillAndDeclaration()
+2 >decideListing(decision, optionalReason)
+E2.1 [rejection without a reason;<requireRejectionReason()
+A1 |rejection with a reason;*recordRejection(reason);*notifyLandlordOfRejection();<showRejectedListing()
+E2.1 |approval lacks identity, current bill or declaration;<withholdApprovalAndRequestEvidence()
+2 |approved after address and date review;*verifySubjectToDiscoveryRestrictions();*notifyLandlordOfApproval();<showVerifiedStatus();];]
+
+036
+1 >openLandlordDirectory()
+E1.1 [administrator access missing;<denyDirectoryAccess()
+1 |authorized administrator;<showLandlordRecordsAndStatuses()
+2,A1 ~while searching or clearing filters;>searchLandlords(criteria)
+A1 [no matches;<offerSearchRevision()
+2 |matching records;<showMatchingLandlords();>inspectLandlord(landlordId);<showCurrentAccountStatus();];];]
+
+037
+1 >inspectLandlordAccount(landlordId);<showAccountStatus()
+2,A1 >changeLandlordStatus(action, reason, optionalComplaint)
+E2.1 [reason missing or longer than 1000 characters;<rejectChangeAndRetainStatus()
+A1 |valid reinstatement;*recordReasonAndReinstate();*reapplyDiscoveryRules();<showReinstatedStatus()
+2 |valid suspension;*recordReasonAndSuspend();*excludeListingsFromDiscovery()
+A2 ?suspension resolves a linked unresolved complaint;*resolveLinkedComplaint();*notifyReporterInAppOnly();]
+2 <showSuspendedStatus();]
+
+038
+1 >openGovernanceReport()
+E1.1 [administrator access missing;<denyReportAndExportAccess()
+1 |authorized administrator;<showCurrentMonthCohort()
+2,A1 >selectPeriod(monthOrAllTime);*filterByCreationOrSubmissionDate();<showCurrentStatusesForCohort()
+A1 ?print or export requested;>requestOutput(format)
+A1 [print;<showPrintableReport()
+A1 |CSV or Excel;<returnExportForSameCohort(format);];];]
+
+039
+1 >selectRoomForArchiveOrRestore(roomId);*identifyPropertyAndManagementScope()
+E2.1 [unauthorized;<denyInventoryChange()
+1 |authorized;<showRoomAndArchiveState()
+2,A1 >confirmRoomAction(action)
+A1 [restore archived room;*restoreSameRoomWithoutRecreatingHistory();<showRestoredRoom()
+E2.1 |archive blocked by occupant or unresolved application;<refuseArchiveAndRetainCapacity()
+2 |eligible archival;*archiveRoomAndExcludeCapacity();<confirmArchiveWithHistoryPreserved();];]

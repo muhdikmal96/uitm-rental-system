@@ -17,9 +17,9 @@
         get computedEndDate() {
             if (!this.appCheckIn) return 'Select start date';
             const parts = this.appCheckIn.split('-');
-            const d = new Date(parts[0], parts[1] - 1, parts[2]);
-            d.setMonth(d.getMonth() + parseInt(this.appTermMonths));
-            d.setDate(d.getDate() - 1);
+            const month = Number(parts[1]) - 1 + Number(this.appTermMonths);
+            const lastDay = new Date(parts[0], month + 1, 0).getDate();
+            const d = new Date(parts[0], month, Math.min(Number(parts[2]), lastDay) - 1);
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         },
         onCheckInChange() {},
@@ -362,11 +362,17 @@
                                             <span class="text-2xl font-extrabold text-[var(--to-deepest)]">RM <span x-text="activeProp.rent"></span></span>
                                             <span class="text-xs font-medium text-[var(--to-ink-muted)]">/ month</span>
                                         </div>
+                                        <span class="text-[10px] text-[var(--to-ink-muted)] block mt-0.5">Excludes water &amp; electricity bills</span>
                                     </div>
                                     <div class="text-right">
                                         <span class="text-[11px] font-semibold text-[var(--to-deep)] block">Est. Share</span>
                                         <span class="text-xs font-extrabold text-[var(--to-deepest)] bg-[var(--to-ice)] border border-[var(--to-border-strong)] px-2.5 py-0.5 rounded-lg mt-0.5 inline-block tabular-nums">
-                                            ~RM <span x-text="activeProp.est_share || Math.round((parseInt(activeProp.rent ? activeProp.rent.replace(/,/g, '') : 1000) || 1000) / ((parseInt(activeProp.rooms_count) || 3) * 2))"></span> / pax
+                                            <template x-if="activeProp.est_share !== null && activeProp.est_share !== undefined">
+                                                <span>~RM <span x-text="activeProp.est_share"></span> / pax</span>
+                                            </template>
+                                            <template x-if="activeProp.est_share === null || activeProp.est_share === undefined">
+                                                <span class="text-[var(--to-ink-muted)] font-semibold">No active rooms</span>
+                                            </template>
                                         </span>
                                     </div>
                                 </div>
@@ -380,7 +386,7 @@
                                         Security Deposit
                                     </span>
                                     <span class="font-extrabold text-[var(--to-deepest)] tabular-nums">
-                                        RM <span x-text="activeProp.deposit ? activeProp.deposit.toFixed(2) : '200.00'"></span>
+                                        RM <span x-text="Number(activeProp.deposit ?? 0).toFixed(2)"></span>
                                         <span class="text-[11px] text-[var(--to-ink-muted)] font-normal">(Refundable)</span>
                                     </span>
                                 </div>
@@ -462,7 +468,7 @@
                                                     </div>
                                                     <p class="text-[11px] text-[var(--to-ink-muted)] flex items-center gap-1 tabular-nums">
                                                         <span>Capacity:</span>
-                                                        <strong class="text-[var(--to-ink)]" x-text="(room.tenants ? room.tenants.length : 0) + ' / ' + room.capacity + ' Occupants'"></strong>
+                                                        <strong class="text-[var(--to-ink)]" x-text="room.occupied_count + ' / ' + room.capacity + ' Occupants'"></strong>
                                                         <template x-if="room.vacancies_count > 0">
                                                             <span class="text-[var(--to-deep)] font-bold ml-1" x-text="'(' + room.vacancies_count + ' left)'"></span>
                                                         </template>
@@ -477,6 +483,7 @@
                                                     </button>
                                                 @else
                                                     <button type="button"
+                                                        :disabled="room.vacancies_count < 1" :class="{ 'opacity-50 cursor-not-allowed': room.vacancies_count < 1 }"
                                                         @click="selectedRoom = room; appCheckIn = ''; appTermMonths = (activeProp.allowed_durations && activeProp.allowed_durations.length) ? activeProp.allowed_durations[0] : 6; applyModalOpen = true"
                                                         class="btn-clay-primary px-3.5 py-1.5 text-[11px] font-bold rounded-xl shrink-0 cursor-pointer">
                                                         Apply Room
@@ -637,7 +644,7 @@
                     <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-[var(--to-border)]/70 text-[var(--to-ink-secondary)]">
                         <span class="flex items-center gap-1 tabular-nums">
                             <span class="text-[var(--to-ink-muted)]">Estimated Deposit:</span>
-                            <strong class="text-[var(--to-ink)]" x-text="'RM ' + (activeProp.deposit ? activeProp.deposit.toFixed(2) : '200.00')"></strong>
+                            <strong class="text-[var(--to-ink)]" x-text="'RM ' + (Number(activeProp.deposit ?? 0).toFixed(2))"></strong>
                         </span>
                         <span class="text-[11px] text-[var(--to-deep)] font-medium">Payable upon contract offer acceptance</span>
                     </div>
@@ -649,7 +656,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <p class="leading-relaxed">
-                        <strong>Application Step:</strong> Submit your dates to apply. When the landlord approves, they will issue the official digital tenancy agreement for your electronic review, signature, and deposit transfer.
+                        <strong>Application Step:</strong> Submit your dates to apply. When the landlord approves, they will issue the official digital tenancy agreement for your electronic review, signature, and deposit transfer if required.
                     </p>
                 </div>
 
@@ -687,8 +694,8 @@
                             <strong class="text-[var(--to-deepest)] font-bold tabular-nums" x-text="computedEndDate"></strong>
                         </div>
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-[var(--to-ink-muted)] font-medium">Monthly Billing Schedule:</span>
-                            <span class="font-bold text-[var(--to-ink)] tabular-nums" x-text="appTermMonths + ' monthly payments'"></span>
+                            <span class="text-[var(--to-ink-muted)] font-medium">Tenancy duration:</span>
+                            <span class="font-bold text-[var(--to-ink)] tabular-nums" x-text="appTermMonths + ' months'"></span>
                         </div>
                         <div class="pt-2 mt-1 text-[11px] text-amber-950 bg-amber-50 p-2.5 rounded-lg border border-amber-200 leading-relaxed">
                             <strong>Continuous Rent Policy:</strong> Rent is payable every month throughout the agreed tenancy, including semester breaks and holidays, even when you are away.
@@ -697,11 +704,11 @@
 
                     <div class="p-3 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-xl">
                         <label class="flex items-center gap-2.5 cursor-pointer">
-                            <input type="checkbox" name="is_private" value="1"
+                            <input type="checkbox" name="is_private" value="1" :disabled="!selectedRoom || selectedRoom.occupied_count > 0" x-effect="if (!applyModalOpen) $el.checked = false"
                                 class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
                             <div>
-                                <span class="font-bold text-[var(--to-ink)] block">Conquer Private Room</span>
-                                <span class="text-[11px] text-[var(--to-ink-muted)] block">Take the entire room individually (pays double share).</span>
+                                <span class="font-bold text-[var(--to-ink)] block">Request a private room</span>
+                                <span class="text-[11px] text-[var(--to-ink-muted)] block">Available only in an empty room. Rent covers all slots in the room.</span>
                             </div>
                         </label>
                     </div>

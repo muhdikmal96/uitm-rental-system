@@ -120,6 +120,7 @@ class SecurityHardeningTest extends TestCase
     public function test_landlord_cannot_inject_another_landlords_duitnow_qr_path(): void
     {
         Storage::fake('public');
+        Storage::fake(private_storage_disk());
 
         $victimLandlord = User::factory()->create([
             'role' => 'landlord',
@@ -144,7 +145,12 @@ class SecurityHardeningTest extends TestCase
 
         $response = $this->actingAs($attackerLandlord)->post(route('landlord.properties.store'), [
             'title' => 'Attacker House',
+            'authorized_listing' => 1,
             'address' => '456 Jalan Jasin',
+            'allowed_tenancy_durations' => [6],
+            'bank_name' => 'Test Bank',
+            'bank_account_number' => '123456789',
+            'bank_account_holder' => 'Test Owner',
             'monthly_rent' => 900,
             'distance_km' => 2.0,
             'room_count' => 2,
@@ -370,15 +376,12 @@ class SecurityHardeningTest extends TestCase
         // 1. Unauthenticated requests redirect to login
         $this->get(route('properties.verification_document', $property->id))->assertRedirect(route('login'));
         $this->get(route('rental.applications.deposit_receipt', $application->id))->assertRedirect(route('login'));
-        $this->get(route('rent.ledger.receipt', $rentRecord->id))->assertRedirect(route('login'));
 
         // 2. Unauthorized users get 403
         $this->actingAs($landlordB)->get(route('properties.verification_document', $property->id))->assertForbidden();
         $this->actingAs($studentB)->get(route('properties.verification_document', $property->id))->assertForbidden();
         $this->actingAs($studentB)->get(route('rental.applications.deposit_receipt', $application->id))->assertForbidden();
         $this->actingAs($landlordB)->get(route('rental.applications.deposit_receipt', $application->id))->assertForbidden();
-        $this->actingAs($studentB)->get(route('rent.ledger.receipt', $rentRecord->id))->assertForbidden();
-        $this->actingAs($landlordB)->get(route('rent.ledger.receipt', $rentRecord->id))->assertForbidden();
 
         // 3. Authorized owners (student owner, landlord owner, admin) and active tenant can access with no-store headers
         foreach ([$landlordA, $studentA, $admin] as $authorizedUser) {
@@ -386,11 +389,6 @@ class SecurityHardeningTest extends TestCase
             $docResp->assertOk();
             $docResp->assertHeader('X-Content-Type-Options', 'nosniff');
             $this->assertStringContainsString('no-store', (string) $docResp->headers->get('Cache-Control'));
-
-            $rentResp = $this->actingAs($authorizedUser)->get(route('rent.ledger.receipt', $rentRecord->id));
-            $rentResp->assertOk();
-            $rentResp->assertHeader('X-Content-Type-Options', 'nosniff');
-            $this->assertStringContainsString('no-store', (string) $rentResp->headers->get('Cache-Control'));
         }
 
         foreach ([$studentA, $landlordA, $admin] as $authorizedUser) {
@@ -486,11 +484,57 @@ class SecurityHardeningTest extends TestCase
         $allTimeResponse = $this->actingAs($admin)->get(route('admin.reports', ['scope' => 'all']));
         $allTimeResponse->assertOk();
         $allTimeResponse->assertSee('All Time (Cumulative)');
+        $allTimeResponse->assertSee(route('admin.export.excel', ['month' => 'all']));
+        $older = Property::where('title', 'Taman Jasin Report Unit')->firstOrFail()->replicate();
+        $older->title = 'Prior period property';
+        $older->created_at = now('Asia/Kuala_Lumpur')->subMonthNoOverflow();
+        $older->save();
+        $defaultCsv = $this->get(route('admin.export.csv'))->assertOk()->streamedContent();
+        $this->assertStringContainsString('Taman Jasin Report Unit', $defaultCsv);
+        $this->assertStringNotContainsString('Prior period property', $defaultCsv);
+        $this->assertStringContainsString('Prior period property',
+            $this->get(route('admin.export.csv', ['scope' => 'all']))->assertOk()->streamedContent());
+        $previous = now('Asia/Kuala_Lumpur')->subMonthNoOverflow()->format('Y-m');
+        $this->assertStringNotContainsString('Taman Jasin Report Unit',
+            $this->get(route('admin.export.csv', ['month' => $previous]))->streamedContent());
+        $this->assertStringContainsString('Taman Jasin Report Unit',
+            $this->get(route('admin.export.csv', ['month' => $currentMonth]))->streamedContent());
+        $this->get(route('admin.export.excel', ['month' => 'all']))->assertDownload('urhp-governance-report-all.xlsx');
 
         // Styled XLSX export enforces admin role and returns valid spreadsheet
         $this->actingAs($student)->get(route('admin.export.excel'))->assertForbidden();
         $xlsxResp = $this->actingAs($admin)->get(route('admin.export.excel', ['month' => $currentMonth]));
         $xlsxResp->assertOk();
         $this->assertStringContainsString('spreadsheetml.sheet', (string) $xlsxResp->headers->get('Content-Type'));
+    }
+    public function test_failed_resend_keeps_previous_code_and_attempt_count(): void
+    {
+        \Illuminate\Support\Facades\Notification::shouldReceive('send')->once()->andThrow(new \RuntimeException());
+        $pending = ['email' => 'pending@example.com', 'name' => 'Pending', 'verification_code' => '123456'];
+        $this->withSession(['pending_landlord_registration' => $pending, 'pending_otp_attempts' => 3])
+            ->post(route('otp.resend'))->assertSessionHasErrors('email')->assertSessionMissing('status')
+            ->assertSessionHas('pending_landlord_registration', $pending)->assertSessionHas('pending_otp_attempts', 3);
+    }
+
+    public function test_admin_cannot_overwrite_completed_identity_review(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $owner = User::factory()->create(['role' => 'landlord', 'is_identity_verified' => true, 'verification_status' => 'verified']);
+        $this->actingAs($admin)->post(route('admin.landlords.kyc_reject', $owner))->assertStatus(409);
+        $this->assertTrue($owner->fresh()->isIdentityVerified());
+    }
+
+    public function test_profile_and_onboarding_preserve_verified_and_pending_names(): void
+    {
+        foreach (['verified', 'pending_manual_review'] as $state) {
+            $owner = User::factory()->create([
+                'name' => 'Original Owner', 'role' => 'landlord', 'verification_status' => $state,
+                'is_identity_verified' => $state === 'verified',
+            ]);
+            $payload = ['email' => $owner->email, 'name' => 'Another Owner', 'phone_number' => '0123456789'];
+            $this->actingAs($owner)->patch(route('profile.update'), $payload)->assertSessionHasErrors('name');
+            $this->post(route('landlord.onboarding.save'), $payload)->assertSessionHasErrors('name');
+            $this->assertSame('Original Owner', $owner->fresh()->name);
+        }
     }
 }

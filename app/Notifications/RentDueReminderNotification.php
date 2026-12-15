@@ -22,15 +22,16 @@ class RentDueReminderNotification extends Notification implements ShouldQueue
         $this->record = $record;
     }
 
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        // Veto worker-level delivery even when serialized SendQueuedNotifications jobs retain explicit channels.
+        return false;
+    }
+
     public function via(object $notifiable): array
     {
-        $channels = ['database'];
-
-        if (method_exists($notifiable, 'wantsEmailFor') && $notifiable->wantsEmailFor('email_application_status')) {
-            $channels[] = 'mail';
-        }
-
-        return $channels;
+        // Retired under deposit-only workflow: stop new dispatches while preserving class compatibility for historical/queued records.
+        return [];
     }
 
     public function toMail(object $notifiable): MailMessage

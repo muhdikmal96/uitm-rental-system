@@ -8,6 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('rent:send-reminders')
-    ->dailyAt('08:00')
-    ->timezone('Asia/Kuala_Lumpur');
+Schedule::command('tenancies:conclude-expired')
+    ->dailyAt('00:05')
+    ->timezone('Asia/Kuala_Lumpur')
+    ->withoutOverlapping();

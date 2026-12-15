@@ -92,12 +92,18 @@ class PropertyController extends Controller
         // Lazily expire stale applications for this landlord's properties before rendering
         RentalApplication::expireStale(landlordId: $userId);
 
-        // 1. Fetch properties along with rooms, room tenants, student details, rent records, and rental applications
+        // 1. Fetch properties along with rooms, room tenants, student details, and rental applications
         $properties = Property::with([
+            'rooms' => fn ($q) => $q->withCount([
+                'tenants',
+                'applications',
+                'lifestyleProfiles',
+            ]),
             'rooms.activeTenants.student',
+            'rooms.tenants',
+            'rooms.applications',
             'activeTenants.student',
             'activeTenants.room',
-            'activeTenants.rentRecords',
             'rentalApplications.student',
             'rentalApplications.room'
         ])
@@ -122,28 +128,7 @@ class PropertyController extends Controller
             ->latest()
             ->get();
 
-        // 3. Fetch registered students list for room assignment dropdown
-        $students = User::where('role', 'student')->orderBy('name')->get();
-        $currentMonth = now()->format('Y-m');
-
-        // Selectable billing months derived from actual initialized rent records (fallback to current month if none exist)
-        $billingMonths = $properties
-            ->flatMap(fn($p) => $p->activeTenants)
-            ->flatMap(fn($t) => $t->rentRecords)
-            ->pluck('billing_month')
-            ->unique()
-            ->sort()
-            ->mapWithKeys(fn($m) => [$m => \Carbon\Carbon::createFromFormat('Y-m', $m)->format('F Y')]);
-
-        if ($billingMonths->isEmpty()) {
-            $billingMonths = collect([$currentMonth => now()->format('F Y')]);
-        }
-
-        if (!$billingMonths->has($currentMonth)) {
-            $currentMonth = $billingMonths->keys()->first();
-        }
-
-        return view('landlord.properties', compact('properties', 'stats', 'students', 'pendingApplications', 'currentMonth', 'billingMonths'));
+        return view('landlord.properties', compact('properties', 'stats', 'pendingApplications'));
     }
 
     /**
@@ -194,7 +179,7 @@ class PropertyController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'address' => 'required|string',
-            'monthly_rent' => 'required|numeric|min:1',
+            'monthly_rent' => 'required|numeric|decimal:0,2|min:1|max:99999999.99',
             'distance_km' => 'required|numeric|min:0',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
@@ -202,12 +187,13 @@ class PropertyController extends Controller
             'gender_preference' => 'nullable|string|in:Any / Mixed,Male Only,Female Only',
             'furnishing' => 'required|string|in:Fully Furnished,Partially Furnished,Unfurnished',
             'custom_amenities' => 'nullable|string|max:255',
+            'authorized_listing' => 'required|accepted',
             'verification_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'property_images' => 'required|array|min:1|max:10',
             'property_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             'property_video' => 'nullable|file|mimes:mp4,mov,webm|max:25600',
             'house_rules' => 'nullable|string|max:3000',
-            'deposit_amount' => 'nullable|numeric|min:0',
+            'deposit_amount' => 'nullable|numeric|decimal:0,2|min:0|max:99999999.99',
             'allowed_tenancy_durations' => 'required|array|min:1',
             'allowed_tenancy_durations.*' => 'integer|in:3,4,6,12',
             'bank_name' => 'required|string|max:100',
@@ -219,8 +205,9 @@ class PropertyController extends Controller
             'property_images.max' => 'You can upload a maximum of 10 property photos.',
         ]);
 
-        // Upload Ownership Document to private storage
+        // Keep the utility bill in private storage.
         $docPath = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
+        abort_unless($docPath, 503, 'The bill could not be stored. Please retry.');
 
         // Upload Multiple Property Photos
         $uploadedImages = [];
@@ -277,6 +264,7 @@ class PropertyController extends Controller
             'furnishing' => $validated['furnishing'],
             'amenities' => $amenities,
             'verification_document' => $docPath,
+            'authorized_at' => now(),
             'property_image' => $uploadedImages[0] ?? null, // First image as cover thumbnail
             'property_images' => $uploadedImages,           // Full photo gallery
             'property_video' => $videoPath,
@@ -315,6 +303,14 @@ class PropertyController extends Controller
      */
     public function update(Request $request, $id)
     {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $id) {
+            Property::lockForUpdate()->findOrFail($id);
+            return $this->updateLocked($request, $id);
+        });
+    }
+
+    private function updateLocked(Request $request, $id)
+    {
         $property = Property::findOrFail($id);
 
         if (Auth::user()->role !== 'admin' && (int)$property->user_id !== (int)Auth::id()) {
@@ -324,7 +320,7 @@ class PropertyController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'address' => 'required|string',
-            'monthly_rent' => 'required|numeric|min:1',
+            'monthly_rent' => 'required|numeric|decimal:0,2|min:1|max:99999999.99',
             'distance_km' => 'required|numeric|min:0',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
@@ -339,7 +335,7 @@ class PropertyController extends Controller
             'property_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             'property_video' => 'nullable|file|mimes:mp4,mov,webm|max:25600',
             'house_rules' => 'nullable|string|max:3000',
-            'deposit_amount' => 'nullable|numeric|min:0',
+            'deposit_amount' => 'nullable|numeric|decimal:0,2|min:0|max:99999999.99',
             'allowed_tenancy_durations' => 'required|array|min:1',
             'allowed_tenancy_durations.*' => 'integer|in:3,4,6,12',
             'bank_name' => 'required|string|max:100',
@@ -389,15 +385,29 @@ class PropertyController extends Controller
 
         $wasRejectedAndResubmitted = false;
 
-        // Handle re-upload of ownership document if provided (locked once URHP-verified for non-admins)
-        if ($request->hasFile('verification_document') && ($property->status !== 'verified' || Auth::user()->role === 'admin')) {
-            $updateData['verification_document'] = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
-            // Reset to pending for URHP re-verification if rejected
-            if ($property->status === 'rejected') {
-                $updateData['status'] = 'pending';
-                $updateData['rejection_reason'] = null;
-                $wasRejectedAndResubmitted = true;
+        $relocated = trim($validated['address']) !== trim($property->address);
+        foreach (['latitude', 'longitude'] as $coordinate) {
+            if (isset($validated[$coordinate]) && ($property->$coordinate === null
+                || round((float) $validated[$coordinate], 6) !== round((float) $property->$coordinate, 6))) {
+                $relocated = true;
             }
+        }
+        if ($relocated || $request->hasFile('verification_document')) {
+            abort_unless($property->user_id === Auth::id(), 403);
+            if ($property->activeTenants()->exists() || $property->rentalApplications()
+                ->whereIn('rental_applications.status', ['pending', 'contract_offered', 'awaiting_deposit', 'payment_submitted'])->exists()) {
+                return back()->withErrors(['address' => 'Resolve active tenancies and open applications before changing location or evidence.'])->withInput();
+            }
+            $request->validate([
+                'verification_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+                'authorized_listing' => 'required|accepted',
+            ]);
+            $updateData['verification_document'] = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
+            abort_unless($updateData['verification_document'], 503, 'The bill could not be stored. Please retry.');
+            $updateData['authorized_at'] = now();
+            $updateData['status'] = 'pending';
+            $updateData['rejection_reason'] = null;
+            $wasRejectedAndResubmitted = true;
         }
 
         // Handle photo reordering, removal, and new uploads
@@ -509,18 +519,50 @@ class PropertyController extends Controller
             abort(403, 'Unauthorized action: You do not have ownership permission to delete this property listing.');
         }
 
-        $hasHistory = $property->allTenants()->exists() || $property->rentalApplications()->exists();
+        $outcome = \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $lockedProperty = Property::whereKey($id)->lockForUpdate()->firstOrFail();
+            $lockedProperty->rooms()->lockForUpdate()->get();
 
-        if ($hasHistory) {
-            return $this->archive($id);
+            $hasHistory = $lockedProperty->allTenants()->exists()
+                || $lockedProperty->rentalApplications()->exists()
+                || $lockedProperty->rooms()->archived()->exists()
+                || $lockedProperty->rooms()->whereHas('lifestyleProfiles')->exists();
+
+            if ($hasHistory) {
+                if (!$lockedProperty->isArchived()) {
+                    $lockedProperty->update(['archived_at' => now()]);
+                }
+                return [
+                    'archived' => true,
+                    'title' => $lockedProperty->title,
+                ];
+            }
+
+            $title = $lockedProperty->title;
+            $lockedProperty->rooms()->delete();
+            $lockedProperty->delete();
+
+            return [
+                'archived' => false,
+                'title' => $title,
+            ];
+        });
+
+        if ($outcome['archived']) {
+            return redirect()->route('landlord.properties')
+                ->with('success', "Property '{$outcome['title']}' has been archived. It is now hidden from public search while historical tenancy records remain safe.");
         }
 
-        $title = $property->title;
-        $property->rooms()->delete();
-        $property->delete();
-
         return redirect()->route('landlord.properties')
-            ->with('success', "Property '{$title}' has been permanently deleted.");
+            ->with('success', "Property '{$outcome['title']}' has been permanently deleted.");
+    }
+
+    /**
+     * ANSI SQL expression for active room capacity sum (returns NULL when zero active rooms exist).
+     */
+    private function activeCapacitySql(): string
+    {
+        return '(SELECT SUM(capacity) FROM property_rooms WHERE property_id = properties.id AND archived_at IS NULL AND capacity > 0)';
     }
 
     /**
@@ -530,8 +572,13 @@ class PropertyController extends Controller
      */
     protected function buildDirectoryQuery(Request $request): array
     {
-        // Eager load landlord, rooms, and room tenants (Only verified, unarchived listings with active landlords)
-        $query = Property::with(['landlord', 'rooms.tenants', 'allTenants.student'])
+        // Eager load landlord, active rooms, and room tenants (Only verified, unarchived listings with active landlords)
+        $query = Property::with([
+            'landlord',
+            'rooms' => fn ($q) => $q->whereNull('archived_at'),
+            'rooms.activeTenants',
+            'allTenants.student',
+        ])
             ->where('status', 'verified')
             ->whereNull('archived_at')
             ->whereHas('landlord', fn($q) => $q->where('status', 'active'));
@@ -565,10 +612,11 @@ class PropertyController extends Controller
             });
         }
 
-        // Filter by maximum room budget per pax (against individual room rent / share cost)
+        // Filter by maximum room budget per pax (requires active room capacity > 0)
         if ($request->filled('max_budget')) {
+            $capSql = $this->activeCapacitySql();
             $query->whereRaw(
-                '(monthly_rent / GREATEST(1, COALESCE((SELECT SUM(capacity) FROM property_rooms WHERE property_id = properties.id AND capacity > 0), properties.room_count * 2))) <= ?',
+                "COALESCE({$capSql}, 0) > 0 AND (monthly_rent / {$capSql}) <= CAST(? AS DECIMAL(10,2))",
                 [(float) $request->max_budget]
             );
         }
@@ -602,10 +650,13 @@ class PropertyController extends Controller
                 $query->orderBy('distance_km', 'asc');
                 break;
             case 'lowest_price':
-                $query->orderByRaw('(monthly_rent / GREATEST(1, COALESCE((SELECT SUM(capacity) FROM property_rooms WHERE property_id = properties.id AND capacity > 0), properties.room_count * 2))) ASC');
+                $capSql = $this->activeCapacitySql();
+                $query->orderByRaw("CASE WHEN COALESCE({$capSql}, 0) > 0 THEN 0 ELSE 1 END ASC")
+                    ->orderByRaw("CASE WHEN COALESCE({$capSql}, 0) > 0 THEN (monthly_rent / {$capSql}) ELSE NULL END ASC");
                 break;
             case 'most_vacancies':
-                $query->orderByRaw('(COALESCE((SELECT SUM(GREATEST(0, pr.capacity - (SELECT COUNT(*) FROM room_tenants rt WHERE rt.property_room_id = pr.id AND rt.status = \'active\'))) FROM property_rooms pr WHERE pr.property_id = properties.id AND pr.is_private = false), 0)) DESC');
+                $vacExpr = 'pr.capacity - (SELECT COUNT(*) FROM room_tenants rt WHERE rt.property_room_id = pr.id AND rt.status = \'active\')';
+                $query->orderByRaw("(COALESCE((SELECT SUM(CASE WHEN ({$vacExpr}) > 0 THEN ({$vacExpr}) ELSE 0 END) FROM property_rooms pr WHERE pr.property_id = properties.id AND pr.archived_at IS NULL AND pr.is_private = false), 0)) DESC");
                 break;
             default:
                 $query->latest();
@@ -640,11 +691,26 @@ class PropertyController extends Controller
      */
     public function approve($id)
     {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            Property::lockForUpdate()->findOrFail($id);
+            return $this->approveLocked($id);
+        });
+    }
+
+    private function approveLocked($id)
+    {
         if (Auth::user()->role !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 
         $property = Property::with('landlord')->findOrFail($id);
+        abort_unless($property->status === 'pending'
+            && request('review_token') === $property->reviewToken(), 409, 'Reload the current submission.');
+        $disk = Storage::disk(private_storage_disk());
+        if (!$property->verification_document || !$property->authorized_at || !$property->landlord?->isIdentityVerified()
+            || !$disk->exists($property->verification_document) || $disk->size($property->verification_document) < 1) {
+            return back()->with('error', 'Identity, a utility bill and the authority declaration are required. Request a corrected submission.');
+        }
         $property->update(['status' => 'verified']);
 
         if ($property->landlord) {
@@ -663,6 +729,14 @@ class PropertyController extends Controller
      */
     public function reject(Request $request, $id)
     {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $id) {
+            Property::lockForUpdate()->findOrFail($id);
+            return $this->rejectLocked($request, $id);
+        });
+    }
+
+    private function rejectLocked(Request $request, $id)
+    {
         if (Auth::user()->role !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
@@ -672,6 +746,8 @@ class PropertyController extends Controller
         ]);
 
         $property = Property::with('landlord')->findOrFail($id);
+        abort_unless($property->status === 'pending'
+            && request('review_token') === $property->reviewToken(), 409, 'Reload the current submission.');
         $property->update([
             'status' => 'rejected',
             'rejection_reason' => $request->rejection_reason,
@@ -705,7 +781,7 @@ class PropertyController extends Controller
             . "Listing: {$property->title}\n"
             . "Status: REJECTED\n"
             . "Reason: {$request->rejection_reason}\n\n"
-            . "Please re-upload a clear utility bill / proof of ownership or contact URHP for further clarification.";
+            . "Please upload a recent electricity or water bill showing the listing address and issue date, or contact URHP for clarification.";
 
         Message::create([
             'conversation_id' => $conversation->id,
@@ -727,7 +803,7 @@ class PropertyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $query = Property::with('landlord')->latest();
+        $query = Property::with(['landlord', 'rooms.activeTenants.student:id,name'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -806,16 +882,21 @@ class PropertyController extends Controller
 
             $reportId = null;
             if ($request->filled('report_id')) {
-                $report = \App\Models\LandlordReport::where('landlord_id', $landlord->id)->find($request->report_id);
+                $report = \App\Models\LandlordReport::where('landlord_id', $landlord->id)->lockForUpdate()->findOrFail($request->report_id);
                 if ($report) {
                     $reportId = $report->id;
+                    $previous = $report->status;
                     $report->update([
                         'status' => 'resolved',
                         'resolution_action' => 'landlord_suspended',
                         'resolution_reason' => $request->reason,
                         'assigned_admin_id' => Auth::id(),
+                        'reviewed_at' => $report->reviewed_at ?? now(),
                         'resolved_at' => now(),
                     ]);
+                    if ($previous !== 'resolved') {
+                        $report->reporter?->notify(new \App\Notifications\ReportStatusChanged($report));
+                    }
                 }
             }
 
@@ -869,20 +950,31 @@ class PropertyController extends Controller
      */
     public function resubmit(Request $request, $id)
     {
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $id) {
+            Property::lockForUpdate()->findOrFail($id);
+            return $this->resubmitLocked($request, $id);
+        });
+    }
+
+    private function resubmitLocked(Request $request, $id)
+    {
         $property = Property::where('id', $id)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
         $request->validate([
+            'authorized_listing' => 'required|accepted',
             'verification_document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
-        delete_private_or_legacy_file($property->verification_document);
+        abort_unless($property->status === 'rejected', 409);
 
         $docPath = $request->file('verification_document')->store('private/verification_documents', private_storage_disk());
+        abort_unless($docPath, 503, 'The bill could not be stored. Please retry.');
 
         $property->update([
             'verification_document' => $docPath,
+            'authorized_at' => now(),
             'status' => 'pending',
             'rejection_reason' => null,
         ]);
@@ -937,67 +1029,38 @@ class PropertyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        return view('admin.governance-report', $this->governanceData($request));
+    }
+
+    private function governanceData(Request $request): array
+    {
         $isAllTime = $request->query('scope') === 'all' || $request->query('month') === 'all';
-        $rawMonth = (string) $request->query('month', '');
-        $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth)
-            ? $rawMonth
-            : now('Asia/Kuala_Lumpur')->format('Y-m');
+        $rawMonth = $request->query('month');
+        $selectedMonth = is_string($rawMonth) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $rawMonth)
+            ? $rawMonth : now('Asia/Kuala_Lumpur')->format('Y-m');
+        $startDate = \Carbon\Carbon::createFromFormat('!Y-m', $selectedMonth, 'Asia/Kuala_Lumpur');
+        $periodLabel = $isAllTime ? 'All Time (Cumulative)' : $startDate->format('F Y');
+        $period = static function ($query, $column = 'created_at') use ($isAllTime, $startDate) {
+            return $isAllTime ? $query : $query->where($column, '>=', $startDate)
+                ->where($column, '<', $startDate->copy()->addMonth());
+        };
 
-        if ($isAllTime) {
-            $periodLabel = 'All Time (Cumulative)';
-            $verifiedPropertiesCount = Property::where('status', 'verified')->whereNull('archived_at')->count();
-            $pendingPropertiesCount = Property::where('status', 'pending')->count();
-            $activeLandlordsCount = User::where('role', 'landlord')->where('status', 'active')->count();
-            $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')->count();
-            $incidentReportsCount = \App\Models\LandlordReport::count();
+        $listings = $period(Property::query());
+        $owners = $period(User::where('role', 'landlord'));
+        $verifiedPropertiesCount = (clone $listings)->where('status', 'verified')->whereNull('archived_at')->count();
+        $pendingPropertiesCount = (clone $listings)->where('status', 'pending')->count();
+        $rejectedCount = (clone $listings)->where('status', 'rejected')->count();
+        $activeLandlordsCount = (clone $owners)->where('status', 'active')->count();
+        $suspendedLandlordsCount = (clone $owners)->where('status', 'suspended')->count();
+        $activeTenanciesCount = $period(\App\Models\RoomTenant::active())->count();
+        $properties = $listings->with('landlord')->withCount('activeTenants')->latest()->get();
+        $reports = $period(\App\Models\LandlordReport::query(), 'submitted_at')
+            ->with(['landlord', 'property'])->orderByDesc('submitted_at')->get();
+        $incidentReportsCount = $reports->count();
 
-            $properties = Property::with('landlord')->withCount('activeTenants')->orderByDesc('created_at')->get();
-            $reports = \App\Models\LandlordReport::with(['landlord', 'property'])->orderByDesc('submitted_at')->get();
-        } else {
-            $startDate = \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth, 'Asia/Kuala_Lumpur')->startOfMonth();
-            $endDate = $startDate->copy()->endOfMonth();
-            $periodLabel = $startDate->format('F Y');
-
-            $verifiedPropertiesCount = Property::where('status', 'verified')
-                ->whereNull('archived_at')
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->count();
-            $pendingPropertiesCount = Property::where('status', 'pending')
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->count();
-            $activeLandlordsCount = User::where('role', 'landlord')
-                ->where('status', 'active')
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->count();
-            $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->count();
-            $incidentReportsCount = \App\Models\LandlordReport::whereBetween('submitted_at', [$startDate, $endDate])
-                ->count();
-
-            $properties = Property::with('landlord')
-                ->withCount('activeTenants')
-                ->whereBetween('created_at', [$startDate, $endDate])
-                ->orderByDesc('created_at')
-                ->get();
-            $reports = \App\Models\LandlordReport::with(['landlord', 'property'])
-                ->whereBetween('submitted_at', [$startDate, $endDate])
-                ->orderByDesc('submitted_at')
-                ->get();
-        }
-
-        return view('admin.governance-report', compact(
-            'isAllTime',
-            'selectedMonth',
-            'periodLabel',
-            'verifiedPropertiesCount',
-            'pendingPropertiesCount',
-            'activeLandlordsCount',
-            'activeTenanciesCount',
-            'incidentReportsCount',
-            'properties',
-            'reports'
-        ));
+        return compact('isAllTime', 'selectedMonth', 'periodLabel', 'verifiedPropertiesCount',
+            'pendingPropertiesCount', 'activeLandlordsCount', 'activeTenanciesCount', 'incidentReportsCount',
+            'properties', 'reports', 'rejectedCount', 'suspendedLandlordsCount');
     }
 
     /**
@@ -1009,34 +1072,19 @@ class PropertyController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $rawMonth = (string) $request->query('month', '');
-        $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth)
-            ? $rawMonth
-            : now('Asia/Kuala_Lumpur')->format('Y-m');
-
-        $startDate = \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth, 'Asia/Kuala_Lumpur')->startOfMonth();
-        $endDate = $startDate->copy()->endOfMonth();
-        $periodLabel = $startDate->format('F Y');
-
+        $data = $this->governanceData($request);
+        $selectedMonth = $data['isAllTime'] ? 'all' : $data['selectedMonth'];
+        $periodLabel = $data['periodLabel'].' | Current status of records created or submitted in this period';
+        $properties = $data['properties'];
+        $reports = $data['reports'];
         $metrics = [
-            'Verified Active Properties' => Property::where('status', 'verified')->whereNull('archived_at')->whereBetween('created_at', [$startDate, $endDate])->count(),
-            'Pending Verification Properties' => Property::where('status', 'pending')->whereBetween('created_at', [$startDate, $endDate])->count(),
-            'Rejected Properties' => Property::where('status', 'rejected')->whereBetween('created_at', [$startDate, $endDate])->count(),
-            'Active Landlords' => User::where('role', 'landlord')->where('status', 'active')->whereBetween('created_at', [$startDate, $endDate])->count(),
-            'Active Student Tenancies' => \App\Models\RoomTenant::where('status', 'active')->whereBetween('created_at', [$startDate, $endDate])->count(),
-            'Landlord Incident Reports' => \App\Models\LandlordReport::whereBetween('submitted_at', [$startDate, $endDate])->count(),
+            'Verified Active Properties' => $data['verifiedPropertiesCount'],
+            'Pending Verification Properties' => $data['pendingPropertiesCount'],
+            'Rejected Properties' => $data['rejectedCount'],
+            'Active Landlords' => $data['activeLandlordsCount'],
+            'Active Student Tenancies' => $data['activeTenanciesCount'],
+            'Landlord Incident Reports' => $data['incidentReportsCount'],
         ];
-
-        $properties = Property::with('landlord')
-            ->withCount('activeTenants')
-            ->whereBetween('created_at', [$startDate, $endDate])
-            ->orderByDesc('created_at')
-            ->get();
-
-        $reports = \App\Models\LandlordReport::with(['landlord', 'property'])
-            ->whereBetween('submitted_at', [$startDate, $endDate])
-            ->orderByDesc('submitted_at')
-            ->get();
 
         $exporter = new \App\Services\GovernanceExcelExporter();
         $filePath = $exporter->build($periodLabel, $metrics, $properties, $reports);
@@ -1052,7 +1100,7 @@ class PropertyController extends Controller
     /**
      * Admin action: Stream a formula-safe CSV governance summary report for URHP/HEP.
      */
-    public function adminExportCsv(): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function adminExportCsv(Request $request): \Symfony\Component\HttpFoundation\StreamedResponse
     {
         if (strtolower(Auth::user()->role ?? '') !== 'admin') {
             abort(403, 'Unauthorized action.');
@@ -1066,21 +1114,22 @@ class PropertyController extends Controller
             return $str;
         };
 
-        $verifiedCount = Property::where('status', 'verified')->whereNull('archived_at')->count();
-        $pendingCount = Property::where('status', 'pending')->count();
-        $rejectedCount = Property::where('status', 'rejected')->count();
-        $activeLandlordsCount = User::where('role', 'landlord')->where('status', 'active')->count();
-        $suspendedLandlordsCount = User::where('role', 'landlord')->where('status', 'suspended')->count();
-        $activeTenanciesCount = \App\Models\RoomTenant::where('status', 'active')->count();
-        $openReportsCount = \App\Models\LandlordReport::whereIn('status', ['submitted', 'under_review'])->count();
-        $closedReportsCount = \App\Models\LandlordReport::whereIn('status', ['resolved', 'dismissed'])->count();
-
-        $properties = Property::with('landlord')->withCount(['activeTenants'])->orderBy('id')->get();
-        $reports = \App\Models\LandlordReport::with(['landlord', 'property'])->orderByDesc('submitted_at')->get();
-
-        $filename = 'urhp-governance-report-' . now()->format('Y-m-d') . '.csv';
+        $data = $this->governanceData($request);
+        $periodLabel = $data['periodLabel'];
+        $properties = $data['properties'];
+        $reports = $data['reports'];
+        $verifiedCount = $data['verifiedPropertiesCount'];
+        $pendingCount = $data['pendingPropertiesCount'];
+        $rejectedCount = $data['rejectedCount'];
+        $activeLandlordsCount = $data['activeLandlordsCount'];
+        $suspendedLandlordsCount = $data['suspendedLandlordsCount'];
+        $activeTenanciesCount = $data['activeTenanciesCount'];
+        $openReportsCount = $reports->whereIn('status', ['submitted', 'under_review'])->count();
+        $closedReportsCount = $reports->whereIn('status', ['resolved', 'dismissed'])->count();
+        $filename = 'urhp-governance-report-'.($data['isAllTime'] ? 'all' : $data['selectedMonth']).'.csv';
 
         return response()->streamDownload(function () use (
+            $periodLabel,
             $sanitizeCell,
             $verifiedCount,
             $pendingCount,
@@ -1099,6 +1148,7 @@ class PropertyController extends Controller
 
             fputcsv($out, ['URHP Governance Summary Report', 'Generated At', now()->toDateTimeString()]);
             fputcsv($out, []);
+            fputcsv($out, ['Current status of records created or submitted in', $periodLabel]);
             fputcsv($out, ['Metric', 'Count']);
             fputcsv($out, ['Verified Active Properties', $verifiedCount]);
             fputcsv($out, ['Pending Verification Properties', $pendingCount]);

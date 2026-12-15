@@ -8,7 +8,7 @@
         </p>
     </header>
 
-    @if ($user->google_id)
+    @if (!$user->canManageLocalPassword())
         <!-- Google SSO Protected Notice -->
         <div class="skeuo-well p-5 rounded-2xl text-xs text-[var(--to-ink-secondary)] flex items-start gap-4">
             <svg class="w-6 h-6 shrink-0 mt-0.5" viewBox="0 0 24 24">

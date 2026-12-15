@@ -1,0 +1,417 @@
+<mxfile host="65bd71144e">
+    <diagram id="uitm-use-case-latest" name="UiTM Rental System Use Case (Latest)">
+        <mxGraphModel dx="1112" dy="815" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2380" pageHeight="1040" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="p1_boundary" parent="1" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" value="Rental Accommodation and Housemate Matching System for UiTM Jasin (Part 1: UC001-UC021)" vertex="1">
+                    <mxGeometry height="960" width="720" x="190" y="30" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc001" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC001 Register Account" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="50" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc007" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC007 Submit e-KYC" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="105" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc010" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC010 Create Listing" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="160" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc011" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC011 View Listings" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="215" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc012" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC012 Update Listing" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="270" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc013" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC013 Archive Listing" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="325" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc014" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC014 Delete Listing" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="380" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc015" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC015 Add Room" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="435" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc016" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC016 Update Room" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="490" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc017" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC017 Delete Room" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="545" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc018" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC018 Assign Tenant" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="600" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc019" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC019 Remove Tenant" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="655" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc004" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC004 View Profile" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="725" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc005" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC005 Edit Profile" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="780" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc006" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC006 View Notifications" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="835" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc008" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC008 Review e-KYC" vertex="1">
+                    <mxGeometry height="38" width="220" x="35" y="895" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc002" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC002 Send Verification Code" vertex="1">
+                    <mxGeometry height="38" width="220" x="465" y="105" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc003" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC003 Send Notification" vertex="1">
+                    <mxGeometry height="38" width="220" x="465" y="195" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc009" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC009 Browse Listings" vertex="1">
+                    <mxGeometry height="38" width="220" x="465" y="305" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc020" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC020 Update Lifestyle Preferences" vertex="1">
+                    <mxGeometry height="38" width="220" x="465" y="385" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_uc021" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC021 View Housemates" vertex="1">
+                    <mxGeometry height="38" width="220" x="465" y="465" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_bus_dot" parent="p1_boundary" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+                    <mxGeometry height="6" width="6" x="372" y="211" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_inc_007_bus" edge="1" parent="p1_boundary" source="p1_uc007" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p1_bus_dot">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="375" y="124" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p1_inc_010_bus" edge="1" parent="p1_boundary" source="p1_uc010" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p1_bus_dot">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="375" y="179" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p1_inc_012_bus" edge="1" parent="p1_boundary" source="p1_uc012" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p1_bus_dot">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="375" y="289" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p1_inc_008_bus" edge="1" parent="p1_boundary" source="p1_uc008" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p1_bus_dot">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="375" y="914" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p1_inc_bus_003" edge="1" parent="p1_boundary" source="p1_bus_dot" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9.5;fontStyle=2;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="p1_uc003" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_actor_landlord" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="Landlord" vertex="1">
+                    <mxGeometry height="85" width="45" x="40" y="340" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_actor_admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="URHP Admin" vertex="1">
+                    <mxGeometry height="85" width="45" x="40" y="805" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_actor_student" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="Student" vertex="1">
+                    <mxGeometry height="85" width="45" x="975" y="560" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_001" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc001">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_007" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc007">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_010" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc010">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_011" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc011">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_012" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc012">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_013" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc013">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_014" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc014">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_015" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc015">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_016" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc016">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_017" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc017">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_018" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc018">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_019" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc019">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_004" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.35;" target="p1_uc004">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_005" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.35;" target="p1_uc005">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_l_006" edge="1" parent="1" source="p1_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.35;" target="p1_uc006">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_a_004" edge="1" parent="1" source="p1_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.65;" target="p1_uc004">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_a_005" edge="1" parent="1" source="p1_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.65;" target="p1_uc005">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_a_006" edge="1" parent="1" source="p1_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.65;" target="p1_uc006">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_a_008" edge="1" parent="1" source="p1_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p1_uc008">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_001" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc001">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="935" y="596" />
+                            <mxPoint x="935" y="99" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p1_e_s_009" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc009">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_020" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc020">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_021" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc021">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_004" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc004">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_005" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc005">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_e_s_006" edge="1" parent="1" source="p1_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p1_uc006">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p1_inc_001_002" edge="1" parent="1" source="p1_uc001" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;fontSize=9.5;fontStyle=2;fontColor=#000000;exitX=1;exitY=0.65;entryX=0;entryY=0.4;" target="p1_uc002" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_boundary" parent="1" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;swimlaneFillColor=#ffffff;fontFamily=Helvetica;" value="Rental Accommodation and Housemate Matching System for UiTM Jasin (Part 2: UC022-UC038)" vertex="1">
+                    <mxGeometry height="960" width="880" x="1250" y="30" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc024" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC024 Review Application" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="55" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc027" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC027 Verify Deposit" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="175" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc030" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC030 Update Rent Status" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="235" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc035" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC035 Verify Listing" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="295" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc031" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC031 Send Message" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="448.5" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc034" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC034 Review Complaint" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="545" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc036" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC036 View Landlords" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="610" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc037" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC037 Update Landlord Status" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="675" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc038" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC038 View Report" vertex="1">
+                    <mxGeometry height="38" width="215" x="35" y="740" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc022" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC022 Apply Rental" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="55" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc023" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC023 Withdraw Application" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="115" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc025" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC025 Sign Agreement" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="175" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc026" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC026 Submit Deposit" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="235" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc029" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC029 Submit Rent" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="295" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc032" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC032 Report Landlord" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="355" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc028" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC028 View Accommodation" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="545" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc033" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC033 View Complaints" vertex="1">
+                    <mxGeometry height="38" width="215" x="630" y="610" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_uc003" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontSize=10.5;fontColor=#000000;fontFamily=Helvetica;" value="UC003 Send Notification" vertex="1">
+                    <mxGeometry height="42" width="160" x="360" y="375" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_bus_left" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+                    <mxGeometry height="6" width="6" x="272" y="393" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_bus_right" parent="p2_boundary" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+                    <mxGeometry height="6" width="6" x="602" y="393" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_inc_024_bus" edge="1" parent="p2_boundary" source="p2_uc024" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_left">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="275" y="74" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_027_bus" edge="1" parent="p2_boundary" source="p2_uc027" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_left">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="275" y="194" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_030_bus" edge="1" parent="p2_boundary" source="p2_uc030" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_left">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="275" y="254" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_035_bus" edge="1" parent="p2_boundary" source="p2_uc035" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_left">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="275" y="314" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_left_003" edge="1" parent="p2_boundary" source="p2_bus_left" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontStyle=2;fontColor=#000000;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="p2_uc003" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" y="-8" as="geometry">
+                        <mxPoint as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_022_bus" edge="1" parent="p2_boundary" source="p2_uc022" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="74" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_023_bus" edge="1" parent="p2_boundary" source="p2_uc023" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="134" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_025_bus" edge="1" parent="p2_boundary" source="p2_uc025" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="194" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_026_bus" edge="1" parent="p2_boundary" source="p2_uc026" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="254" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_029_bus" edge="1" parent="p2_boundary" source="p2_uc029" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="314" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_032_bus" edge="1" parent="p2_boundary" source="p2_uc032" style="endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.5;entryX=0.5;entryY=0.5;" target="p2_bus_right">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="605" y="374" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_right_003" edge="1" parent="p2_boundary" source="p2_bus_right" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontStyle=2;fontColor=#000000;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="p2_uc003" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" x="-0.2195" y="4" as="geometry">
+                        <mxPoint as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="p2_inc_031_003" edge="1" parent="p2_boundary" source="p2_uc031" style="endArrow=open;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontStyle=2;fontColor=#000000;exitX=0.85;exitY=0.15;entryX=0;entryY=1;entryDx=0;entryDy=0;" target="p2_uc003" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_actor_landlord" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="Landlord" vertex="1">
+                    <mxGeometry height="85" width="45" x="1100" y="185" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_actor_admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="URHP Admin" vertex="1">
+                    <mxGeometry height="85" width="45" x="1100" y="575" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_actor_student" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;fontFamily=Helvetica;" value="Student" vertex="1">
+                    <mxGeometry height="85" width="45" x="2200" y="455" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_l_024" edge="1" parent="1" source="p2_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc024">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_l_027" edge="1" parent="1" source="p2_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc027">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_l_030" edge="1" parent="1" source="p2_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc030">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_l_031" edge="1" parent="1" source="p2_actor_landlord" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.35;" target="p2_uc031">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_031" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.65;" target="p2_uc031">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_034" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc034">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_035" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc035">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_036" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc036">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_037" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc037">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_a_038" edge="1" parent="1" source="p2_actor_admin" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=1;exitY=0.42;entryX=0;entryY=0.5;" target="p2_uc038">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_022" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc022">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_023" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc023">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_025" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc025">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_026" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc026">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_031" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc031">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_028" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc028">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_029" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc029">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_032" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc032">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="p2_e_s_033" edge="1" parent="1" source="p2_actor_student" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1.1;exitX=0;exitY=0.42;entryX=1;entryY=0.5;" target="p2_uc033">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

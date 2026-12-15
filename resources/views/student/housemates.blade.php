@@ -16,9 +16,9 @@
         get computedEndDate() {
             if (!this.appCheckIn) return 'Select start date';
             const parts = this.appCheckIn.split('-');
-            const d = new Date(parts[0], parts[1] - 1, parts[2]);
-            d.setMonth(d.getMonth() + parseInt(this.appTermMonths));
-            d.setDate(d.getDate() - 1);
+            const month = Number(parts[1]) - 1 + Number(this.appTermMonths);
+            const lastDay = new Date(parts[0], month + 1, 0).getDate();
+            const d = new Date(parts[0], month, Math.min(Number(parts[2]), lastDay) - 1);
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         },
         onCheckInChange() {},
@@ -94,9 +94,9 @@
 
             <!-- Setup Reminder if Profile not configured yet -->
             @if (!$myProfile)
-                <div class="animate-enter bg-[var(--to-ice)]/75 border border-[var(--to-border-strong)] border-l-4 border-l-[var(--to-primary)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+                <div class="animate-enter bg-gradient-to-r from-teal-50 via-[#E3F4F2] to-emerald-50/90 border border-[var(--to-primary)]/35 border-l-4 border-l-[var(--to-primary)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-white text-[var(--to-deep)] border border-[var(--to-border)] flex items-center justify-center shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-[var(--to-primary)]/15 text-[var(--to-deep)] border border-[var(--to-primary)]/25 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -105,7 +105,7 @@
                         <div class="min-w-0">
                             <h2 class="text-xs font-extrabold text-[var(--to-deepest)]">Complete Your Lifestyle Profile</h2>
                             <p class="text-xs text-[var(--to-ink-secondary)] mt-0.5">
-                                Answer a few quick questions about your living habits to find compatible roommates.
+                                Answer a few quick questions about your living habits to unlock compatibility scores.
                             </p>
                         </div>
                     </div>
@@ -127,7 +127,7 @@
                     <div class="max-w-md mx-auto space-y-1">
                         <h2 class="text-base font-extrabold text-[var(--to-ink)]">Your Room is Fully Occupied</h2>
                         <p class="text-xs text-[var(--to-ink-muted)] leading-relaxed">
-                            All {{ $myActiveRoom?->capacity ?? 2 }} slots in {{ $myActiveRoom?->room_name ?? 'your room' }} at {{ $myActiveRoom?->property?->title ?? 'your residence' }} are actively filled ({{ $myActiveRoom?->tenants->count() ?? 2 }}/{{ $myActiveRoom?->capacity ?? 2 }} occupants). You do not have any vacant slots to fill.
+                            All {{ $myActiveRoom?->capacity ?? 2 }} slots in {{ $myActiveRoom?->room_name ?? 'your room' }} at {{ $myActiveRoom?->property?->title ?? 'your residence' }} are actively filled ({{ $myActiveRoom?->activeTenants->count() ?? 2 }}/{{ $myActiveRoom?->capacity ?? 2 }} occupants). You do not have any vacant slots to fill.
                         </p>
                     </div>
                     <a href="{{ route('student.accommodation') }}"
@@ -200,22 +200,30 @@
 
                                     <!-- Compatibility Pill -->
                                     <div class="shrink-0">
-                                        <span class="px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums
-                                            {{ $candidate->compatibility_score >= 80 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : '' }}
-                                            {{ $candidate->compatibility_score >= 60 && $candidate->compatibility_score < 80 ? 'bg-[var(--to-ice)] text-[var(--to-deepest)] border-[var(--to-border-strong)]' : '' }}
-                                            {{ $candidate->compatibility_score < 60 ? 'bg-amber-50 text-amber-800 border-amber-200' : '' }}"
-                                            data-count-up="{{ $candidate->compatibility_score }}" data-suffix="% Match">
-                                            {{ $candidate->compatibility_score }}% Match
-                                        </span>
+                                        @if ($candidate->compatibility_score !== null)
+                                            <span class="px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums
+                                                {{ $candidate->compatibility_score >= 80 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : '' }}
+                                                {{ $candidate->compatibility_score >= 60 && $candidate->compatibility_score < 80 ? 'bg-[var(--to-ice)] text-[var(--to-deepest)] border-[var(--to-border-strong)]' : '' }}
+                                                {{ $candidate->compatibility_score < 60 ? 'bg-amber-50 text-amber-800 border-amber-200' : '' }}"
+                                                data-count-up="{{ $candidate->compatibility_score }}" data-suffix="% Match">
+                                                {{ $candidate->compatibility_score }}% Match
+                                            </span>
+                                        @else
+                                            <span class="px-3 py-1 rounded-full text-[11px] font-bold border bg-[var(--to-ice)] text-[var(--to-deep)] border-[var(--to-border-strong)]">
+                                                Set Profile to Match
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
 
                                 <!-- Animated Compatibility Meter -->
-                                <div class="skeuo-track h-1.5 rounded-full w-full overflow-hidden">
-                                    <div class="bar-animate-fill h-full rounded-full {{ $candidate->compatibility_score >= 80 ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : ($candidate->compatibility_score >= 60 ? 'skeuo-fill' : 'bg-gradient-to-r from-amber-500 to-amber-400') }}"
-                                        data-animate-width="{{ $candidate->compatibility_score }}%"
-                                        style="width: 0%;"></div>
-                                </div>
+                                @if ($candidate->compatibility_score !== null)
+                                    <div class="skeuo-track h-1.5 rounded-full w-full overflow-hidden">
+                                        <div class="bar-animate-fill h-full rounded-full {{ $candidate->compatibility_score >= 80 ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : ($candidate->compatibility_score >= 60 ? 'skeuo-fill' : 'bg-gradient-to-r from-amber-500 to-amber-400') }}"
+                                            data-animate-width="{{ $candidate->compatibility_score }}%"
+                                            style="width: 0%;"></div>
+                                    </div>
+                                @endif
                             </div>
 
                             <!-- Accommodation & Room Info -->
@@ -298,19 +306,42 @@
                                             @endif
                                         </div>
 
-                                        @if($candidate->current_room && ($candidate->current_room->capacity - $candidate->current_room->tenants->count()) > 0 && !empty($candidate->property_payload))
+                                        @if($candidate->current_room && ($candidate->current_room->capacity - $candidate->current_room->activeTenants->count()) > 0 && !empty($candidate->property_payload))
                                             @php
                                                 $roomData = collect($candidate->property_payload['room_list'])->firstWhere('id', $candidate->current_room->id);
                                             @endphp
                                             @if($roomData)
                                                 <button type="button"
-                                                    @click="activeProp = {{ json_encode($candidate->property_payload) }}; selectedRoom = {{ json_encode($roomData) }}; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
+                                                    @click="activeProp = {{ json_encode($candidate->property_payload) }}; selectedRoom = {{ json_encode($roomData) }}; appCheckIn = ''; appTermMonths = activeProp.allowed_durations?.[0] ?? 6; applyModalOpen = true"
                                                     class="btn-clay-primary text-[11px] font-bold px-3 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer">
                                                     <span>Apply This Room</span>
                                                 </button>
                                             @endif
                                         @endif
                                     </div>
+
+                                    @php
+                                        $candidateTenancy = $candidate->current_room?->activeTenants->firstWhere('user_id', $candidate->user_id);
+                                    @endphp
+                                    @if($candidateTenancy && ($candidateTenancy->start_date || $candidateTenancy->end_date))
+                                        <div class="pt-2 border-t border-[var(--to-border)]/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                            <span class="font-semibold text-[var(--to-ink-muted)] inline-flex items-center gap-1.5">
+                                                <svg class="w-3.5 h-3.5 text-[var(--to-primary)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                                <span>Lease Period:</span>
+                                            </span>
+                                            <span class="font-bold text-[var(--to-deepest)] tabular-nums">
+                                                {{ $candidateTenancy->start_date ? $candidateTenancy->start_date->format('d M Y') : '—' }}
+                                                &ndash;
+                                                {{ $candidateTenancy->end_date ? $candidateTenancy->end_date->format('d M Y') : '—' }}
+                                                @if($candidateTenancy->term_months)
+                                                    <span class="font-semibold text-[var(--to-ink-muted)]">({{ $candidateTenancy->term_months }} mo)</span>
+                                                @endif
+                                            </span>
+                                        </div>
+                                    @endif
                                 </div>
                             @endif
 
@@ -352,7 +383,19 @@
                                     @foreach ($habitConfigs as $key => $meta)
                                         @php
                                             $item = $candidate->match_details[$key] ?? null;
-                                            $status = $item['status'] ?? 'Conflict';
+                                            $rawHabitMap = [
+                                                'sleeping' => $candidate->sleeping_routine ?? null,
+                                                'cleanliness' => $candidate->cleanliness_level ?? null,
+                                                'smoking' => $candidate->smoking_vaping ?? null,
+                                                'study' => $candidate->study_environment ?? null,
+                                                'ac' => $candidate->ac_usage ?? null,
+                                                'guest' => $candidate->guest_policy ?? null,
+                                                'cooking' => $candidate->cooking_habit ?? null,
+                                                'transport' => $candidate->transport_mode ?? null,
+                                            ];
+                                            $fallbackLabel = $rawHabitMap[$key] ? ucwords(str_replace('_', ' ', $rawHabitMap[$key])) : '-';
+                                            $displayLabel = $item['label'] ?? $fallbackLabel;
+                                            $status = $item['status'] ?? 'Neutral';
                                             $isMatch = $status === 'Match';
                                             $isPartial = $status === 'Partial';
                                             $tileClasses = $isMatch
@@ -386,8 +429,8 @@
                                                         </span>
                                                     @endif
                                                 </div>
-                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-[var(--to-deepest)]' : ($isPartial ? 'text-amber-950' : 'text-[var(--to-ink)]') }}" title="{{ $item['label'] ?? '' }}">
-                                                    {{ $item['label'] ?? '-' }}
+                                                <p class="font-semibold text-[11px] truncate {{ $isMatch ? 'text-[var(--to-deepest)]' : ($isPartial ? 'text-amber-950' : 'text-[var(--to-ink)]') }}" title="{{ $displayLabel }}">
+                                                    {{ $displayLabel }}
                                                 </p>
                                             </div>
                                         </div>
@@ -575,11 +618,17 @@
                                             <span class="text-2xl font-extrabold text-[var(--to-deepest)]">RM <span x-text="activeProp.rent"></span></span>
                                             <span class="text-xs font-medium text-[var(--to-ink-muted)]">/ month</span>
                                         </div>
+                                        <span class="text-[10px] text-[var(--to-ink-muted)] block mt-0.5">Excludes water &amp; electricity bills</span>
                                     </div>
                                     <div class="text-right">
                                         <span class="text-[11px] font-semibold text-[var(--to-deep)] block">Est. Share</span>
                                         <span class="text-xs font-extrabold text-[var(--to-deepest)] bg-[var(--to-ice)] border border-[var(--to-border-strong)] px-2.5 py-0.5 rounded-lg mt-0.5 inline-block tabular-nums">
-                                            ~RM <span x-text="activeProp.est_share || Math.round((parseInt(activeProp.rent ? activeProp.rent.replace(/,/g, '') : 1000) || 1000) / ((parseInt(activeProp.rooms_count) || 3) * 2))"></span> / pax
+                                            <template x-if="activeProp.est_share !== null && activeProp.est_share !== undefined">
+                                                <span>~RM <span x-text="activeProp.est_share"></span> / pax</span>
+                                            </template>
+                                            <template x-if="activeProp.est_share === null || activeProp.est_share === undefined">
+                                                <span class="text-[var(--to-ink-muted)] font-semibold">No active rooms</span>
+                                            </template>
                                         </span>
                                     </div>
                                 </div>
@@ -598,7 +647,55 @@
                                         <p class="font-bold text-[var(--to-ink)] text-xs mt-0.5 truncate" x-text="activeProp.furnishing"></p>
                                     </div>
                                 </div>
+
+                                <!-- Gender, Deposit & Tenancy Terms -->
+                                <div class="pt-2.5 border-t border-[var(--to-border)] flex flex-wrap items-center gap-1.5 text-[11px]">
+                                    <span class="px-2.5 py-1 rounded-lg bg-white border border-[var(--to-border-strong)] font-bold text-[var(--to-deepest)]"
+                                        x-text="activeProp.gender_preference || 'Any / Mixed'"></span>
+                                    <template x-if="activeProp.deposit_amount">
+                                        <span class="px-2.5 py-1 rounded-lg bg-white border border-[var(--to-border)] font-semibold text-[var(--to-ink)] tabular-nums">
+                                            Deposit: RM <span x-text="activeProp.deposit_amount"></span>
+                                        </span>
+                                    </template>
+                                    <template x-if="activeProp.allowed_durations && activeProp.allowed_durations.length > 0">
+                                        <span class="px-2.5 py-1 rounded-lg bg-white border border-[var(--to-border)] font-semibold text-[var(--to-ink-muted)] tabular-nums"
+                                            x-text="'Terms: ' + activeProp.allowed_durations.map(d => d + ' mo').join(' / ')"></span>
+                                    </template>
+                                </div>
                             </div>
+
+                            <!-- Verified Landlord Info -->
+                            <div class="skeuo-well rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--to-ink-muted)] block">Property Owner</span>
+                                    <p class="text-xs font-extrabold text-[var(--to-deepest)] truncate" x-text="activeProp.landlord_name || 'Verified Landlord'"></p>
+                                    <p class="text-[11px] text-[var(--to-ink-muted)] tabular-nums" x-text="activeProp.landlord_phone || '-'"></p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                    e-KYC Verified
+                                </span>
+                            </div>
+
+                            <!-- Amenities -->
+                            <template x-if="activeProp.amenities && activeProp.amenities.length > 0">
+                                <div class="space-y-2">
+                                    <h4 class="text-xs font-extrabold text-[var(--to-ink)]">Amenities</h4>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <template x-for="amenity in activeProp.amenities" :key="amenity">
+                                            <span class="px-2.5 py-1 rounded-lg bg-[var(--to-ice)]/65 border border-[var(--to-border-strong)] text-[11px] font-semibold text-[var(--to-deepest)]"
+                                                x-text="amenity"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- House Rules -->
+                            <template x-if="activeProp.house_rules">
+                                <div class="skeuo-well rounded-2xl p-3.5 space-y-1">
+                                    <h4 class="text-xs font-extrabold text-[var(--to-ink)]">House Rules</h4>
+                                    <p class="text-[11px] text-[var(--to-ink-secondary)] leading-relaxed whitespace-pre-line" x-text="activeProp.house_rules"></p>
+                                </div>
+                            </template>
 
                             <!-- Available Rooms in This House -->
                             <div class="space-y-2.5">
@@ -635,7 +732,7 @@
                                                     </div>
                                                     <p class="text-[11px] text-[var(--to-ink-muted)] flex items-center gap-1 tabular-nums">
                                                         <span>Capacity:</span>
-                                                        <strong class="text-[var(--to-ink)]" x-text="(room.tenants ? room.tenants.length : 0) + ' / ' + room.capacity + ' Occupants'"></strong>
+                                                        <strong class="text-[var(--to-ink)]" x-text="room.occupied_count + ' / ' + room.capacity + ' Occupants'"></strong>
                                                         <template x-if="room.vacancies_count > 0">
                                                             <span class="text-[var(--to-deep)] font-bold ml-1" x-text="'(' + room.vacancies_count + ' left)'"></span>
                                                         </template>
@@ -643,7 +740,8 @@
                                                 </div>
 
                                                 <button type="button"
-                                                    @click="selectedRoom = room; appCheckIn = ''; appTermMonths = 6; applyModalOpen = true"
+                                                    :disabled="room.vacancies_count < 1" :class="{ 'opacity-50 cursor-not-allowed': room.vacancies_count < 1 }"
+                                                        @click="selectedRoom = room; appCheckIn = ''; appTermMonths = activeProp.allowed_durations?.[0] ?? 6; applyModalOpen = true"
                                                     class="btn-clay-primary px-3.5 py-1.5 text-[11px] font-bold rounded-xl shrink-0 cursor-pointer">
                                                     Apply Room
                                                 </button>
@@ -764,8 +862,8 @@
                             <strong class="text-[var(--to-deepest)] font-bold tabular-nums" x-text="computedEndDate"></strong>
                         </div>
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-[var(--to-ink-muted)] font-medium">Monthly Billing Schedule:</span>
-                            <span class="font-bold text-[var(--to-ink)] tabular-nums" x-text="appTermMonths + ' monthly payments'"></span>
+                            <span class="text-[var(--to-ink-muted)] font-medium">Tenancy duration:</span>
+                            <span class="font-bold text-[var(--to-ink)] tabular-nums" x-text="appTermMonths + ' months'"></span>
                         </div>
                         <div class="pt-2 mt-1 text-[11px] text-amber-950 bg-amber-50 p-2.5 rounded-lg border border-amber-200 leading-relaxed">
                             <strong>Continuous Rent Policy:</strong> Rent is payable every month throughout the agreed tenancy, including semester breaks and holidays, even when you are away.
@@ -774,11 +872,11 @@
 
                     <div class="p-3 bg-[var(--to-surface-tint)] border border-[var(--to-border)] rounded-xl">
                         <label class="flex items-center gap-2.5 cursor-pointer">
-                            <input type="checkbox" name="is_private" value="1"
+                            <input type="checkbox" name="is_private" value="1" :disabled="!selectedRoom || selectedRoom.occupied_count > 0" x-effect="if (!applyModalOpen) $el.checked = false"
                                 class="rounded border-[var(--to-border-strong)] text-[var(--to-primary)] focus:ring-[var(--to-primary)]">
                             <div>
-                                <span class="font-bold text-[var(--to-ink)] block">Conquer Private Room</span>
-                                <span class="text-[11px] text-[var(--to-ink-muted)] block">Take the entire room individually (pays double share).</span>
+                                <span class="font-bold text-[var(--to-ink)] block">Request a private room</span>
+                                <span class="text-[11px] text-[var(--to-ink-muted)] block">Available only in an empty room. Rent covers all slots in the room.</span>
                             </div>
                         </label>
                     </div>

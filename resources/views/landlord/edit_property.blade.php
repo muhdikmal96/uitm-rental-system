@@ -183,8 +183,8 @@
                                 </div>
                             </div>
 
-                            <input type="hidden" name="latitude" id="inputLat" value="{{ old('latitude', $property->latitude ?? '2.2280') }}">
-                            <input type="hidden" name="longitude" id="inputLng" value="{{ old('longitude', $property->longitude ?? '102.4480') }}">
+                            <input type="hidden" name="latitude" id="inputLat" value="{{ old('latitude', $property->latitude) }}">
+                            <input type="hidden" name="longitude" id="inputLng" value="{{ old('longitude', $property->longitude) }}">
                         </div>
                     </div>
 
@@ -355,7 +355,7 @@
                     <div class="border-b border-[var(--to-border)] pb-5 space-y-4">
                         <h2 class="text-sm font-extrabold text-[var(--to-deepest)] flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-[var(--to-ice)] text-[var(--to-deepest)] border border-[var(--to-border-strong)] flex items-center justify-center text-xs font-extrabold">5</span>
-                            <span>Photos, Media &amp; Ownership Proof (Optional Updates)</span>
+                            <span>Photos, Media &amp; Listing Evidence (Optional Updates)</span>
                         </h2>
                         <p class="text-xs text-[var(--to-ink-muted)]">Drag photos to reorder (first photo is the cover) or add new photos below.</p>
 
@@ -416,34 +416,7 @@
                             </template>
                         </div>
 
-                        @if ($property->status === 'verified')
-                            <div class="skeuo-well p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <label class="block text-xs font-bold text-[var(--to-ink)]">Ownership / Utility Bill</label>
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                        </svg>
-                                        Verified &amp; Locked
-                                    </span>
-                                </div>
-                                @if ($property->verification_document)
-                                    <div>
-                                        <a href="{{ route('properties.verification_document', $property->id) }}" data-no-loader
-                                            onclick="event.preventDefault(); window.openMediaModal(this.href, 'Verified Utility Bill Document')"
-                                            class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--to-deep)] hover:underline cursor-pointer">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                            </svg>
-                                            <span>View Verified Utility Bill Document</span>
-                                        </a>
-                                    </div>
-                                @endif
-                                <p class="text-[11px] text-[var(--to-ink-muted)]">
-                                    This ownership document has been approved by URHP and is locked from changes.
-                                </p>
-                            </div>
-                        @else
+
                         <div x-data="{
                                 fileName: '',
                                 fileSize: '',
@@ -476,7 +449,7 @@
                                 }
                             }"
                             class="skeuo-well p-4 rounded-2xl border-dashed border-[var(--to-border-strong)] space-y-2.5">
-                            <label class="block text-xs font-bold text-[var(--to-ink)]">Replace Ownership / Utility Bill</label>
+                            <label class="block text-xs font-bold text-[var(--to-ink)]">Replace Utility Bill</label>
                             @if ($property->verification_document)
                                 <div>
                                     <a href="{{ route('properties.verification_document', $property->id) }}" data-no-loader
@@ -489,10 +462,12 @@
                                     </a>
                                 </div>
                             @endif
+                            <label class="block text-sm my-3"><input type="checkbox" name="authorized_listing" value="1" > I am authorized to advertise this address for rent.</label>
+                            <p class="text-sm">A new bill and declaration are required for address or map changes. The listing will be hidden during review. Resolve any open applications and active tenancies first.</p>
                             <input type="file" x-ref="editBillInput" name="verification_document" accept=".pdf,image/*"
                                 @change="onFileChange($event)"
                                 class="w-full text-xs text-[var(--to-ink-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--to-deep)] file:text-white hover:file:bg-[var(--to-deepest)] cursor-pointer">
-                            <p class="text-[11px] text-[var(--to-ink-muted)]">Recent TNB electricity bill, SAMB (Syarikat Air Melaka Berhad) water bill, or property ownership document.</p>
+                            <p class="text-[11px] text-[var(--to-ink-muted)]">Upload one recent electricity or water bill showing the listing address and issue date.</p>
 
                             <template x-if="previewUrl">
                                 <div class="bg-white/90 border border-[var(--to-border-strong)] p-3 rounded-xl flex items-center justify-between gap-3">
@@ -531,7 +506,7 @@
                                 </div>
                             </template>
                         </div>
-                        @endif
+
                     </div>
 
                     <!-- Section 6: Tenancy Rules, Deposit & Receiving Bank Account -->
@@ -547,7 +522,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <span>
-                                <strong>Existing Tenants Protected:</strong> Changes to house rules, security deposit, and tenancy durations apply only to future applicants and do not alter active or already signed contracts. Updated bank or DuitNow QR details will apply to upcoming rent payments.
+                                <strong>Existing Tenants Protected:</strong> Changes to house rules, security deposit, and tenancy durations apply only to future applicants and do not alter active or already signed contracts. Updated bank or DuitNow QR details will apply to future deposit transfers. Subsequent monthly rent payments are arranged directly between landlord and tenant.
                             </span>
                         </div>
 
@@ -557,7 +532,7 @@
                                     House Rules &amp; Tenancy Clauses
                                 </label>
                                 <textarea name="house_rules" rows="5"
-                                    placeholder="- Quiet hours observed from 11:00 PM to 7:00 AM daily.&#10;- Strictly no smoking or vaping inside the premises.&#10;- Visitors of opposite gender strictly prohibited in bedrooms.&#10;- Maintain cleanliness of common areas (kitchen, toilet, living room).&#10;- Lock all security gates upon entering or leaving.&#10;- Premature lease termination / early move-out forfeits the security deposit."
+                                    placeholder="- Quiet hours observed from 11:00 PM to 7:00 AM daily.&#10;- Strictly no smoking or vaping inside the premises.&#10;- Visitors of opposite gender strictly prohibited in bedrooms.&#10;- Maintain cleanliness of common areas (kitchen, toilet, living room).&#10;- Lock all security gates upon entering or leaving.&#10;- Discuss early departure and deposit settlement directly with the landlord."
                                     class="skeuo-well w-full text-xs font-mono text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)] leading-relaxed">{{ old('house_rules', $property->house_rules) }}</textarea>
                             </div>
 
@@ -601,7 +576,7 @@
 
                             <div class="skeuo-well p-4 rounded-2xl space-y-3">
                                 <span class="text-xs font-extrabold text-[var(--to-deepest)] block">
-                                    Receiving Bank Account for Deposit &amp; Monthly Rent Transfers
+                                    Receiving Bank Account for Security Deposit Transfers
                                 </span>
 
                                 @php

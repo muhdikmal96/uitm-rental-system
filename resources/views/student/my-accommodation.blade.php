@@ -1,38 +1,5 @@
 <x-app-layout>
-    <div x-data="{
-            hasLiveUpdate: false,
-            loadedAtTs: {{ time() }},
-            init() {
-                const checkUpdates = async () => {
-                    if (document.visibilityState !== 'visible') return;
-                    try {
-                        const res = await fetch(`{{ route('rental.applications.liveCheck') }}?scope=student&since_ts=${this.loadedAtTs}`, {
-                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-                        });
-                        if (!res.ok) return;
-                        const data = await res.json();
-                        if (typeof data.changed_count === 'number' && data.changed_count > 0) {
-                            this.hasLiveUpdate = true;
-                        }
-                    } catch (_) {}
-                };
-                setInterval(checkUpdates, 15000);
-                document.addEventListener('visibilitychange', checkUpdates);
-            }
-        }" class="py-7 sm:py-8 min-h-screen">
-
-        <!-- Live Application Status Floating Pill -->
-        <div x-show="hasLiveUpdate" x-cloak
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 -translate-y-2"
-            x-transition:enter-end="opacity-100 translate-y-0"
-            class="fixed top-20 left-1/2 -translate-x-1/2 z-40">
-            <button type="button" @click="window.location.reload()"
-                class="btn-clay-primary px-4 py-2 rounded-full text-xs font-bold shadow-xl flex items-center gap-2 cursor-pointer">
-                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                <span>Application status updated · Refresh</span>
-            </button>
-        </div>
+    <div class="py-7 sm:py-8 min-h-screen">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Teal Ocean Hero Banner -->
@@ -42,7 +9,7 @@
                         Accommodation
                     </h1>
                     <p class="text-xs sm:text-sm text-[var(--to-ice)]/85 max-w-2xl leading-relaxed">
-                        Track your tenancy application progress, manage deposit verification, and review your assigned room and rent ledger.
+                        Track your tenancy application progress, complete deposit verification, and review your assigned room and housemates.
                     </p>
                 </div>
 
@@ -90,7 +57,7 @@
                                 $steps = [
                                     1 => ['label' => 'Applied', 'sub' => 'Submitted'],
                                     2 => ['label' => 'Contract', 'sub' => $stepIndex > 2 ? 'Signed' : ($stepIndex === 2 ? 'Ready to sign' : 'Pending')],
-                                    3 => ['label' => 'Deposit', 'sub' => $app->status === 'payment_submitted' ? 'Verifying slip' : ($stepIndex > 3 ? 'Verified' : ($stepIndex === 3 ? 'Transfer due' : 'Pending'))],
+                                    3 => ['label' => 'Deposit', 'sub' => $app->deposit_status === 'not_required' ? 'Not required' : ($app->status === 'payment_submitted' ? 'Verifying slip' : ($stepIndex > 3 ? 'Verified' : ($stepIndex === 3 ? 'Transfer due' : 'Pending')))],
                                     4 => ['label' => 'Handover', 'sub' => $stepIndex === 4 ? 'Active' : 'Final step'],
                                 ];
                             @endphp
@@ -142,10 +109,25 @@
                                                 Verifying Receipt
                                             </span>
                                         @elseif ($app->status === 'approved')
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold rounded-full">
-                                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                                                Tenancy Active
-                                            </span>
+                                            @php
+                                                $tenancyBadgeState = $applicationTenancyStatuses[$app->id] ?? 'unknown';
+                                            @endphp
+                                            @if ($tenancyBadgeState === 'active')
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold rounded-full">
+                                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                                    Tenancy Active
+                                                </span>
+                                            @elseif ($tenancyBadgeState === 'concluded')
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-full">
+                                                    <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                                                    Tenancy Concluded
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
+                                                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                                    Approved (Status Unavailable)
+                                                </span>
+                                            @endif
                                         @elseif ($app->status === 'rejected')
                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold rounded-full">
                                                 Declined
@@ -270,12 +252,12 @@
                                     <div class="skeuo-well grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--to-border)] rounded-2xl text-xs">
                                         <div class="p-3.5 sm:px-4">
                                             <span class="text-[11px] text-[var(--to-ink-muted)] font-semibold block">Tenancy Period</span>
-                                            <strong class="text-[var(--to-ink)] font-bold tabular-nums mt-0.5 block">{{ $app->check_in_date?->format('d M Y') }} to {{ $app->check_out_date?->format('d M Y') }}</strong>
+                                            <strong class="text-[var(--to-ink)] font-bold tabular-nums mt-0.5 block">{{ $app->status === 'approved' ? ($applicationPeriodLabels[$app->id] ?? 'Period Unavailable') : ($app->check_in_date?->format('d M Y') . ' to ' . $app->check_out_date?->format('d M Y')) }}</strong>
                                         </div>
                                         <div class="p-3.5 sm:px-4">
                                             <span class="text-[11px] text-[var(--to-ink-muted)] font-semibold block">Security Deposit</span>
                                             <strong class="text-[var(--to-deepest)] font-extrabold tabular-nums mt-0.5 inline-block">RM {{ number_format($app->deposit_amount, 2) }}</strong>
-                                            <span class="text-[11px] text-[var(--to-ink-muted)] font-medium">({{ ucfirst($app->deposit_status) }})</span>
+                                            <span class="text-[11px] text-[var(--to-ink-muted)] font-medium">({{ ucfirst(str_replace('_', ' ', $app->deposit_status)) }})</span>
                                         </div>
                                         <div class="p-3.5 sm:px-4">
                                             <span class="text-[11px] text-[var(--to-ink-muted)] font-semibold block">Landlord Contact</span>
@@ -402,14 +384,26 @@
                                             @endif
                                         </div>
 
-                                        @if (!in_array($app->status, ['pending', 'contract_offered', 'expired', 'withdrawn']))
-                                            <a href="{{ route('rental.applications.contract', $app->id) }}"
-                                                class="text-[var(--to-ink-secondary)] hover:text-[var(--to-deep)] font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                                                <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                </svg>
-                                                <span>View Tenancy Agreement</span>
-                                            </a>
+                                        @if (!$app->isContractOffered() && ($app->isPending() || $app->contract_terms))
+                                            <div class="flex items-center gap-4 flex-wrap">
+                                                @if ($app->status === 'approved' && $app->deposit_receipt)
+                                                    <a href="{{ route('rental.applications.deposit_receipt', $app->id) }}"
+                                                        onclick="event.preventDefault(); window.openMediaModal(this.href, 'Verified Deposit Receipt')"
+                                                        class="text-[var(--to-deep)] hover:text-[var(--to-primary)] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                                                        <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                        </svg>
+                                                        <span>View Deposit Receipt</span>
+                                                    </a>
+                                                @endif
+                                                <a href="{{ route('rental.applications.contract', $app->id) }}"
+                                                    class="text-[var(--to-ink-secondary)] hover:text-[var(--to-deep)] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                                                    <svg class="w-4 h-4 text-[var(--to-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                    <span>{{ $app->contract_terms ? 'View Tenancy Agreement' : 'Preview Agreement' }}</span>
+                                                </a>
+                                            </div>
                                         @endif
                                     </div>
                                 </div>
@@ -442,14 +436,14 @@
                                 </div>
                             </div>
 
-                            <!-- Financial Breakdown Ledger (Recessed Skeuo Well) -->
+                            <!-- Financial Breakdown Reference (Recessed Skeuo Well) -->
                             <div class="space-y-3">
-                                <h3 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">Monthly Rent Split Ledger</h3>
+                                <h3 class="text-xs font-extrabold text-[var(--to-ink-secondary)]">Estimated Rent Share Reference</h3>
                                 <div class="skeuo-well grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl text-xs">
                                     <div>
                                         <span class="text-[11px] font-semibold text-[var(--to-ink-muted)] block">Total House Rent</span>
                                         <p class="text-base font-extrabold text-[var(--to-deepest)] mt-0.5 tabular-nums">
-                                            RM {{ number_format($financials['total_house_rent'], 0) }}
+                                            RM {{ number_format($financials['total_house_rent'], 2) }}
                                         </p>
                                     </div>
                                     <div>
@@ -465,7 +459,7 @@
                                         </p>
                                     </div>
                                     <div>
-                                        <span class="text-[11px] font-bold text-[var(--to-deep)] block">Monthly Rent</span>
+                                        <span class="text-[11px] font-bold text-[var(--to-deep)] block">{{ $financials['is_agreed'] ? 'Agreed Monthly Rent' : 'Est. Monthly Share' }}</span>
                                         <p class="text-base font-extrabold text-[var(--to-deep)] mt-0.5 tabular-nums">
                                             RM {{ number_format($financials['my_monthly_rent'], 2) }}
                                             <span class="text-[11px] font-medium text-[var(--to-ink-muted)] whitespace-nowrap">({{ $financials['my_shares'] }} {{ Str::plural('Share', $financials['my_shares']) }})</span>
@@ -475,139 +469,20 @@
                                 <p class="text-[11px] text-[var(--to-ink-muted)] px-1">
                                     Share formula: Total House Rent (RM {{ number_format($financials['total_house_rent'], 2) }}) &divide; Total Property Capacity ({{ $financials['total_shares'] }} {{ Str::plural('slot', $financials['total_shares']) }}) = RM {{ number_format($financials['rent_per_share'], 2) }} per share.
                                 </p>
+                                <p class="text-[11px] text-[var(--to-ink-secondary)] px-1 font-medium">
+                                    Note: Base rent only. Water (SAMB) and electricity (TNB) bills are excluded and shared separately among tenants each month.
+                                </p>
 
-                                <!-- Rent Status & Billing Schedule (UC019 Submit Rent Receipt) -->
-                                <div x-data="{
-                                        rentModalOpen: false,
-                                        rentMonth: '',
-                                        rentMonthLabel: '',
-                                        rentAmount: ''
-                                    }" class="pt-3 border-t border-[var(--to-border)] space-y-3 text-xs">
-                                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="text-[var(--to-ink-muted)] font-semibold">{{ now()->format('F Y') }} Rent:</span>
-                                            @if ($currentRentRecord && $currentRentRecord->isPaid())
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                                    Paid (Confirmed by Landlord)
-                                                </span>
-                                            @elseif ($currentRentRecord && $currentRentRecord->status === 'pending')
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                    Pending Landlord Verification
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--to-well)] text-[var(--to-ink-secondary)] border border-[var(--to-border)]">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--to-ink-muted)]"></span>
-                                                    Unpaid
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        @if ($property->bank_account_number)
-                                            <div class="text-xs text-[var(--to-ink-muted)] flex items-center gap-1.5">
-                                                <span>Landlord Account:</span>
-                                                <strong class="font-mono text-[var(--to-ink)] tabular-nums">{{ $property->bank_name ?? 'Bank' }} {{ $property->bank_account_number }}</strong>
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    @if ($rentHistory->isNotEmpty())
-                                        <div class="space-y-2">
-                                            <p class="text-[11px] font-bold text-[var(--to-ink-secondary)]">Scheduled Monthly Rent Cycles (Notify Landlord After Transfer)</p>
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                                @foreach ($rentHistory->sortBy('billing_month') as $cycle)
-                                                    <div class="p-2.5 rounded-xl bg-white border border-[var(--to-border)] flex items-center justify-between gap-2">
-                                                        <div class="min-w-0">
-                                                            <p class="font-bold text-[var(--to-deepest)] text-xs truncate">{{ $cycle->formatted_month }}</p>
-                                                            <p class="text-[11px] text-[var(--to-ink-muted)] tabular-nums">RM {{ number_format($cycle->amount, 2) }}</p>
-                                                        </div>
-                                                        @if ($cycle->isPaid())
-                                                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">
-                                                                &check; Paid
-                                                            </span>
-                                                        @elseif ($cycle->status === 'pending')
-                                                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold shrink-0">
-                                                                Verifying Slip
-                                                            </span>
-                                                        @else
-                                                            <button type="button"
-                                                                @click="rentMonth = '{{ $cycle->billing_month }}'; rentMonthLabel = '{{ $cycle->formatted_month }}'; rentAmount = '{{ $cycle->amount }}'; rentModalOpen = true;"
-                                                                class="btn-clay-primary px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0">
-                                                                Submit Rent Slip
-                                                            </button>
-                                                        @endif
-                                                    </div>
-                                                @endforeach
-                                            </div>
+                                <div class="p-3.5 rounded-2xl bg-[var(--to-surface-tint)] border border-[var(--to-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                                    <p class="text-[11px] text-[var(--to-ink-secondary)] leading-relaxed">
+                                        <strong class="text-[var(--to-deepest)]">Deposit-Only Portal Workflow:</strong> Subsequent monthly rent payments are arranged directly between you and your landlord outside the portal.
+                                    </p>
+                                    @if ($property->bank_account_number)
+                                        <div class="text-xs text-[var(--to-ink-muted)] flex items-center gap-1.5 shrink-0">
+                                            <span>Landlord Account:</span>
+                                            <strong class="font-mono text-[var(--to-ink)] tabular-nums">{{ $property->bank_name ?? 'Bank' }} {{ $property->bank_account_number }}</strong>
                                         </div>
                                     @endif
-
-                                    <!-- Submit Monthly Rent Slip Modal -->
-                                    <div x-show="rentModalOpen" x-cloak style="display: none; z-index: 60;"
-                                        @keydown.escape.window="rentModalOpen = false"
-                                        class="fixed inset-0 flex items-center justify-center bg-[#062C30]/65 backdrop-blur-sm p-4">
-                                        <div @click.away="rentModalOpen = false"
-                                            class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[var(--to-border)] space-y-4 max-h-[90vh] overflow-y-auto">
-                                            <div class="flex items-center justify-between border-b border-[var(--to-border)] pb-3">
-                                                <div>
-                                                    <span class="text-[11px] font-bold text-[var(--to-deepest)] bg-[var(--to-ice)] px-2.5 py-0.5 rounded-full border border-[var(--to-border-strong)]">
-                                                        Monthly Rent Payment
-                                                    </span>
-                                                    <h3 class="text-sm font-extrabold text-[var(--to-deepest)] mt-1" x-text="'Submit Receipt — ' + rentMonthLabel"></h3>
-                                                </div>
-                                                <button type="button" @click="rentModalOpen = false"
-                                                    class="btn-clay-soft w-8 h-8 rounded-full flex items-center justify-center text-base font-bold cursor-pointer">&times;</button>
-                                            </div>
-
-                                            <div class="skeuo-well p-3.5 rounded-2xl space-y-1.5 text-xs">
-                                                <p class="font-bold text-[var(--to-deepest)]">Transfer To Landlord:</p>
-                                                <p><span class="text-[var(--to-ink-muted)]">Bank:</span> <strong class="text-[var(--to-ink)]">{{ $property->bank_name ?? 'Contact Landlord' }}</strong></p>
-                                                <p><span class="text-[var(--to-ink-muted)]">Account No:</span> <strong class="font-mono text-[var(--to-ink)]">{{ $property->bank_account_number ?? '-' }}</strong></p>
-                                                <p><span class="text-[var(--to-ink-muted)]">Account Holder:</span> <strong class="text-[var(--to-ink)]">{{ $property->bank_account_holder ?? ($property->landlord->name ?? '-') }}</strong></p>
-                                                @if ($property->duitnow_qr)
-                                                    <div class="pt-2">
-                                                        <img src="{{ media_url($property->duitnow_qr) }}" alt="DuitNow QR" class="w-32 h-32 object-contain mx-auto rounded-xl border border-[var(--to-border)] bg-white p-1">
-                                                    </div>
-                                                @endif
-                                            </div>
-
-                                            <form action="{{ route('rent.ledger.submit_slip') }}" method="POST" enctype="multipart/form-data" class="space-y-3 text-xs">
-                                                @csrf
-                                                <input type="hidden" name="room_tenant_id" value="{{ $myTenancy->id }}">
-                                                <input type="hidden" name="billing_month" :value="rentMonth">
-                                                <input type="hidden" name="amount" :value="rentAmount">
-
-                                                <div>
-                                                    <label class="block font-bold text-[var(--to-ink)] mb-1">Payment Method</label>
-                                                    <select name="payment_method"
-                                                        class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                                        <option value="Online Bank Transfer / DuitNow">Online Bank Transfer / DuitNow</option>
-                                                        <option value="Cash Handover">Cash Handover</option>
-                                                    </select>
-                                                </div>
-
-                                                <div>
-                                                    <label class="block font-bold text-[var(--to-ink)] mb-1">Bank Transfer Receipt Slip *</label>
-                                                    <input type="file" name="receipt_slip" required accept=".pdf,.jpg,.jpeg,.png,.webp"
-                                                        class="skeuo-well w-full text-xs text-[var(--to-ink-secondary)] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[var(--to-deep)] file:text-white rounded-xl p-1 cursor-pointer">
-                                                    <span class="text-[11px] text-[var(--to-ink-muted)] block mt-1">PDF, JPG, PNG, or WebP (max 5MB). Landlord will be notified via in-app &amp; email.</span>
-                                                </div>
-
-                                                <div>
-                                                    <label class="block font-bold text-[var(--to-ink)] mb-1">Reference Number / Notes (Optional)</label>
-                                                    <input type="text" name="student_notes" maxlength="500"
-                                                        placeholder="e.g. Ref #DN20261202991"
-                                                        class="skeuo-well w-full text-xs text-[var(--to-ink)] rounded-xl focus:ring-[var(--to-primary)] focus:border-[var(--to-primary)]">
-                                                </div>
-
-                                                <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--to-border)]">
-                                                    <button type="button" @click="rentModalOpen = false" class="btn-clay-soft px-4 py-2 font-bold rounded-xl cursor-pointer">Cancel</button>
-                                                    <button type="submit" class="btn-clay-primary px-5 py-2 font-bold rounded-xl cursor-pointer">Submit &amp; Notify Landlord</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
 
@@ -623,7 +498,7 @@
                                             <h4 class="text-sm font-extrabold text-[var(--to-ink)] truncate">{{ $myRoom->room_name }}</h4>
                                             <p class="text-xs text-[var(--to-ink-muted)] mt-0.5">
                                                 @if ($financials['is_private_room'])
-                                                    <span class="text-amber-800 font-bold">Private Single Occupancy</span> (Double Share)
+                                                    <span class="text-amber-800 font-bold">Private Single Occupancy</span> ({{ $myTenancy->share_count }} {{ Str::plural('Share', $myTenancy->share_count) }})
                                                 @else
                                                     Shared Room (Capacity: {{ $myRoom->capacity }} Occupants)
                                                 @endif
@@ -780,7 +655,7 @@
                     <div class="max-w-md mx-auto space-y-1.5">
                         <h2 class="text-base sm:text-lg font-extrabold text-[var(--to-ink)]">No Active Accommodation Record</h2>
                         <p class="text-xs sm:text-sm text-[var(--to-ink-muted)] leading-relaxed">
-                            You are not currently assigned to any rental accommodation. Browse verified listings or contact your landlord to assign your room.
+                            You do not have an active accommodation tenancy yet. Browse verified listings and submit a room application to get started.
                         </p>
                     </div>
                     <div class="pt-2">

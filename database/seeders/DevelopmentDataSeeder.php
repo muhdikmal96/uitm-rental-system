@@ -3,14 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\LifestyleProfile;
+use App\Models\MonthlyRentRecord;
 use App\Models\Property;
 use App\Models\PropertyRoom;
 use App\Models\RentalApplication;
 use App\Models\RoomTenant;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class DevelopmentDataSeeder extends Seeder
 {
@@ -19,6 +22,12 @@ class DevelopmentDataSeeder extends Seeder
      */
     public function run(): void
     {
+        $publicDisk = Storage::disk('public');
+        $manifestPath = 'demo-assets/manifest.json';
+        $demoAssets = $publicDisk->exists($manifestPath)
+            ? json_decode($publicDisk->get($manifestPath), true, flags: JSON_THROW_ON_ERROR)
+            : [];
+
         // 1. Delete landlord@gmail.com (Encik Kamaruddin) completely
         $kamaruddin = User::where('email', 'landlord@gmail.com')->first();
         if ($kamaruddin) {
@@ -34,6 +43,8 @@ class DevelopmentDataSeeder extends Seeder
         $preservedEmails = [
             'muhdikmal0425@gmail.com',
             'ikmal1020304050@gmail.com',
+            'albert10203040506070@gmail.com',
+            'kyogoo96@gmail.com',
             '2025121149@student.uitm.edu.my',
             'urhpjasin@gmail.com',
         ];
@@ -43,14 +54,15 @@ class DevelopmentDataSeeder extends Seeder
         // 3. Clear property-related relational data cleanly
         DB::statement('SET CONSTRAINTS ALL DEFERRED');
 
+        MonthlyRentRecord::truncate();
         RentalApplication::truncate();
         RoomTenant::truncate();
         LifestyleProfile::truncate();
         PropertyRoom::truncate();
         Property::truncate();
 
-        // 4. Clear non-preserved student accounts
-        User::where('role', 'student')
+        // 4. Clear non-preserved student & landlord accounts
+        User::whereIn('role', ['student', 'landlord'])
             ->whereNotIn('id', $preservedUserIds)
             ->delete();
 
@@ -58,13 +70,18 @@ class DevelopmentDataSeeder extends Seeder
         User::updateOrCreate(
             ['email' => '2025121149@student.uitm.edu.my'],
             [
-                'name' => 'Muhammad Ikmal',
+                'name' => 'MUHAMMAD IKMAL BIN RUSSLI',
                 'password' => Hash::make('Password123!'),
                 'email_verified_at' => now(),
                 'role' => 'student',
                 'gender' => 'Male',
                 'student_id' => '2025121149',
                 'phone_number' => '+601110203040',
+                'is_identity_verified' => true,
+                'verification_status' => 'verified',
+                'verification_method' => 'biometric_ekyc',
+                'identity_verified_at' => now(),
+                'identity_score' => 97.0,
             ]
         );
 
@@ -81,61 +98,71 @@ class DevelopmentDataSeeder extends Seeder
             ]
         );
 
-        // 5. Setup and verify Landlord 1: muhdikmal0425@gmail.com
-        $landlord1 = User::where('email', 'muhdikmal0425@gmail.com')->first();
-        if (!$landlord1) {
-            $landlord1 = User::create([
-                'name' => 'Muhammad Ikmal',
+        // 5. Setup and verify all 4 Landlord accounts
+        $landlordsConfig = [
+            [
                 'email' => 'muhdikmal0425@gmail.com',
-                'password' => Hash::make('Password123!'),
-                'role' => 'landlord',
+                'name' => 'Muhammad Ikmal Bin Russli',
                 'gender' => 'Male',
                 'phone_number' => '+601110203040',
-                'email_verified_at' => now(),
-            ]);
-        }
-
-        $landlord1->update([
-            'role' => 'landlord',
-            'is_identity_verified' => true,
-            'verification_status' => 'verified',
-            'verification_method' => 'biometric_ekyc',
-            'identity_verified_at' => now(),
-            'identity_score' => 96.5,
-            'mykad_name' => 'MUHAMMAD IKMAL BIN RUSSLI',
-            'mykad_number' => '040609-01-0425',
-            'password' => Hash::make('Password123!'),
-            'email_verified_at' => now(),
-        ]);
-
-        // 6. Setup and verify Landlord 2: ikmal1020304050@gmail.com
-        $landlord2 = User::where('email', 'ikmal1020304050@gmail.com')->first();
-        if (!$landlord2) {
-            $landlord2 = User::create([
-                'name' => 'Roslan Bin Ahmad',
+                'mykad_name' => 'MUHAMMAD IKMAL BIN RUSSLI',
+                'mykad_number' => '040609-01-0425',
+                'identity_score' => 96.5,
+            ],
+            [
                 'email' => 'ikmal1020304050@gmail.com',
-                'password' => Hash::make('Password123!'),
-                'role' => 'landlord',
+                'name' => 'Roslan Bin Ahmad',
                 'gender' => 'Male',
                 'phone_number' => '+60198765432',
-                'email_verified_at' => now(),
-            ]);
+                'mykad_name' => 'ROSLAN BIN AHMAD',
+                'mykad_number' => '720415-04-5123',
+                'identity_score' => 95.0,
+            ],
+            [
+                'email' => 'albert10203040506070@gmail.com',
+                'name' => 'Albert Lim Wei Ming',
+                'gender' => 'Male',
+                'phone_number' => '+60126489310',
+                'mykad_name' => 'ALBERT LIM WEI MING',
+                'mykad_number' => '850312-04-5521',
+                'identity_score' => 96.0,
+            ],
+            [
+                'email' => 'kyogoo96@gmail.com',
+                'name' => 'Hafizuddin Bin Razak',
+                'gender' => 'Male',
+                'phone_number' => '+60137742918',
+                'mykad_name' => 'HAFIZUDDIN BIN RAZAK',
+                'mykad_number' => '960819-04-5317',
+                'identity_score' => 95.5,
+            ],
+        ];
+
+        $landlords = [];
+        foreach ($landlordsConfig as $cfg) {
+            $landlords[] = User::updateOrCreate(
+                ['email' => $cfg['email']],
+                [
+                    'name' => $cfg['name'],
+                    'password' => Hash::make('Password123!'),
+                    'role' => 'landlord',
+                    'gender' => $cfg['gender'],
+                    'phone_number' => $cfg['phone_number'],
+                    'email_verified_at' => now(),
+                    'is_identity_verified' => true,
+                    'verification_status' => 'verified',
+                    'verification_method' => 'biometric_ekyc',
+                    'identity_verified_at' => now(),
+                    'identity_score' => $cfg['identity_score'],
+                    'mykad_name' => $cfg['mykad_name'],
+                    'mykad_number' => $cfg['mykad_number'],
+                ]
+            );
         }
 
-        $landlord2->update([
-            'role' => 'landlord',
-            'is_identity_verified' => true,
-            'verification_status' => 'verified',
-            'verification_method' => 'biometric_ekyc',
-            'identity_verified_at' => now(),
-            'identity_score' => 95.0,
-            'mykad_name' => 'ROSLAN BIN AHMAD',
-            'mykad_number' => '720415-04-5123',
-            'password' => Hash::make('Password123!'),
-            'email_verified_at' => now(),
-        ]);
+        [$landlord1, $landlord2, $landlord3, $landlord4] = $landlords;
 
-        // 7. Seed 10 Realistic Properties (5 for Landlord 1, 5 for Landlord 2)
+        // 7. Seed 10 Realistic Properties (3 for Landlord 1, 3 for Landlord 2, 2 for Landlord 3, 2 for Landlord 4)
         // UiTM Cawangan Melaka Kampus Jasin reference coordinates: Lat 2.2227, Lng 102.4514
         $propertiesData = [
             // --- Landlord 1 Properties (muhdikmal0425@gmail.com) ---
@@ -209,12 +236,12 @@ class DevelopmentDataSeeder extends Seeder
             ],
             [
                 'user_id' => $landlord1->id,
-                'title' => 'Taman Maju Jasin Single Storey House',
-                'address' => 'No. 54, Jalan Maju 10, Taman Maju, 77000 Jasin, Melaka',
+                'title' => 'Kampung Seri Mendapat Single Storey House',
+                'address' => 'Lot 148, Kampung Seri Mendapat, 77300 Merlimau, Melaka',
                 'monthly_rent' => 850.00,
-                'distance_km' => 10.7,
-                'latitude' => 2.316800,
-                'longitude' => 102.433200,
+                'distance_km' => 0.8,
+                'latitude' => 2.220550,
+                'longitude' => 102.455780,
                 'gender_preference' => 'Any / Mixed',
                 'room_count' => 3,
                 'furnishing' => 'Fully Furnished',
@@ -241,13 +268,13 @@ class DevelopmentDataSeeder extends Seeder
                 ],
             ],
             [
-                'user_id' => $landlord1->id,
-                'title' => 'Taman Serkam Ria Semi-Detached House',
-                'address' => 'No. 15, Jalan SR 4, Taman Serkam Ria, 77300 Merlimau, Melaka',
+                'user_id' => $landlord3->id,
+                'title' => 'Taman Scientex Jasin Terrace House',
+                'address' => 'No. 15, Jalan Scientex Jaya 4, Taman Scientex Jasin, 77000 Jasin, Melaka',
                 'monthly_rent' => 900.00,
-                'distance_km' => 6.3,
-                'latitude' => 2.185200,
-                'longitude' => 102.408500,
+                'distance_km' => 5.5,
+                'latitude' => 2.210130,
+                'longitude' => 102.403620,
                 'gender_preference' => 'Female Only',
                 'room_count' => 3,
                 'furnishing' => 'Fully Furnished',
@@ -274,13 +301,13 @@ class DevelopmentDataSeeder extends Seeder
                 ],
             ],
             [
-                'user_id' => $landlord1->id,
-                'title' => 'Taman Saujana Permai Corner Lot House',
-                'address' => 'No. 8, Jalan Saujana 5, Taman Saujana Permai, 77000 Jasin, Melaka',
+                'user_id' => $landlord3->id,
+                'title' => 'Taman Scientex Jasin Mutiara Corner Lot',
+                'address' => 'No. 8, Jalan Mutiara 5, Taman Scientex Jasin Mutiara, 77000 Jasin, Melaka',
                 'monthly_rent' => 1100.00,
-                'distance_km' => 10.1,
-                'latitude' => 2.308200,
-                'longitude' => 102.421500,
+                'distance_km' => 5.2,
+                'latitude' => 2.213500,
+                'longitude' => 102.406800,
                 'gender_preference' => 'Male Only',
                 'room_count' => 4,
                 'furnishing' => 'Fully Furnished',
@@ -311,12 +338,12 @@ class DevelopmentDataSeeder extends Seeder
             // --- Landlord 2 Properties (ikmal1020304050@gmail.com) ---
             [
                 'user_id' => $landlord2->id,
-                'title' => 'Taman Merlimau Baru Cozy Landed House',
-                'address' => 'No. 33, Jalan Merlimau Baru 2, Taman Merlimau Baru, 77300 Merlimau, Melaka',
+                'title' => 'Taman Lipat Kajang Perdana Terrace House',
+                'address' => 'No. 33, Jalan LKP 2, Taman Lipat Kajang Perdana, 77000 Jasin, Melaka',
                 'monthly_rent' => 900.00,
-                'distance_km' => 8.7,
-                'latitude' => 2.148200,
-                'longitude' => 102.428000,
+                'distance_km' => 5.8,
+                'latitude' => 2.273540,
+                'longitude' => 102.441800,
                 'gender_preference' => 'Female Only',
                 'room_count' => 3,
                 'furnishing' => 'Fully Furnished',
@@ -344,12 +371,12 @@ class DevelopmentDataSeeder extends Seeder
             ],
             [
                 'user_id' => $landlord2->id,
-                'title' => 'Taman Bemban Jaya Peaceful Semi-Detached House',
-                'address' => 'No. 19, Jalan BJ 8, Taman Bemban Jaya, 77200 Bemban, Melaka',
+                'title' => 'Taman Lipat Kajang Semi-Detached House',
+                'address' => 'No. 19, Jalan LK 8, Taman Lipat Kajang, 77000 Jasin, Melaka',
                 'monthly_rent' => 950.00,
-                'distance_km' => 9.7,
-                'latitude' => 2.271200,
-                'longitude' => 102.378500,
+                'distance_km' => 5.3,
+                'latitude' => 2.269200,
+                'longitude' => 102.444500,
                 'gender_preference' => 'Any / Mixed',
                 'room_count' => 3,
                 'furnishing' => 'Fully Furnished',
@@ -377,12 +404,12 @@ class DevelopmentDataSeeder extends Seeder
             ],
             [
                 'user_id' => $landlord2->id,
-                'title' => 'Taman Kesang Indah Double Storey House',
-                'address' => 'No. 7, Jalan Kesang Indah 4, Taman Kesang Indah, 77000 Jasin, Melaka',
+                'title' => 'Taman Semujuk Single Storey House',
+                'address' => 'No. 7, Jalan Semujuk 4, Taman Semujuk, 77300 Merlimau, Melaka',
                 'monthly_rent' => 1000.00,
-                'distance_km' => 9.2,
-                'latitude' => 2.304500,
-                'longitude' => 102.441200,
+                'distance_km' => 2.6,
+                'latitude' => 2.201500,
+                'longitude' => 102.442500,
                 'gender_preference' => 'Any / Mixed',
                 'room_count' => 4,
                 'furnishing' => 'Fully Furnished',
@@ -409,14 +436,15 @@ class DevelopmentDataSeeder extends Seeder
                     ['room_name' => 'Bedroom 4 (Single)', 'capacity' => 1, 'is_private' => true],
                 ],
             ],
+            // --- Landlord 4 Properties (kyogoo96@gmail.com) ---
             [
-                'user_id' => $landlord2->id,
-                'title' => 'Taman Seri Serkam Single Storey House',
-                'address' => 'No. 26, Jalan SS 2, Taman Seri Serkam, 77300 Merlimau, Melaka',
+                'user_id' => $landlord4->id,
+                'title' => 'Kampung Seri Mendapat Cozy Student House',
+                'address' => 'Lot 26, Kampung Seri Mendapat, 77300 Merlimau, Melaka',
                 'monthly_rent' => 850.00,
-                'distance_km' => 6.3,
-                'latitude' => 2.179200,
-                'longitude' => 102.415200,
+                'distance_km' => 0.6,
+                'latitude' => 2.221200,
+                'longitude' => 102.453900,
                 'gender_preference' => 'Male Only',
                 'room_count' => 3,
                 'furnishing' => 'Fully Furnished',
@@ -442,13 +470,13 @@ class DevelopmentDataSeeder extends Seeder
                 ],
             ],
             [
-                'user_id' => $landlord2->id,
-                'title' => 'Taman Merlimau Utara 2-Storey House',
-                'address' => 'No. 41, Jalan MU 6, Taman Merlimau Utara, 77300 Merlimau, Melaka',
+                'user_id' => $landlord4->id,
+                'title' => 'Taman Jasin Bestari Seksyen 3 Terrace',
+                'address' => 'No. 41, Jalan JB 3/6, Taman Jasin Bestari, Seksyen 3, 77200 Bemban, Melaka',
                 'monthly_rent' => 1050.00,
-                'distance_km' => 8.1,
-                'latitude' => 2.152500,
-                'longitude' => 102.431200,
+                'distance_km' => 9.9,
+                'latitude' => 2.309500,
+                'longitude' => 102.430500,
                 'gender_preference' => 'Female Only',
                 'room_count' => 4,
                 'furnishing' => 'Fully Furnished',
@@ -482,6 +510,13 @@ class DevelopmentDataSeeder extends Seeder
             $rooms = $prop['rooms'];
             unset($prop['rooms']);
 
+            $assets = $demoAssets[$prop['title']] ?? null;
+            if ($assets !== null) {
+                $prop['verification_document'] = $assets['verification_document'];
+                $prop['property_images'] = $assets['property_images'];
+                $prop['property_image'] = $assets['property_images'][0];
+            }
+
             $p = Property::create($prop);
             $createdProperties[] = $p;
 
@@ -495,17 +530,17 @@ class DevelopmentDataSeeder extends Seeder
             }
         }
 
-        // 8. Create the 4 Requested Student Users (2 Male, 2 Female with Patronymics)
+        // 8. Create the 4 Demo Student Users (2025 intake format, UiTM Jasin KPPIM & FPA courses)
         $students = [
             [
-                'name' => 'Muhammad Abu Bin Hassan',
-                'email' => 'muhammadabu@student.uitm.edu.my',
+                'name' => 'Muhammad Amirul Bin Hassan',
+                'email' => '2025114821@student.uitm.edu.my',
                 'password' => Hash::make('Password123!'),
                 'gender' => 'Male',
-                'student_id' => '2025110001',
+                'student_id' => '2025114821',
                 'phone_number' => '+60123456781',
-                'course_code' => 'CDCS240',
-                'part_number' => 4,
+                'course_code' => 'CS266',
+                'part_number' => 3,
                 'sleeping_routine' => 'early_bird',
                 'cleanliness_level' => 'strict',
                 'smoking_vaping' => 'strictly_no',
@@ -520,12 +555,12 @@ class DevelopmentDataSeeder extends Seeder
             ],
             [
                 'name' => 'Daniel Iman Bin Zulkifli',
-                'email' => 'danieliman@student.uitm.edu.my',
+                'email' => '2025138492@student.uitm.edu.my',
                 'password' => Hash::make('Password123!'),
                 'gender' => 'Male',
-                'student_id' => '2025110002',
+                'student_id' => '2025138492',
                 'phone_number' => '+60123456782',
-                'course_code' => 'CDCS244',
+                'course_code' => 'AT240',
                 'part_number' => 3,
                 'sleeping_routine' => 'night_owl',
                 'cleanliness_level' => 'moderate',
@@ -535,19 +570,19 @@ class DevelopmentDataSeeder extends Seeder
                 'guest_policy' => 'same_gender',
                 'cooking_habit' => 'frequent',
                 'transport_mode' => 'own_transport',
-                'target_unit' => 'Taman Maju Jasin Single Storey House',
-                'target_property_id' => $createdProperties[2]->id,
+                'target_unit' => 'Taman Lipat Kajang Semi-Detached House',
+                'target_property_id' => $createdProperties[6]->id,
                 'roommates_needed' => 1,
             ],
             [
-                'name' => 'Siti Aminah Binti Abdullah',
-                'email' => 'sitiaminah@student.uitm.edu.my',
+                'name' => 'Siti Nurul Ain Binti Abdullah',
+                'email' => '2025162904@student.uitm.edu.my',
                 'password' => Hash::make('Password123!'),
                 'gender' => 'Female',
-                'student_id' => '2025110003',
+                'student_id' => '2025162904',
                 'phone_number' => '+60123456783',
-                'course_code' => 'CDCS240',
-                'part_number' => 4,
+                'course_code' => 'CS230',
+                'part_number' => 3,
                 'sleeping_routine' => 'early_bird',
                 'cleanliness_level' => 'strict',
                 'smoking_vaping' => 'strictly_no',
@@ -556,19 +591,19 @@ class DevelopmentDataSeeder extends Seeder
                 'guest_policy' => 'no_guests',
                 'cooking_habit' => 'frequent',
                 'transport_mode' => 'own_transport',
-                'target_unit' => 'Taman Jasin Bestari 2-Storey Modern Terrace',
-                'target_property_id' => $createdProperties[1]->id,
+                'target_unit' => 'Taman Scientex Jasin Terrace House',
+                'target_property_id' => $createdProperties[3]->id,
                 'roommates_needed' => 2,
             ],
             [
                 'name' => 'Nur Alicia Binti Musa',
-                'email' => 'nuralicia@student.uitm.edu.my',
+                'email' => '2025175318@student.uitm.edu.my',
                 'password' => Hash::make('Password123!'),
                 'gender' => 'Female',
-                'student_id' => '2025110004',
+                'student_id' => '2025175318',
                 'phone_number' => '+60123456784',
-                'course_code' => 'CDCS244',
-                'part_number' => 2,
+                'course_code' => 'AT243',
+                'part_number' => 3,
                 'sleeping_routine' => 'night_owl',
                 'cleanliness_level' => 'moderate',
                 'smoking_vaping' => 'strictly_no',
@@ -577,11 +612,15 @@ class DevelopmentDataSeeder extends Seeder
                 'guest_policy' => 'same_gender',
                 'cooking_habit' => 'light_dining_out',
                 'transport_mode' => 'need_carpool',
-                'target_unit' => 'Taman Serkam Ria Semi-Detached House',
-                'target_property_id' => $createdProperties[3]->id,
+                'target_unit' => 'Taman Jasin Bestari Seksyen 3 Terrace',
+                'target_property_id' => $createdProperties[9]->id,
                 'roommates_needed' => 1,
             ],
         ];
+
+        $leaseStart = Carbon::now()->subMonthsNoOverflow(1)->startOfMonth();
+        $termMonths = 6;
+        $leaseEnd = $leaseStart->copy()->addMonthsNoOverflow($termMonths)->subDay();
 
         foreach ($students as $s) {
             $user = User::create([
@@ -593,7 +632,15 @@ class DevelopmentDataSeeder extends Seeder
                 'student_id' => $s['student_id'],
                 'phone_number' => $s['phone_number'],
                 'email_verified_at' => now(),
+                'is_identity_verified' => true,
+                'verification_status' => 'verified',
+                'verification_method' => 'biometric_ekyc',
+                'identity_verified_at' => now(),
+                'identity_score' => 96.0,
             ]);
+
+            $targetProperty = Property::with('rooms')->find($s['target_property_id']);
+            $targetRoom = $targetProperty?->rooms->first();
 
             // Create rich Lifestyle Profile for housemate matching
             LifestyleProfile::create([
@@ -610,7 +657,7 @@ class DevelopmentDataSeeder extends Seeder
                 'cooking_habit' => $s['cooking_habit'],
                 'transport_mode' => $s['transport_mode'],
                 'target_unit' => $s['target_unit'],
-                'property_id' => $s['target_property_id'],
+                'property_room_id' => $targetRoom?->id,
                 'roommates_needed' => $s['roommates_needed'],
                 'weight_sleeping' => 3,
                 'weight_cleanliness' => 3,
@@ -621,6 +668,49 @@ class DevelopmentDataSeeder extends Seeder
                 'weight_cooking' => 2,
                 'weight_transport' => 2,
             ]);
+
+            if ($targetProperty && $targetRoom) {
+                $capacitySum = $targetProperty->rooms->sum('capacity');
+                $roomSharePrice = $capacitySum > 0
+                    ? round(($targetProperty->monthly_rent ?? 0) / $capacitySum, 2)
+                    : round(($targetProperty->monthly_rent ?? 0) / max(1, ($targetProperty->room_count ?? 1) * 2), 2);
+                $roomRent = $targetRoom->is_private
+                    ? ($roomSharePrice * ($targetRoom->capacity ?? 2))
+                    : $roomSharePrice;
+                $depositAmount = $targetProperty->deposit_amount ?? $roomRent;
+
+                RentalApplication::create([
+                    'room_id' => $targetRoom->id,
+                    'student_id' => $user->id,
+                    'check_in_date' => $leaseStart->toDateString(),
+                    'check_out_date' => $leaseEnd->toDateString(),
+                    'term_months' => $termMonths,
+                    'is_private' => (bool) $targetRoom->is_private,
+                    'message' => 'Hello, I am a UiTM Jasin student (' . $s['course_code'] . ') looking for a clean and quiet place near campus for this semester.',
+                    'contract_terms' => "1. Tenancy duration is {$termMonths} months.\n2. Monthly rent must be paid on or before the 5th of each month.\n3. Security deposit is refundable upon satisfactory room inspection at check-out.",
+                    'house_rules' => $targetProperty->house_rules ?? 'No smoking indoors. Keep shared kitchen and bathroom clean. Quiet hours after 11:00 PM.',
+                    'deposit_amount' => $depositAmount,
+                    'deposit_status' => 'verified',
+                    'deposit_paid_at' => $leaseStart->copy()->subDays(3),
+                    'deposit_verified_at' => $leaseStart->copy()->subDays(2),
+                    'student_agreed_at' => $leaseStart->copy()->subDays(4),
+                    'student_agreed_ip' => '127.0.0.1',
+                    'student_signature_name' => strtoupper($s['name']),
+                    'status' => 'approved',
+                    'landlord_notes' => 'Deposit verified and tenancy agreement confirmed.',
+                ]);
+
+                RoomTenant::create([
+                    'property_room_id' => $targetRoom->id,
+                    'user_id' => $user->id,
+                    'share_count' => $targetRoom->is_private ? ($targetRoom->capacity ?? 2) : 1,
+                    'status' => 'active',
+                    'term_months' => $termMonths,
+                    'start_date' => $leaseStart->toDateString(),
+                    'end_date' => $leaseEnd->toDateString(),
+                    'joined_at' => $leaseStart,
+                ]);
+            }
         }
     }
 }

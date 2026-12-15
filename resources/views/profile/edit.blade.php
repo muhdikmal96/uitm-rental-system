@@ -1,5 +1,44 @@
 <x-app-layout>
-    <div class="py-7 sm:py-8 min-h-screen">
+    <div class="py-7 sm:py-8 min-h-screen"
+        x-data="{
+            editingProfile: {{ $errors->hasAny(['name', 'phone_number', 'email', 'avatar']) ? 'true' : 'false' }},
+            originalAvatarUrl: @js($user->avatar ?: ''),
+            previewAvatarUrl: @js($user->avatar ?: ''),
+            avatarObjectUrl: null,
+            selectAvatar(event) {
+                const input = event.target;
+                if (!input.files || !input.files[0]) return;
+                const file = input.files[0];
+
+                if (file.size > 5 * 1024 * 1024) {
+                    input.value = '';
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('The selected image exceeds 5MB. Please choose a smaller image.', 'error');
+                    }
+                    return;
+                }
+
+                if (this.avatarObjectUrl) {
+                    URL.revokeObjectURL(this.avatarObjectUrl);
+                }
+                this.avatarObjectUrl = URL.createObjectURL(file);
+                this.previewAvatarUrl = this.avatarObjectUrl;
+            },
+            cancelEdit() {
+                if (this.avatarObjectUrl) {
+                    URL.revokeObjectURL(this.avatarObjectUrl);
+                    this.avatarObjectUrl = null;
+                }
+                this.previewAvatarUrl = this.originalAvatarUrl;
+                if (this.$refs.avatarInput) {
+                    this.$refs.avatarInput.value = '';
+                }
+                if (this.$refs.profileForm) {
+                    this.$refs.profileForm.reset();
+                }
+                this.editingProfile = false;
+            }
+        }">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             <!-- Breadcrumb Navigation -->
@@ -16,32 +55,32 @@
                     <!-- Left: Profile Avatar Directly Beside Name -->
                     <div class="flex items-center gap-5 min-w-0">
 
-                        <!-- Avatar (Direct click triggers file picker, with live spinner overlay) -->
-                        <div class="cursor-pointer group shrink-0 relative" onclick="document.getElementById('avatar-input').click()" title="Click to change profile picture" style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
-                            <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="uploadAvatar(this)">
+                        <div class="shrink-0 relative" :class="{ 'group': editingProfile }" style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
+                            <template x-if="editingProfile">
+                                <div class="absolute inset-0 z-[1]">
+                                    <button type="button" @click="$refs.avatarInput.click()"
+                                        class="flex h-full w-full items-end justify-center rounded-2xl cursor-pointer focus-visible:ring-2 focus-visible:ring-white"
+                                        aria-label="Change profile picture" title="Change profile picture">
+                                        <span class="w-full rounded-b-2xl bg-black/70 py-1 text-xs font-semibold">Change</span>
+                                    </button>
+                                </div>
+                            </template>
 
-                            <!-- Upload Spinner Overlay -->
-                            <div id="avatar-upload-overlay" class="hidden absolute inset-0 bg-[#062C30]/70 backdrop-blur-xs rounded-2xl flex items-center justify-center z-10 transition-opacity duration-200">
-                                <div class="w-7 h-7 rounded-full border-3 border-white/30 border-t-[var(--to-bright)] animate-spin"></div>
+                            <img id="hero-avatar-img"
+                                src="{{ $user->avatar ?? '' }}"
+                                :src="previewAvatarUrl"
+                                alt="{{ $user->name }}"
+                                x-show="Boolean(previewAvatarUrl)"
+                                @if (!$user->avatar) x-cloak @endif
+                                class="rounded-2xl object-cover ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md transition-transform duration-200"
+                                style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
+                            <div id="hero-avatar-fallback"
+                                x-show="!previewAvatarUrl"
+                                @if ($user->avatar) x-cloak @endif
+                                class="rounded-2xl bg-[var(--to-ice)] text-[var(--to-deepest)] font-extrabold text-2xl flex items-center justify-center ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md uppercase select-none transition-transform duration-200"
+                                style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
+                                {{ strtoupper(substr($user->name, 0, 2)) }}
                             </div>
-
-                            @if ($user->avatar)
-                                <img id="hero-avatar-img" src="{{ $user->avatar }}" alt="{{ $user->name }}"
-                                    class="rounded-2xl object-cover ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md transition-transform duration-200"
-                                    style="width: 74px; height: 74px; min-width: 74px; min-height: 74px; display: block;">
-                                <div id="hero-avatar-fallback" class="hidden rounded-2xl bg-[var(--to-ice)] text-[var(--to-deepest)] font-extrabold text-2xl flex items-center justify-center ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md uppercase select-none transition-transform duration-200"
-                                    style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
-                                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                                </div>
-                            @else
-                                <img id="hero-avatar-img" src="" alt="{{ $user->name }}"
-                                    class="hidden rounded-2xl object-cover ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md transition-transform duration-200"
-                                    style="width: 74px; height: 74px; min-width: 74px; min-height: 74px;">
-                                <div id="hero-avatar-fallback" class="rounded-2xl bg-[var(--to-ice)] text-[var(--to-deepest)] font-extrabold text-2xl flex items-center justify-center ring-2 ring-[var(--to-aqua)]/45 group-hover:scale-105 shadow-md uppercase select-none transition-transform duration-200"
-                                    style="width: 74px; height: 74px; min-width: 74px; min-height: 74px; display: flex;">
-                                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                                </div>
-                            @endif
                         </div>
 
                         <!-- User Name & Structured Metadata Pills -->
@@ -122,20 +161,6 @@
                 </div>
 
             </section>
-
-            <!-- Standardized Floating Toast for Avatar Upload Status -->
-            <div id="avatar-toast"
-                class="hidden fixed top-20 right-5 z-[80] max-w-sm w-[calc(100%-2.5rem)] p-4 rounded-2xl shadow-2xl flex items-start gap-3 bg-[#062C30] text-white border border-[var(--to-aqua)]/30 print:hidden">
-                <span id="avatar-toast-spinner"
-                    class="w-5 h-5 rounded-full border-2 border-emerald-300 border-t-transparent animate-spin shrink-0 mt-0.5"></span>
-                <span id="avatar-toast-check"
-                    class="hidden w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">✓</span>
-                <span id="avatar-toast-error"
-                    class="hidden w-5 h-5 rounded-full bg-rose-500/25 text-rose-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">!</span>
-                <p id="avatar-toast-msg" class="text-xs font-semibold leading-relaxed flex-1">Updating profile picture...</p>
-                <button type="button" onclick="document.getElementById('avatar-toast').classList.add('hidden')"
-                    class="text-white/60 hover:text-white text-sm font-bold leading-none cursor-pointer">&times;</button>
-            </div>
 
             <!-- Profile Information Card -->
             <div class="card-clay animate-enter animate-enter-delay-1 p-6 sm:p-8">
@@ -249,95 +274,4 @@
 
         </div>
     </div>
-
-    <!-- Avatar Upload JavaScript Logic -->
-    <script>
-        function uploadAvatar(input) {
-            if (!input.files || !input.files[0]) return;
-            const file = input.files[0];
-
-            if (file.size > 5 * 1024 * 1024) {
-                window.showToast('The selected image exceeds 5MB. Please choose a smaller image.', 'error');
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append('avatar', file);
-            formData.append('_token', '{{ csrf_token() }}');
-
-            const toast = document.getElementById('avatar-toast');
-            const toastMsg = document.getElementById('avatar-toast-msg');
-            const toastSpinner = document.getElementById('avatar-toast-spinner');
-            const toastCheck = document.getElementById('avatar-toast-check');
-            const toastError = document.getElementById('avatar-toast-error');
-            const overlay = document.getElementById('avatar-upload-overlay');
-
-            if (overlay) overlay.classList.remove('hidden');
-
-            if (toast && toastMsg) {
-                toast.className = 'fixed top-20 right-5 z-[80] max-w-sm w-[calc(100%-2.5rem)] p-4 rounded-2xl shadow-2xl flex items-start gap-3 bg-[#062C30] text-white border border-[var(--to-aqua)]/30 print:hidden';
-                toastMsg.innerText = 'Uploading picture...';
-                if (toastSpinner) toastSpinner.classList.remove('hidden');
-                if (toastCheck) toastCheck.classList.add('hidden');
-                if (toastError) toastError.classList.add('hidden');
-            }
-
-            fetch('{{ route('profile.avatar.update') }}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
-            })
-            .then(response => {
-                if (overlay) overlay.classList.add('hidden');
-                if (!response.ok) {
-                    throw new Error('Upload failed with status ' + response.status);
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success && data.avatar_url) {
-                    const heroImg = document.getElementById('hero-avatar-img');
-                    const heroFallback = document.getElementById('hero-avatar-fallback');
-                    if (heroImg) {
-                        heroImg.src = data.avatar_url;
-                        heroImg.style.display = 'block';
-                        heroImg.classList.remove('hidden');
-                    }
-                    if (heroFallback) {
-                        heroFallback.style.display = 'none';
-                        heroFallback.classList.add('hidden');
-                    }
-
-                    const navAvatar = document.getElementById('nav-user-avatar');
-                    if (navAvatar) {
-                        if (navAvatar.tagName.toLowerCase() === 'img') {
-                            navAvatar.src = data.avatar_url;
-                        } else {
-                            navAvatar.outerHTML = `<img id="nav-user-avatar" src="${data.avatar_url}" alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0 border border-[var(--to-border)]">`;
-                        }
-                    }
-
-                    if (toastMsg) toastMsg.innerText = 'Profile picture updated!';
-                    if (toastSpinner) toastSpinner.classList.add('hidden');
-                    if (toastCheck) toastCheck.classList.remove('hidden');
-                    setTimeout(() => {
-                        if (toast) toast.classList.add('hidden');
-                    }, 4000);
-                }
-            })
-            .catch(error => {
-                if (overlay) overlay.classList.add('hidden');
-                console.error(error);
-                if (toast && toastMsg) {
-                    toast.className = 'fixed top-20 right-5 z-[80] max-w-sm w-[calc(100%-2.5rem)] p-4 rounded-2xl shadow-2xl flex items-start gap-3 bg-rose-950 text-white border border-rose-400/30 print:hidden';
-                    toastMsg.innerText = 'Failed to upload image. Please ensure the file is a valid image under 5MB.';
-                    if (toastSpinner) toastSpinner.classList.add('hidden');
-                    if (toastError) toastError.classList.remove('hidden');
-                    setTimeout(() => toast.classList.add('hidden'), 4000);
-                }
-            });
-        }
-    </script>
 </x-app-layout>

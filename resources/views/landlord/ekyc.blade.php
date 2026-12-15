@@ -739,12 +739,12 @@
         }
 
         /**
-         * Real-time MyKad Auto-Capture Analyzer (2-Second Hold Countdown):
+         * Real-time MyKad Auto-Capture Analyzer:
          * Requires:
          *  1. Upright, flat, level MyKad portrait in the exact right-side slot (tilt <= 5.5 deg)
          *  2. Bright card coverage across all 4 inner corners (card properly inside frame)
          *  3. Gold EMV chip on left-middle & sharp focus
-         *  4. Continuous 3-second steady hold (tolerating natural human hand micro-tremors)
+         *  4. Steady hold for the configured duration, allowing slight hand tremors
          */
         function startIcAutoCaptureLoop() {
             if (icAutoCaptureTimer) clearInterval(icAutoCaptureTimer);
@@ -793,7 +793,7 @@
                     return;
                 }
                 if (portraitCheck.status !== 'valid') {
-                    // Allow 1-frame flicker without losing a 3-second hold
+                    // Allow a single frame to flicker without restarting the hold
                     if (icLockStartTime && icMissCount < 2) {
                         icMissCount++;
                         return;
@@ -897,11 +897,11 @@
                     icMissCount = 0;
                     guideBox.classList.remove('border-white/90', 'border-amber-400');
                     guideBox.classList.add('border-emerald-400');
-                    statusPill.innerText = 'MyKad aligned — hold steady for 3s...';
+                    statusPill.innerText = `MyKad aligned — hold steady for ${HOLD_DURATION_MS / 1000}s...`;
                     return;
                 }
 
-                // All conditions met! Start or advance 3-second countdown
+                // Start or advance the countdown once all conditions are met
                 icMissCount = 0;
                 const now = performance.now();
                 if (!icLockStartTime) {

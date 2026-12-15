@@ -23,6 +23,7 @@ class Property extends Model
         'furnishing',
         'amenities',
         'verification_document',
+        'authorized_at',
         'property_image',
         'property_images',
         'property_video',
@@ -81,6 +82,11 @@ class Property extends Model
         return $this->update(['archived_at' => null]);
     }
 
+    public function reviewToken(): string
+    {
+        return hash('sha256', json_encode([$this->id, $this->address, $this->latitude, $this->longitude, $this->verification_document]));
+    }
+
     public function scopeDiscoverable($query)
     {
         return $query->where('status', 'verified')
@@ -95,6 +101,16 @@ class Property extends Model
     public function rooms()
     {
         return $this->hasMany(PropertyRoom::class);
+    }
+
+    public function activeRooms()
+    {
+        return $this->hasMany(PropertyRoom::class)->whereNull('archived_at');
+    }
+
+    public function archivedRooms()
+    {
+        return $this->hasMany(PropertyRoom::class)->whereNotNull('archived_at');
     }
 
     public function allTenants()

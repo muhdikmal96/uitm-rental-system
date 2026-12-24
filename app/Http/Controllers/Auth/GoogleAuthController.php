@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use Laravel\Socialite\Facades\Socialite;
+
+class GoogleAuthController extends Controller
+{
+    /**
+     * Redirect user to Google OAuth consent screen.
+     */
+    public function redirect(): RedirectResponse
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    /**
+     * Handle the Google OAuth callback.
+     */
+    public function callback(): RedirectResponse
+    {
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (\Exception $e) {
+            return redirect()->route('login')->with('error', 'Google authentication failed or was cancelled: ' . $e->getMessage());
+        }
+
+        $email = strtolower(trim($googleUser->getEmail()));
+        $name = $googleUser->getName() ?? $googleUser->getNickname() ?? 'User';
+
+        $existingUser = User::where('email', $email)->first();
+        $adminEmail = strtolower(config('services.admin_email', 'urhpjasin@gmail.com'));
+
+        $gender = null;
+
+        // Rule 1 (Admin check):
+        // If email matches official admin email or existing user is already an admin
+        if ($email === $adminEmail || ($existingUser && $existingUser->role === 'admin')) {
+            $role = 'admin';
+        }
+        // Rule 2 (Returning user check):
+        // Preserve existing user role if already established (do not overwrite on login)
+        elseif ($existingUser && !empty($existingUser->role)) {
+            $role = $existingUser->role;
+            if (empty($existingUser->gender) && str_ends_with($email, '@student.uitm.edu.my')) {
+                $gender = AuthController::detectGenderFromName($name);
+            }
+        }
+        // Rule 3 (New Student check):
+        // If email domain ends with '@student.uitm.edu.my'
+        elseif (str_ends_with($email, '@student.uitm.edu.my')) {
+            $role = 'student';
+            $gender = AuthController::detectGenderFromName($name);
+        }
+        // Rule 4 (New Landlord check):
+        // All other personal Google accounts
+        else {
+            $role = 'landlord';
+        }
+
+        // Extract student ID digits from email for student accounts (e.g. 2025121149@student.uitm.edu.my)
+        $studentId = $existingUser?->student_id;
+        if (empty($studentId) && ($role === 'student' || str_ends_with($email, '@student.uitm.edu.my'))) {
+            preg_match('/\d+/', strstr($email, '@', true) ?: $email, $matches);
+            $studentId = $matches[0] ?? null;
+        }
+
+        // Save or update user (Preserve existing IC name if already set)
+        $user = User::updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => $existingUser?->name ?? $name,
+                'google_id' => $googleUser->getId(),
+                'avatar' => $googleUser->getAvatar(),
+                'role' => $role,
+                'student_id' => $studentId,
+                'gender' => $gender ?? ($existingUser?->gender),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        Auth::login($user);
+
+        // Redirect based on role
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'student') {
+            if (empty($user->gender)) {
+                return redirect()->route('student.gender.select')
+                    ->with('info', 'Please confirm your gender to view eligible accommodation listings.');
+            }
+            return redirect()->route('student.directory');
+        }
+
+        // For Landlords: Prompt for mandatory IC Full Name & Phone Number if missing
+        if (empty($user->phone_number)) {
+            return redirect()->route('landlord.onboarding')
+                ->with('info', 'Please complete your Full Name as per IC and phone number to finalize your house provider profile.');
+        }
+
+        return redirect()->route('landlord.dashboard');
+    }
+
+    /**
+     * Show the landlord onboarding form to capture IC Name & Phone Number.
+     */
+    public function showOnboardingForm(): View|RedirectResponse
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        if ($user->role !== 'landlord') {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.landlord-onboarding', compact('user'));
+    }
+
+    /**
+     * Save mandatory IC Full Name & Phone Number for Google-authenticated Landlord.
+     */
+    public function saveOnboarding(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if (!$user || $user->role !== 'landlord') {
+            return redirect()->route('dashboard');
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone_number' => ['required', 'string', 'max:20'],
+        ], [
+            'name.required' => 'Please enter your full legal name as per your IC/MyKad.',
+            'phone_number.required' => 'Please provide an active phone number for tenant enquiries.',
+        ]);
+
+        $user->update([
+            'name' => $validated['name'],
+            'phone_number' => $validated['phone_number'],
+            'gender' => AuthController::detectGenderFromName($validated['name']) ?? $user->gender,
+        ]);
+
+        return redirect()->route('landlord.dashboard')
+            ->with('success', 'Profile completed successfully! Welcome to your Landlord Portal.');
+    }
+}

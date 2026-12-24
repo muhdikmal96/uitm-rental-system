@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Property;
+use App\Models\PropertyRoom;
+use App\Models\RoomTenant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class GenderLockingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_gender_scoping_hides_opposite_gender_listings(): void
+    {
+        $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
+
+        $maleHouse = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Male Hostel',
+            'address' => 'Jasin',
+            'monthly_rent' => 600,
+            'distance_km' => 1.5,
+            'room_count' => 3,
+            'gender_preference' => 'Male Only',
+            'furnishing' => 'Fully Furnished',
+            'verification_document' => 'doc.pdf',
+            'status' => 'verified',
+        ]);
+
+        $femaleHouse = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Female Hostel',
+            'address' => 'Jasin',
+            'monthly_rent' => 650,
+            'distance_km' => 1.2,
+            'room_count' => 3,
+            'gender_preference' => 'Female Only',
+            'furnishing' => 'Fully Furnished',
+            'verification_document' => 'doc.pdf',
+            'status' => 'verified',
+        ]);
+
+        $maleStudent = User::factory()->create([
+            'role' => 'student',
+            'gender' => 'Male',
+            'email' => '2025111111@student.uitm.edu.my',
+        ]);
+
+        $response = $this->actingAs($maleStudent)->get(route('student.directory'));
+        $response->assertStatus(200);
+
+        $properties = $response->viewData('properties');
+        $titles = $properties->pluck('title')->toArray();
+
+        $this->assertContains('Male Hostel', $titles);
+        $this->assertNotContains('Female Hostel', $titles);
+    }
+
+    public function test_dynamic_resident_locking_locks_mixed_house_to_occupant_gender(): void
+    {
+        $landlord = User::factory()->create(['role' => 'landlord', 'email' => 'landlord@example.com']);
+
+        // Mixed house initially vacant
+        $mixedHouse = Property::create([
+            'user_id' => $landlord->id,
+            'title' => 'Taman Seri Mixed House',
+            'address' => 'Jasin',
+            'monthly_rent' => 700,
+            'distance_km' => 2.0,
+            'room_count' => 2,
+            'gender_preference' => 'Any / Mixed',
+            'furnishing' => 'Fully Furnished',
+            'verification_document' => 'doc.pdf',
+            'status' => 'verified',
+        ]);
+
+        $room = PropertyRoom::create([
+            'property_id' => $mixedHouse->id,
+            'room_name' => 'Room 1',
+            'capacity' => 2,
+            'is_private' => false,
+        ]);
+
+        // Place an active Female student occupant into the house
+        $femaleOccupant = User::factory()->create([
+            'name' => 'Siti Nurhaliza Binti Tarudin',
+            'role' => 'student',
+            'gender' => 'Female',
+            'email' => '2025888888@student.uitm.edu.my',
+        ]);
+
+        RoomTenant::create([
+            'property_room_id' => $room->id,
+            'property_id' => $mixedHouse->id,
+            'user_id' => $femaleOccupant->id,
+            'share_count' => 1,
+        ]);
+
+        // Now a male student browses directory
+        $maleStudent = User::factory()->create([
+            'name' => 'Muhammad Ali Bin Abu',
+            'role' => 'student',
+            'gender' => 'Male',
+            'email' => '2025999999@student.uitm.edu.my',
+        ]);
+
+        $response = $this->actingAs($maleStudent)->get(route('student.directory'));
+        $response->assertStatus(200);
+
+        $properties = $response->viewData('properties');
+        $titles = $properties->pluck('title')->toArray();
+
+        // The mixed house is dynamically locked to female occupants, so male student CANNOT see it!
+        $this->assertNotContains('Taman Seri Mixed House', $titles);
+
+        // However, a female student CAN see it!
+        $otherFemaleStudent = User::factory()->create([
+            'name' => 'Aisyah Binti Razak',
+            'role' => 'student',
+            'gender' => 'Female',
+            'email' => '2025777777@student.uitm.edu.my',
+        ]);
+
+        $responseFemale = $this->actingAs($otherFemaleStudent)->get(route('student.directory'));
+        $responseFemale->assertStatus(200);
+
+        $propertiesFemale = $responseFemale->viewData('properties');
+        $titlesFemale = $propertiesFemale->pluck('title')->toArray();
+
+        $this->assertContains('Taman Seri Mixed House', $titlesFemale);
+    }
+}

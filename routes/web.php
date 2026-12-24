@@ -1,0 +1,123 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\LifestyleProfileController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RoomManagementController;
+use App\Http\Controllers\RentalApplicationController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\StudentAccommodationController;
+use App\Http\Controllers\IdentityVerificationController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes — UiTM Non-Resident Rental Accommodation & Housemate Matching
+|--------------------------------------------------------------------------
+*/
+
+// 1. Public Routes
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+    return redirect()->route('login');
+});
+
+Route::get('/directory', [PropertyController::class, 'directory'])->name('properties.directory');
+Route::get('/student/directory', [PropertyController::class, 'directory'])->name('student.directory');
+
+// 2. Authenticated Common Routes (All Logged-In Roles)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // In-App Notification System & Preferences
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
+    Route::get('/profile/notifications', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+    Route::post('/profile/notifications', [NotificationController::class, 'updatePreferences'])->name('notifications.updatePreferences');
+
+    // In-App Chat Routes
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/start/{receiverId}', [ChatController::class, 'startOrOpen'])->name('chat.start');
+    Route::get('/chat/{conversationId}', [ChatController::class, 'index'])->name('chat.show');
+    Route::post('/chat/{conversationId}/send', [ChatController::class, 'sendMessage'])->name('chat.send');
+});
+
+// 3. Student Dedicated Routes
+Route::middleware(['auth', 'role:student,admin'])->group(function () {
+    Route::get('/my-accommodation', [StudentAccommodationController::class, 'index'])->name('student.accommodation');
+    Route::get('/housemates', [LifestyleProfileController::class, 'index'])->name('housemates.index');
+    Route::post('/housemates/preference', [LifestyleProfileController::class, 'storeOrUpdate'])->name('housemates.store');
+    Route::post('/rental-applications', [RentalApplicationController::class, 'store'])->name('rental.applications.store');
+    Route::post('/rental-applications/{id}/sign-agreement', [RentalApplicationController::class, 'signAgreement'])->name('rental.applications.sign');
+    Route::post('/rental-applications/{id}/submit-deposit', [RentalApplicationController::class, 'submitDeposit'])->name('rental.applications.submit_deposit');
+
+    // Monthly Rent Ledger Slip Submission (Option B)
+    Route::post('/rent-ledger/submit-slip', [\App\Http\Controllers\RentLedgerController::class, 'submitSlip'])->name('rent.ledger.submit_slip');
+});
+
+// 4. Landlord Management Routes (Landlord & Admin)
+Route::middleware(['auth', 'role:landlord,admin'])->group(function () {
+    // Biometric e-KYC Identity Verification
+    Route::get('/landlord/verification', [IdentityVerificationController::class, 'show'])->name('landlord.ekyc');
+    Route::post('/landlord/verification/verify', [IdentityVerificationController::class, 'verify'])->name('landlord.ekyc.verify');
+    Route::post('/landlord/verification/manual-review', [IdentityVerificationController::class, 'requestManualReview'])->name('landlord.ekyc.manual');
+    Route::post('/landlord/verification/reset-test', [IdentityVerificationController::class, 'resetForTesting'])->name('landlord.ekyc.reset_test');
+
+    Route::get('/landlord/properties', [PropertyController::class, 'index'])->name('landlord.properties');
+    Route::get('/landlord/dashboard', [PropertyController::class, 'index'])->name('landlord.dashboard');
+    Route::get('/landlord/properties/create', [PropertyController::class, 'create'])->name('landlord.properties.create');
+    Route::post('/landlord/properties', [PropertyController::class, 'store'])->name('landlord.properties.store');
+
+    // UC006 Update Listing & UC007 Delete Listing
+    Route::get('/landlord/properties/{id}/edit', [PropertyController::class, 'edit'])->name('landlord.properties.edit');
+    Route::put('/landlord/properties/{id}', [PropertyController::class, 'update'])->name('landlord.properties.update');
+    Route::delete('/landlord/properties/{id}', [PropertyController::class, 'destroy'])->name('landlord.properties.destroy');
+
+    // Resubmit Rejected Document
+    Route::post('/landlord/properties/{id}/resubmit', [PropertyController::class, 'resubmit'])->name('landlord.properties.resubmit');
+
+    // Room & Tenant Management (Protected against IDOR)
+    Route::post('/properties/{property}/rooms/auto-generate', [RoomManagementController::class, 'autoGenerateRooms'])->name('rooms.auto_generate');
+    Route::post('/properties/{property}/rooms', [RoomManagementController::class, 'storeRoom'])->name('rooms.store');
+    Route::post('/rooms/{room}/assign', [RoomManagementController::class, 'assignTenant'])->name('rooms.assign_tenant');
+    Route::delete('/tenants/{tenant}', [RoomManagementController::class, 'removeTenant'])->name('rooms.remove_tenant');
+
+    // Rental Applications Review (Contract Offer, Verification & Decline)
+    Route::post('/rental-applications/{id}/offer-contract', [RentalApplicationController::class, 'offerContract'])->name('rental.applications.offer');
+    Route::post('/rental-applications/{id}/verify-deposit', [RentalApplicationController::class, 'verifyDeposit'])->name('rental.applications.verify_deposit');
+    Route::post('/rental-applications/{id}/reject-deposit', [RentalApplicationController::class, 'rejectDeposit'])->name('rental.applications.reject_deposit');
+    Route::post('/rental-applications/{id}/approve', [RentalApplicationController::class, 'approve'])->name('rental.applications.approve');
+    Route::post('/rental-applications/{id}/reject', [RentalApplicationController::class, 'reject'])->name('rental.applications.reject');
+
+    // Monthly Rent Payment Tracker (Internal Reference Ledger)
+    Route::post('/rent-ledger/{id}/verify', [\App\Http\Controllers\RentLedgerController::class, 'markAsPaid'])->name('rent.ledger.verify');
+    Route::post('/rent-ledger/manual-paid', [\App\Http\Controllers\RentLedgerController::class, 'manualMarkAsPaid'])->name('rent.ledger.manual_paid');
+    Route::post('/rent-ledger/{id}/revert', [\App\Http\Controllers\RentLedgerController::class, 'markAsUnpaid'])->name('rent.ledger.revert');
+    Route::post('/rent-ledger/{id}/reject', [\App\Http\Controllers\RentLedgerController::class, 'rejectSlip'])->name('rent.ledger.reject');
+});
+
+// Shared Authenticated Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('/rental-applications/{id}/contract', [RentalApplicationController::class, 'viewContract'])->name('rental.applications.contract');
+});
+
+// 5. Admin / UPNR Governance Routes
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/upnr/verification', [PropertyController::class, 'adminIndex'])->name('admin.properties');
+    Route::post('/upnr/properties/{id}/approve', [PropertyController::class, 'approve'])->name('admin.properties.approve');
+    Route::post('/upnr/properties/{id}/reject', [PropertyController::class, 'reject'])->name('admin.properties.reject');
+    Route::get('/upnr/all-properties', [PropertyController::class, 'adminAllProperties'])->name('admin.properties.all');
+    Route::get('/upnr/landlords', [PropertyController::class, 'adminLandlords'])->name('admin.landlords');
+});
+
+require __DIR__ . '/auth.php';

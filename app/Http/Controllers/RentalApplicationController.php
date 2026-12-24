@@ -1,0 +1,425 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Message;
+use App\Models\RentalApplication;
+use App\Models\Room;
+use App\Models\RoomTenant;
+use App\Models\User;
+use App\Notifications\RoomApplicationNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+
+class RentalApplicationController extends Controller
+{
+    /**
+     * Submit room tenancy application from student.
+     */
+    public function store(Request $request)
+    {
+        $user = Auth::user();
+        if (strtolower($user->role ?? '') !== 'student' && strtolower($user->role ?? '') !== 'admin') {
+            return back()->with('error', 'Only registered students can apply for rental rooms.');
+        }
+
+        // Active Tenancy Restriction: Students with an active room tenancy cannot apply for another accommodation
+        $activeTenancy = RoomTenant::with('property')->where('user_id', $user->id)->first();
+        if ($activeTenancy) {
+            $propName = $activeTenancy->property->title ?? 'another accommodation';
+            return back()->with('error', 'Active Tenancy Restricted: You are currently an active resident at ' . $propName . '. You cannot submit new applications while your current tenancy contract is active.');
+        }
+
+        $request->validate([
+            'room_id' => ['required', Rule::exists(Room::class, 'id')],
+            'check_in_date' => 'required|date|after_or_equal:today',
+            'check_out_date' => 'required|date|after:check_in_date',
+            'is_private' => 'nullable|boolean',
+            'message' => 'nullable|string|max:500',
+        ]);
+
+        $room = Room::with('property')->findOrFail($request->room_id);
+        $studentId = Auth::id();
+        $landlordId = $room->property->user_id;
+
+        // Strict Gender Restriction Verification with Dynamic Resident Locking
+        $studentGender = $user->gender;
+        if (empty($studentGender)) {
+            $studentGender = \App\Models\LifestyleProfile::where('user_id', $user->id)->value('gender');
+        }
+        if (empty($studentGender)) {
+            $studentGender = \App\Http\Controllers\Auth\AuthController::detectGenderFromName($user->name);
+        }
+
+        if ($studentGender) {
+            $normalizedGender = strtolower($studentGender);
+            $effectivePref = $room->property->effective_gender_preference;
+
+            if ($effectivePref === 'Female Only' && $normalizedGender === 'male') {
+                $reason = $room->property->isLockedByTenants()
+                    ? 'Unauthorized: This accommodation is currently locked to Female students due to existing female residents.'
+                    : 'Unauthorized: This accommodation is restricted to Female students only.';
+                return back()->with('error', $reason);
+            }
+            if ($effectivePref === 'Male Only' && $normalizedGender === 'female') {
+                $reason = $room->property->isLockedByTenants()
+                    ? 'Unauthorized: This accommodation is currently locked to Male students due to existing male residents.'
+                    : 'Unauthorized: This accommodation is restricted to Male students only.';
+                return back()->with('error', $reason);
+            }
+        }
+
+        // Check if student already has a pending application for this room
+        $existing = RentalApplication::where('room_id', $room->id)
+            ->where('student_id', $studentId)
+            ->where('status', 'pending')
+            ->first();
+
+        if ($existing) {
+            return back()->with('error', 'You already have a pending application for this room.');
+        }
+
+        $application = RentalApplication::create([
+            'property_id' => $room->property_id,
+            'room_id' => $room->id,
+            'student_id' => $studentId,
+            'landlord_id' => $landlordId,
+            'check_in_date' => $request->check_in_date,
+            'check_out_date' => $request->check_out_date,
+            'is_private' => $request->boolean('is_private'),
+            'message' => $request->message,
+            'status' => 'pending',
+            'deposit_status' => 'pending',
+        ]);
+
+        // Dispatch in-app & email notification to landlord
+        $landlord = User::find($landlordId);
+        if ($landlord) {
+            try {
+                $landlord->notify(new RoomApplicationNotification($application, 'new_application'));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application notify error: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Your tenancy application has been submitted to the landlord successfully!');
+    }
+
+    /**
+     * Landlord action: Offer Tenancy Contract with customized rules, deposit, and bank info.
+     */
+    public function offerContract(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
+
+        if ($application->landlord_id !== Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'deposit_amount' => 'required|numeric|min:0',
+            'house_rules' => 'nullable|string|max:3000',
+            'contract_terms' => 'nullable|string|max:10000',
+            'bank_name' => 'nullable|string|max:100',
+            'bank_account_number' => 'nullable|string|max:50',
+            'bank_account_holder' => 'nullable|string|max:150',
+            'duitnow_qr' => 'nullable|image|max:3072',
+        ]);
+
+        // Save landlord bank details to property if provided
+        $property = $application->property;
+        if ($property) {
+            $propUpdates = [];
+            if ($request->filled('bank_name')) $propUpdates['bank_name'] = $request->bank_name;
+            if ($request->filled('bank_account_number')) $propUpdates['bank_account_number'] = $request->bank_account_number;
+            if ($request->filled('bank_account_holder')) $propUpdates['bank_account_holder'] = $request->bank_account_holder;
+            if ($request->filled('house_rules')) $propUpdates['house_rules'] = $request->house_rules;
+            if ($request->hasFile('duitnow_qr')) {
+                $propUpdates['duitnow_qr'] = $request->file('duitnow_qr')->store('properties/qr', 'public');
+                \App\Services\ImageService::autoCropQrCode(storage_path('app/public/' . $propUpdates['duitnow_qr']));
+            }
+            if (!empty($propUpdates)) {
+                $property->update($propUpdates);
+            }
+        }
+
+        $depositAmount = (float) $request->deposit_amount;
+        $houseRules = $request->house_rules ?: ($property?->house_rules ?? null);
+
+        // Set temporarily so generateDefaultContract reflects the latest offered terms
+        $application->deposit_amount = $depositAmount;
+        $application->house_rules = $houseRules;
+
+        // Generate contract terms
+        $terms = $request->filled('contract_terms') ? $request->contract_terms : $application->generateDefaultContract();
+
+        $application->update([
+            'deposit_amount' => $depositAmount,
+            'house_rules' => $houseRules,
+            'contract_terms' => $terms,
+            'deposit_status' => 'pending',
+            'status' => 'contract_offered',
+        ]);
+
+        // Dispatch in-app & email notification to student
+        if ($application->student) {
+            try {
+                $application->student->notify(new RoomApplicationNotification($application, 'contract_offered'));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application contract_offered notify error: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Tenancy contract and deposit terms have been issued to the student successfully!');
+    }
+
+    /**
+     * Student action: Electronically sign & accept Tenancy Agreement.
+     */
+    public function signAgreement(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'landlord'])->findOrFail($id);
+
+        if ($application->student_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($application->status !== 'contract_offered') {
+            return back()->with('error', 'This agreement cannot be signed at this stage.');
+        }
+
+        $request->validate([
+            'consent_agreed' => 'required|accepted',
+            'signature_name' => 'nullable|string|max:150',
+        ], [
+            'consent_agreed.accepted' => 'You must accept the terms of the tenancy agreement to proceed.',
+        ]);
+
+        $signatureName = $request->filled('signature_name')
+            ? trim($request->signature_name)
+            : (Auth::user()->name ?? 'Enrolled Student');
+
+        $application->update([
+            'student_signature_name' => $signatureName,
+            'student_agreed_at' => now(),
+            'student_agreed_ip' => $request->ip(),
+            'status' => 'awaiting_deposit',
+            'deposit_status' => 'pending',
+        ]);
+
+        // Dispatch in-app & email notification to landlord
+        if ($application->landlord) {
+            try {
+                $application->landlord->notify(new RoomApplicationNotification($application, 'agreement_signed'));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application agreement_signed notify error: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('student.accommodation')->with('success', 'Tenancy Agreement signed successfully! Please transfer the security deposit to complete room reservation.');
+    }
+
+    /**
+     * Student action: Upload bank transfer receipt for deposit.
+     */
+    public function submitDeposit(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'landlord'])->findOrFail($id);
+
+        if ($application->student_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if (!in_array($application->status, ['awaiting_deposit', 'contract_offered'])) {
+            return back()->with('error', 'Deposit payment cannot be submitted for this application at this time.');
+        }
+
+        $request->validate([
+            'deposit_receipt' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ], [
+            'deposit_receipt.required' => 'Please upload your official bank transfer receipt slip.',
+            'deposit_receipt.mimes' => 'The transfer receipt must be a PDF, JPG, or PNG document.',
+            'deposit_receipt.max' => 'The receipt file size must not exceed 5MB.',
+        ]);
+
+        $receiptPath = $request->file('deposit_receipt')->store('deposits/receipts', 'public');
+
+        $application->update([
+            'deposit_receipt' => $receiptPath,
+            'deposit_paid_at' => now(),
+            'deposit_status' => 'submitted',
+            'status' => 'payment_submitted',
+        ]);
+
+        // Dispatch in-app & email notification to landlord
+        if ($application->landlord) {
+            try {
+                $application->landlord->notify(new RoomApplicationNotification($application, 'deposit_submitted'));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application deposit_submitted notify error: ' . $e->getMessage());
+            }
+        }
+
+        return redirect()->route('student.accommodation')->with('success', 'Deposit payment proof submitted! The landlord will verify and activate your room tenancy.');
+    }
+
+    /**
+     * Landlord action: Verify deposit receipt and finalize room assignment.
+     */
+    public function verifyDeposit(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
+
+        if ($application->landlord_id !== Auth::id() && strtolower(Auth::user()->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Check if student already has active tenancy
+        $alreadyAssigned = RoomTenant::where('user_id', $application->student_id)->exists();
+        if ($alreadyAssigned) {
+            return back()->with('error', 'This student is already actively assigned to an accommodation.');
+        }
+
+        $room = $application->room;
+        if ($room) {
+            $currentTenantsCount = $room->tenants()->count();
+            if ($application->is_private && $currentTenantsCount > 0) {
+                return back()->with('error', 'Cannot assign as private room: this room already has active occupants.');
+            }
+            if (!$application->is_private && $currentTenantsCount >= $room->capacity) {
+                return back()->with('error', 'Cannot assign: this room has reached full capacity.');
+            }
+        }
+
+        // Assign student to room_tenants
+        RoomTenant::create([
+            'property_room_id' => $application->room_id,
+            'property_id' => $application->property_id,
+            'user_id' => $application->student_id,
+            'share_count' => $application->is_private ? ($room?->capacity ?? 2) : 1,
+        ]);
+
+        // Synchronize active tenancy onto student's lifestyle profile if present
+        \App\Models\LifestyleProfile::where('user_id', $application->student_id)->update([
+            'property_id' => $application->property_id,
+            'property_room_id' => $application->room_id,
+        ]);
+
+        if ($application->is_private && $room) {
+            $room->update(['is_private' => true]);
+        }
+
+        $application->update([
+            'deposit_status' => 'verified',
+            'deposit_verified_at' => now(),
+            'status' => 'approved',
+        ]);
+
+        // Auto-reject conflicting pending applications
+        if ($room && ($application->is_private || $room->fresh()->tenants()->count() >= $room->capacity)) {
+            RentalApplication::where('room_id', $room->id)
+                ->where('id', '!=', $application->id)
+                ->whereIn('status', ['pending', 'contract_offered', 'awaiting_deposit'])
+                ->update(['status' => 'rejected', 'landlord_notes' => 'Room has reached maximum capacity.']);
+        }
+
+        // Notify student
+        if ($application->student) {
+            try {
+                $application->student->notify(new RoomApplicationNotification($application, 'approved'));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application approved notify error: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Deposit verified successfully! Student is now actively assigned to the room.');
+    }
+
+    /**
+     * Landlord action: Reject deposit receipt.
+     */
+    public function rejectDeposit(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
+
+        if ($application->landlord_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $reason = $request->input('notes', 'The uploaded receipt was unreadable or funds were not received.');
+
+        $application->update([
+            'deposit_status' => 'rejected',
+            'status' => 'awaiting_deposit',
+            'landlord_notes' => $reason,
+        ]);
+
+        if ($application->student) {
+            try {
+                $application->student->notify(new RoomApplicationNotification($application, 'deposit_rejected', $reason));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application deposit_rejected notify error: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Deposit slip rejected. The student has been notified to re-upload valid payment proof.');
+    }
+
+    /**
+     * View official signed/draft digital tenancy contract.
+     */
+    public function viewContract($id)
+    {
+        $application = RentalApplication::with(['property.landlord', 'room', 'student'])->findOrFail($id);
+        $user = Auth::user();
+
+        if ($application->student_id !== $user->id && $application->landlord_id !== $user->id && strtolower($user->role ?? '') !== 'admin') {
+            abort(403, 'Unauthorized access to tenancy agreement.');
+        }
+
+        $terms = $application->contract_terms ?: $application->generateDefaultContract();
+
+        return view('rental.contract', compact('application', 'terms'));
+    }
+
+    /**
+     * Landlord action: Direct approve and assign tenant.
+     */
+    public function approve($id)
+    {
+        return $this->verifyDeposit(request(), $id);
+    }
+
+    /**
+     * Landlord action: Reject application.
+     */
+    public function reject(Request $request, $id)
+    {
+        $application = RentalApplication::with(['room.property', 'student'])->findOrFail($id);
+
+        if ($application->landlord_id !== Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $reason = $request->input('landlord_notes', 'Room slot is no longer available.');
+
+        $application->update([
+            'status' => 'rejected',
+            'landlord_notes' => $reason,
+        ]);
+
+        // Dispatch in-app & email notification to student
+        if ($application->student) {
+            try {
+                $application->student->notify(new RoomApplicationNotification($application, 'rejected', $reason));
+            } catch (\Throwable $e) {
+                Log::warning('Rental application rejection notify error: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Application rejected.');
+    }
+}
